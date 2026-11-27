@@ -13,7 +13,7 @@ Tek bir web uygulamasıdır (PWA): tarayıcıdan "uygulama olarak yükle" deyinc
 
 ## Açılış ekranı
 
-RaDe YM Programı'nın açılış defteri: tarih ve hafta, selam, günün deyişi, "Rakamlarla bugün" notları, ajanda (3 iş günü önce/sonra, yasal süreler) ve tatilleri gösteren takvim. Ortada ileri doğru yürüyen bir genç var; sahne mevsime (tarih), günün saatine (şafak, gündüz, akşam, gece) ve isteğe bağlı olarak havaya göre değişir. Hava için **Ayarlar → Açılış ekranı · hava durumu** bölümüne şehir yazılır (Open-Meteo, anahtar gerekmez).
+Tüm ekrana yayılan canlı bir sahne; üzerinde giriş alanı ve her zaman görünen sade bir takvim. Yolda yürüyen genç, mevsime (tarih), günün saatine ve isteğe bağlı olarak havaya göre değişen manzarada yaklaşık bir dakikalık senaryolar yaşar. Her mevsimde her saatin kendi üç senaryosu vardır: kitap, çay, simitçi, kestaneci, dondurmacı, çeşme, uçurtma, yaprak yığını, kuşlar, çiçekler, kedi, köpek, sohbet, kardan adam, ateş, ateş böcekleri, şemsiye, savaşçı ve kurt. Sahnede ses yoktur ve altında yazı bulunmaz. Girişten sonra aynı sahne üst şeritte sürer. Hava için **Ayarlar → Açılış ekranı · hava durumu** bölümüne şehir yazılır (Open-Meteo, anahtar gerekmez).
 
 ## Bölümler
 
@@ -34,7 +34,7 @@ Telefonun uygulamayı açabilmesi için dosyaların HTTPS ile bir adreste durmas
 
 1. <https://github.com> üzerinde ücretsiz hesap aç (yoksa).
 2. Sağ üstte **+ → New repository**. Ad: `anahtar`. **Public** seç (uygulamanın kodu herkese açık olur, şifrelerin değil; onlar ayrı ve şifreli bir gizli gist'te durur). **Create repository**.
-3. Açılan sayfada **uploading an existing file** bağlantısına tıkla. Bu klasördeki her şeyi (`index.html`, `app.js`, `style.css`, `sw.js`, `manifest.webmanifest`, `icons` ve `img` klasörleri) sürükle-bırak. **Commit changes**.
+3. Açılan sayfada **uploading an existing file** bağlantısına tıkla. Bu klasördeki her şeyi (`index.html`, `app.js`, `style.css`, `sw.js`, `manifest.webmanifest`, `icons`, `img` ve `ym` klasörleri) sürükle-bırak. **Commit changes**.
 4. Repo'da **Settings → Pages**. *Source*: **Deploy from a branch**, *Branch*: **main**, klasör **/ (root)** → **Save**.
 5. 1-2 dakika sonra adresin hazır: `https://KULLANICI-ADIN.github.io/anahtar/`
 

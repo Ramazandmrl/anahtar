@@ -1,6 +1,6 @@
 /*
  * Anahtar · Açılış ekranı yardımcıları
- * - Tarih/hafta başlığı ve giriş kartının altındaki sade, katlanır takvim (resmî tatiller ve önemli günler).
+ * - Tarih/hafta başlığı ve giriş kartının altındaki sade, her zaman görünen takvim (resmî tatiller ve önemli günler).
  * - Sahneyi (sahne.js) açılışta büyük, girişten sonra üst şeritte gösterir.
  * Not: Sayfanın güvenlik kuralı (CSP) satır içi kod ve stil kabul etmez; olaylar addEventListener ile bağlanır.
  */
@@ -50,7 +50,8 @@ window.AnahtarJournal = (() => {
     $('calTitle').textContent = `${monthName(y, m)} ${y}`;
     const first = new Date(y, m, 1), off = (first.getDay() + 6) % 7, start = new Date(y, m, 1 - off);
     let h = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map((w) => `<div class="cal-wd">${w}</div>`).join('');
-    for (let i = 0; i < 42; i++) {
+    const cells = Math.ceil((off + new Date(y, m + 1, 0).getDate()) / 7) * 7;
+    for (let i = 0; i < cells; i++) {
       const d = new Date(start); d.setDate(start.getDate() + i);
       const hs = holOn(d), resmi = hs.some((x) => x.type === 'resmi');
       const cls = ['cal-d', d.getMonth() !== m ? 'out' : '', (d.getDay() === 0 || d.getDay() === 6) ? 'we' : '', resmi ? 'hol' : '',
@@ -74,8 +75,6 @@ window.AnahtarJournal = (() => {
     th.setUTCDate(th.getUTCDate() + 4 - (th.getUTCDay() || 7));
     const wk = Math.ceil(((th - Date.UTC(th.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
     $('jrWeek').textContent = `${wk}. hafta · ${Math.floor(now.getMonth() / 3) + 1}. çeyrek`;
-    const hs = holOn(now);
-    $('calSummary').textContent = 'Takvim' + (hs.length ? ` · bugün ${hs[0].name}` : '');
   }
 
   let bound = false;
@@ -92,19 +91,18 @@ window.AnahtarJournal = (() => {
     $('calToday').addEventListener('click', () => { const t = dayOnly(new Date()); CAL.sel = t; CAL.cursor = new Date(t.getFullYear(), t.getMonth(), 1); renderCal(); });
   }
 
-  /** Açılış ekranı görünür olduğunda: sahne büyük ortada. */
+  /** Açılış ekranı görünür olduğunda: sahne tüm ekrana yayılır, genç orta alanda yürür. */
   function start() {
     bindOnce();
     const t = dayOnly(new Date());
     CAL.sel = t; CAL.cursor = new Date(t.getFullYear(), t.getMonth(), 1);
     renderHeader(); renderCal();
-    if (window.AnahtarSahne) window.AnahtarSahne.mount($('sceneSlotAuth'), $('sceneCaption'), false);
+    if (window.AnahtarSahne) window.AnahtarSahne.mount($('sceneSlotAuth'), { stage: $('jrStage'), host: $('screen-auth') });
   }
-  /** Girişten sonra: aynı sahne üst şeride taşınır (müzik kesilmeden devam eder). */
+  /** Girişten sonra: aynı sahne üst şeride taşınır. */
   function stop() {
-    if (window.AnahtarSahne) window.AnahtarSahne.mount($('sceneSlotMain'), $('bannerCaption'), true);
-  }
-  const S = () => window.AnahtarSahne;
+    if (window.AnahtarSahne) window.AnahtarSahne.mount($('sceneSlotMain'), { compact: true, host: $('banner') });
+  }  const S = () => window.AnahtarSahne;
   return {
     start, stop,
     setCity: (n) => S().setCity(n),
