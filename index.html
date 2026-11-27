@@ -33,31 +33,22 @@
   <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r=".8"/><circle cx="16" cy="8" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="8" cy="16" r=".8"/><circle cx="16" cy="16" r=".8"/></symbol>
 </svg>
 
-<!-- ============ AÇILIŞ: günlük defter + yürüyen genç (RaDe açılış ekranından) ============ -->
+<!-- ============ AÇILIŞ: odakta sahne + giriş; altında sade takvim ============ -->
 <section id="screen-auth" class="journal" hidden>
   <div class="jr">
     <header class="jr-top">
       <div class="jr-brand"><img src="icons/icon.svg" alt="" class="jr-logo"><span class="jr-name">Anahtar</span></div>
-      <button type="button" class="jr-season" id="jrSeason" title="Mevsim ve hava">—</button>
+      <button type="button" class="music-btn" data-music-toggle aria-pressed="false" title="Müziği aç"><span class="mi">♪</span><span class="ml">Müzik</span></button>
       <div class="jr-date"><span id="jrDate">—</span><small id="jrWeek">—</small></div>
     </header>
 
-    <div class="jr-col jr-a">
-      <span class="jr-kicker">Bugün defterde</span>
-      <h1 class="jr-h1"><span id="jrHello">Günaydın</span>, <em>hoş geldin</em></h1>
-      <figure class="jr-quote">
-        <span class="tape"></span>
-        <div class="q" id="jrQuote">—</div>
-        <div class="meta"><b>Günün deyişi</b><span id="jrQuoteMeta">Atasözü</span></div>
-      </figure>
-      <div class="jr-sec"><h2>Rakamlarla bugün</h2><span>muhasebe takvimi</span></div>
-      <div class="jr-notes" id="jrNotes"></div>
+    <div class="jr-stage">
+      <div class="scene-slot" id="sceneSlotAuth"></div>
+      <p class="scene-caption" id="sceneCaption"></p>
     </div>
 
-    <div class="jr-col jr-b">
-      <div class="scene-box" id="scene" aria-hidden="true"></div>
-      <div class="jr-card">
-        <span class="tape"></span>
+    <div class="jr-card">
+      <span class="tape"></span>
         <!-- KURULUM -->
         <div id="screen-setup" hidden>
           <div class="jr-card-h"><h2>İlk kurulum</h2><span>defteri birlikte açalım</span></div>
@@ -110,15 +101,10 @@
       <button class="btn accent" type="submit" id="unlock-btn">Giriş</button>
     </form>
         </div>
-      </div>
     </div>
 
-    <div class="jr-col jr-c">
-      <div class="jr-sec"><h2>Ajanda</h2><span>dün, bugün, yarın — tek akışta</span></div>
-      <div class="ag-box">
-        <div class="ag-head"><span id="agHead"></span><button type="button" class="ag-back" id="agBack" hidden>Bugüne dön</button></div>
-        <div class="ag-flow" id="agFlow"></div>
-      </div>
+    <details class="mini-cal" id="miniCal">
+      <summary><span id="calSummary">Takvim</span></summary>
       <div class="cal" id="cal">
         <div class="cal-h">
           <b class="cal-title" id="calTitle"></b>
@@ -127,18 +113,24 @@
           <button type="button" class="cal-nav" id="calNext" aria-label="Sonraki ay">›</button>
         </div>
         <div class="cal-grid" id="calBody"></div>
-        <div class="cal-f"><span><i class="dot hol"></i>Resmî tatil</span><span><i class="dot imp"></i>Önemli gün</span><span><i class="dot tax"></i>Yasal süre</span><span><i class="dot int"></i>Genel</span></div>
         <div class="cal-hol" id="calHol"></div>
       </div>
-    </div>
+    </details>
   </div>
 </section>
 
 <!-- ============ ANA EKRAN ============ -->
 <section id="screen-main" class="screen" hidden>
+  <!-- Üst şerit: açılış sahnesi devam eder, program simgesiyle -->
+  <div class="banner">
+    <div class="scene-slot" id="sceneSlotMain"></div>
+    <div class="banner-brand"><img src="icons/icon.svg" alt="" class="banner-icon"><span>Anahtar</span></div>
+    <button type="button" class="music-btn small" data-music-toggle aria-pressed="false" title="Müziği aç"><span class="mi">♪</span><span class="ml">Müzik</span></button>
+    <p class="banner-cap" id="bannerCaption"></p>
+  </div>
   <header class="topbar">
     <div class="topbar-row">
-      <div class="brand"><img src="icons/icon.svg" alt="" class="logo-sm"><img src="img/kilic.svg" alt="" class="brand-sword"></div>
+      <div class="brand"><img src="img/kilic.svg" alt="" class="brand-sword"></div>
       <div class="topbar-actions">
         <button type="button" class="chip" id="sync-status" title="Senkronizasyon">—</button>
         <button type="button" class="icon-btn" id="btn-settings" title="Ayarlar" aria-label="Ayarlar"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -319,6 +311,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script src="sahne.js"></script>
 <script src="journal.js"></script>
 <script src="app.js"></script>
 </body>

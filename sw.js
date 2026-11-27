@@ -1,9 +1,9 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
 // Strateji: önce ağ (güncellemeler hemen gelsin), ağ yoksa önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v9';
+const CACHE = 'anahtar-v10';
 const SHELL = [
-  './', 'index.html', 'style.css', 'app.js', 'journal.js', 'manifest.webmanifest', 'img/savasci.svg', 'img/kilic.svg', 'ym/index.html',
+  './', 'index.html', 'style.css', 'app.js', 'sahne.js', 'journal.js', 'manifest.webmanifest', 'img/savasci.svg', 'img/kilic.svg', 'ym/index.html',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
 ];
 
