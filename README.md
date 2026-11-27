@@ -11,6 +11,13 @@ Tek bir web uygulamasıdır (PWA): tarayıcıdan "uygulama olarak yükle" deyinc
 - Boşta kalınca otomatik kilitlenir (varsayılan 5 dk). Kopyalanan şifre 30 sn sonra panodan silinir.
 - **Giriş şifreni unutursan şifrelerini açmanın bir yolu yok.** Bir kağıda yaz, güvenli bir yerde sakla.
 
+## Bölümler
+
+Giriş yaptıktan sonra üstte iki kutu var:
+
+- **Şifreler:** Kayıtların listesi. Her satırda solda şifre (gizli; dokununca 10 sn görünür, anahtar simgesiyle kopyalanır), ortada kullanıcı adı (dokununca kopyalanır), sağda isim. İsme dokununca kayıt açılır.
+- **Şirketler:** RaDe YM Programı (`ym/` klasörü). Ayrıca giriş istemez; Anahtar'a giriş yapmış olmak yeterli. Doğrudan açılmaya çalışılırsa Anahtar'ın giriş ekranına yönlendirir. İçindeki veriler şimdilik örnek veridir.
+
 ## Şifre üretici
 
 Yeni bir kayıt eklerken şifre baştan hazır gelir: `Karemo47!` ya da `Tunavel#38` gibi 8–10 karakterlik, okunabilir hecelerden oluşan harf kısmı + 2 rakam + 1 işaret.

@@ -10,15 +10,19 @@
   --accent: #a8322d;     /* lale kırmızısı */
   --accent-hi: #c94b3f;
   --accent-lo: #8e2a26;
+  /* RaDe YM Programı'ndan gelen renkler (karma palet) */
+  --night: #232349;
+  --indigo: #3a3866;
+  --amber: #F2AF44;
 
-  --bg: #f3efe5;
+  --bg: #f4f1ea;
   --card: #fffdf8;
   --text: #24221d;
   --muted: #6f6b5e;
   --line: #e2dbca;
   --field: #faf8f2;
-  --primary: var(--ink);
-  --primary-ink: var(--cream);
+  --primary: var(--indigo);
+  --primary-ink: #ffffff;
   --danger: #a8322d;
   --ok: #4f7a3a;
   --warn: #a8742a;
@@ -152,12 +156,43 @@ textarea { resize: vertical; }
   padding: calc(10px + env(safe-area-inset-top)) 16px 14px;
   color: var(--cream);
   background:
-    radial-gradient(ellipse 70% 120% at 30% 0%, rgba(230, 225, 205, .25), transparent 70%),
-    linear-gradient(180deg, #6f6c5a, var(--ink-2));
-  border-bottom: 2px solid var(--accent);
-  box-shadow: 0 6px 20px rgba(42, 39, 33, .2);
+    radial-gradient(ellipse 70% 120% at 85% 0%, rgba(242, 175, 68, .16), transparent 65%),
+    linear-gradient(120deg, var(--night) 0%, #34324b 48%, #4a4739 100%);
+  border-bottom: 2px solid var(--amber);
+  box-shadow: 0 6px 20px rgba(35, 35, 73, .22);
 }
-.topbar-row { display: flex; align-items: center; justify-content: space-between; max-width: 760px; margin: 0 auto 10px; }
+
+/* ---------- Şifreler / Şirketler kutuları ---------- */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 980px; margin: 0 auto 12px; }
+.mode {
+  display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
+  padding: 12px 14px; border-radius: 16px; font: inherit; color: var(--cream);
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(246, 241, 227, .22);
+  transition: background .15s, transform .1s, box-shadow .15s;
+}
+.mode:hover { background: rgba(255, 255, 255, .12); }
+.mode:active { transform: scale(.98); }
+.mode-ic {
+  width: 42px; height: 42px; border-radius: 12px; flex: none; display: grid; place-items: center;
+  background: rgba(242, 175, 68, .16); color: var(--amber);
+}
+.mode-ic .i { width: 22px; height: 22px; }
+.mode-t { display: flex; flex-direction: column; min-width: 0; }
+.mode-t b { font-family: var(--serif); font-size: 1.12rem; line-height: 1.2; }
+.mode-t small { font-size: .78rem; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mode.active {
+  background: var(--card); color: var(--text); border-color: var(--amber);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .18), inset 0 -3px 0 var(--amber);
+}
+.mode.active .mode-ic { background: var(--indigo); color: var(--amber); }
+.mode.active .mode-t small { color: var(--muted); opacity: 1; }
+
+/* ---------- Şirketler: RaDe YM Programı ---------- */
+.panel-ym { display: block; }
+.panel-ym[hidden] { display: none !important; }
+.panel-ym iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
+body.ym-open { overflow: hidden; }
+.topbar-row { display: flex; align-items: center; justify-content: space-between; max-width: 980px; margin: 0 auto 10px; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .logo-sm { width: 36px; height: 36px; border-radius: 10px; }
 .brand-sword { height: 26px; width: auto; }
@@ -169,31 +204,59 @@ textarea { resize: vertical; }
 .chip.ok { color: #cfe8b8; }
 .chip.busy { color: #f3dcae; }
 .chip.err { color: #ffc1b8; }
-.searchbar { position: relative; max-width: 760px; margin: 0 auto; }
+.searchbar { position: relative; max-width: 980px; margin: 0 auto; }
 .searchbar .search-i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #8e8a7a; pointer-events: none; }
 .searchbar input { padding-left: 42px; background: var(--card); color: var(--text); border-color: transparent; border-radius: 14px; }
 
-main { max-width: 760px; margin: 0 auto; padding: 14px 16px calc(110px + env(safe-area-inset-bottom)); }
+main { max-width: 980px; margin: 0 auto; padding: 14px 16px calc(110px + env(safe-area-inset-bottom)); }
 .count { margin: 2px 4px 10px; font-size: .8rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
 .count:empty { display: none; }
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.item {
-  display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 16px;
-  padding: 12px 10px 12px 12px; border: 1px solid var(--line); cursor: pointer;
-  box-shadow: 0 2px 8px rgba(42, 39, 33, .05); transition: transform .12s, box-shadow .12s, border-color .12s;
+/* Satır: Şifre · Kullanıcı adı · İsim (sağda) */
+.list-head, .item { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px; align-items: center; }
+.list-head {
+  padding: 0 14px 8px; font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
 }
-.item:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-1px); }
-.item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.list-head span:last-child { text-align: right; }
+.item {
+  background: var(--card); border-radius: 14px; padding: 10px 12px 10px 14px; border: 1px solid var(--line); cursor: pointer;
+  box-shadow: 0 2px 8px rgba(35, 35, 73, .05); transition: transform .12s, box-shadow .12s, border-color .12s;
+}
+.item:hover { border-color: var(--indigo); box-shadow: var(--shadow); transform: translateY(-1px); }
+.item:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.c-pw, .c-user { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.pw-text, .user-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; border-radius: 8px; padding: 4px 6px; margin-left: -6px; }
+.pw-text { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 700; letter-spacing: .06em; color: var(--indigo); }
+.pw-text.shown { letter-spacing: .01em; background: rgba(242, 175, 68, .16); white-space: normal; overflow-wrap: anywhere; }
+.user-text { color: var(--ink-2); }
+.pw-text:hover, .user-text:hover { background: rgba(58, 56, 102, .07); }
+.c-pw .icon-btn, .c-user .icon-btn { width: 34px; height: 34px; color: var(--muted); flex: none; }
+.c-pw .icon-btn:hover, .c-user .icon-btn:hover { color: var(--indigo); }
+.c-pw .icon-btn .i, .c-user .icon-btn .i { width: 18px; height: 18px; }
+.c-name { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; text-align: right; }
+.name-txt { min-width: 0; }
 .avatar {
-  width: 46px; height: 46px; border-radius: 14px; flex: none; display: flex; align-items: center; justify-content: center;
-  color: var(--cream); font-family: var(--serif); font-weight: 700; font-size: 1.25rem;
+  width: 40px; height: 40px; border-radius: 12px; flex: none; display: flex; align-items: center; justify-content: center;
+  color: var(--cream); font-family: var(--serif); font-weight: 700; font-size: 1.15rem;
   box-shadow: inset 0 -10px 18px rgba(0, 0, 0, .18);
 }
-.item-text { flex: 1; min-width: 0; }
 .item-title { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.item-sub { color: var(--muted); font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.item-actions { display: flex; gap: 2px; color: var(--muted); }
-.item-actions .icon-btn:hover { color: var(--accent); }
+.item-sub { color: var(--muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-sub:empty { display: none; }
+@media (max-width: 640px) {
+  .only-wide { display: none !important; }
+  .list-head, .item { gap: 8px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .item { padding: 9px 10px; }
+  .list-head { padding: 0 10px 6px; }
+  .pw-text { font-size: .9rem; letter-spacing: .02em; }
+  .user-text { font-size: .86rem; }
+  .avatar { width: 32px; height: 32px; border-radius: 10px; font-size: .95rem; }
+  .c-pw .icon-btn { width: 30px; height: 30px; }
+  .mode { padding: 10px; gap: 9px; }
+  .mode-ic { width: 36px; height: 36px; }
+  .mode-t b { font-size: 1rem; }
+}
+@media (max-width: 400px) { .avatar { display: none; } }
 
 .empty { text-align: center; padding: 30px 20px; }
 .empty-art { width: 100%; max-width: 360px; margin-bottom: 4px; border-radius: 18px; background: linear-gradient(180deg, var(--mist-hi), var(--olive)); }

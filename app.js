@@ -306,9 +306,45 @@
     document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   }
 
+  // ---------------------------------------------------------------- bölümler: Şifreler / Şirketler
+  const YM_URL = 'ym/index.html#home';
+  function setMode(mode) {
+    S.mode = mode === 'sirketler' ? 'sirketler' : 'sifreler';
+    const ym = S.mode === 'sirketler';
+    document.querySelectorAll('.mode').forEach((b) => {
+      const on = b.dataset.mode === S.mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    $('panel-sifreler').hidden = ym;
+    $('panel-sirketler').hidden = !ym;
+    $('searchbar').hidden = ym;
+    $('btn-add').hidden = ym;
+    document.body.classList.toggle('ym-open', ym);
+    if (ym) {
+      const f = $('ym-frame');
+      if (f.dataset.loaded !== '1') { f.src = YM_URL; f.dataset.loaded = '1'; }
+      sizeFrame();
+    }
+    S.prefs.mode = S.mode;
+    savePrefs();
+  }
+  function sizeFrame() {
+    if (S.mode !== 'sirketler') return;
+    const top = document.querySelector('#screen-main .topbar').getBoundingClientRect().bottom;
+    $('panel-sirketler').style.height = Math.max(320, Math.round(window.innerHeight - top)) + 'px';
+  }
+  function unloadFrame() {
+    const f = $('ym-frame');
+    f.src = 'about:blank';
+    f.dataset.loaded = '';
+  }
+
   function lock() {
     closeDialogs();
     clearTimeout(S.syncTimer);
+    clearReveals();
+    unloadFrame();
     S.key = null; S.salt = null; S.vault = null; S.token = null; S.editingId = null;
     $('list').replaceChildren();
     for (const id of ['search', 'e-title', 'e-user', 'e-pass', 'e-url', 'e-notes', 's-token', 'unlock-pw']) $(id).value = '';
@@ -325,6 +361,7 @@
     S.lastActivity = Date.now();
     show('main');
     render();
+    setMode(S.prefs.mode);
     refreshSyncChip();
     syncNow({ silent: true });
   }
@@ -351,13 +388,17 @@
       .filter((e) => !q || [e.title, e.username, e.url, e.notes].some((f) => f.toLocaleLowerCase('tr').includes(q)))
       .sort((a, b) => a.title.localeCompare(b.title, 'tr', { sensitivity: 'base' }));
     $('list').replaceChildren(...items.map(itemEl));
-    $('count').textContent = !live.length ? '' : q ? `${items.length} / ${live.length} kayıt` : `${live.length} kayıt`;
+    $('count').textContent = !live.length ? 'Henüz kayıt yok' : q ? `${items.length} / ${live.length} kayıt` : `${live.length} kayıt`;
+    $('list-head').hidden = items.length === 0;
     $('empty').hidden = items.length > 0;
     $('empty-title').textContent = live.length ? 'Sonuç bulunamadı.' : 'Henüz kayıt yok.';
     $('empty-hint').hidden = live.length > 0;
   }
-  // Sisli doğa tonları ve lale kırmızısı
-  const AVATAR_COLORS = ['#a8322d', '#5d6b4a', '#7d6a4f', '#3f5a63', '#8a5a3c', '#6b4f6e', '#2f2d25', '#9c7a3c'];
+  // Karma palet: lale kırmızısı, indigo, zeytin, kehribar ve sisli tonlar
+  const AVATAR_COLORS = ['#a8322d', '#3a3866', '#5d6b4a', '#c88a1e', '#3f5a63', '#8a5a3c', '#6a4fb0', '#2f2d25'];
+  const MASK = '••••••••';
+  const REVEAL_MS = 10000;
+  const revealed = new Map(); // kayıt id → zamanlayıcı
   function svgIcon(name) {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
@@ -367,38 +408,78 @@
     svg.appendChild(use);
     return svg;
   }
+  /* Satır düzeni (soldan sağa): Şifre · Kullanıcı adı · İsim */
   function itemEl(e) {
     const li = document.createElement('li');
     li.className = 'item';
     li.tabIndex = 0;
-    const av = document.createElement('div');
-    av.className = 'avatar';
-    av.textContent = (e.title.trim()[0] || '?').toLocaleUpperCase('tr');
-    av.style.background = AVATAR_COLORS[hue(e.title.toLocaleLowerCase('tr')) % AVATAR_COLORS.length];
-    const txt = document.createElement('div');
-    txt.className = 'item-text';
+
+    // 1) Şifre — gizli gelir; göz ile 10 sn görünür, anahtar ile kopyalanır
+    const pw = document.createElement('div');
+    pw.className = 'c-pw';
+    const pwText = document.createElement('span');
+    pwText.className = 'pw-text';
+    const shown = revealed.has(e.id);
+    pwText.textContent = e.password ? (shown ? e.password : MASK) : '—';
+    pwText.classList.toggle('shown', shown);
+    pwText.title = 'Göster / gizle';
+    pwText.addEventListener('click', (ev) => { ev.stopPropagation(); toggleReveal(e.id); });
+    pw.append(
+      pwText,
+      actionBtn(shown ? 'eye-off' : 'eye', shown ? 'Şifreyi gizle' : 'Şifreyi göster', () => toggleReveal(e.id), 'only-wide'),
+      actionBtn('key', 'Şifreyi kopyala', () => copyText(e.password, 'Şifre'))
+    );
+
+    // 2) Kullanıcı adı — dokununca kopyalanır
+    const user = document.createElement('div');
+    user.className = 'c-user';
+    const userText = document.createElement('span');
+    userText.className = 'user-text';
+    userText.textContent = e.username || '—';
+    userText.title = 'Kopyala';
+    userText.addEventListener('click', (ev) => { ev.stopPropagation(); copyText(e.username, 'Kullanıcı adı'); });
+    user.append(userText, actionBtn('copy', 'Kullanıcı adını kopyala', () => copyText(e.username, 'Kullanıcı adı'), 'only-wide'));
+
+    // 3) İsim — en sağda; dokununca kayıt açılır
+    const name = document.createElement('div');
+    name.className = 'c-name';
+    const nameTxt = document.createElement('div');
+    nameTxt.className = 'name-txt';
     const t = document.createElement('div');
     t.className = 'item-title';
     t.textContent = e.title;
     const sub = document.createElement('div');
     sub.className = 'item-sub';
-    sub.textContent = e.username || (e.url ? hostOf(e.url) : '—');
-    txt.append(t, sub);
-    const acts = document.createElement('div');
-    acts.className = 'item-actions';
-    acts.append(
-      actionBtn('user', 'Kullanıcı adını kopyala', () => copyText(e.username, 'Kullanıcı adı')),
-      actionBtn('key', 'Şifreyi kopyala', () => copyText(e.password, 'Şifre'))
-    );
-    li.append(av, txt, acts);
+    sub.textContent = e.url ? hostOf(e.url) : '';
+    nameTxt.append(t, sub);
+    const av = document.createElement('div');
+    av.className = 'avatar';
+    av.textContent = (e.title.trim()[0] || '?').toLocaleUpperCase('tr');
+    av.style.background = AVATAR_COLORS[hue(e.title.toLocaleLowerCase('tr')) % AVATAR_COLORS.length];
+    name.append(nameTxt, av);
+
+    li.append(pw, user, name);
     li.addEventListener('click', () => openEntry(e.id));
     li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target === li) openEntry(e.id); });
     return li;
   }
-  function actionBtn(icon, title, fn) {
+  function toggleReveal(id) {
+    if (revealed.has(id)) {
+      clearTimeout(revealed.get(id));
+      revealed.delete(id);
+    } else {
+      revealed.set(id, setTimeout(() => { revealed.delete(id); render(); }, REVEAL_MS));
+    }
+    render();
+  }
+  function clearReveals() {
+    for (const t of revealed.values()) clearTimeout(t);
+    revealed.clear();
+  }
+  function actionBtn(icon, title, fn, extraClass) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'icon-btn';
+    b.className = 'icon-btn' + (extraClass ? ' ' + extraClass : '');
     b.appendChild(svgIcon(icon));
     b.title = title;
     b.setAttribute('aria-label', title);
@@ -835,6 +916,19 @@
     // ana ekran
     $('search').addEventListener('input', render);
     $('btn-add').addEventListener('click', () => openEntry(null));
+
+    // Şifreler / Şirketler kutuları
+    document.querySelectorAll('.mode').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    addEventListener('resize', sizeFrame);
+    // YM programı içindeki hareketler de otomatik kilit sayacını sıfırlasın
+    $('ym-frame').addEventListener('load', () => {
+      try {
+        const w = $('ym-frame').contentWindow;
+        for (const evName of ['pointerdown', 'keydown', 'touchstart', 'wheel']) {
+          w.addEventListener(evName, touch, { passive: true, capture: true });
+        }
+      } catch { /* farklı kökenli sayfa: yok say */ }
+    });
     $('btn-lock').addEventListener('click', lock);
     $('btn-settings').addEventListener('click', openSettings);
     $('sync-status').addEventListener('click', () => (syncConfigured() ? syncNow() : openSettings()));
