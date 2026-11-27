@@ -307,7 +307,8 @@
   }
 
   // ---------------------------------------------------------------- bölümler: Şifreler / Şirketler
-  const YM_URL = 'ym/index.html#home';
+  const YM_URL = 'ym/index.html';
+  const isPhone = () => window.innerWidth < 760;
   function setMode(mode) {
     S.mode = mode === 'sirketler' ? 'sirketler' : 'sifreler';
     const ym = S.mode === 'sirketler';
@@ -322,8 +323,15 @@
     $('btn-add').hidden = ym;
     document.body.classList.toggle('ym-open', ym);
     if (ym) {
+      // Telefonda Şirketler'e her dokunuşta menü kutucuklarına dönülür; bilgisayarda ana sayfa açılır.
       const f = $('ym-frame');
-      if (f.dataset.loaded !== '1') { f.src = YM_URL; f.dataset.loaded = '1'; }
+      const start = isPhone() ? 'menu' : 'home';
+      if (f.dataset.loaded !== '1') {
+        f.src = YM_URL + '#' + start;
+        f.dataset.loaded = '1';
+      } else if (start === 'menu') {
+        try { f.contentWindow.location.hash = '#menu'; } catch { /* yok say */ }
+      }
       sizeFrame();
     }
     S.prefs.mode = S.mode;
@@ -343,7 +351,6 @@
   function lock() {
     closeDialogs();
     clearTimeout(S.syncTimer);
-    clearReveals();
     unloadFrame();
     S.key = null; S.salt = null; S.vault = null; S.token = null; S.editingId = null;
     $('list').replaceChildren();
@@ -389,16 +396,12 @@
       .sort((a, b) => a.title.localeCompare(b.title, 'tr', { sensitivity: 'base' }));
     $('list').replaceChildren(...items.map(itemEl));
     $('count').textContent = !live.length ? 'Henüz kayıt yok' : q ? `${items.length} / ${live.length} kayıt` : `${live.length} kayıt`;
-    $('list-head').hidden = items.length === 0;
     $('empty').hidden = items.length > 0;
     $('empty-title').textContent = live.length ? 'Sonuç bulunamadı.' : 'Henüz kayıt yok.';
     $('empty-hint').hidden = live.length > 0;
   }
   // Karma palet: lale kırmızısı, indigo, zeytin, kehribar ve sisli tonlar
   const AVATAR_COLORS = ['#a8322d', '#3a3866', '#5d6b4a', '#c88a1e', '#3f5a63', '#8a5a3c', '#6a4fb0', '#2f2d25'];
-  const MASK = '••••••••';
-  const REVEAL_MS = 10000;
-  const revealed = new Map(); // kayıt id → zamanlayıcı
   function svgIcon(name) {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
@@ -408,73 +411,34 @@
     svg.appendChild(use);
     return svg;
   }
-  /* Satır düzeni (soldan sağa): Şifre · Kullanıcı adı · İsim */
+  /* Kart düzeni: solda büyük kopyala düğmeleri (şifre, kullanıcı adı) · harf rozeti · isim ve kullanıcı adı */
   function itemEl(e) {
     const li = document.createElement('li');
     li.className = 'item';
     li.tabIndex = 0;
-
-    // 1) Şifre — gizli gelir; göz ile 10 sn görünür, anahtar ile kopyalanır
-    const pw = document.createElement('div');
-    pw.className = 'c-pw';
-    const pwText = document.createElement('span');
-    pwText.className = 'pw-text';
-    const shown = revealed.has(e.id);
-    pwText.textContent = e.password ? (shown ? e.password : MASK) : '—';
-    pwText.classList.toggle('shown', shown);
-    pwText.title = 'Göster / gizle';
-    pwText.addEventListener('click', (ev) => { ev.stopPropagation(); toggleReveal(e.id); });
-    pw.append(
-      pwText,
-      actionBtn(shown ? 'eye-off' : 'eye', shown ? 'Şifreyi gizle' : 'Şifreyi göster', () => toggleReveal(e.id), 'only-wide'),
-      actionBtn('key', 'Şifreyi kopyala', () => copyText(e.password, 'Şifre'))
+    const acts = document.createElement('div');
+    acts.className = 'item-actions';
+    acts.append(
+      actionBtn('key', 'Şifreyi kopyala', () => copyText(e.password, 'Şifre'), 'copy-pw'),
+      actionBtn('user', 'Kullanıcı adını kopyala', () => copyText(e.username, 'Kullanıcı adı'), 'copy-user')
     );
-
-    // 2) Kullanıcı adı — dokununca kopyalanır
-    const user = document.createElement('div');
-    user.className = 'c-user';
-    const userText = document.createElement('span');
-    userText.className = 'user-text';
-    userText.textContent = e.username || '—';
-    userText.title = 'Kopyala';
-    userText.addEventListener('click', (ev) => { ev.stopPropagation(); copyText(e.username, 'Kullanıcı adı'); });
-    user.append(userText, actionBtn('copy', 'Kullanıcı adını kopyala', () => copyText(e.username, 'Kullanıcı adı'), 'only-wide'));
-
-    // 3) İsim — en sağda; dokununca kayıt açılır
-    const name = document.createElement('div');
-    name.className = 'c-name';
-    const nameTxt = document.createElement('div');
-    nameTxt.className = 'name-txt';
+    const av = document.createElement('div');
+    av.className = 'avatar';
+    av.textContent = (e.title.trim()[0] || '?').toLocaleUpperCase('tr');
+    av.style.background = AVATAR_COLORS[hue(e.title.toLocaleLowerCase('tr')) % AVATAR_COLORS.length];
+    const txt = document.createElement('div');
+    txt.className = 'item-text';
     const t = document.createElement('div');
     t.className = 'item-title';
     t.textContent = e.title;
     const sub = document.createElement('div');
     sub.className = 'item-sub';
-    sub.textContent = e.url ? hostOf(e.url) : '';
-    nameTxt.append(t, sub);
-    const av = document.createElement('div');
-    av.className = 'avatar';
-    av.textContent = (e.title.trim()[0] || '?').toLocaleUpperCase('tr');
-    av.style.background = AVATAR_COLORS[hue(e.title.toLocaleLowerCase('tr')) % AVATAR_COLORS.length];
-    name.append(nameTxt, av);
-
-    li.append(pw, user, name);
+    sub.textContent = e.username || (e.url ? hostOf(e.url) : '—');
+    txt.append(t, sub);
+    li.append(acts, av, txt);
     li.addEventListener('click', () => openEntry(e.id));
     li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target === li) openEntry(e.id); });
     return li;
-  }
-  function toggleReveal(id) {
-    if (revealed.has(id)) {
-      clearTimeout(revealed.get(id));
-      revealed.delete(id);
-    } else {
-      revealed.set(id, setTimeout(() => { revealed.delete(id); render(); }, REVEAL_MS));
-    }
-    render();
-  }
-  function clearReveals() {
-    for (const t of revealed.values()) clearTimeout(t);
-    revealed.clear();
   }
   function actionBtn(icon, title, fn, extraClass) {
     const b = document.createElement('button');

@@ -578,6 +578,38 @@ tr.flag-c td{background:color-mix(in srgb,var(--critical) 6%,var(--surface))}
 aside{background:linear-gradient(180deg,#232349 0%,#2b2a40 58%,#3a382d 100%)}
 .toast{background:#26253a}
 .btn.primary{background:var(--primary);border-color:var(--primary)}
+
+/* ===== Menü kutucukları ===== */
+.mback{display:none}
+.mtiles{display:grid;gap:10px;align-items:start}
+.mtile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:104px;padding:13px 12px 12px;
+  text-align:left;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-1);
+  font:inherit;color:var(--ink);transition:border-color .12s,box-shadow .12s,transform .08s}
+.mtile:active{transform:scale(.97)}
+.mtile .mi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary)}
+.mtile b{font:600 13.5px/1.25 Poppins,Inter,sans-serif}
+.mtile small{color:var(--muted);font-size:11.5px;margin-top:auto}
+.mtile .mc{position:absolute;top:10px;right:10px;background:var(--amber);color:#232349;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 7px;line-height:18px}
+.mtile .mchev{position:absolute;right:10px;bottom:11px;color:var(--faint);transition:transform .15s}
+.mtile.open{border-color:var(--amber);box-shadow:0 6px 18px rgba(35,35,73,.12),inset 0 -3px 0 var(--amber)}
+.mtile.open .mi{background:var(--primary);color:var(--amber)}
+.mtile.open .mchev{transform:rotate(90deg);color:var(--amber)}
+.msub{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:10px;margin:-2px 0 4px;
+  background:var(--surface-2);border:1px dashed var(--axis);border-radius:14px;animation:mdrop .18s ease-out}
+.msub a{display:flex;align-items:center;min-height:54px;padding:9px 11px;background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  font-size:12.5px;font-weight:550;line-height:1.25;color:var(--ink);text-decoration:none;box-shadow:inset 3px 0 0 var(--amber)}
+.msub a:active{background:var(--primary-soft)}
+@keyframes mdrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ===== Telefon: sol menü gizlenir, yerine kutucuk menüsü ===== */
+@media (max-width:760px){
+  #app,#app.collapsed{grid-template-columns:1fr}
+  aside{display:none}
+  .mback{display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 10px;border:1px solid var(--line);background:var(--surface-2);font-weight:600;font-size:12.5px;color:var(--primary)}
+  .mback.here{display:none}
+  .topbar{height:54px}
+  .msub{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rdG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6aa0f2"/><stop offset="1" stop-color="#3a6fd0"/></linearGradient></defs></svg>
 
@@ -644,6 +676,7 @@ aside{background:linear-gradient(180deg,#232349 0%,#2b2a40 58%,#3a382d 100%)}
   </aside>
   <main>
     <div class="topbar">
+      <button class="icon-btn mback" id="mBack" title="Menü kutucukları" onclick="go('menu')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Menü</span></button>
       <div class="crumbs" id="crumbs"></div>
       <span class="sample">Örnek veri</span>
       <button class="cmd-btn" id="cmdBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Ara veya git…<span class="kbd">Ctrl K</span></button>
@@ -833,6 +866,7 @@ function buildNav(filter=''){
 }
 function navGroup(btn,id){ if($('#app').classList.contains('collapsed')){ go(id+'/'+findNav(id).items[0][0]); return; } btn.parentNode.classList.toggle('open'); }
 function crumbs(){
+  if (route === 'menu') { $('#crumbs').innerHTML = '<b>Menü</b>'; return; }
   const [mod,sub] = route.split('/'); const m = findNav(mod); const s = subName(mod,sub);
   $('#crumbs').innerHTML = (s ? `<a href="#/${mod}/${m.items[0][0]}">${m.name}</a><span>/</span><b>${s}</b>` : `<b>${m?m.name:''}</b>`);
 }
@@ -843,6 +877,8 @@ function render(){
   const [mod] = route.split('/'); const m = findNav(mod);
   if(m && m.items && !route.includes('/')) route = mod+'/'+m.items[0][0];
   buildNav($('#navFilter').value); crumbs(); closeAll();
+  $('#mBack').classList.toggle('here', route === 'menu');
+  if (route !== 'menu') { const [mm] = route.split('/'); if (findNav(mm) && findNav(mm).items) mOpen = mm; }
   $('#view').innerHTML = (SCREENS[route] || genericScreen)(route);
   (AFTER[route]||(()=>{}))();
   $('#content').scrollTop = 0;
@@ -859,6 +895,44 @@ const metaSrc = (src,when,who) => `<span>${ic('db',13)}Kaynak: ${src}</span><spa
 
 /* ======================= EKRANLAR ======================= */
 const SCREENS = {}, AFTER = {};
+
+/* ---------- Menü kutucukları (telefonda sol menünün yerine) ----------
+   Modüller kutucuk olarak sıralanır; alt başlığı olan bir kutucuğa dokununca
+   alt başlıklar hemen o satırın altında küçük kutucuklar olarak açılır. */
+let mOpen = null;
+const mCols = () => innerWidth >= 760 ? 4 : innerWidth >= 470 ? 3 : 2;
+SCREENS['menu'] = () => {
+  const mods = NAV.filter(n => n.id);
+  const cols = mCols();
+  const openIdx = mods.findIndex(n => n.id === mOpen);
+  const openRow = openIdx < 0 ? -1 : Math.floor(openIdx / cols);
+  let tiles = '';
+  mods.forEach((n, i) => {
+    const has = !!n.items;
+    tiles += `<button class="mtile ${mOpen === n.id ? 'open' : ''}" onclick="mTile('${n.id}')" aria-expanded="${mOpen === n.id}">
+      <span class="mi">${ic(n.icon, 20)}</span>
+      <b>${n.name}</b>
+      <small>${has ? n.items.length + ' alt başlık' : 'Aç'}</small>
+      ${n.count ? `<span class="mc">${n.count}</span>` : ''}
+      ${has ? `<span class="mchev">${ic('chev', 14)}</span>` : ''}
+    </button>`;
+    const rowEnd = i % cols === cols - 1 || i === mods.length - 1;
+    if (rowEnd && Math.floor(i / cols) === openRow) {
+      const m = mods[openIdx];
+      tiles += `<div class="msub" id="msub">${m.items.map(([k, t]) => `<a href="#/${m.id}/${k}">${t}</a>`).join('')}</div>`;
+    }
+  });
+  return head('YM Programı', 'Bir bölüme dokun; alt başlıkları hemen altında açılır.') +
+    `<div class="mtiles" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${tiles}</div>`;
+};
+function mTile(id){
+  const n = findNav(id);
+  if (!n.items) { go(id); return; }
+  mOpen = mOpen === id ? null : id;
+  $('#view').innerHTML = SCREENS['menu']();
+  const s = document.getElementById('msub');
+  if (s) s.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
 
 /* ---------- Ana Sayfa ---------- */
 SCREENS['home'] = () => {
@@ -1529,7 +1603,7 @@ $('#navFilter').addEventListener('input', e=>buildNav(e.target.value));
 $('#collapseBtn').onclick = () => { $('#app').classList.toggle('collapsed'); setTimeout(()=>{ if(route==='home') lineChart(); },200); };
 $('#themeBtn').onclick = () => { const d=document.documentElement; d.dataset.theme = d.dataset.theme==='dark'?'light':'dark'; };
 window.addEventListener('hashchange', render);
-window.addEventListener('resize', ()=>{ if(route==='home') lineChart(); });
+window.addEventListener('resize', ()=>{ if(route==='home') lineChart(); if(route==='menu') $('#view').innerHTML = SCREENS['menu'](); });
 if(location.hash){ $('#login').classList.add('hidden'); render(); }
 </script>
 </body></html>
