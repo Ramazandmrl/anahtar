@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#4a4739">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Anahtar">
+  <title>Anahtar — Şifre Yöneticisi</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Simgeler (çizgi ikonlar) -->
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24"><path d="M5 21V10a7 7 0 0 1 14 0v11"/><path d="M3 21h18"/><path d="M12 21V6"/><circle cx="14.5" cy="14" r=".6"/><circle cx="9.5" cy="14" r=".6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3"/><path d="m16 7 3 3"/><path d="m18.5 4.5 2 2"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r=".8"/><circle cx="16" cy="8" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="8" cy="16" r=".8"/><circle cx="16" cy="16" r=".8"/></symbol>
+</svg>
+
+<!-- ============ KURULUM ============ -->
+<section id="screen-setup" class="screen auth-screen" hidden>
+  <div class="auth-wrap">
+    <img src="img/savasci.svg" alt="" class="scene">
+    <p class="tagline">Şifrelerinin anahtarı yalnızca sende.</p>
+    <div class="auth-card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="new" role="tab">İlk kurulum</button>
+        <button type="button" class="tab" data-tab="join" role="tab">Diğer cihazdan bağlan</button>
+      </div>
+
+      <form id="form-new" class="stack">
+        <label>Giriş şifreni belirle
+          <div class="field">
+            <input type="password" id="new-pw" autocomplete="new-password" required minlength="8">
+            <button type="button" class="icon-btn" id="new-pw-toggle" title="Göster/gizle" aria-label="Göster/gizle"><svg class="i"><use href="#i-eye"/></svg></button>
+          </div>
+        </label>
+        <button type="button" class="link-btn" id="new-suggest"><svg class="i"><use href="#i-dice"/></svg> Bana akılda kalan bir şifre öner</button>
+        <div class="suggestion" id="new-suggestion" hidden></div>
+        <div class="strength"><div id="new-pw-bar"></div></div>
+        <small id="new-pw-hint" class="muted">En az 8 karakter; harf, rakam ve işaret karışık olsun.</small>
+        <label>Şifre (tekrar)
+          <input type="password" id="new-pw2" autocomplete="new-password" required>
+        </label>
+        <p class="error" id="new-err"></p>
+        <button class="btn accent" type="submit">Oluştur</button>
+        <p class="note">Bu şifre hiçbir yere kaydedilmez. <strong>Unutursan kurtarılamaz</strong>, bir yere not et.</p>
+      </form>
+
+      <form id="form-join" class="stack" hidden>
+        <p class="note">Başka bir cihazda senkronu açtıysan oradaki <em>Gist ID</em> ve <em>GitHub token</em> bilgisini gir.</p>
+        <label>Gist ID
+          <input type="text" id="join-gist" autocomplete="off" spellcheck="false" required>
+        </label>
+        <label>GitHub token
+          <input type="password" id="join-token" autocomplete="off" spellcheck="false" required>
+        </label>
+        <label>Giriş şifren
+          <input type="password" id="join-pw" autocomplete="current-password" required>
+        </label>
+        <p class="error" id="join-err"></p>
+        <button class="btn accent" type="submit">Bağlan ve giriş yap</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KİLİT ============ -->
+<section id="screen-lock" class="screen auth-screen" hidden>
+  <div class="auth-wrap">
+    <img src="img/savasci.svg" alt="" class="scene">
+    <form id="form-unlock" class="auth-card stack">
+      <label class="sr-only" for="unlock-pw">Şifre</label>
+      <input type="password" id="unlock-pw" placeholder="Şifre" autocomplete="current-password" required>
+      <p class="error" id="unlock-err"></p>
+      <button class="btn accent" type="submit" id="unlock-btn">Giriş</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ ANA EKRAN ============ -->
+<section id="screen-main" class="screen" hidden>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand"><img src="icons/icon.svg" alt="" class="logo-sm"><img src="img/kilic.svg" alt="" class="brand-sword"></div>
+      <div class="topbar-actions">
+        <button type="button" class="chip" id="sync-status" title="Senkronizasyon">—</button>
+        <button type="button" class="icon-btn" id="btn-settings" title="Ayarlar" aria-label="Ayarlar"><svg class="i"><use href="#i-gear"/></svg></button>
+        <button type="button" class="icon-btn" id="btn-lock" title="Kilitle" aria-label="Kilitle"><svg class="i"><use href="#i-door"/></svg></button>
+      </div>
+    </div>
+    <div class="searchbar">
+      <svg class="i search-i"><use href="#i-search"/></svg>
+      <input type="search" id="search" placeholder="Şifrelerinde ara…" autocomplete="off">
+    </div>
+  </header>
+  <main>
+    <p class="count" id="count"></p>
+    <ul id="list" class="list"></ul>
+    <div id="empty" class="empty" hidden>
+      <img src="img/savasci.svg" alt="" class="empty-art">
+      <p class="empty-title" id="empty-title">Henüz kayıt yok.</p>
+      <p class="muted small" id="empty-hint">Sağ alttaki <strong>+</strong> ile ilk şifreni ekle.</p>
+    </div>
+  </main>
+  <button type="button" class="fab" id="btn-add" aria-label="Yeni kayıt"><svg class="i"><use href="#i-plus"/></svg></button>
+</section>
+
+<!-- ============ KAYIT DÜZENLE ============ -->
+<dialog id="dlg-entry" class="sheet">
+  <form id="form-entry" class="stack" method="dialog">
+    <div class="sheet-head">
+      <h2 id="entry-title-h">Yeni kayıt</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <label>Başlık
+      <input type="text" id="e-title" required autocomplete="off" placeholder="ör. Gmail">
+    </label>
+    <label>Kullanıcı adı / e-posta
+      <div class="field">
+        <input type="text" id="e-user" autocomplete="off" spellcheck="false">
+        <button type="button" class="icon-btn" data-copy="e-user" title="Kopyala" aria-label="Kopyala"><svg class="i"><use href="#i-copy"/></svg></button>
+      </div>
+    </label>
+    <label>Şifre
+      <div class="field">
+        <input type="password" id="e-pass" autocomplete="off" spellcheck="false">
+        <button type="button" class="icon-btn" id="e-pass-toggle" title="Göster/gizle" aria-label="Göster/gizle"><svg class="i"><use href="#i-eye"/></svg></button>
+        <button type="button" class="icon-btn" data-copy="e-pass" title="Kopyala" aria-label="Kopyala"><svg class="i"><use href="#i-copy"/></svg></button>
+      </div>
+    </label>
+    <div class="gen">
+      <button type="button" class="btn" id="gen-btn"><svg class="i"><use href="#i-dice"/></svg> Yeni şifre üret</button>
+      <div class="stepper" role="group" aria-label="Şifre uzunluğu">
+        <button type="button" class="step-btn" id="gen-minus" aria-label="Azalt">−</button>
+        <output id="gen-count">10</output>
+        <button type="button" class="step-btn" id="gen-plus" aria-label="Artır">+</button>
+        <span class="muted small">karakter</span>
+      </div>
+    </div>
+    <label>Web sitesi
+      <input type="text" inputmode="url" id="e-url" autocomplete="off" spellcheck="false" placeholder="ör. gmail.com">
+    </label>
+    <label>Notlar
+      <textarea id="e-notes" rows="3"></textarea>
+    </label>
+    <p class="muted small" id="e-meta"></p>
+    <div class="row between">
+      <button type="button" class="btn danger" id="e-delete">Sil</button>
+      <button type="submit" class="btn primary" id="e-save">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ AYARLAR ============ -->
+<dialog id="dlg-settings" class="sheet">
+  <div class="stack">
+    <div class="sheet-head">
+      <h2>Ayarlar</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+
+    <section class="group stack">
+      <h3>Senkronizasyon (GitHub Gist)</h3>
+      <p class="muted small">Şifrelerin kilitli (şifrelenmiş) halde gizli bir GitHub Gist'e yüklenir, diğer cihazların oradan çeker. Token yalnızca bu cihazda, şifreli tutulur.</p>
+      <label><span>GitHub token (<code>gist</code> yetkili)</span>
+        <input type="password" id="s-token" autocomplete="off" spellcheck="false">
+      </label>
+      <label><span>Gist ID <span class="small">(boş bırakırsan yeni oluşturulur)</span></span>
+        <div class="field">
+          <input type="text" id="s-gist" autocomplete="off" spellcheck="false">
+          <button type="button" class="icon-btn" data-copy="s-gist" title="Kopyala" aria-label="Kopyala"><svg class="i"><use href="#i-copy"/></svg></button>
+        </div>
+      </label>
+      <p class="error" id="s-sync-err"></p>
+      <div class="row wrap">
+        <button type="button" class="btn primary" id="s-sync-save">Kaydet ve bağlan</button>
+        <button type="button" class="btn" id="s-sync-now">Şimdi senkronize et</button>
+        <button type="button" class="btn ghost" id="s-sync-off">Senkronu kapat</button>
+      </div>
+      <p class="muted small" id="s-sync-info"></p>
+    </section>
+
+    <section class="group stack">
+      <h3>Güvenlik</h3>
+      <label class="row between">Otomatik kilit
+        <select id="s-autolock">
+          <option value="1">1 dakika</option>
+          <option value="5">5 dakika</option>
+          <option value="15">15 dakika</option>
+          <option value="60">1 saat</option>
+        </select>
+      </label>
+      <details>
+        <summary>Giriş şifresini değiştir</summary>
+        <form id="form-chpw" class="stack">
+          <input type="password" id="chpw-old" placeholder="Şu anki giriş şifresi" autocomplete="current-password" required>
+          <input type="password" id="chpw-new" placeholder="Yeni giriş şifresi (en az 8)" autocomplete="new-password" required minlength="8">
+          <input type="password" id="chpw-new2" placeholder="Yeni giriş şifresi (tekrar)" autocomplete="new-password" required>
+          <p class="error" id="chpw-err"></p>
+          <button class="btn primary" type="submit">Değiştir</button>
+        </form>
+      </details>
+    </section>
+
+    <section class="group stack">
+      <h3>Yedek</h3>
+      <p class="muted small">Yedek dosyası şifrelidir, açmak için giriş şifren gerekir.</p>
+      <div class="row wrap">
+        <button type="button" class="btn" id="s-export">Şifreli yedeği indir</button>
+        <label class="btn" for="s-import">Yedekten içe aktar</label>
+        <input type="file" id="s-import" accept=".json,application/json" hidden>
+      </div>
+    </section>
+
+    <section class="group stack">
+      <h3>Tehlikeli bölge</h3>
+      <button type="button" class="btn danger" id="s-wipe">Bu cihazdaki şifreleri sil</button>
+    </section>
+  </div>
+</dialog>
+
+<!-- ============ ŞİFRE SOR ============ -->
+<dialog id="dlg-prompt" class="sheet small">
+  <form id="form-prompt" class="stack" method="dialog">
+    <h2 id="prompt-title">Şifre</h2>
+    <p class="muted small" id="prompt-msg"></p>
+    <input type="password" id="prompt-pw" autocomplete="current-password">
+    <p class="error" id="prompt-err"></p>
+    <div class="row between">
+      <button type="button" class="btn ghost" id="prompt-cancel">Vazgeç</button>
+      <button type="submit" class="btn primary">Tamam</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

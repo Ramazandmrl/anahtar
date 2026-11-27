@@ -1,0 +1,288 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250">
+  <defs>
+    <radialGradient id="groundShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#2e2b22" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#2e2b22" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="robe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a352c"/>
+      <stop offset=".35" stop-color="#2a261f"/>
+      <stop offset="1" stop-color="#171511"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5a5244"/>
+      <stop offset="1" stop-color="#3a342b"/>
+    </linearGradient>
+    <linearGradient id="bork" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6f0de"/>
+      <stop offset=".45" stop-color="#ece3cc"/>
+      <stop offset="1" stop-color="#c2b493"/>
+    </linearGradient>
+    <linearGradient id="flap" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e6dcc3"/>
+      <stop offset="1" stop-color="#b3a685"/>
+    </linearGradient>
+    <radialGradient id="face" cx="38%" cy="40%" r="70%">
+      <stop offset="0" stop-color="#5a4e3e"/>
+      <stop offset="1" stop-color="#231e18"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6f4ec"/>
+      <stop offset=".5" stop-color="#c4c1b5"/>
+      <stop offset="1" stop-color="#7d7a6e"/>
+    </linearGradient>
+    <linearGradient id="boot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a3026"/>
+      <stop offset="1" stop-color="#4e1c16"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6a655a"/>
+      <stop offset=".4" stop-color="#4a463e"/>
+      <stop offset="1" stop-color="#25221d"/>
+    </linearGradient>
+    <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3e3a33"/>
+      <stop offset="1" stop-color="#1c1a16"/>
+    </linearGradient>
+    <linearGradient id="furLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c4bca9"/>
+      <stop offset=".7" stop-color="#9a9384"/>
+      <stop offset="1" stop-color="#6f6a5e"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="bladeClip">
+      <path d="M148.2 160H151.8C152.2 180 152.6 198 153.6 206L152.8 214L150.5 221.5L149 214C148.5 200 148 180 148.2 160Z"/>
+    </clipPath>
+    <path id="petal" d="M0 0C2-3 6-3.4 8 0 6 2.6 2 2.8 0 0Z"/>
+    <path id="leaf" d="M0 0C3-4 9-4.4 12 0 9 3.4 3 3.6 0 0Z"/>
+  </defs>
+
+  <style>
+    .intro { animation: intro 1.8s ease-out both; }
+    .intro2 { animation: intro 1.8s .3s ease-out both; }
+    .fade { animation: fade 2.4s ease-out both; }
+    .breathe-w { transform-box: view-box; transform-origin: 150px 214px; animation: breathe 4.2s ease-in-out infinite; }
+    .breathe-k { transform-box: view-box; transform-origin: 250px 222px; animation: breathe 3.4s ease-in-out .4s infinite; }
+    .flap { transform-box: fill-box; transform-origin: 0% 0%; animation: flutter 2.4s ease-in-out infinite; }
+    .sashend { transform-box: fill-box; transform-origin: 0% 40%; animation: flutter 1.7s ease-in-out infinite; }
+    .hemcloth { transform-box: fill-box; transform-origin: 0% 0%; animation: flutter 3s ease-in-out infinite; }
+    .ruff { transform-box: fill-box; transform-origin: 0% 50%; animation: flutter 2s ease-in-out infinite; }
+    .tail { transform-box: fill-box; transform-origin: 0% 85%; animation: tail 3.6s ease-in-out infinite; }
+    .ear { transform-box: fill-box; transform-origin: 50% 100%; animation: ear 7s ease-in-out 2.5s infinite; }
+    .blink { transform-box: fill-box; transform-origin: center; animation: blink 6.5s ease-in-out 2s infinite; }
+    .eyeglow { animation: glow 3s ease-in-out infinite; }
+    .grass { transform-box: fill-box; transform-origin: 50% 100%; animation: grass 2.2s ease-in-out infinite; }
+    .grass:nth-child(2n) { animation-duration: 2.8s; animation-delay: -.7s; }
+    .grass:nth-child(3n) { animation-duration: 1.9s; animation-delay: -1.2s; }
+    .bshine { animation: bshine 6s ease-in-out 1.6s infinite; }
+    .streak { stroke-dasharray: 46 420; animation: streak 3.6s linear infinite; }
+    .enso { transform-box: view-box; transform-origin: 200px 122px; animation: spin 80s linear infinite; }
+    .enso2 { transform-box: view-box; transform-origin: 200px 122px; animation: spin 120s linear infinite reverse; }
+    .blow { transform-box: fill-box; transform-origin: center; opacity: 0; animation-name: blow; animation-timing-function: linear; animation-iteration-count: infinite; }
+
+    @keyframes intro { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.004, 1.012); } }
+    @keyframes flutter {
+      0%, 100% { transform: rotate(0deg) skewY(0deg); }
+      25% { transform: rotate(-4deg) skewY(3deg); }
+      50% { transform: rotate(2deg) skewY(-1.5deg); }
+      75% { transform: rotate(-3deg) skewY(2deg); }
+    }
+    @keyframes tail { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(-6deg) skewX(-4deg); } 70% { transform: rotate(-2deg); } }
+    @keyframes ear { 0%, 88%, 100% { transform: rotate(0deg); } 91% { transform: rotate(9deg); } 94% { transform: rotate(-2deg); } }
+    @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95%, 96% { transform: scaleY(.08); } }
+    @keyframes glow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+    @keyframes grass { 0%, 100% { transform: skewX(-8deg); } 50% { transform: skewX(-22deg); } }
+    @keyframes bshine { 0%, 70% { transform: translateY(-30px); } 90%, 100% { transform: translateY(75px); } }
+    @keyframes streak { from { stroke-dashoffset: 466; } to { stroke-dashoffset: 0; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes blow {
+      0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+      8% { opacity: .95; }
+      35% { transform: translate(90px, 70px) rotate(220deg); }
+      60% { transform: translate(150px, 150px) rotate(380deg); }
+      90% { opacity: .9; }
+      100% { opacity: 0; transform: translate(250px, 270px) rotate(640deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flap, .sashend, .hemcloth, .ruff, .tail, .ear, .blink, .eyeglow, .grass, .bshine, .streak, .enso, .enso2, .blow, .breathe-w, .breathe-k { animation: none; }
+      .blow { opacity: .8; }
+    }
+  </style>
+
+  <!-- toz halkası -->
+  <g class="fade" fill="none" stroke="#f6f1e3" stroke-linecap="round">
+    <circle class="enso" cx="200" cy="122" r="98" stroke-width="1.8" stroke-dasharray=".4 5.5" opacity=".5"/>
+    <circle class="enso2" cx="200" cy="122" r="90" stroke-width="1.2" stroke-dasharray=".4 8" opacity=".32"/>
+  </g>
+
+  <!-- rüzgâr çizgileri -->
+  <g fill="none" stroke="#f6f1e3" stroke-width=".9" stroke-linecap="round" opacity=".45">
+    <path class="streak" d="M-40 70C40 60 120 82 200 70S340 58 440 72"/>
+    <path class="streak" d="M-40 130C60 120 150 140 240 128S360 118 440 132" style="animation-delay:-1.4s;animation-duration:4.2s"/>
+    <path class="streak" d="M-40 185C50 178 140 194 230 184S360 176 440 188" style="animation-delay:-2.6s;animation-duration:3.1s"/>
+    <path class="streak" d="M-40 40C70 34 160 50 250 40S370 30 440 44" style="animation-delay:-.6s;animation-duration:4.8s"/>
+  </g>
+
+  <!-- zemin gölgeleri -->
+  <ellipse cx="152" cy="222" rx="46" ry="4.5" fill="url(#groundShadow)" class="fade"/>
+  <ellipse cx="258" cy="222" rx="50" ry="4.5" fill="url(#groundShadow)" class="fade"/>
+
+  <!-- ===== SAVAŞÇI (karşıdan bakıyor) ===== -->
+  <g class="intro">
+    <g class="breathe-w">
+      <!-- rüzgârda uçuşan börk kumaşı -->
+      <path class="flap" d="M157.5 62C162.5 68 166.5 77 168.5 87C170 95 170.5 103 169 111C167 107.5 164 104.5 160.5 102.5C160 95 159.5 88 158.6 82Z" fill="url(#flap)"/>
+      <!-- rüzgârda savrulan kaftan eteği -->
+      <path class="hemcloth" d="M176 160C186 175 198 192 208 204C200 207 194 209 190 210C186 198 181 182 178 166Z" fill="#1d1a15"/>
+      <!-- çizmeler -->
+      <path d="M136 212V220C136 221.5 137 222 139 222H147C148 222 148.5 221 148 219.5L147 212Z" fill="url(#boot)"/>
+      <path d="M164 212V220C164 221.5 163 222 161 222H153C152 222 151.5 221 152 219.5L153 212Z" fill="url(#boot)"/>
+      <!-- kaftan -->
+      <path fill="url(#robe)" d="M128 122C131 117 139 115 146 114H154C161 115 169 117 172 122C175 136 176 150 178 166C181 182 186 198 190 210C176 213 160 214 150 214C140 214 124 213 110 210C114 198 119 182 122 166C124 150 125 136 128 122Z"/>
+      <!-- içlik ve kırmızı kenar şeritleri -->
+      <path fill="url(#inner)" d="M146 114H154L158 140C160 165 162 190 164 213H136C138 190 140 165 142 140Z"/>
+      <path d="M146 114L142 140C140 165 138 190 136 213M154 114L158 140C160 165 162 190 164 213" fill="none" stroke="#a8322d" stroke-width="1"/>
+      <path d="M110 210C124 213 140 214 150 214C160 214 176 213 190 210" fill="none" stroke="#6e2b22" stroke-width="1.6"/>
+      <!-- kumaş kıvrımları -->
+      <g fill="none" stroke="#4a443a" stroke-width=".8" stroke-linecap="round" opacity=".75">
+        <path d="M126 160C123 178 119 195 116 209M133 162C132 180 131 196 131 211M168 162C169 180 171 196 174 210M174 158C177 175 181 192 185 208"/>
+      </g>
+      <!-- kuşak ve rüzgârda uçan ucu -->
+      <path class="sashend" d="M172 145C182 147 192 152 200 158L198 163C190 158 181 153 172 151Z" fill="#8e2a26"/>
+      <path d="M124 140C136 143 164 143 176 140L177 149C164 152 136 152 123 149Z" fill="#a8322d"/>
+      <path d="M124 143.8C136 146.6 164 146.6 176.4 143.6" fill="none" stroke="#c94b3f" stroke-width=".8"/>
+      <!-- kılıç: ucu yere dikili -->
+      <path d="M148.2 160H151.8C152.2 180 152.6 198 153.6 206L152.8 214L150.5 221.5L149 214C148.5 200 148 180 148.2 160Z" fill="url(#steel)" stroke="#5f5c52" stroke-width=".4"/>
+      <path d="M150 162V205" stroke="#fff" stroke-width=".45" opacity=".6"/>
+      <g clip-path="url(#bladeClip)">
+        <rect class="bshine" x="146" y="150" width="10" height="16" fill="url(#shine)"/>
+      </g>
+      <path d="M141 158.5H159" stroke="#b08d4a" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="148.3" y="143" width="3.4" height="14" rx="1.2" fill="#3b2a1e"/>
+      <circle cx="150" cy="141.5" r="2.6" fill="#c9a55a"/>
+      <!-- kollar (geniş yenler) ve kabzadaki eller -->
+      <path d="M128 120C124 128 122 138 123 148C124 153 132 156 144 155.5L144 147.5C138 147 134 145 133 141C132.5 134 133.5 127 134 122Z" fill="#2c2822"/>
+      <path d="M172 120C176 128 178 138 177 148C176 153 168 156 156 155.5L156 147.5C162 147 166 145 167 141C167.5 134 166.5 127 166 122Z" fill="#1c1914"/>
+      <path d="M124.5 132C124 138 124 144 125 149M175.5 132C176 138 176 144 175 149" fill="none" stroke="#4a443a" stroke-width=".8" opacity=".8"/>
+      <path d="M141.5 148V155M158.5 148V155" stroke="#5a5244" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="146.6" cy="151" rx="4.2" ry="3.4" fill="#2e2821"/>
+      <ellipse cx="153.4" cy="151" rx="4.2" ry="3.4" fill="#26211b"/>
+      <!-- boyun, yüz -->
+      <rect x="146" y="106" width="8" height="10" fill="#1f1b16"/>
+      <ellipse cx="150" cy="100" rx="8" ry="9.6" fill="url(#face)"/>
+      <path d="M145 96.6L148 97.4M152 97.4L155 96.6" stroke="#15120e" stroke-width=".9" stroke-linecap="round"/>
+      <g class="eyeglow">
+        <ellipse cx="146.6" cy="99" rx="1.3" ry=".65" fill="#d8cdb5" opacity=".7"/>
+        <ellipse cx="153.4" cy="99" rx="1.3" ry=".65" fill="#d8cdb5" opacity=".7"/>
+      </g>
+      <circle cx="146.7" cy="99" r=".45" fill="#110e0b"/>
+      <circle cx="153.3" cy="99" r=".45" fill="#110e0b"/>
+      <path d="M150 99.5L149 103.4H151Z" fill="#1a1612" opacity=".6"/>
+      <path d="M143 104.5C146 102.4 149 103.4 150 104.4C151 103.4 154 102.4 157 104.5C155 106.4 152 105.8 150 105.3C148 105.8 145 106.4 143 104.5Z" fill="#15120e"/>
+      <path d="M144.5 106.5C146 113.5 154 113.5 155.5 106.5C153 109.5 147 109.5 144.5 106.5Z" fill="#15120e"/>
+      <!-- börk -->
+      <path d="M141.5 92C140.5 80 140 68 141.5 58C147 54.5 153 54.5 158.5 58C160 68 159.5 80 158.5 92Z" fill="url(#bork)"/>
+      <path d="M141.2 86.5H158.8V92H141.5Z" fill="#b08d4a"/>
+      <rect x="148.5" y="64" width="3" height="21" rx="1" fill="#8a6f3a"/>
+      <circle cx="150" cy="63" r="2" fill="#c9a55a"/>
+    </g>
+  </g>
+
+  <!-- ===== OTURAN KURT (karşıdan bakıyor) ===== -->
+  <g class="intro2">
+    <!-- rüzgârda savrulan kuyruk -->
+    <g class="tail">
+      <path d="M266 213C280 211 294 206 304 197C309 193 316 193 317.5 198C319 206 311 214 299 219C290 222 280 223 268 222Z" fill="url(#fur)"/>
+      <path d="M309 196C313 194 316.5 195 317.5 198C318.2 202 316 206 312 209C313 204 312 200 309 196Z" fill="#8f897a"/>
+      <path d="M280 215C290 213 298 209 305 203M284 219C294 217 303 212 310 206" fill="none" stroke="#6a655a" stroke-width=".7" opacity=".7"/>
+    </g>
+    <g class="breathe-k">
+      <!-- arka bacaklar (oturuş) -->
+      <path d="M226 222C221 211 222 197 231 190C238 186 244 193 245 204V222Z" fill="url(#fur)"/>
+      <path d="M274 222C279 211 278 197 269 190C262 186 256 193 255 204V222Z" fill="url(#furDark)"/>
+      <path d="M229 200C228 206 229 212 231 217" fill="none" stroke="#7a7466" stroke-width=".8" opacity=".6"/>
+      <ellipse cx="231.5" cy="220.8" rx="7.5" ry="2.6" fill="#3a362f"/>
+      <ellipse cx="268.5" cy="220.8" rx="7.5" ry="2.6" fill="#2a2722"/>
+      <!-- gövde -->
+      <path d="M235 188C235 177 242 170 250 170C258 170 265 177 265 188L267 222H233Z" fill="url(#fur)"/>
+      <!-- ön bacaklar ve patiler -->
+      <path d="M241 186C240.5 198 240.6 210 241.2 219H248.4C248.8 210 248.9 198 248.4 186Z" fill="url(#fur)"/>
+      <path d="M251.6 186C251.1 198 251.2 210 251.6 219H258.8C259.4 210 259.5 198 259 186Z" fill="url(#furDark)"/>
+      <path d="M247 196C247.3 204 247.4 211 247.3 217M253 196C252.7 204 252.6 211 252.7 217" stroke="#9a9384" stroke-width=".7" opacity=".55"/>
+      <ellipse cx="244.8" cy="220.5" rx="5" ry="2.3" fill="#46423a"/>
+      <ellipse cx="255.2" cy="220.5" rx="5" ry="2.3" fill="#35322c"/>
+      <path d="M243 219.4V221.6M246.5 219.4V221.6M253.5 219.4V221.6M257 219.4V221.6" stroke="#1c1a16" stroke-width=".5"/>
+      <!-- göğüs tüyleri (bacakların üstüne taşar) -->
+      <path d="M239.5 172C246 168.5 254 168.5 260.5 172C262.5 180 260.5 189 255.5 195L253.5 192L251.5 197.5L249.5 192.5L247.5 197L245.5 192.5L244 194.5C239.5 188 238 180 239.5 172Z" fill="url(#furLight)"/>
+      <!-- boyun yelesi -->
+      <path d="M232 158C230 168 234 177 240 181L243.5 178.5L246.5 183L250 179.5L253.5 183L256.5 178.5L260 181C266 177 270 168 268 158Z" fill="url(#fur)"/>
+      <path d="M236 163L231.5 165.5L235 168L230.5 171.5L236.5 173L233.5 177L240 177.5Z" fill="#6a655a"/>
+      <path class="ruff" d="M264 162L270.5 163.5L266 166.5L272.5 169L266 171.5L270.5 175.5L262 176Z" fill="#3a362f"/>
+      <!-- kulaklar -->
+      <path d="M239 142L240.5 123.5L248.5 136Z" fill="#4a463e"/>
+      <path d="M241.4 138.5L242 128.5L246.4 135.6Z" fill="#9a9180"/>
+      <g class="ear">
+        <path d="M261 142L259.5 123.5L251.5 136Z" fill="#34302a"/>
+        <path d="M258.6 138.5L258 128.5L253.6 135.6Z" fill="#857d6d"/>
+      </g>
+      <!-- baş -->
+      <path d="M238 146C238 138 244 134 250 134C256 134 262 138 262 146C266 150 268 156 264 162L262 160.5C260 166 256 172 252 174.5L250 175.5L248 174.5C244 172 240 166 238 160.5L236 162C232 156 234 150 238 146Z" fill="url(#fur)"/>
+      <!-- yüz maskesi -->
+      <path d="M246 159C247 155 253 155 254 159C255 165 253 170.5 250 172C247 170.5 245 165 246 159Z" fill="#a39b8a"/>
+      <path d="M239.5 155.5C243 159.5 246 161.5 247 165C243 164 240 161 238.8 158Z" fill="#a39b8a" opacity=".8"/>
+      <path d="M260.5 155.5C257 159.5 254 161.5 253 165C257 164 260 161 261.2 158Z" fill="#8c8576" opacity=".8"/>
+      <path d="M248.4 138C249 144 251 144 251.6 138L251.8 153H248.2Z" fill="#24211c" opacity=".55"/>
+      <!-- gözler (kehribar) -->
+      <g class="blink">
+        <path d="M241.6 150.8C242.8 149 245.6 148.8 247 150.2C245.8 151.8 243 152.2 241.6 150.8Z" fill="#e0a83c" stroke="#14110d" stroke-width=".5"/>
+        <path d="M258.4 150.8C257.2 149 254.4 148.8 253 150.2C254.2 151.8 257 152.2 258.4 150.8Z" fill="#e0a83c" stroke="#14110d" stroke-width=".5"/>
+        <circle cx="244.4" cy="150.4" r=".8" fill="#120f0c"/>
+        <circle cx="255.6" cy="150.4" r=".8" fill="#120f0c"/>
+        <circle cx="244" cy="150" r=".28" fill="#fff"/>
+        <circle cx="255.2" cy="150" r=".28" fill="#fff"/>
+      </g>
+      <!-- burun ve ağız -->
+      <path d="M246.8 163.5C247.5 161.5 252.5 161.5 253.2 163.5C252.8 165.6 251 166.4 250 166.4C249 166.4 247.2 165.6 246.8 163.5Z" fill="#0d0c0a"/>
+      <path d="M250 166.4V168.6M246.6 169C248 170.6 252 170.6 253.4 169" fill="none" stroke="#1a1814" stroke-width=".7" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- rüzgârda sallanan otlar -->
+  <g fill="#5a5747">
+    <path class="grass" d="M104 222C104 216 103 211 101 207C104 211 106 216 106.5 222Z"/>
+    <path class="grass" d="M109 222C109.5 215 111 210 114 206C112 211 111.5 216 111.5 222Z"/>
+    <path class="grass" d="M118 222C117 217 115 213 112 210C116 213 119 217 120.5 222Z"/>
+    <path class="grass" d="M196 222C196 215 197 210 200 205C198.5 211 198.5 216 198.5 222Z"/>
+    <path class="grass" d="M202 222C201 217 199 213 196 211C200 213 203 217 204.5 222Z"/>
+    <path class="grass" d="M214 222C214.5 216 216 212 219 209C217 213 216.5 217 216.5 222Z"/>
+    <path class="grass" d="M294 222C294 216 295 211 298 207C296.5 212 296.5 216 296.5 222Z"/>
+    <path class="grass" d="M318 222C317 216 315 212 312 209C316 212 319 216 320.5 222Z"/>
+    <path class="grass" d="M324 222C324.5 214 326 209 329 205C327 210 326.5 216 326.5 222Z"/>
+  </g>
+
+  <!-- ===== RÜZGÂRDA SAVRULAN YAPRAKLAR ===== -->
+  <g>
+    <g transform="translate(-30 20)"><use href="#petal" class="blow" fill="#b3362e" style="animation-duration:7s;animation-delay:-1s"/></g>
+    <g transform="translate(10 -12)"><use href="#leaf" class="blow" fill="#8a7444" style="animation-duration:8.5s;animation-delay:-5s"/></g>
+    <g transform="translate(60 -16)"><use href="#petal" class="blow" fill="#c94b3f" style="animation-duration:7.5s;animation-delay:-3s"/></g>
+    <g transform="translate(-20 80)"><use href="#leaf" class="blow" fill="#6f6a3c" style="animation-duration:6.5s;animation-delay:-2s"/></g>
+    <g transform="translate(110 -12)"><use href="#petal" class="blow" fill="#8f2a24" style="animation-duration:8s;animation-delay:-6.5s"/></g>
+    <g transform="translate(-36 130)"><use href="#petal" class="blow" fill="#b3362e" style="animation-duration:6s;animation-delay:-4s"/></g>
+    <g transform="translate(160 -18)"><use href="#leaf" class="blow" fill="#9c7a3c" style="animation-duration:9s;animation-delay:-1.5s"/></g>
+    <g transform="translate(30 -14)"><use href="#petal" class="blow" fill="#c94b3f" style="animation-duration:7s;animation-delay:-5.6s"/></g>
+    <g transform="translate(-30 50)"><use href="#leaf" class="blow" fill="#8a7444" style="animation-duration:7.8s;animation-delay:-7s"/></g>
+    <g transform="translate(210 -14)"><use href="#petal" class="blow" fill="#b3362e" style="animation-duration:6.8s;animation-delay:-2.6s"/></g>
+    <g transform="translate(90 -20)"><use href="#leaf" class="blow" fill="#6f6a3c" style="animation-duration:8.2s;animation-delay:-3.8s"/></g>
+    <g transform="translate(-40 160)"><use href="#petal" class="blow" fill="#8f2a24" style="animation-duration:5.6s;animation-delay:-.4s"/></g>
+    <g transform="translate(140 -12)"><use href="#petal" class="blow" fill="#c94b3f" style="animation-duration:7.2s;animation-delay:-6s"/></g>
+    <g transform="translate(-24 105)"><use href="#leaf" class="blow" fill="#9c7a3c" style="animation-duration:6.2s;animation-delay:-3.2s"/></g>
+    <g transform="translate(250 -16)"><use href="#leaf" class="blow" fill="#8a7444" style="animation-duration:7.6s;animation-delay:-4.6s"/></g>
+    <g transform="translate(190 -10)"><use href="#petal" class="blow" fill="#b3362e" style="animation-duration:8.8s;animation-delay:-8s"/></g>
+  </g>
+</svg>

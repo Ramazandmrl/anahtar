@@ -1,0 +1,917 @@
+/*
+ * Anahtar — basit, uçtan uca şifreli şifre yöneticisi (PWA)
+ *
+ * Güvenlik modeli
+ *  - Giriş şifresi hiçbir yerde saklanmaz. PBKDF2-SHA256 (600.000 tur) ile 256 bit anahtar türetilir.
+ *  - Kayıtlar AES-256-GCM ile şifrelenir; her kayıtta yeni rastgele IV kullanılır.
+ *  - Cihazda (localStorage) ve GitHub Gist'te yalnızca şifreli "zarf" bulunur.
+ *  - GitHub token'ı da aynı anahtarla şifrelenip bu cihazda tutulur.
+ *  - Senkron: kayıt bazında birleştirme (en son güncellenen kazanır, silmeler "mezar taşı" ile taşınır).
+ */
+'use strict';
+(() => {
+  const APP = 'anahtar';
+  const OLD_APP = 'kasa'; // önceki sürümün dosyaları da açılabilsin
+  const FORMAT_V = 1;
+  const KDF_ITER = 600000;
+  const MIN_ITER = 100000;
+  const GIST_FILE = 'sifreler.json';
+  const LS_VAULT = 'anahtar.vault';
+  const LS_SYNC = 'anahtar.sync';
+  const LS_PREFS = 'anahtar.prefs';
+  const CLIP_CLEAR_MS = 30000;
+  const SYNC_DEBOUNCE_MS = 1500;
+
+  // Önceki sürümde ("kasa.*") oluşturulmuş verileri yeni adlara taşı.
+  for (const k of ['vault', 'sync', 'prefs']) {
+    const oldVal = localStorage.getItem(OLD_APP + '.' + k);
+    if (oldVal !== null && localStorage.getItem(APP + '.' + k) === null) {
+      localStorage.setItem(APP + '.' + k, oldVal);
+      localStorage.removeItem(OLD_APP + '.' + k);
+    }
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const te = new TextEncoder();
+  const td = new TextDecoder();
+
+  // ---------------------------------------------------------------- kripto
+  function toB64(buf) {
+    const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(s);
+  }
+  function fromB64(str) {
+    const bin = atob(str);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function deriveKey(password, salt, iterations) {
+    const base = await crypto.subtle.importKey('raw', te.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+      base,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+  async function encryptJSON(key, obj) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify(obj)));
+    return { iv: toB64(iv), ct: toB64(ct) };
+  }
+  async function decryptJSON(key, box) {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(box.iv) }, key, fromB64(box.ct));
+    return JSON.parse(td.decode(pt));
+  }
+  function isEnvelope(x) {
+    return !!x && (x.app === APP || x.app === OLD_APP) && x.v === FORMAT_V && !!x.kdf &&
+      typeof x.kdf.salt === 'string' && Number.isInteger(x.kdf.iter) && x.kdf.iter >= MIN_ITER &&
+      typeof x.iv === 'string' && typeof x.ct === 'string';
+  }
+  /** Zarfı parolayla açar. Yanlış parolada hata fırlatır. */
+  async function openEnvelope(env, password) {
+    const salt = fromB64(env.kdf.salt);
+    const key = await deriveKey(password, salt, env.kdf.iter);
+    let data;
+    try {
+      data = await decryptJSON(key, env);
+    } catch {
+      throw new Error('Şifre yanlış.');
+    }
+    return { key, salt, iter: env.kdf.iter, data };
+  }
+
+  // ---------------------------------------------------------------- durum
+  const S = {
+    key: null, salt: null, iter: KDF_ITER,
+    vault: null,            // { entries: [...] } — yalnızca kilit açıkken bellekte
+    token: null,            // çözülmüş GitHub token'ı — yalnızca kilit açıkken
+    sync: loadJSON(LS_SYNC, { gistId: null, token: null, lastSync: 0 }),
+    prefs: loadJSON(LS_PREFS, { autolock: 5, len: 10 }),
+    lastActivity: Date.now(),
+    syncing: false, syncAgain: false, syncTimer: null,
+    editingId: null, clipTimer: null, toastTimer: null,
+  };
+
+  function loadJSON(k, def) {
+    try { return Object.assign({}, def, JSON.parse(localStorage.getItem(k)) || {}); } catch { return def; }
+  }
+  const saveSyncCfg = () => localStorage.setItem(LS_SYNC, JSON.stringify(S.sync));
+  const savePrefs = () => localStorage.setItem(LS_PREFS, JSON.stringify(S.prefs));
+  const unlocked = () => !!S.key;
+
+  function normEntry(e) {
+    if (e.deleted) return { id: e.id, deleted: true, updatedAt: Number(e.updatedAt) || 0 };
+    return {
+      id: e.id,
+      title: String(e.title || ''),
+      username: String(e.username || ''),
+      password: String(e.password || ''),
+      url: String(e.url || ''),
+      notes: String(e.notes || ''),
+      createdAt: Number(e.createdAt) || 0,
+      updatedAt: Number(e.updatedAt) || 0,
+    };
+  }
+  function normalizeVault(d) {
+    const list = d && Array.isArray(d.entries) ? d.entries : [];
+    return { entries: list.filter((e) => e && typeof e.id === 'string').map(normEntry) };
+  }
+
+  async function sealVault() {
+    const { iv, ct } = await encryptJSON(S.key, S.vault);
+    return { app: APP, v: FORMAT_V, kdf: { name: 'PBKDF2-SHA256', iter: S.iter, salt: toB64(S.salt) }, iv, ct };
+  }
+  async function saveLocal() {
+    const env = await sealVault();
+    localStorage.setItem(LS_VAULT, JSON.stringify(env));
+    return env;
+  }
+  function adopt(opened) {
+    S.key = opened.key;
+    S.salt = opened.salt;
+    S.iter = opened.iter;
+    S.vault = normalizeVault(opened.data);
+  }
+
+  // ---------------------------------------------------------------- birleştirme
+  const canonEntry = (e) => JSON.stringify(e);
+  function mergeEntries(a, b) {
+    const m = new Map();
+    for (const e of a) m.set(e.id, e);
+    for (const e of b) {
+      const cur = m.get(e.id);
+      if (!cur) { m.set(e.id, e); continue; }
+      const ua = cur.updatedAt || 0, ub = e.updatedAt || 0;
+      // Eşitlikte deterministik seçim: iki cihaz da aynı sonuca varsın.
+      if (ub > ua || (ub === ua && canonEntry(e) > canonEntry(cur))) m.set(e.id, e);
+    }
+    return [...m.values()];
+  }
+  function canon(entries) {
+    return JSON.stringify([...entries].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)));
+  }
+
+  // ---------------------------------------------------------------- GitHub Gist
+  async function gh(path, token, { method = 'GET', body } = {}) {
+    let res;
+    try {
+      res = await fetch('https://api.github.com' + path, {
+        method,
+        cache: 'no-store',
+        headers: {
+          Accept: 'application/vnd.github+json',
+          Authorization: 'Bearer ' + token,
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw new Error('GitHub\'a ulaşılamadı. İnternet bağlantını kontrol et.');
+    }
+    if (!res.ok) {
+      if (res.status === 401) throw new Error('GitHub token geçersiz ya da süresi dolmuş.');
+      if (res.status === 404) throw new Error('Gist bulunamadı (ID yanlış ya da token bu gist\'e erişemiyor).');
+      if (res.status === 403 || res.status === 429) throw new Error('GitHub isteği reddetti (token yetkisi ya da istek limiti).');
+      throw new Error('GitHub hatası: ' + res.status);
+    }
+    return res.json();
+  }
+  async function remoteRead(gistId, token) {
+    const g = await gh('/gists/' + gistId, token);
+    const f = g.files && g.files[GIST_FILE];
+    if (!f) return null;
+    let text = f.content;
+    if (f.truncated) {
+      const r = await fetch(f.raw_url, { cache: 'no-store' });
+      if (!r.ok) throw new Error('Gist dosyası indirilemedi: ' + r.status);
+      text = await r.text();
+    }
+    let env;
+    try { env = JSON.parse(text); } catch { throw new Error('Gist\'teki şifre dosyası bozuk.'); }
+    if (!isEnvelope(env)) throw new Error('Gist\'teki dosya bu uygulamaya ait değil.');
+    return env;
+  }
+  async function remoteCreate(env, token) {
+    const g = await gh('/gists', token, {
+      method: 'POST',
+      body: {
+        description: 'Anahtar — şifrelenmiş şifreler (elle düzenleme)',
+        public: false,
+        files: { [GIST_FILE]: { content: JSON.stringify(env) } },
+      },
+    });
+    return g.id;
+  }
+  async function remoteWrite(gistId, env, token) {
+    await gh('/gists/' + gistId, token, {
+      method: 'PATCH',
+      body: { files: { [GIST_FILE]: { content: JSON.stringify(env) } } },
+    });
+  }
+  function parseGistId(s) {
+    const m = String(s || '').trim().match(/([0-9a-f]{5,})\/?(?:[?#].*)?$/i);
+    return m ? m[1] : null;
+  }
+  const syncConfigured = () => !!(S.token && S.sync.gistId);
+
+  // ---------------------------------------------------------------- senkron
+  function setSyncStatus(kind, detail) {
+    const chip = $('sync-status');
+    chip.className = 'chip';
+    if (kind === 'off') { chip.textContent = 'Senkron kapalı'; chip.title = 'Ayarlardan aç'; }
+    if (kind === 'busy') { chip.textContent = 'Senkronize ediliyor…'; chip.classList.add('busy'); }
+    if (kind === 'ok') {
+      chip.textContent = '✓ Senkron';
+      chip.classList.add('ok');
+      chip.title = 'Son senkron: ' + new Date(S.sync.lastSync).toLocaleString('tr-TR');
+    }
+    if (kind === 'err') { chip.textContent = '⚠ Senkron hatası'; chip.classList.add('err'); chip.title = detail || ''; }
+  }
+  function refreshSyncChip() {
+    if (!syncConfigured()) setSyncStatus('off');
+    else if (S.sync.lastSync) setSyncStatus('ok');
+    else setSyncStatus('busy');
+  }
+
+  /** Uzak kasayla birleştirir ve gerekirse yükler. Hata mesajı ya da null döner. */
+  async function syncNow({ silent = false } = {}) {
+    if (!unlocked() || !syncConfigured()) return null;
+    if (S.syncing) { S.syncAgain = true; return null; }
+    S.syncing = true;
+    setSyncStatus('busy');
+    const gistId = S.sync.gistId;
+    const token = S.token;
+    try {
+      const remoteEnv = await remoteRead(gistId, token);
+      if (!unlocked()) return null;
+      let needPush = !remoteEnv;
+      if (remoteEnv) {
+        let data;
+        if (remoteEnv.kdf.salt === toB64(S.salt) && remoteEnv.kdf.iter === S.iter) {
+          try { data = await decryptJSON(S.key, remoteEnv); } catch { throw new Error('GitHub\'daki kopya çözülemedi (dosya bozulmuş olabilir).'); }
+        } else {
+          // Giriş şifresi başka bir cihazda değişmiş: yeni şifreyi sor ve onu benimse.
+          const opened = await askPassword(
+            'Giriş şifresi değişmiş',
+            'Şifrelerin başka bir cihazda yeni bir giriş şifresiyle kaydedilmiş. Yeni giriş şifresini gir; bu cihaz da ona geçecek.',
+            (pw) => openEnvelope(remoteEnv, pw)
+          );
+          if (!opened) throw new Error('Senkron yapılmadı: yeni giriş şifresi girilmedi.');
+          if (!unlocked()) return null;
+          S.key = opened.key; S.salt = opened.salt; S.iter = opened.iter;
+          S.sync.token = await encryptJSON(S.key, { token });
+          saveSyncCfg();
+          data = opened.data;
+        }
+        const remoteEntries = normalizeVault(data).entries;
+        const merged = mergeEntries(S.vault.entries, remoteEntries);
+        needPush = canon(merged) !== canon(remoteEntries);
+        S.vault.entries = merged;
+        render();
+      }
+      const env = await saveLocal();
+      if (needPush) await remoteWrite(gistId, env, token);
+      S.sync.lastSync = Date.now();
+      saveSyncCfg();
+      setSyncStatus('ok');
+      return null;
+    } catch (err) {
+      if (unlocked()) {
+        setSyncStatus('err', err.message);
+        if (!silent) toast(err.message);
+      }
+      return err.message;
+    } finally {
+      S.syncing = false;
+      if (S.syncAgain && unlocked()) { S.syncAgain = false; syncNow({ silent: true }); }
+    }
+  }
+  function scheduleSync() {
+    clearTimeout(S.syncTimer);
+    if (syncConfigured()) S.syncTimer = setTimeout(() => syncNow({ silent: true }), SYNC_DEBOUNCE_MS);
+  }
+
+  // ---------------------------------------------------------------- ekranlar
+  function show(name) {
+    for (const s of ['setup', 'lock', 'main']) $('screen-' + s).hidden = s !== name;
+  }
+  function closeDialogs() {
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  }
+
+  function lock() {
+    closeDialogs();
+    clearTimeout(S.syncTimer);
+    S.key = null; S.salt = null; S.vault = null; S.token = null; S.editingId = null;
+    $('list').replaceChildren();
+    for (const id of ['search', 'e-title', 'e-user', 'e-pass', 'e-url', 'e-notes', 's-token', 'unlock-pw']) $(id).value = '';
+    $('unlock-err').textContent = '';
+    $('toast').classList.remove('show');
+    show('lock');
+    $('unlock-pw').focus();
+  }
+
+  async function enterMain() {
+    if (S.sync.token && S.sync.gistId) {
+      try { S.token = (await decryptJSON(S.key, S.sync.token)).token; } catch { S.token = null; }
+    }
+    S.lastActivity = Date.now();
+    show('main');
+    render();
+    refreshSyncChip();
+    syncNow({ silent: true });
+  }
+
+  async function withBusy(btn, fn) {
+    btn.disabled = true;
+    try { return await fn(); } finally { btn.disabled = false; }
+  }
+
+  // ---------------------------------------------------------------- liste
+  function hue(str) {
+    let h = 0;
+    for (const c of str) h = (h * 31 + c.codePointAt(0)) >>> 0;
+    return h % 360;
+  }
+  function hostOf(url) {
+    try { return new URL(/^[a-z]+:\/\//i.test(url) ? url : 'https://' + url).host; } catch { return url; }
+  }
+  function render() {
+    if (!unlocked()) return;
+    const q = $('search').value.trim().toLocaleLowerCase('tr');
+    const live = S.vault.entries.filter((e) => !e.deleted);
+    const items = live
+      .filter((e) => !q || [e.title, e.username, e.url, e.notes].some((f) => f.toLocaleLowerCase('tr').includes(q)))
+      .sort((a, b) => a.title.localeCompare(b.title, 'tr', { sensitivity: 'base' }));
+    $('list').replaceChildren(...items.map(itemEl));
+    $('count').textContent = !live.length ? '' : q ? `${items.length} / ${live.length} kayıt` : `${live.length} kayıt`;
+    $('empty').hidden = items.length > 0;
+    $('empty-title').textContent = live.length ? 'Sonuç bulunamadı.' : 'Henüz kayıt yok.';
+    $('empty-hint').hidden = live.length > 0;
+  }
+  // Sisli doğa tonları ve lale kırmızısı
+  const AVATAR_COLORS = ['#a8322d', '#5d6b4a', '#7d6a4f', '#3f5a63', '#8a5a3c', '#6b4f6e', '#2f2d25', '#9c7a3c'];
+  function svgIcon(name) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'i');
+    const use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#i-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+  function itemEl(e) {
+    const li = document.createElement('li');
+    li.className = 'item';
+    li.tabIndex = 0;
+    const av = document.createElement('div');
+    av.className = 'avatar';
+    av.textContent = (e.title.trim()[0] || '?').toLocaleUpperCase('tr');
+    av.style.background = AVATAR_COLORS[hue(e.title.toLocaleLowerCase('tr')) % AVATAR_COLORS.length];
+    const txt = document.createElement('div');
+    txt.className = 'item-text';
+    const t = document.createElement('div');
+    t.className = 'item-title';
+    t.textContent = e.title;
+    const sub = document.createElement('div');
+    sub.className = 'item-sub';
+    sub.textContent = e.username || (e.url ? hostOf(e.url) : '—');
+    txt.append(t, sub);
+    const acts = document.createElement('div');
+    acts.className = 'item-actions';
+    acts.append(
+      actionBtn('user', 'Kullanıcı adını kopyala', () => copyText(e.username, 'Kullanıcı adı')),
+      actionBtn('key', 'Şifreyi kopyala', () => copyText(e.password, 'Şifre'))
+    );
+    li.append(av, txt, acts);
+    li.addEventListener('click', () => openEntry(e.id));
+    li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target === li) openEntry(e.id); });
+    return li;
+  }
+  function actionBtn(icon, title, fn) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'icon-btn';
+    b.appendChild(svgIcon(icon));
+    b.title = title;
+    b.setAttribute('aria-label', title);
+    b.addEventListener('click', (ev) => { ev.stopPropagation(); fn(); });
+    return b;
+  }
+
+  // ---------------------------------------------------------------- pano / bildirim
+  async function copyText(text, label) {
+    if (!text) { toast(label + ' boş.'); return; }
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      toast('Panoya kopyalanamadı.');
+      return;
+    }
+    toast(label + ' kopyalandı · 30 sn sonra panodan silinir');
+    clearTimeout(S.clipTimer);
+    S.clipTimer = setTimeout(() => navigator.clipboard.writeText('').catch(() => {}), CLIP_CLEAR_MS);
+  }
+  function toast(msg) {
+    const t = $('toast');
+    const host = document.querySelector('dialog[open]') || document.body;
+    if (t.parentNode !== host) host.appendChild(t);
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(S.toastTimer);
+    S.toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ---------------------------------------------------------------- kayıt düzenleme
+  function openEntry(id) {
+    const e = id ? S.vault.entries.find((x) => x.id === id && !x.deleted) : null;
+    S.editingId = e ? e.id : null;
+    $('entry-title-h').textContent = e ? 'Kaydı düzenle' : 'Yeni kayıt';
+    $('e-title').value = e ? e.title : '';
+    $('e-user').value = e ? e.username : '';
+    $('e-url').value = e ? e.url : '';
+    $('e-notes').value = e ? e.notes : '';
+    $('e-delete').hidden = !e;
+    $('e-save').textContent = e ? 'Kaydet' : 'Oluştur';
+    $('e-meta').textContent = e && e.updatedAt ? 'Son değişiklik: ' + new Date(e.updatedAt).toLocaleString('tr-TR') : '';
+    updateLengthUi();
+    if (e) {
+      $('e-pass').value = e.password;
+      $('e-pass').type = 'password';
+    } else {
+      fillGenerated(); // yeni kayıtta şifre baştan hazır gelsin
+    }
+    $('dlg-entry').showModal();
+    if (!e) $('e-title').focus();
+  }
+  function fillGenerated() {
+    $('e-pass').value = generatePassword(S.prefs.len);
+    $('e-pass').type = 'text';
+  }
+  function updateLengthUi() {
+    S.prefs.len = Math.min(MAX_LEN, Math.max(MIN_LEN, Number(S.prefs.len) || MAX_LEN));
+    $('gen-count').textContent = String(S.prefs.len);
+    $('gen-minus').disabled = S.prefs.len <= MIN_LEN;
+    $('gen-plus').disabled = S.prefs.len >= MAX_LEN;
+  }
+  function changeLength(delta) {
+    S.prefs.len = Math.min(MAX_LEN, Math.max(MIN_LEN, S.prefs.len + delta));
+    savePrefs();
+    updateLengthUi();
+    fillGenerated();
+  }
+  async function saveEntry(ev) {
+    ev.preventDefault();
+    const title = $('e-title').value.trim();
+    if (!title) { $('e-title').focus(); return; }
+    const old = S.editingId ? S.vault.entries.find((x) => x.id === S.editingId) : null;
+    const fields = {
+      title,
+      username: $('e-user').value.trim(),
+      password: $('e-pass').value,
+      url: $('e-url').value.trim(),
+      notes: $('e-notes').value,
+    };
+    if (old && Object.keys(fields).every((k) => old[k] === fields[k])) { $('dlg-entry').close(); return; }
+    const now = Math.max(Date.now(), old ? old.updatedAt + 1 : 0);
+    const entry = normEntry({ id: old ? old.id : crypto.randomUUID(), ...fields, createdAt: old ? old.createdAt : now, updatedAt: now });
+    S.vault.entries = S.vault.entries.filter((x) => x.id !== entry.id).concat(entry);
+    $('dlg-entry').close();
+    await commit();
+    toast('Kaydedildi');
+  }
+  async function deleteEntry() {
+    const old = S.vault.entries.find((x) => x.id === S.editingId);
+    if (!old || !confirm(`"${old.title}" silinsin mi?`)) return;
+    const tomb = { id: old.id, deleted: true, updatedAt: Math.max(Date.now(), old.updatedAt + 1) };
+    S.vault.entries = S.vault.entries.filter((x) => x.id !== old.id).concat(tomb);
+    $('dlg-entry').close();
+    await commit();
+    toast('Silindi');
+  }
+  async function commit() {
+    await saveLocal();
+    render();
+    scheduleSync();
+  }
+
+  // ---------------------------------------------------------------- şifre üretici / güç
+  function randInt(n) {
+    const limit = Math.floor(0x100000000 / n) * n;
+    const buf = new Uint32Array(1);
+    let x;
+    do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+    return x % n;
+  }
+  /*
+   * 8–10 karakterlik şifre: okunabilir hecelerden oluşan harf kısmı (ilk harf büyük),
+   * 2 rakam ve 1 işaret. Örnek: "Karemo47!", "Tunavel#38".
+   * Her sitede sorunsuz yazılsın diye ç, ğ, ı, ö, ş, ü kullanılmaz; karışan harfler (I/l, O/0) yoktur.
+   */
+  const CONSONANTS = 'bcdfghkmnprstvyz';
+  const VOWELS = 'aeiou';
+  const SYMBOLS = '!?#*+=@%';
+  const MIN_LEN = 8, MAX_LEN = 10;
+  const pick = (s) => s[randInt(s.length)];
+  function generatePassword(len) {
+    len = Math.min(MAX_LEN, Math.max(MIN_LEN, len));
+    let letters = '';
+    while (letters.length < len - 3) {
+      letters += letters.length % 2 === 0 ? pick(CONSONANTS) : pick(VOWELS);
+    }
+    letters = letters[0].toUpperCase() + letters.slice(1);
+    const digits = pick('23456789') + pick('0123456789');
+    const symbol = pick(SYMBOLS);
+    return randInt(2) ? letters + digits + symbol : letters + symbol + digits;
+  }
+  function strengthBits(pw) {
+    let pool = 0;
+    if (/[a-z]/.test(pw)) pool += 26;
+    if (/[A-Z]/.test(pw)) pool += 26;
+    if (/\d/.test(pw)) pool += 10;
+    if (/[^A-Za-z0-9]/.test(pw)) pool += 33;
+    return pool ? pw.length * Math.log2(pool) : 0;
+  }
+  function updateStrength() {
+    const pw = $('new-pw').value;
+    const bits = strengthBits(pw);
+    const bar = $('new-pw-bar');
+    bar.style.width = Math.min(100, bits) + '%';
+    let label, color;
+    if (bits < 50) { label = 'Zayıf'; color = 'var(--danger)'; }
+    else if (bits < 75) { label = 'Orta'; color = 'var(--warn)'; }
+    else { label = 'Güçlü'; color = 'var(--ok)'; }
+    bar.style.background = color;
+    $('new-pw-hint').textContent = pw ? `Güç: ${label}${pw.length < 8 ? ' · en az 8 karakter' : ''}` : 'En az 8 karakter; harf, rakam ve işaret karışık olsun.';
+  }
+
+  // ---------------------------------------------------------------- parola sorma diyaloğu
+  /** tryFn(parola) başarılıysa sonucunu döner; vazgeçilirse null. */
+  function askPassword(title, msg, tryFn) {
+    return new Promise((resolve) => {
+      const dlg = $('dlg-prompt');
+      const form = $('form-prompt');
+      let result = null;
+      $('prompt-title').textContent = title;
+      $('prompt-msg').textContent = msg;
+      $('prompt-pw').value = '';
+      $('prompt-err').textContent = '';
+      const onSubmit = async (ev) => {
+        ev.preventDefault();
+        const pw = $('prompt-pw').value;
+        if (!pw) return;
+        const btn = form.querySelector('[type=submit]');
+        try {
+          result = await withBusy(btn, () => tryFn(pw));
+          dlg.close();
+        } catch (e) {
+          $('prompt-err').textContent = e.message;
+        }
+      };
+      const onCancel = () => dlg.close();
+      const onClose = () => {
+        form.removeEventListener('submit', onSubmit);
+        $('prompt-cancel').removeEventListener('click', onCancel);
+        dlg.removeEventListener('close', onClose);
+        $('prompt-pw').value = '';
+        resolve(result);
+      };
+      form.addEventListener('submit', onSubmit);
+      $('prompt-cancel').addEventListener('click', onCancel);
+      dlg.addEventListener('close', onClose);
+      dlg.showModal();
+      $('prompt-pw').focus();
+    });
+  }
+
+  // ---------------------------------------------------------------- kurulum / kilit
+  async function createVault(ev) {
+    ev.preventDefault();
+    const pw = $('new-pw').value, pw2 = $('new-pw2').value;
+    const err = $('new-err');
+    err.textContent = '';
+    if (pw.length < 8) { err.textContent = 'Şifre en az 8 karakter olmalı.'; return; }
+    if (pw !== pw2) { err.textContent = 'Şifreler eşleşmiyor.'; return; }
+    await withBusy(ev.submitter || $('form-new').querySelector('button'), async () => {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      S.key = await deriveKey(pw, salt, KDF_ITER);
+      S.salt = salt;
+      S.iter = KDF_ITER;
+      S.vault = { entries: [] };
+      S.sync = { gistId: null, token: null, lastSync: 0 };
+      saveSyncCfg();
+      await saveLocal();
+    });
+    $('new-pw').value = $('new-pw2').value = '';
+    await enterMain();
+  }
+
+  async function joinVault(ev) {
+    ev.preventDefault();
+    const err = $('join-err');
+    err.textContent = '';
+    const gistId = parseGistId($('join-gist').value);
+    const token = $('join-token').value.trim();
+    const pw = $('join-pw').value;
+    if (!gistId) { err.textContent = 'Gist ID geçersiz.'; return; }
+    try {
+      await withBusy($('form-join').querySelector('button'), async () => {
+        const env = await remoteRead(gistId, token);
+        if (!env) throw new Error('Bu gist\'te şifre dosyası yok.');
+        adopt(await openEnvelope(env, pw));
+        localStorage.setItem(LS_VAULT, JSON.stringify(env));
+        S.sync = { gistId, token: await encryptJSON(S.key, { token }), lastSync: Date.now() };
+        saveSyncCfg();
+      });
+    } catch (e) {
+      S.key = null; S.vault = null;
+      err.textContent = e.message;
+      return;
+    }
+    for (const id of ['join-gist', 'join-token', 'join-pw']) $(id).value = '';
+    await enterMain();
+  }
+
+  async function unlock(ev) {
+    ev.preventDefault();
+    const pw = $('unlock-pw').value;
+    const err = $('unlock-err');
+    err.textContent = '';
+    let env;
+    try { env = JSON.parse(localStorage.getItem(LS_VAULT)); } catch { env = null; }
+    if (!isEnvelope(env)) { err.textContent = 'Bu cihazdaki şifre dosyası okunamadı.'; return; }
+    try {
+      const opened = await withBusy($('unlock-btn'), () => openEnvelope(env, pw));
+      adopt(opened);
+    } catch (e) {
+      err.textContent = e.message;
+      $('unlock-pw').select();
+      return;
+    }
+    $('unlock-pw').value = '';
+    await enterMain();
+  }
+
+  // ---------------------------------------------------------------- ayarlar
+  function openSettings() {
+    $('s-token').value = S.token || '';
+    $('s-gist').value = S.sync.gistId || '';
+    $('s-autolock').value = String(S.prefs.autolock);
+    $('s-sync-err').textContent = '';
+    for (const id of ['chpw-old', 'chpw-new', 'chpw-new2']) $(id).value = '';
+    $('chpw-err').textContent = '';
+    updateSyncInfo();
+    $('dlg-settings').showModal();
+  }
+  function updateSyncInfo() {
+    $('s-sync-info').textContent = syncConfigured()
+      ? 'Senkron açık.' + (S.sync.lastSync ? ' Son senkron: ' + new Date(S.sync.lastSync).toLocaleString('tr-TR') : '')
+      : 'Senkron kapalı. Bu cihazdaki şifreler yalnızca burada.';
+    $('s-sync-now').disabled = !syncConfigured();
+    $('s-sync-off').hidden = !syncConfigured();
+  }
+
+  async function saveSyncSettings() {
+    const err = $('s-sync-err');
+    err.textContent = '';
+    const token = $('s-token').value.trim();
+    const rawGist = $('s-gist').value.trim();
+    if (!token) { err.textContent = 'GitHub token gerekli.'; return; }
+    let gistId = null;
+    if (rawGist) {
+      gistId = parseGistId(rawGist);
+      if (!gistId) { err.textContent = 'Gist ID geçersiz.'; return; }
+    }
+    await withBusy($('s-sync-save'), async () => {
+      try {
+        if (gistId) {
+          await remoteRead(gistId, token); // token ve gist erişimini doğrula
+        } else {
+          gistId = await remoteCreate(await sealVault(), token);
+        }
+      } catch (e) {
+        err.textContent = e.message;
+        return;
+      }
+      S.token = token;
+      S.sync = { gistId, token: await encryptJSON(S.key, { token }), lastSync: 0 };
+      saveSyncCfg();
+      $('s-gist').value = gistId;
+      const syncErr = await syncNow({ silent: true });
+      if (syncErr) err.textContent = syncErr;
+      else toast(rawGist ? 'Bağlandı ve senkronize edildi' : 'Senkron açıldı. Diğer cihazda bu Gist ID\'yi kullan.');
+      updateSyncInfo();
+    });
+  }
+  function disableSync() {
+    if (!confirm('Bu cihazda senkron kapatılsın mı? (GitHub\'daki şifreli kopya silinmez.)')) return;
+    clearTimeout(S.syncTimer);
+    S.token = null;
+    S.sync = { gistId: null, token: null, lastSync: 0 };
+    saveSyncCfg();
+    $('s-token').value = $('s-gist').value = '';
+    refreshSyncChip();
+    updateSyncInfo();
+  }
+
+  async function changeMasterPassword(ev) {
+    ev.preventDefault();
+    const err = $('chpw-err');
+    err.textContent = '';
+    const oldPw = $('chpw-old').value, pw = $('chpw-new').value, pw2 = $('chpw-new2').value;
+    if (pw.length < 8) { err.textContent = 'Yeni giriş şifresi en az 8 karakter olmalı.'; return; }
+    if (pw !== pw2) { err.textContent = 'Yeni şifreler eşleşmiyor.'; return; }
+    const btn = $('form-chpw').querySelector('button');
+    await withBusy(btn, async () => {
+      try {
+        await openEnvelope(await sealVault(), oldPw); // mevcut şifreyi doğrula
+      } catch {
+        err.textContent = 'Şu anki giriş şifresi yanlış.';
+        return;
+      }
+      if (syncConfigured()) {
+        // Önce uzak değişiklikleri al ki yeni anahtarla yüklerken hiçbir şey kaybolmasın.
+        const syncErr = await syncNow({ silent: true });
+        if (syncErr) { err.textContent = 'Önce senkron başarılı olmalı: ' + syncErr; return; }
+      }
+      const prev = { key: S.key, salt: S.salt, iter: S.iter, syncToken: S.sync.token };
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      S.key = await deriveKey(pw, salt, KDF_ITER);
+      S.salt = salt;
+      S.iter = KDF_ITER;
+      try {
+        if (S.token) S.sync.token = await encryptJSON(S.key, { token: S.token });
+        const env = await sealVault();
+        if (syncConfigured()) await remoteWrite(S.sync.gistId, env, S.token);
+        localStorage.setItem(LS_VAULT, JSON.stringify(env));
+        saveSyncCfg();
+      } catch (e) {
+        Object.assign(S, { key: prev.key, salt: prev.salt, iter: prev.iter });
+        S.sync.token = prev.syncToken;
+        err.textContent = 'Giriş şifresi değiştirilemedi: ' + e.message;
+        return;
+      }
+      for (const id of ['chpw-old', 'chpw-new', 'chpw-new2']) $(id).value = '';
+      $('form-chpw').closest('details').open = false;
+      toast(syncConfigured() ? 'Giriş şifresi değişti. Diğer cihazlar yeni şifreyi soracak.' : 'Giriş şifresi değişti.');
+    });
+  }
+
+  async function exportBackup() {
+    const env = await saveLocal();
+    const blob = new Blob([JSON.stringify(env, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sifre-yedek-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  async function importBackup(ev) {
+    const file = ev.target.files[0];
+    ev.target.value = '';
+    if (!file) return;
+    let env;
+    try { env = JSON.parse(await file.text()); } catch { env = null; }
+    if (!isEnvelope(env)) { toast('Bu dosya geçerli bir yedek değil.'); return; }
+    let data = null;
+    if (env.kdf.salt === toB64(S.salt) && env.kdf.iter === S.iter) {
+      try { data = await decryptJSON(S.key, env); } catch { data = null; }
+    }
+    if (!data) {
+      const opened = await askPassword('Yedeğin şifresi', 'Bu yedek farklı bir giriş şifresiyle oluşturulmuş. O şifreyi gir.', (pw) => openEnvelope(env, pw));
+      if (!opened) return;
+      data = opened.data;
+    }
+    const before = canon(S.vault.entries);
+    const incoming = normalizeVault(data).entries;
+    S.vault.entries = mergeEntries(S.vault.entries, incoming);
+    if (canon(S.vault.entries) === before) { toast('Yedekte yeni bir şey yok.'); return; }
+    await commit();
+    toast('Yedek içe aktarıldı.');
+  }
+
+  function wipeDevice() {
+    const warn = syncConfigured()
+      ? 'Bu cihazdaki şifreler silinecek. GitHub\'daki şifreli kopya durur; tekrar bağlanabilirsin.'
+      : 'DİKKAT: Senkron kapalı. Yedeğin yoksa TÜM şifrelerin kalıcı olarak silinir.';
+    if (!confirm(warn + '\n\nDevam edilsin mi?')) return;
+    if (!confirm('Emin misin? Bu işlem geri alınamaz.')) return;
+    [LS_VAULT, LS_SYNC, LS_PREFS].forEach((k) => localStorage.removeItem(k));
+    location.reload();
+  }
+
+  // ---------------------------------------------------------------- otomatik kilit
+  function touch() { S.lastActivity = Date.now(); }
+  function checkIdle() {
+    if (unlocked() && Date.now() - S.lastActivity > S.prefs.autolock * 60000) lock();
+  }
+
+  // ---------------------------------------------------------------- olaylar
+  function bind() {
+    // kurulum sekmeleri
+    document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === t));
+      $('form-new').hidden = t.dataset.tab !== 'new';
+      $('form-join').hidden = t.dataset.tab !== 'join';
+    }));
+    $('new-pw').addEventListener('input', () => {
+      $('new-suggestion').hidden = $('new-pw').value === $('new-suggestion').textContent;
+      updateStrength();
+    });
+    $('form-new').addEventListener('submit', createVault);
+    $('form-join').addEventListener('submit', joinVault);
+    $('form-unlock').addEventListener('submit', unlock);
+
+    // ana ekran
+    $('search').addEventListener('input', render);
+    $('btn-add').addEventListener('click', () => openEntry(null));
+    $('btn-lock').addEventListener('click', lock);
+    $('btn-settings').addEventListener('click', openSettings);
+    $('sync-status').addEventListener('click', () => (syncConfigured() ? syncNow() : openSettings()));
+
+    // kayıt diyaloğu
+    $('form-entry').addEventListener('submit', saveEntry);
+    $('e-delete').addEventListener('click', deleteEntry);
+    $('e-pass-toggle').addEventListener('click', () => {
+      const i = $('e-pass');
+      i.type = i.type === 'password' ? 'text' : 'password';
+    });
+    $('gen-btn').addEventListener('click', fillGenerated);
+    $('gen-minus').addEventListener('click', () => changeLength(-1));
+    $('gen-plus').addEventListener('click', () => changeLength(1));
+
+    // kurulumda şifre önerisi
+    $('new-pw-toggle').addEventListener('click', () => {
+      const i = $('new-pw');
+      i.type = i.type === 'password' ? 'text' : 'password';
+    });
+    $('new-suggest').addEventListener('click', () => {
+      const pw = generatePassword(MAX_LEN);
+      $('new-pw').value = pw;
+      $('new-pw').type = 'text';
+      $('new-pw2').value = '';
+      $('new-suggestion').textContent = pw;
+      $('new-suggestion').hidden = false;
+      updateStrength();
+      $('new-pw-hint').textContent = 'Bu şifreyi bir kağıda yaz, sonra aşağıya bir kez daha yaz.';
+      $('new-pw2').focus();
+    });
+
+    // ortak
+    document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+    document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      copyText($(b.dataset.copy).value, b.dataset.copy === 'e-pass' ? 'Şifre' : 'Metin');
+    }));
+
+    // ayarlar
+    $('s-sync-save').addEventListener('click', saveSyncSettings);
+    $('s-sync-now').addEventListener('click', async () => {
+      const e = await withBusy($('s-sync-now'), () => syncNow({ silent: true }));
+      $('s-sync-err').textContent = e || '';
+      if (!e) toast('Senkronize edildi');
+      updateSyncInfo();
+    });
+    $('s-sync-off').addEventListener('click', disableSync);
+    $('s-autolock').addEventListener('change', () => { S.prefs.autolock = Number($('s-autolock').value); savePrefs(); });
+    $('form-chpw').addEventListener('submit', changeMasterPassword);
+    $('s-export').addEventListener('click', exportBackup);
+    $('s-import').addEventListener('change', importBackup);
+    $('s-wipe').addEventListener('click', wipeDevice);
+
+    // otomatik kilit ve arka plan senkronu
+    for (const evName of ['pointerdown', 'keydown', 'touchstart', 'wheel']) {
+      addEventListener(evName, touch, { passive: true, capture: true });
+    }
+    setInterval(checkIdle, 10000);
+    document.addEventListener('visibilitychange', () => {
+      checkIdle();
+      if (document.visibilityState === 'visible' && unlocked()) syncNow({ silent: true });
+    });
+    addEventListener('online', () => { if (unlocked()) syncNow({ silent: true }); });
+  }
+
+  function init() {
+    if (!window.isSecureContext || !crypto.subtle) {
+      document.body.textContent = 'Bu uygulama yalnızca HTTPS (ya da localhost) üzerinden çalışır.';
+      return;
+    }
+    bind();
+    let hasVault = false;
+    try { hasVault = isEnvelope(JSON.parse(localStorage.getItem(LS_VAULT))); } catch { hasVault = false; }
+    if (hasVault) { show('lock'); $('unlock-pw').focus(); } else { show('setup'); }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  init();
+})();
