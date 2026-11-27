@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com https://api.open-meteo.com https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#4a4739">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,12 +33,34 @@
   <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r=".8"/><circle cx="16" cy="8" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="8" cy="16" r=".8"/><circle cx="16" cy="16" r=".8"/></symbol>
 </svg>
 
-<!-- ============ KURULUM ============ -->
-<section id="screen-setup" class="screen auth-screen" hidden>
-  <div class="auth-wrap">
-    <img src="img/savasci.svg" alt="" class="scene">
-    <p class="tagline">Şifrelerinin anahtarı yalnızca sende.</p>
-    <div class="auth-card">
+<!-- ============ AÇILIŞ: günlük defter + yürüyen genç (RaDe açılış ekranından) ============ -->
+<section id="screen-auth" class="journal" hidden>
+  <div class="jr">
+    <header class="jr-top">
+      <div class="jr-brand"><img src="icons/icon.svg" alt="" class="jr-logo"><span class="jr-name">Anahtar</span></div>
+      <button type="button" class="jr-season" id="jrSeason" title="Mevsim ve hava">—</button>
+      <div class="jr-date"><span id="jrDate">—</span><small id="jrWeek">—</small></div>
+    </header>
+
+    <div class="jr-col jr-a">
+      <span class="jr-kicker">Bugün defterde</span>
+      <h1 class="jr-h1"><span id="jrHello">Günaydın</span>, <em>hoş geldin</em></h1>
+      <figure class="jr-quote">
+        <span class="tape"></span>
+        <div class="q" id="jrQuote">—</div>
+        <div class="meta"><b>Günün deyişi</b><span id="jrQuoteMeta">Atasözü</span></div>
+      </figure>
+      <div class="jr-sec"><h2>Rakamlarla bugün</h2><span>muhasebe takvimi</span></div>
+      <div class="jr-notes" id="jrNotes"></div>
+    </div>
+
+    <div class="jr-col jr-b">
+      <div class="scene-box" id="scene" aria-hidden="true"></div>
+      <div class="jr-card">
+        <span class="tape"></span>
+        <!-- KURULUM -->
+        <div id="screen-setup" hidden>
+          <div class="jr-card-h"><h2>İlk kurulum</h2><span>defteri birlikte açalım</span></div>
       <div class="tabs" role="tablist">
         <button type="button" class="tab active" data-tab="new" role="tab">İlk kurulum</button>
         <button type="button" class="tab" data-tab="join" role="tab">Diğer cihazdan bağlan</button>
@@ -77,20 +99,38 @@
         <p class="error" id="join-err"></p>
         <button class="btn accent" type="submit">Bağlan ve giriş yap</button>
       </form>
-    </div>
-  </div>
-</section>
-
-<!-- ============ KİLİT ============ -->
-<section id="screen-lock" class="screen auth-screen" hidden>
-  <div class="auth-wrap">
-    <img src="img/savasci.svg" alt="" class="scene">
-    <form id="form-unlock" class="auth-card stack">
+        </div>
+        <!-- KİLİT -->
+        <div id="screen-lock" hidden>
+          <div class="jr-card-h"><h2>Giriş</h2><span>hoş geldin, defteri açalım</span></div>
+    <form id="form-unlock" class="stack">
       <label class="sr-only" for="unlock-pw">Şifre</label>
       <input type="password" id="unlock-pw" placeholder="Şifre" autocomplete="current-password" required>
       <p class="error" id="unlock-err"></p>
       <button class="btn accent" type="submit" id="unlock-btn">Giriş</button>
     </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="jr-col jr-c">
+      <div class="jr-sec"><h2>Ajanda</h2><span>dün, bugün, yarın — tek akışta</span></div>
+      <div class="ag-box">
+        <div class="ag-head"><span id="agHead"></span><button type="button" class="ag-back" id="agBack" hidden>Bugüne dön</button></div>
+        <div class="ag-flow" id="agFlow"></div>
+      </div>
+      <div class="cal" id="cal">
+        <div class="cal-h">
+          <b class="cal-title" id="calTitle"></b>
+          <button type="button" class="cal-today" id="calToday">Bugün</button>
+          <button type="button" class="cal-nav" id="calPrev" aria-label="Önceki ay">‹</button>
+          <button type="button" class="cal-nav" id="calNext" aria-label="Sonraki ay">›</button>
+        </div>
+        <div class="cal-grid" id="calBody"></div>
+        <div class="cal-f"><span><i class="dot hol"></i>Resmî tatil</span><span><i class="dot imp"></i>Önemli gün</span><span><i class="dot tax"></i>Yasal süre</span><span><i class="dot int"></i>Genel</span></div>
+        <div class="cal-hol" id="calHol"></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -211,6 +251,20 @@
     </section>
 
     <section class="group stack">
+      <h3>Açılış ekranı · hava durumu</h3>
+      <p class="muted small">Açılıştaki sahne zaten tarihe (mevsim) ve saate göre değişir. Şehrini yazarsan o anki havaya göre de şekillenir (yağmur, kar, bulut, sis). Hava bilgisi Open-Meteo'dan alınır; oraya yalnızca şehrin konumu gider.</p>
+      <label><span>Şehir</span>
+        <input type="text" id="s-wx-city" placeholder="ör. Ankara" autocomplete="off">
+      </label>
+      <p class="error" id="s-wx-err"></p>
+      <div class="row wrap">
+        <button type="button" class="btn primary" id="s-wx-save">Kaydet</button>
+        <button type="button" class="btn ghost" id="s-wx-off">Kapat</button>
+      </div>
+      <p class="muted small" id="s-wx-info"></p>
+    </section>
+
+    <section class="group stack">
       <h3>Güvenlik</h3>
       <label class="row between">Otomatik kilit
         <select id="s-autolock">
@@ -265,6 +319,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script src="journal.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -301,6 +301,11 @@
   // ---------------------------------------------------------------- ekranlar
   function show(name) {
     for (const s of ['setup', 'lock', 'main']) $('screen-' + s).hidden = s !== name;
+    // Kurulum ve giriş kartları "açılış defteri" sayfasının ortasında durur
+    const auth = name !== 'main';
+    $('screen-auth').hidden = !auth;
+    document.body.classList.toggle('journal-open', auth);
+    if (window.AnahtarJournal) { if (auth) window.AnahtarJournal.start(); else window.AnahtarJournal.stop(); }
   }
   function closeDialogs() {
     document.querySelectorAll('dialog[open]').forEach((d) => d.close());
@@ -431,10 +436,7 @@
     const t = document.createElement('div');
     t.className = 'item-title';
     t.textContent = e.title;
-    const sub = document.createElement('div');
-    sub.className = 'item-sub';
-    sub.textContent = e.username || (e.url ? hostOf(e.url) : '—');
-    txt.append(t, sub);
+    txt.append(t); // isim altında ek bilgi gösterilmez
     li.append(acts, av, txt);
     li.addEventListener('click', () => openEntry(e.id));
     li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target === li) openEntry(e.id); });
@@ -713,7 +715,28 @@
     for (const id of ['chpw-old', 'chpw-new', 'chpw-new2']) $(id).value = '';
     $('chpw-err').textContent = '';
     updateSyncInfo();
+    updateWxInfo();
     $('dlg-settings').showModal();
+  }
+  // Açılış ekranı hava durumu (isteğe bağlı): şehir adı yalnızca bu cihazda tutulur
+  function updateWxInfo() {
+    const c = window.AnahtarJournal && window.AnahtarJournal.getCity();
+    $('s-wx-city').value = c ? c.name : '';
+    $('s-wx-info').textContent = c
+      ? `Açılış ekranı ${c.name}${c.country ? ', ' + c.country : ''} havasına göre şekilleniyor.`
+      : 'Kapalı. Açılış ekranı yalnızca tarihe ve günün saatine göre şekilleniyor.';
+    $('s-wx-off').hidden = !c;
+    $('s-wx-err').textContent = '';
+  }
+  async function saveWxCity() {
+    $('s-wx-err').textContent = '';
+    try {
+      const c = await withBusy($('s-wx-save'), () => window.AnahtarJournal.setCity($('s-wx-city').value));
+      toast(`${c.name} kaydedildi`);
+      updateWxInfo();
+    } catch (e) {
+      $('s-wx-err').textContent = e.message || 'Şehir kaydedilemedi.';
+    }
   }
   function updateSyncInfo() {
     $('s-sync-info').textContent = syncConfigured()
@@ -946,6 +969,8 @@
     $('s-export').addEventListener('click', exportBackup);
     $('s-import').addEventListener('change', importBackup);
     $('s-wipe').addEventListener('click', wipeDevice);
+    $('s-wx-save').addEventListener('click', saveWxCity);
+    $('s-wx-off').addEventListener('click', () => { window.AnahtarJournal.clearCity(); updateWxInfo(); toast('Hava durumu kapatıldı'); });
 
     // otomatik kilit ve arka plan senkronu
     for (const evName of ['pointerdown', 'keydown', 'touchstart', 'wheel']) {

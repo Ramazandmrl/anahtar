@@ -591,15 +591,41 @@ aside{background:linear-gradient(180deg,#232349 0%,#2b2a40 58%,#3a382d 100%)}
 .mtile small{color:var(--muted);font-size:11.5px;margin-top:auto}
 .mtile .mc{position:absolute;top:10px;right:10px;background:var(--amber);color:#232349;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 7px;line-height:18px}
 .mtile .mchev{position:absolute;right:10px;bottom:11px;color:var(--faint);transition:transform .15s}
-.mtile.open{border-color:var(--amber);box-shadow:0 6px 18px rgba(35,35,73,.12),inset 0 -3px 0 var(--amber)}
-.mtile.open .mi{background:var(--primary);color:var(--amber)}
-.mtile.open .mchev{transform:rotate(90deg);color:var(--amber)}
-.msub{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:10px;margin:-2px 0 4px;
-  background:var(--surface-2);border:1px dashed var(--axis);border-radius:14px;animation:mdrop .18s ease-out}
-.msub a{display:flex;align-items:center;min-height:54px;padding:9px 11px;background:var(--surface);border:1px solid var(--line);border-radius:10px;
-  font-size:12.5px;font-weight:550;line-height:1.25;color:var(--ink);text-decoration:none;box-shadow:inset 3px 0 0 var(--amber)}
-.msub a:active{background:var(--primary-soft)}
-@keyframes mdrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* Seçili bölüm: en üstte, belirgin; alt başlıklar sağa doğru açılır */
+.mtile.sel{background:linear-gradient(160deg,#2f2d4a,#3a3866);color:#fff;border-color:var(--amber);
+  box-shadow:0 10px 24px rgba(35,35,73,.28),inset 0 -4px 0 var(--amber)}
+.mtile.sel .mi{background:var(--amber);color:#232349}
+.mtile.sel small{color:var(--amber);font-weight:700;letter-spacing:.02em}
+.mtile.sel .mchev{color:var(--amber);transform:rotate(180deg)}
+.msel{display:flex;gap:10px;align-items:stretch;margin:0 0 14px;padding:10px;border-radius:18px;
+  background:color-mix(in srgb,var(--amber) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--amber) 45%,transparent)}
+.msel .mtile{flex:none;width:132px;min-height:116px}
+.mrail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;flex:1;min-width:0}
+.mrail::-webkit-scrollbar{height:5px}.mrail::-webkit-scrollbar-thumb{background:var(--axis);border-radius:5px}
+.mrt{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;gap:6px;width:118px;min-height:112px;
+  padding:10px 11px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;
+  font-size:12.5px;font-weight:600;line-height:1.25;box-shadow:inset 0 3px 0 var(--amber);animation:mslide .28s ease-out both}
+.mrt em{font-style:normal;font:700 11px Inter,sans-serif;color:var(--muted)}
+.mrt:active{background:var(--primary-soft)}
+.mrail .mrt:nth-child(2){animation-delay:.03s}.mrail .mrt:nth-child(3){animation-delay:.06s}.mrail .mrt:nth-child(4){animation-delay:.09s}
+.mrail .mrt:nth-child(5){animation-delay:.12s}.mrail .mrt:nth-child(n+6){animation-delay:.15s}
+@keyframes mslide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.mothers-h{font:600 11.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 2px 8px}
+/* Geri / İleri ve yol */
+.mnav{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.mnav-btns{display:flex;gap:6px}
+.mnb{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);
+  color:var(--primary);font:600 12.5px Inter,sans-serif;cursor:pointer}
+.mnb:disabled{opacity:.4;cursor:default}
+.mpath{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);min-width:0}
+.mpath a{color:var(--primary);text-decoration:none;font-weight:600}
+.mpath i{font-style:normal;color:var(--faint)}
+.mpath b{color:var(--ink);background:color-mix(in srgb,var(--amber) 22%,transparent);border-radius:6px;padding:1px 7px}
+/* Alt sayfa üst şeridi */
+.mtop{margin:-4px 0 16px;padding-bottom:12px;border-bottom:1px dashed var(--axis)}
+.mrail.strip .mrt{width:auto;min-height:0;padding:8px 12px;white-space:nowrap;border-radius:999px;box-shadow:none;animation:none}
+.mrail.strip .mrt.cur{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:inset 0 -3px 0 var(--amber)}
+@media (min-width:761px){ .mtop{display:none} }
 
 /* ===== Telefon: sol menü gizlenir, yerine kutucuk menüsü ===== */
 @media (max-width:760px){
@@ -866,7 +892,7 @@ function buildNav(filter=''){
 }
 function navGroup(btn,id){ if($('#app').classList.contains('collapsed')){ go(id+'/'+findNav(id).items[0][0]); return; } btn.parentNode.classList.toggle('open'); }
 function crumbs(){
-  if (route === 'menu') { $('#crumbs').innerHTML = '<b>Menü</b>'; return; }
+  if (isMenu(route)) { const s = menuSel(route); $('#crumbs').innerHTML = s ? `<a href="#/menu">Menü</a><span>/</span><b>${findNav(s).name}</b>` : '<b>Menü</b>'; return; }
   const [mod,sub] = route.split('/'); const m = findNav(mod); const s = subName(mod,sub);
   $('#crumbs').innerHTML = (s ? `<a href="#/${mod}/${m.items[0][0]}">${m.name}</a><span>/</span><b>${s}</b>` : `<b>${m?m.name:''}</b>`);
 }
@@ -876,10 +902,11 @@ function render(){
   route = (location.hash.replace(/^#\/?/,'').replace(/--/g,'/') || 'home');
   const [mod] = route.split('/'); const m = findNav(mod);
   if(m && m.items && !route.includes('/')) route = mod+'/'+m.items[0][0];
+  histPush(route);
   buildNav($('#navFilter').value); crumbs(); closeAll();
-  $('#mBack').classList.toggle('here', route === 'menu');
-  if (route !== 'menu') { const [mm] = route.split('/'); if (findNav(mm) && findNav(mm).items) mOpen = mm; }
-  $('#view').innerHTML = (SCREENS[route] || genericScreen)(route);
+  $('#mBack').classList.toggle('here', isMenu(route));
+  $('#view').innerHTML = isMenu(route) ? SCREENS['menu'](route) : mStrip(route) + (SCREENS[route] || genericScreen)(route);
+  const cur = document.querySelector('.mrail .cur'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
   (AFTER[route]||(()=>{}))();
   $('#content').scrollTop = 0;
   document.title = ($('#crumbs b')?.textContent || 'Ana Sayfa') + ' · RaDe';
@@ -897,41 +924,63 @@ const metaSrc = (src,when,who) => `<span>${ic('db',13)}Kaynak: ${src}</span><spa
 const SCREENS = {}, AFTER = {};
 
 /* ---------- Menü kutucukları (telefonda sol menünün yerine) ----------
-   Modüller kutucuk olarak sıralanır; alt başlığı olan bir kutucuğa dokununca
-   alt başlıklar hemen o satırın altında küçük kutucuklar olarak açılır. */
-let mOpen = null;
+   • Adresler: #menu (tüm bölümler) · #menu--finansal (Finansal Tablolar seçili)
+   • Seçilen kutucuk en üste çıkar, belirgin olur; alt başlıkları sağına doğru açılır.
+   • Üstte Geri / İleri ve "Menü › Bölüm › Sayfa" yolu; alt sayfalarda kardeş sayfalar şerit hâlinde. */
+const isMenu = r => r === 'menu' || r.startsWith('menu/');
+const menuSel = r => { const id = r.split('/')[1]; return id && findNav(id) && findNav(id).items ? id : null; };
 const mCols = () => innerWidth >= 760 ? 4 : innerWidth >= 470 ? 3 : 2;
-SCREENS['menu'] = () => {
-  const mods = NAV.filter(n => n.id);
-  const cols = mCols();
-  const openIdx = mods.findIndex(n => n.id === mOpen);
-  const openRow = openIdx < 0 ? -1 : Math.floor(openIdx / cols);
-  let tiles = '';
-  mods.forEach((n, i) => {
-    const has = !!n.items;
-    tiles += `<button class="mtile ${mOpen === n.id ? 'open' : ''}" onclick="mTile('${n.id}')" aria-expanded="${mOpen === n.id}">
-      <span class="mi">${ic(n.icon, 20)}</span>
-      <b>${n.name}</b>
-      <small>${has ? n.items.length + ' alt başlık' : 'Aç'}</small>
-      ${n.count ? `<span class="mc">${n.count}</span>` : ''}
-      ${has ? `<span class="mchev">${ic('chev', 14)}</span>` : ''}
-    </button>`;
-    const rowEnd = i % cols === cols - 1 || i === mods.length - 1;
-    if (rowEnd && Math.floor(i / cols) === openRow) {
-      const m = mods[openIdx];
-      tiles += `<div class="msub" id="msub">${m.items.map(([k, t]) => `<a href="#/${m.id}/${k}">${t}</a>`).join('')}</div>`;
-    }
-  });
-  return head('YM Programı', 'Bir bölüme dokun; alt başlıkları hemen altında açılır.') +
-    `<div class="mtiles" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${tiles}</div>`;
+
+/* Geri / İleri: uygulama içi ziyaret geçmişi */
+const HIST = { list: [], i: -1, moving: false };
+function histPush(r){
+  if (HIST.moving) { HIST.moving = false; return; }
+  if (HIST.list[HIST.i] === r) return;
+  HIST.list = HIST.list.slice(0, HIST.i + 1); HIST.list.push(r); HIST.i = HIST.list.length - 1;
+}
+function histGo(d){
+  const j = HIST.i + d; if (j < 0 || j >= HIST.list.length) return;
+  HIST.i = j; HIST.moving = true; go(HIST.list[j]);
+}
+function mNavBar(path){
+  return `<div class="mnav"><div class="mnav-btns">
+      <button class="mnb" onclick="histGo(-1)" ${HIST.i <= 0 ? 'disabled' : ''} title="Geri">${ic('chev', 16, 'style="transform:rotate(180deg)"')}<span>Geri</span></button>
+      <button class="mnb" onclick="histGo(1)" ${HIST.i >= HIST.list.length - 1 ? 'disabled' : ''} title="İleri"><span>İleri</span>${ic('chev', 16)}</button>
+    </div><div class="mpath">${path}</div></div>`;
+}
+function tileHtml(n, cls=''){
+  const has = !!n.items;
+  return `<button class="mtile ${cls}" onclick="mTile('${n.id}')">
+    <span class="mi">${ic(n.icon, 20)}</span><b>${n.name}</b>
+    <small>${cls.includes('sel') ? 'Buradasın' : has ? n.items.length + ' alt başlık' : 'Aç'}</small>
+    ${n.count ? `<span class="mc">${n.count}</span>` : ''}${has ? `<span class="mchev">${ic('chev', 14)}</span>` : ''}</button>`;
+}
+SCREENS['menu'] = (r='menu') => {
+  const sel = menuSel(r), mods = NAV.filter(n => n.id), cols = mCols();
+  const path = sel ? `<a href="#/menu">Menü</a><i>›</i><b>${findNav(sel).name}</b>` : `<b>Menü</b>`;
+  let html = head('YM Programı', sel ? 'Bir alt başlığa dokun; seçili bölüme tekrar dokununca kapanır.' : 'Bir bölüme dokun; alt başlıkları sağına doğru açılır.') + mNavBar(path);
+  if (sel) {
+    const n = findNav(sel);
+    html += `<div class="msel">${tileHtml(n, 'sel')}<div class="mrail" aria-label="${n.name} alt başlıkları">${n.items.map(([k, t], i) => `<a href="#/${n.id}/${k}" class="mrt"><em>${i + 1}</em>${t}</a>`).join('')}</div></div>
+      <div class="mothers-h">Diğer bölümler</div>`;
+  }
+  const rest = sel ? mods.filter(n => n.id !== sel) : mods;
+  return html + `<div class="mtiles" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${rest.map(n => tileHtml(n)).join('')}</div>`;
 };
 function mTile(id){
   const n = findNav(id);
   if (!n.items) { go(id); return; }
-  mOpen = mOpen === id ? null : id;
-  $('#view').innerHTML = SCREENS['menu']();
-  const s = document.getElementById('msub');
-  if (s) s.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  go(menuSel(route) === id ? 'menu' : 'menu/' + id);
+}
+/* Alt sayfalarda üst şerit: Geri/İleri + yol + aynı bölümdeki kardeş sayfalar */
+function mStrip(r){
+  const [mod, sub] = r.split('/'), n = findNav(mod);
+  if (!n) return '';
+  const s = sub && n.items ? (n.items.find(i => i[0] === sub) || [])[1] : null;
+  const path = `<a href="#/menu">Menü</a><i>›</i>` + (n.items ? `<a href="#/menu/${n.id}">${n.name}</a><i>›</i><b>${s || ''}</b>` : `<b>${n.name}</b>`);
+  let html = mNavBar(path);
+  if (n.items) html += `<div class="mrail strip">${n.items.map(([k, t]) => `<a href="#/${n.id}/${k}" class="mrt ${k === sub ? 'cur' : ''}">${t}</a>`).join('')}</div>`;
+  return `<div class="mtop">${html}</div>`;
 }
 
 /* ---------- Ana Sayfa ---------- */
@@ -1603,7 +1652,7 @@ $('#navFilter').addEventListener('input', e=>buildNav(e.target.value));
 $('#collapseBtn').onclick = () => { $('#app').classList.toggle('collapsed'); setTimeout(()=>{ if(route==='home') lineChart(); },200); };
 $('#themeBtn').onclick = () => { const d=document.documentElement; d.dataset.theme = d.dataset.theme==='dark'?'light':'dark'; };
 window.addEventListener('hashchange', render);
-window.addEventListener('resize', ()=>{ if(route==='home') lineChart(); if(route==='menu') $('#view').innerHTML = SCREENS['menu'](); });
+window.addEventListener('resize', ()=>{ if(route==='home') lineChart(); if(isMenu(route)) $('#view').innerHTML = SCREENS['menu'](route); });
 if(location.hash){ $('#login').classList.add('hidden'); render(); }
 </script>
 </body></html>

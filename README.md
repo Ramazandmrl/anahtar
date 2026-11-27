@@ -11,6 +11,10 @@ Tek bir web uygulamasıdır (PWA): tarayıcıdan "uygulama olarak yükle" deyinc
 - Boşta kalınca otomatik kilitlenir (varsayılan 5 dk). Kopyalanan şifre 30 sn sonra panodan silinir.
 - **Giriş şifreni unutursan şifrelerini açmanın bir yolu yok.** Bir kağıda yaz, güvenli bir yerde sakla.
 
+## Açılış ekranı
+
+RaDe YM Programı'nın açılış defteri: tarih ve hafta, selam, günün deyişi, "Rakamlarla bugün" notları, ajanda (3 iş günü önce/sonra, yasal süreler) ve tatilleri gösteren takvim. Ortada ileri doğru yürüyen bir genç var; sahne mevsime (tarih), günün saatine (şafak, gündüz, akşam, gece) ve isteğe bağlı olarak havaya göre değişir. Hava için **Ayarlar → Açılış ekranı · hava durumu** bölümüne şehir yazılır (Open-Meteo, anahtar gerekmez).
+
 ## Bölümler
 
 Giriş yaptıktan sonra üstte iki kutu var:
