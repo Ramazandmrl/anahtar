@@ -596,3 +596,63 @@ body.story-open { overflow: hidden; }
 .panel-count:empty { display: none; }
 .mode-t b { align-self: center; }
 @media (max-width: 760px) { .jr-damga { height: 40px; } .banner-damga { height: 34px; } }
+
+/* ---------------- Şifreler: TC’ler · Bankalar · Diğer Şifreler ---------------- */
+.sec-home { display: grid; gap: 12px; }
+.sec-home[hidden], .sec-bar[hidden] { display: none; }
+.sec-card {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 14px 13px 13px; text-align: left; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 22px; background: var(--card); color: var(--text); font: inherit;
+  box-shadow: 0 6px 18px rgba(35, 35, 73, .07); transition: transform .14s, box-shadow .14s, border-color .14s;
+}
+.sec-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.sec-card:active { transform: scale(.99); }
+.sec-card:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.sec-card.sec-tc { border-color: rgba(79, 120, 166, .34); background: linear-gradient(105deg, rgba(79, 120, 166, .13), var(--card) 64%); }
+.sec-card.sec-banka { border-color: rgba(63, 138, 128, .34); background: linear-gradient(105deg, rgba(63, 138, 128, .13), var(--card) 64%); }
+.sec-card.sec-diger { border-color: rgba(168, 85, 62, .32); background: linear-gradient(105deg, rgba(184, 102, 76, .13), var(--card) 64%); }
+.sec-art { flex: none; }
+.sec-art svg { display: block; width: 74px; height: 74px; filter: drop-shadow(0 6px 10px rgba(35, 35, 73, .22)); }
+.sec-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.sec-text b { font-family: var(--serif); font-size: 1.26rem; line-height: 1.2; }
+.sec-text small { color: var(--muted); font-size: .84rem; }
+.sec-go { flex: none; width: 22px; height: 22px; color: var(--muted); }
+@media (min-width: 760px) {
+  .sec-home { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: 6px; }
+  .sec-card { flex-direction: column; gap: 12px; padding: 22px 16px 18px; text-align: center; }
+  .sec-art svg { width: 112px; height: 112px; }
+  .sec-text { align-items: center; }
+  .sec-go { display: none; }
+}
+/* seçili bölüm: üstte renkli, belirgin */
+.sec-bar { display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; }
+.sec-back { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 52px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); color: var(--text); font: 700 .7rem system-ui, "Segoe UI", sans-serif; cursor: pointer; }
+.sec-back .i { width: 20px; height: 20px; transform: rotate(180deg); }
+.sec-seg { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 5px; border-radius: 18px; background: rgba(58, 56, 102, .08); }
+.sec-seg button { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 8px 2px 7px; border: 0; border-radius: 13px; background: transparent; color: var(--muted); font: 700 .76rem system-ui, "Segoe UI", sans-serif; white-space: nowrap; cursor: pointer; }
+.sec-seg .i { width: 22px; height: 22px; }
+.sec-seg button.on { color: #fff; box-shadow: 0 6px 14px rgba(35, 35, 73, .24); }
+.sec-seg button[data-seg="tc"].on { background: linear-gradient(135deg, #4f78a6, #272c5a); }
+.sec-seg button[data-seg="banka"].on { background: linear-gradient(135deg, #3f8a80, #1c3f4c); }
+.sec-seg button[data-seg="diger"].on { background: linear-gradient(135deg, #a8553e, #4c2850); }
+@media (min-width: 760px) {
+  .sec-back { flex-direction: row; gap: 4px; padding: 0 16px 0 12px; font-size: .86rem; }
+  .sec-seg button { flex-direction: row; justify-content: center; gap: 8px; padding: 12px 6px; font-size: .94rem; }
+}
+.group-head { margin: 8px 4px -2px; font: 700 .8rem system-ui, "Segoe UI", sans-serif; color: var(--indigo); }
+.group-head.sec-tc { color: #2d4f7a; }
+.group-head.sec-banka { color: #1f5a54; }
+.group-head.sec-diger { color: #8a3f2e; }
+/* TC kaydında numara da görünür */
+.item-tc { margin-top: 2px; color: #2d4a70; font: 600 1rem ui-monospace, "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* kayıt formunda bölüm seçimi */
+.kind-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 5px; border-radius: 15px; background: rgba(58, 56, 102, .08); }
+.kind-pick button { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 6px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font: 700 .86rem system-ui, "Segoe UI", sans-serif; cursor: pointer; }
+.kind-pick .i { width: 19px; height: 19px; }
+.kind-pick button.on { background: #fff; color: var(--indigo); box-shadow: 0 2px 8px rgba(35, 35, 73, .15); }
+dialog.sheet[data-sec="tc"] { border-top-color: #4f78a6; }
+dialog.sheet[data-sec="banka"] { border-top-color: #3f8a80; }
+input.tc-input { font-size: 1.18rem; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.tc-hint { margin: -6px 2px 0; min-height: 1.2em; font-size: .8rem; color: var(--muted); }
+.tc-hint.ok { color: #3a6a2c; }
+.tc-hint.warn { color: #93560c; font-weight: 600; }

@@ -1057,7 +1057,12 @@ window.AnahtarSahne = (() => {
     if (same) return;
     S.view = view;
     S.svg.setAttribute('viewBox', `${f(view.x)} ${f(view.y)} ${f(view.w)} ${f(view.h)}`);
+    fitFrontHero();
     buildScenery();
+  }
+  /* Önden ve arkadan yürürken genç büyük görünür; kısa sahnede başı ile konuşma balonu üstteki yazılara taşmasın */
+  function fitFrontHero() {
+    if (S.hero && frontShot()) S.hero.scale = Math.max(0.78, Math.min(1.12, (GY - S.view.stageTop - 40) / 147));
   }
 
   function update(dt) {

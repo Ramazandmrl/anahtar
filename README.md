@@ -29,7 +29,9 @@ Tüm ekrana yayılan canlı bir sahne; üzerinde giriş alanı ve takvim. Genç,
 
 Giriş yaptıktan sonra üstte üç kutu var. Kaç kayıt ve kaç hikâye olduğu yalnızca ilgili bölümün içinde küçük yazar.
 
-- **Şifreler:** Kayıtların listesi. Her satırda solda büyük kopyalama düğmeleri (🔑 şifre, 👤 kullanıcı adı), sonra harf rozeti ve isim. İsme dokununca kayıt açılır.
+- **Şifreler:** Dokununca üç büyük kutu gelir: **TC'ler**, **Bankalar**, **Diğer Şifreler**. Bir kutuya girince üstteki renkli düğme hangi bölümde olduğunu gösterir; oradan öteki bölümlere geçebilir, **Geri** ile (ya da telefonun geri tuşuyla) üç kutuya dönebilirsin. Üç kutunun üstündeki arama üç bölümde birden arar.
+  - **TC'ler:** Her kayıtta TC kimlik numarası, isim ve not (detay) vardır. Listede isim ve numara görünür; soldaki iki düğme numarayı ve ismi kopyalar. Uygulama numaranın TC denetim kuralına uyup uymadığını söyler. Bu yalnızca yazım hatasını yakalar, numaranın kime ait olduğunu doğrulamaz. Kurala uymayan ya da zaten kayıtlı bir numara ikinci basışta yine de kaydedilir.
+  - **Bankalar** ve **Diğer Şifreler:** Satırda solda büyük kopyalama düğmeleri (🔑 şifre, 👤 kullanıcı adı), sonra harf rozeti ve isim. İsme dokununca kayıt açılır; formun üstündeki seçimle kayıt iki bölüm arasında taşınır. Bankalar'da banka adı listeden seçilebilir. Bölümler gelmeden önce eklenen kayıtlar **Diğer Şifreler**'dedir.
 - **Şirketsel:** Şirket programı (`ym/` klasörü). Ayrıca giriş istemez; Anahtar'a giriş yapmış olmak yeterli. Doğrudan açılmaya çalışılırsa Anahtar'ın giriş ekranına yönlendirir. İçindeki veriler şimdilik örnek veridir.
 - **Hikâyeler:** Yılın her gününe bir hikâye (365, artık yılda 366). Üstte bugünün hikâyesi, altında aylar ve günler. Bir güne dokununca o gün beş bölüm halinde canlanır; her bölümün kısa anlatımı, sahnedeki insanların konuşmaları ve müziği vardır.
 
@@ -97,14 +99,14 @@ Bundan sonra bir cihazda yaptığın her değişiklik birkaç saniye içinde Git
 
 ## Otomatik doldurma hakkında
 
-Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitelerin giriş kutularını kendiliğinden dolduramaz; telefon ve tarayıcı buna izin vermez. Bunun yerine listedeki 👤 ve 🔑 düğmeleriyle kullanıcı adını ve şifreyi tek dokunuşla kopyalayıp yapıştırabilirsin.
+Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitelerin giriş kutularını kendiliğinden dolduramaz; telefon ve tarayıcı buna izin vermez. Bunun yerine listedeki 👤 ve 🔑 düğmeleriyle kullanıcı adını ve şifreyi (TC'lerde numarayı ve ismi) tek dokunuşla kopyalayıp yapıştırabilirsin.
 
 ## Dosyalar
 
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html` | Ekranlar |
-| `app.js` | Şifreleme, PIN, kayıtlar, şifre üretici, senkron |
+| `app.js` | Şifreleme, PIN, üç bölümlü kayıtlar, şifre üretici, senkron |
 | `style.css` | Görünüm |
 | `sahne.js` | Canlı sahne: manzara akışı, yürüyüş yönleri, senaryolar ve hikâye bölümlerinin oynatılması |
 | `karakter.js`, `onyuz.js` | Eklemli karakterler (yandan; önden ve arkadan yürüyüş) |
