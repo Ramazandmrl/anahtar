@@ -1,6 +1,8 @@
 /*
  * Anahtar · Açılış ekranı yardımcıları
- * - Tarih/hafta başlığı ve giriş kartının altındaki sade, her zaman görünen takvim (resmî tatiller ve önemli günler).
+ * - Başlık: "hafta · çeyrek" yerine güne, mevsime ve sahnedeki hikâyenin akışına göre benzetmeli tarih.
+ * - Hikâye takvimi: genç ayın günlerinde yürür ("ayın yolu"); takvim yaprağında bugün için o anın hikâyesi,
+ *   diğer günler için o günün ay evresi görünür. Resmî tatiller ve önemli günler işaretlidir.
  * - Sahneyi (sahne.js) açılışta büyük, girişten sonra üst şeritte gösterir.
  * Not: Sayfanın güvenlik kuralı (CSP) satır içi kod ve stil kabul etmez; olaylar addEventListener ile bağlanır.
  */
@@ -13,6 +15,9 @@ window.AnahtarJournal = (() => {
   const dayOnly = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const cap = (s) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
   const monthName = (y, m) => cap(new Date(y, m, 1).toLocaleDateString('tr-TR', { month: 'long' }));
+  const longDate = (d) => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+  const H = () => window.AnahtarHikaye;
+  const SC = () => window.AnahtarSahne;
 
   /* Resmî tatiller ve önemli günler (Türkiye). Dini bayramlar Diyanet takvimine göre. */
   const FIXED_DAYS = [
@@ -44,69 +49,190 @@ window.AnahtarJournal = (() => {
   }
   const holOn = (d) => holidaysOf(d.getFullYear()).map[keyOf(d)] || [];
 
-  const CAL = { cursor: null, sel: null };
-  function renderCal() {
+  /* ---------------------------------------------------------------- ay evresi (bilinen yeni ay: 6 Ocak 2000, 18.14 UTC) */
+  const SYNODIC = 29.530588853, NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+  const moonPhase = (d) => ((((d.getTime() - NEW_MOON) / 86400000) % SYNODIC) + SYNODIC) % SYNODIC / SYNODIC;
+  const moonName = (p) => (p < 0.03 || p > 0.97 ? 'yeni ay' : p < 0.22 || p > 0.78 ? 'hilal' : p < 0.28 ? 'ilk dördün' : p > 0.72 ? 'son dördün' : p > 0.47 && p < 0.53 ? 'dolunay' : 'şişkin ay');
+  function moon(cx, cy, r, p) {
+    const waning = p > 0.5, c = Math.cos(2 * Math.PI * (waning ? 1 - p : p)), rx = Math.max(0.01, Math.abs(c) * r).toFixed(2);
+    const lit = `M${cx} ${cy - r}A${r} ${r} 0 0 1 ${cx} ${cy + r}A${rx} ${r} 0 0 ${c > 0 ? 0 : 1} ${cx} ${cy - r}Z`;
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#4a517c"/><path d="${lit}"${waning ? ` transform="translate(${2 * cx} 0) scale(-1 1)"` : ''} fill="#fbf1c8"/>`;
+  }
+
+  /* Gün işaretleri mevsime göre: yaprak, kar tanesi, çiçek, güneş */
+  const GLYPH = {
+    sonbahar: '<path d="M1 9C1 3.8 4.2 1.2 9.2 1C9 6.2 6.2 9 1 9Z"/>',
+    kis: '<path d="M5 .8v8.4M1.4 2.9l7.2 4.2M1.4 7.1l7.2-4.2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    ilkbahar: '<circle cx="5" cy="2.4" r="2.1"/><circle cx="7.6" cy="4.4" r="2.1"/><circle cx="6.6" cy="7.5" r="2.1"/><circle cx="3.4" cy="7.5" r="2.1"/><circle cx="2.4" cy="4.4" r="2.1"/>',
+    yaz: '<circle cx="5" cy="5" r="2.7"/><path d="M5 .3v1.5M5 8.2v1.5M.3 5h1.5M8.2 5h1.5M1.7 1.7l1 1M7.3 7.3l1 1M8.3 1.7l-1 1M2.7 7.3l-1 1" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>',
+  };
+  const seasonOf = (d) => H().seasonOf(d);
+
+  /* ---------------------------------------------------------------- ayın yolu */
+  const ROAD_W = 360;
+  /** Yolda yürüyen minik genç; ayakları (x, 43) noktasındadır. */
+  function walker(x, pal, still) {
+    return `<g transform="translate(${x.toFixed(1)} 43)"><g class="cw${still ? ' still' : ''}"><ellipse cx="0" cy=".6" rx="5" ry="1.4" fill="#000" opacity=".25"/>
+      <path class="cw-leg" d="M-.4-8L-2.4 0" stroke="#222b44" stroke-width="2.4" stroke-linecap="round" fill="none"/><path class="cw-leg b" d="M.6-8L2.8 0" stroke="#33405e" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <path d="M-3.6-6.6C-3.4-13-1.8-15.8.4-15.8C2.8-15.8 4.2-13 4-6.6Z" fill="${pal.coat}" stroke="#2a1c12" stroke-width=".5"/>
+      <path class="cw-scarf" d="M1.2-14.8C-2-15.8-4.4-12.8-8.6-14C-6.4-11.6-3.4-11.6.6-13.2Z" fill="${pal.scarf}"/>
+      <circle cx=".8" cy="-18.6" r="3.2" fill="#e6b48e"/><path d="M-2.4-18.4C-3.2-22.8 3.4-23.8 4.3-19.9C2.6-21 .6-20.4-.6-17.4Z" fill="#3a281c"/></g></g>`;
+  }
+  function particles(season, night, pal) {
+    let o = '';
+    for (let k = 0; k < 7; k++) {
+      const x = 28 + k * 50 + ((k * 37) % 21);
+      if (season === 'sonbahar') o += `<ellipse class="cal-fall" cx="${x}" cy="-4" rx="2.6" ry="1.4" fill="${pal.leaves[k % pal.leaves.length]}"/>`;
+      else if (season === 'kis') o += `<circle class="cal-fall" cx="${x}" cy="-4" r="${1 + (k % 3) * 0.4}" fill="#fff"/>`;
+      else if (season === 'ilkbahar') o += `<ellipse class="cal-fall" cx="${x}" cy="-4" rx="2" ry="1.3" fill="${k % 2 ? '#f6c5d2' : '#fff2f5'}"/>`;
+      else o += `<circle class="cal-fly" cx="${x}" cy="${22 + ((k * 13) % 18)}" r="${night ? 1.3 : 0.9}" fill="${night ? '#f1ff9c' : '#fffbe6'}"/>`;
+    }
+    return o;
+  }
+
+  const CAL = { cursor: null, sel: null, day: null };
+  let akis = { name: 'walk', phase: 'walk' };
+
+  function renderRoad() {
+    const y = CAL.cursor.getFullYear(), m = CAL.cursor.getMonth(), t = dayOnly(new Date());
+    const n = new Date(y, m + 1, 0).getDate(), season = seasonOf(new Date(y, m, 15)), part = SC().partOf(new Date());
+    const pal = SC().palette(season, part), night = part === 'gece' || part === 'aksam';
+    const thisMonth = y === t.getFullYear() && m === t.getMonth(), past = new Date(y, m, n) < t;
+    const walked = thisMonth ? t.getDate() : past ? n : 0;
+    const at = (day) => 13 + ((day - 1) * (ROAD_W - 26)) / (n - 1);
+    const city = night ? '#161d46' : '#6f819f';
+    let marks = '', stones = '', taps = '';
+    for (let day = 1; day <= n; day++) {
+      const d = new Date(y, m, day), x = at(day), hs = holOn(d), today = thisMonth && day === t.getDate();
+      if (d.getDay() === 0 || d.getDay() === 6) {
+        const lit = night || day <= walked;
+        marks += `${lit ? `<circle cx="${x.toFixed(1)}" cy="30.5" r="4.6" fill="#ffd97a" opacity=".3"/>` : ''}<path d="M${x.toFixed(1)} 42V32" stroke="#2b2a24" stroke-width="1.1"/><circle cx="${x.toFixed(1)}" cy="30.5" r="1.9" fill="${lit ? '#ffe9a6' : '#ecebe4'}" stroke="#2b2a24" stroke-width=".7"/>`;
+      }
+      if (hs.length) marks += `<path d="M${x.toFixed(1)} 42V25.5" stroke="#3a2616" stroke-width="1"/><path d="M${x.toFixed(1)} 25.5l8 2.7-8 2.7Z" fill="${hs.some((v) => v.type === 'resmi') ? '#c0392b' : '#7a5cc4'}"/>`;
+      stones += today ? `<circle cx="${x.toFixed(1)}" cy="46.2" r="4" fill="#fff" stroke="#F2AF44" stroke-width="1.8"/>`
+        : `<circle cx="${x.toFixed(1)}" cy="46.2" r="2.5" fill="${day <= walked ? '#F2AF44' : '#fffaf0'}" stroke="#3a2c1c" stroke-width=".5" opacity="${day <= walked ? 1 : 0.85}"/>`;
+      if (CAL.sel && !today && keyOf(CAL.sel) === keyOf(d)) stones += `<path d="M${x.toFixed(1)} 34l3.4 3.4-3.4 3.4-3.4-3.4Z" fill="#fff3c4" stroke="#b8741a" stroke-width="1.1"/>`;
+      taps += `<rect class="cal-tap" data-k="${keyOf(d)}" x="${(x - (ROAD_W - 26) / (n - 1) / 2).toFixed(1)}" y="18" width="${((ROAD_W - 26) / (n - 1)).toFixed(1)}" height="38" fill="#000" opacity="0"><title>${esc(longDate(d))}${hs.map((v) => ' · ' + esc(v.name)).join('')}</title></rect>`;
+    }
+    const sky = night ? moon(334, 20, 7.5, moonPhase(new Date())) : `<circle cx="334" cy="20" r="13" fill="#fff0bd" opacity=".4"/><circle cx="334" cy="20" r="7" fill="${part === 'gun' ? '#fff4bf' : '#ffcf86'}"/>`;
+    const stars = night ? [[24, 14], [88, 20], [132, 12], [178, 22], [226, 14], [276, 24], [306, 12]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r=".9" fill="#fff" opacity=".85"/>`).join('') : '';
+    $('calRoad').innerHTML = `<svg viewBox="0 0 ${ROAD_W} 56" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${monthName(y, m)} ayının yolu">
+      <defs><linearGradient id="roadSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal.sky[0]}"/><stop offset=".6" stop-color="${pal.sky[1]}"/><stop offset="1" stop-color="${pal.sky[2]}"/></linearGradient></defs>
+      <rect width="${ROAD_W}" height="56" fill="url(#roadSky)"/>${stars}${sky}
+      <path d="M40 38v-6h7c0-4.4 3-6.6 6.6-7v-3h.9v3c3.6.4 6.6 2.600 6.600 7h7v6ZM36 38V20l1-3.600 1 3.600v18ZM71 38V22l1-3.600 1 3.600v16ZM232 38V24h-1v-2h2v-3h6v3h2v2h-1v14ZM233 19l3-6 3 6ZM96 38v-7l5-3.400 5 3.400v7ZM262 38v-9l6-3.600 6 3.600v9Z" fill="${city}" opacity="${night ? 0.95 : 0.6}"/>
+      <path d="M0 36C40 29 70 33 112 36S192 28 236 33S312 39 360 31V56H0Z" fill="${pal.far}"/>
+      <path d="M0 42C52 36 102 41 160 39S258 35 300 39S340 41 360 38V56H0Z" fill="${pal.near}"/>
+      ${night ? `<rect y="28" width="${ROAD_W}" height="28" fill="#0a0f2e" opacity=".3"/>` : ''}
+      <rect y="41.600" width="${ROAD_W}" height="9.400" fill="${pal.path}"/><rect y="41.200" width="${ROAD_W}" height=".9" fill="#6a5338" opacity=".6"/><rect y="51" width="${ROAD_W}" height="5" fill="${pal.ground}"/>
+      ${particles(season, night, pal)}${marks}${stones}${walker(at(thisMonth ? t.getDate() : past ? n : 1), pal, !thisMonth)}${taps}</svg>`;
+    $('calRoad').querySelectorAll('.cal-fall, .cal-fly').forEach((p, i) => { p.style.animationDelay = `-${(i * 0.87).toFixed(2)}s`; });
+  }
+
+  /* ---------------------------------------------------------------- takvim yaprağı */
+  function leafArt(d, today) {
+    if (!today) {
+      const p = moonPhase(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 21));
+      return { html: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23.500" fill="#1b2150"/><circle cx="10" cy="14" r="1" fill="#fff"/><circle cx="39" cy="12" r="1.200" fill="#fff"/><circle cx="37" cy="37" r=".9" fill="#fff"/>${moon(24, 24, 13, p)}</svg>`, tip: `O gece ay: ${moonName(p)}` };
+    }
+    const acting = akis.phase === 'act' && H().icon(akis.name);
+    if (acting) return { html: acting, tip: `Şu an sahnede: ${H().LIST.find((s) => s.id === akis.name).title}` };
+    const part = SC().partOf(new Date()), pal = SC().palette(seasonOf(new Date()), part);
+    return { html: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23.500" fill="${pal.sky[0]}"/><path d="M3.500 33C12 29 20 32 28 30S40 28 44.500 31v6H3.500Z" fill="${pal.near}"/><path d="M5 37h38" stroke="${pal.path}" stroke-width="4" stroke-linecap="round"/><g transform="translate(24 36) scale(1.350) translate(-24 -43)">${walker(24, pal, false)}</g></svg>`, tip: 'Genç yolda' };
+  }
+  function renderLeaf(flip) {
+    const d = CAL.sel || dayOnly(new Date()), today = keyOf(d) === keyOf(new Date()), art = leafArt(d, today), leaf = $('calLeaf');
+    leaf.innerHTML = `<span class="leaf-rings" aria-hidden="true"><i></i><i></i></span>
+      <span class="leaf-month">${monthName(d.getFullYear(), d.getMonth()).toLocaleUpperCase('tr')}</span>
+      <strong class="leaf-day">${d.getDate()}</strong>
+      <span class="leaf-wd">${cap(d.toLocaleDateString('tr-TR', { weekday: 'long' }))}</span>
+      <span class="leaf-art">${art.html}</span>
+      <span class="leaf-verse">${esc(H().gunTarihi(d))}</span>`;
+    leaf.title = `${longDate(d)} · ${art.tip}`;
+    if (flip) { leaf.classList.remove('flip'); void leaf.offsetWidth; leaf.classList.add('flip'); }
+  }
+
+  /* ---------------------------------------------------------------- ay görünümü */
+  function renderGrid() {
     const c = CAL.cursor, y = c.getFullYear(), m = c.getMonth(), t = dayOnly(new Date());
     $('calTitle').textContent = `${monthName(y, m)} ${y}`;
-    const first = new Date(y, m, 1), off = (first.getDay() + 6) % 7, start = new Date(y, m, 1 - off);
+    const off = (new Date(y, m, 1).getDay() + 6) % 7, start = new Date(y, m, 1 - off);
     let h = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map((w) => `<div class="cal-wd">${w}</div>`).join('');
     const cells = Math.ceil((off + new Date(y, m + 1, 0).getDate()) / 7) * 7;
     for (let i = 0; i < cells; i++) {
       const d = new Date(start); d.setDate(start.getDate() + i);
-      const hs = holOn(d), resmi = hs.some((x) => x.type === 'resmi');
-      const cls = ['cal-d', d.getMonth() !== m ? 'out' : '', (d.getDay() === 0 || d.getDay() === 6) ? 'we' : '', resmi ? 'hol' : '',
-        keyOf(d) === keyOf(t) ? 'today' : '', CAL.sel && keyOf(d) === keyOf(CAL.sel) ? 'sel' : ''].join(' ');
-      const tip = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + hs.map((x) => ' · ' + x.name).join('');
-      h += `<button type="button" class="${cls}" data-k="${keyOf(d)}" title="${esc(tip)}">${d.getDate()}${hs.length && !resmi ? '<span class="dots"><i class="dot imp"></i></span>' : ''}</button>`;
+      const hs = holOn(d), resmi = hs.some((x) => x.type === 'resmi'), season = seasonOf(d);
+      const cls = ['cal-d', d.getMonth() !== m ? 'out' : '', (d.getDay() === 0 || d.getDay() === 6) ? 'we' : '', resmi ? 'hol' : '', d < t ? 'past' : '',
+        keyOf(d) === keyOf(t) ? 'today' : '', CAL.sel && keyOf(d) === keyOf(CAL.sel) ? 'sel' : ''].filter(Boolean).join(' ');
+      const tip = longDate(d) + hs.map((x) => ' · ' + x.name).join('');
+      h += `<button type="button" class="${cls}" data-k="${keyOf(d)}" title="${esc(tip)}">${d.getDate()}${hs.length && !resmi ? `<svg viewBox="0 0 10 10" class="cal-mark ${season}" aria-hidden="true">${GLYPH[season]}</svg>` : ''}</button>`;
     }
     $('calBody').innerHTML = h;
-    const hl = holidaysOf(y).list.filter((x) => x.from.getMonth() === m || x.to.getMonth() === m);
-    $('calHol').innerHTML = hl.map((x) => {
-      const same = x.from.getTime() === x.to.getTime();
-      const dt = same ? `${x.from.getDate()} ${x.from.toLocaleDateString('tr-TR', { month: 'short' })}` : `${x.from.getDate()}–${x.to.getDate()} ${x.to.toLocaleDateString('tr-TR', { month: 'short' })}`;
-      return `<div class="hol-row ${x.type}"><span class="hd">${dt}</span><span class="hn">${esc(x.name)}</span></div>`;
-    }).join('');
+    const short = (d) => `${d.getDate()} ${d.toLocaleDateString('tr-TR', { month: 'short' })}`;
+    const picked = CAL.sel && CAL.sel.getMonth() === m && CAL.sel.getFullYear() === y ? holOn(CAL.sel) : [];
+    const rows = picked.length ? picked.map((x) => ({ type: x.type, name: x.name, dt: short(CAL.sel) }))
+      : holidaysOf(y).list.filter((x) => x.from.getMonth() === m || x.to.getMonth() === m)
+        .map((x) => ({ type: x.type, name: x.name, dt: x.from.getTime() === x.to.getTime() ? short(x.from) : `${x.from.getDate()}–${short(x.to)}` }));
+    $('calHol').innerHTML = rows.map((x) => `<div class="hol-row ${x.type}"><span class="hd">${x.dt}</span><span class="hn">${esc(x.name)}</span></div>`).join('');
   }
+  function renderCal(flip) {
+    CAL.day = keyOf(new Date());
+    renderRoad(); renderGrid(); renderLeaf(flip);
+  }
+  function select(d, flip) {
+    CAL.sel = d; CAL.cursor = new Date(d.getFullYear(), d.getMonth(), 1);
+    renderCal(flip);
+  }
+  const pick = (e) => {
+    const b = e.target.closest('[data-k]');
+    if (!b) return;
+    const [y, m, d] = b.dataset.k.split('-').map(Number);
+    select(new Date(y, m - 1, d), true);
+  };
 
+  /* ---------------------------------------------------------------- başlık */
   function renderHeader() {
     const now = new Date();
-    $('jrDate').textContent = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + now.toLocaleDateString('tr-TR', { weekday: 'long' });
-    const th = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-    th.setUTCDate(th.getUTCDate() + 4 - (th.getUTCDay() || 7));
-    const wk = Math.ceil(((th - Date.UTC(th.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
-    $('jrWeek').textContent = `${wk}. hafta · ${Math.floor(now.getMonth() / 3) + 1}. çeyrek`;
+    $('jrDate').textContent = H().tarih(now);
+    $('jrDate').parentNode.title = longDate(now);
+    $('jrWeek').textContent = H().benzetme(akis.phase === 'act' ? akis.name : 'walk', seasonOf(now), SC().partOf(now));
   }
 
   let bound = false;
   function bindOnce() {
     if (bound) return; bound = true;
-    $('calBody').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-k]');
-      if (!b) return;
-      const [y, m, d] = b.dataset.k.split('-').map(Number);
-      CAL.sel = new Date(y, m - 1, d); CAL.cursor = new Date(y, m - 1, 1); renderCal();
-    });
-    $('calPrev').addEventListener('click', () => { CAL.cursor = new Date(CAL.cursor.getFullYear(), CAL.cursor.getMonth() - 1, 1); renderCal(); });
-    $('calNext').addEventListener('click', () => { CAL.cursor = new Date(CAL.cursor.getFullYear(), CAL.cursor.getMonth() + 1, 1); renderCal(); });
-    $('calToday').addEventListener('click', () => { const t = dayOnly(new Date()); CAL.sel = t; CAL.cursor = new Date(t.getFullYear(), t.getMonth(), 1); renderCal(); });
+    $('calBody').addEventListener('click', pick);
+    $('calRoad').addEventListener('click', pick);
+    const month = (step) => { CAL.cursor = new Date(CAL.cursor.getFullYear(), CAL.cursor.getMonth() + step, 1); renderRoad(); renderGrid(); };
+    $('calPrev').addEventListener('click', () => month(-1));
+    $('calNext').addEventListener('click', () => month(1));
+    $('calToday').addEventListener('click', () => select(dayOnly(new Date()), true));
   }
+  /* Sahnede hikâye ilerledikçe başlıktaki benzetme ve takvim yaprağı da değişir */
+  window.addEventListener('sahne:akis', (e) => {
+    if (e.detail.story) return;
+    akis = e.detail;
+    if ($('screen-auth').hidden || !CAL.cursor) return;
+    renderHeader();
+    if (CAL.day !== keyOf(new Date())) select(dayOnly(new Date()), true);
+    else if (!CAL.sel || keyOf(CAL.sel) === CAL.day) renderLeaf(false);
+  });
 
   /** Açılış ekranı görünür olduğunda: sahne tüm ekrana yayılır, genç orta alanda yürür. */
   function start() {
     bindOnce();
     const t = dayOnly(new Date());
     CAL.sel = t; CAL.cursor = new Date(t.getFullYear(), t.getMonth(), 1);
-    renderHeader(); renderCal();
-    if (window.AnahtarSahne) window.AnahtarSahne.mount($('sceneSlotAuth'), { stage: $('jrStage'), host: $('screen-auth') });
+    renderHeader(); renderCal(false);
+    SC().mount($('sceneSlotAuth'), { stage: $('jrStage'), host: $('screen-auth') });
   }
   /** Girişten sonra: aynı sahne üst şeride taşınır. */
   function stop() {
-    if (window.AnahtarSahne) window.AnahtarSahne.mount($('sceneSlotMain'), { compact: true, host: $('banner') });
-  }  const S = () => window.AnahtarSahne;
+    SC().mount($('sceneSlotMain'), { compact: true, host: $('banner') });
+  }
   return {
     start, stop,
-    setCity: (n) => S().setCity(n),
-    clearCity: () => S().clearCity(),
-    getCity: () => S().getCity(),
+    setCity: (n) => SC().setCity(n),
+    clearCity: () => SC().clearCity(),
+    getCity: () => SC().getCity(),
   };
 })();

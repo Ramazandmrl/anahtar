@@ -1,10 +1,10 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
 // Strateji: önce ağ (güncellemeler hemen gelsin), ağ yoksa önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v11';
+const CACHE = 'anahtar-v12';
 const SHELL = [
-  './', 'index.html', 'style.css', 'app.js', 'karakter.js', 'sahne.js', 'journal.js', 'manifest.webmanifest', 'img/rade.svg', 'img/rade-koyu.svg', 'ym/index.html',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
+  './', 'index.html', 'style.css', 'app.js', 'karakter.js', 'sahne.js', 'muzik.js', 'hikaye.js', 'journal.js', 'manifest.webmanifest', 'img/rade.svg', 'img/rade-koyu.svg', 'img/sirketsel.svg', 'ym/index.html',
+  'icons/simge.svg', 'icons/simge-192.png', 'icons/simge-512.png', 'icons/simge-maskable-512.png', 'icons/simge-apple-180.png',
 ];
 
 self.addEventListener('install', (e) => {

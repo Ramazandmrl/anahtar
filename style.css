@@ -334,8 +334,8 @@ body.journal-open { background: #232349; }
 .jr-brand { display: flex; align-items: center; gap: 10px; }
 .jr-logo { width: 42px; height: 42px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0, 0, 0, .28); }
 .jr-name { font-family: var(--serif); font-size: 1.55rem; font-weight: 700; color: var(--head); letter-spacing: .02em; }
-.jr-date { margin-left: auto; text-align: right; font-family: var(--hand); font-size: .98rem; line-height: 1.15; color: var(--head); }
-.jr-date small { display: block; font: 600 .62rem system-ui, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: var(--head-sub); margin-top: 3px; }
+.jr-date { margin-left: auto; min-width: 0; text-align: right; font-family: var(--hand); font-size: .9rem; line-height: 1.2; color: var(--head); }
+.jr-date small { display: block; font-style: italic; font-size: .76rem; color: var(--head-sub); margin-top: 2px; }
 .jr-stage { flex: 1 1 auto; min-height: 200px; }
 .jr-side { display: flex; flex-direction: column; gap: 10px; }
 .jr-card, .cal {
@@ -360,31 +360,72 @@ body.journal-open { background: #232349; }
 .journal .error { color: var(--danger); }
 .journal #unlock-err:empty { display: none; }
 
-/* Takvim: her zaman görünür, sade ve atmosfere karışan */
-.cal { padding: 8px 12px 7px; color: var(--text); }
-.cal-h { display: flex; align-items: center; gap: 4px; }
-.cal-title { flex: 1; font-family: var(--serif); font-size: .94rem; padding: 0 4px; }
-.cal-today { border: 1px solid var(--line); background: rgba(255, 255, 255, .6); border-radius: 999px; padding: 1px 10px; font: 600 .68rem system-ui, sans-serif; color: var(--indigo); cursor: pointer; }
-.cal-nav { width: 28px; height: 24px; border: 0; background: none; border-radius: 8px; font-size: 1.1rem; line-height: 1; color: var(--muted); cursor: pointer; }
+/* Hikâye takvimi: ayın yolu, koparılan takvim yaprağı ve ay görünümü */
+.cal { padding: 7px; color: var(--text); }
+.cal-road { border-radius: 14px; overflow: hidden; line-height: 0; box-shadow: inset 0 0 0 1px rgba(20, 16, 40, .14); }
+.cal-road svg { display: block; width: 100%; height: 54px; }
+.cal-tap { cursor: pointer; }
+.cw .cw-leg { transform-box: fill-box; transform-origin: 50% 0; animation: cwleg .56s ease-in-out infinite alternate; }
+.cw .cw-leg.b { animation-direction: alternate-reverse; }
+.cw .cw-scarf { transform-box: fill-box; transform-origin: 100% 50%; animation: cwscarf .48s ease-in-out infinite alternate; }
+.cw.still .cw-leg, .cw.still .cw-scarf { animation: none; }
+@keyframes cwleg { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes cwscarf { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+.cal-fall { animation: calfall 6.4s linear infinite; }
+@keyframes calfall { from { transform: translate(0, 0); } to { transform: translate(-30px, 64px); } }
+.cal-fly { animation: calfly 3.4s ease-in-out infinite alternate; }
+@keyframes calfly { from { transform: translate(0, 0); opacity: .2; } to { transform: translate(9px, -6px); opacity: 1; } }
+
+.cal-body { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; margin-top: 7px; }
+.cal-leaf {
+  position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 4px 9px; overflow: hidden;
+  background: linear-gradient(180deg, #fffdf6, #f5ecd6); color: #2a2620; border-radius: 10px 10px 3px 3px; transform-origin: 50% 0;
+  -webkit-clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 92% 100%, 83% calc(100% - 5px), 75% 100%, 67% calc(100% - 5px), 58% 100%, 50% calc(100% - 5px), 42% 100%, 33% calc(100% - 5px), 25% 100%, 17% calc(100% - 5px), 8% 100%, 0 calc(100% - 5px));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 92% 100%, 83% calc(100% - 5px), 75% 100%, 67% calc(100% - 5px), 58% 100%, 50% calc(100% - 5px), 42% 100%, 33% calc(100% - 5px), 25% 100%, 17% calc(100% - 5px), 8% 100%, 0 calc(100% - 5px));
+}
+.leaf-rings { position: absolute; top: 3px; left: 0; right: 0; display: flex; justify-content: space-around; z-index: 1; }
+.leaf-rings i { width: 7px; height: 7px; border-radius: 50%; background: #e8e1d0; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .55); }
+.leaf-month { align-self: stretch; margin: 0 -4px; padding: 11px 0 3px; background: linear-gradient(180deg, #bd463c, #9c2b27); color: #fff3df; font: 800 .62rem system-ui, sans-serif; letter-spacing: .16em; text-align: center; }
+.leaf-day { font-family: var(--serif); font-size: 2rem; line-height: 1.05; }
+.leaf-wd { font-size: .68rem; font-weight: 700; line-height: 1.1; color: #6a6455; }
+.leaf-art { display: block; width: 38px; height: 38px; margin: 3px 0 2px; flex: none; }
+.leaf-art svg { display: block; width: 100%; height: 100%; }
+.leaf-verse { font-family: var(--hand); font-size: .62rem; line-height: 1.2; text-align: center; color: #5d4a30; }
+.cal-leaf.flip { animation: leafflip .5s ease-out; }
+@keyframes leafflip { from { transform: perspective(500px) rotateX(-78deg); opacity: .35; } to { transform: perspective(500px) rotateX(0); opacity: 1; } }
+
+.cal-month { min-width: 0; }
+.cal-h { display: flex; align-items: center; gap: 2px; }
+.cal-title { flex: 1; min-width: 0; font-family: var(--serif); font-size: .88rem; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-today { border: 1px solid var(--line); background: rgba(255, 255, 255, .6); border-radius: 999px; padding: 1px 8px; font: 600 .66rem system-ui, sans-serif; color: var(--indigo); cursor: pointer; }
+.cal-nav { width: 24px; height: 24px; border: 0; background: none; border-radius: 8px; font-size: 1.1rem; line-height: 1; color: var(--muted); cursor: pointer; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
 .cal-wd { font-size: .6rem; font-weight: 700; color: var(--muted); padding: 2px 0 1px; }
-.cal-d { position: relative; width: 23px; height: 23px; justify-self: center; padding: 0; border: 0; background: none; border-radius: 50%; font-size: .73rem; color: var(--text); cursor: pointer; font-variant-numeric: tabular-nums; }
-.cal-d.out { opacity: .32; } .cal-d.we { color: var(--muted); }
+.cal-d { position: relative; width: 23px; height: 22px; justify-self: center; padding: 0; border: 0; background: none; border-radius: 50%; font-size: .73rem; color: var(--text); cursor: pointer; font-variant-numeric: tabular-nums; }
+.cal-d.we, .cal-d.past { color: var(--muted); }
+.cal-d.out { opacity: .32; }
 .cal-d.hol:not(.today) { color: var(--accent); font-weight: 700; }
-.cal-d.today { background: var(--indigo); color: #fff; font-weight: 700; }
+/* bugün: yanan bir sokak feneri gibi */
+.cal-d.today { background: radial-gradient(circle, #fff6cf 0 40%, #ffc552 66%, rgba(242, 175, 68, 0) 74%); color: #232349; font-weight: 800; box-shadow: 0 0 11px rgba(255, 184, 60, .9); }
 .cal-d.sel:not(.today) { box-shadow: inset 0 0 0 2px var(--amber); }
-.cal-d .dots { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; }
-.dot { width: 4px; height: 4px; border-radius: 50%; display: inline-block; } .dot.imp { background: #6a4fb0; }
-.cal-hol { border-top: 1px solid var(--line); margin-top: 3px; padding-top: 3px; max-height: 36px; overflow-y: auto; }
+.cal-mark { position: absolute; right: -1px; bottom: 0; width: 8px; height: 8px; fill: currentColor; pointer-events: none; }
+.cal-mark.sonbahar { color: #c8641e; } .cal-mark.kis { color: #4f7fb0; } .cal-mark.ilkbahar { color: #d4567a; } .cal-mark.yaz { color: #d0890f; }
+.cal-hol { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 3px; max-height: 34px; overflow-y: auto; }
 .cal-hol:empty { display: none; }
 .hol-row { display: flex; gap: 8px; font-size: .68rem; line-height: 1.5; }
 .hol-row .hd { color: var(--accent); width: 56px; flex: none; font-weight: 700; }
 .hol-row.onemli .hd { color: #6a4fb0; } .hol-row.arife .hd { color: #94590e; }
 .hol-row .hn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 999px) and (max-height: 720px) {
-  .jr-stage { min-height: 168px; }
+@media (max-width: 999px) and (max-height: 760px) {
+  .jr-stage { min-height: 150px; }
+  .cal-road svg { height: 38px; }
+  .cal-body { margin-top: 5px; }
   .cal-d { height: 20px; width: 20px; font-size: .7rem; }
   .cal-hol { display: none; }
+  .leaf-month { padding: 10px 0 2px; }
+  .leaf-day { font-size: 1.6rem; }
+  .leaf-art { width: 28px; height: 28px; margin: 2px 0 1px; }
+  .leaf-verse { font-size: .56rem; }
 }
 
 /* Geniş ekran: genç solda geniş alanda, giriş ve takvim sağda */
@@ -399,9 +440,14 @@ body.journal-open { background: #232349; }
   .jr-date { font-size: 1.15rem; }
   .jr-stage { grid-area: stage; }
   .jr-side { grid-area: side; align-self: center; gap: 14px; }
-  .cal { padding: 12px 16px 10px; }
-  .cal-d { width: 28px; height: 28px; font-size: .78rem; }
-  .cal-hol { max-height: 76px; }
+  .cal { padding: 10px; }
+  .cal-road svg { height: 60px; }
+  .cal-body { grid-template-columns: 104px minmax(0, 1fr); gap: 10px; }
+  .cal-d { width: 28px; height: 27px; font-size: .78rem; }
+  .cal-hol { max-height: 58px; }
+  .leaf-day { font-size: 2.5rem; }
+  .leaf-art { width: 46px; height: 46px; }
+  .leaf-verse { font-size: .68rem; }
 }
 
 /* =====================================================================
@@ -444,3 +490,61 @@ body.ym-open .banner { height: calc(108px + env(safe-area-inset-top)); }
 @keyframes jkor { 0%, 100% { opacity: .95; } 40% { opacity: .55; } 70% { opacity: .85; } }
 .scene-box .wincat { animation: jwincat 14s ease-in-out infinite; }
 @keyframes jwincat { 0%, 18%, 100% { opacity: 0; } 26%, 86% { opacity: 1; } }
+
+/* ---------------- Üç bölüm: Şifreler · Şirketsel · Hikâyeler ---------------- */
+.modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sk-word { display: block; width: 100%; max-width: 132px; height: auto; }
+@media (max-width: 640px) {
+  .mode { flex-direction: column; justify-content: flex-start; text-align: center; gap: 5px; padding: 8px 4px; }
+  .mode-t { align-items: center; justify-content: center; width: 100%; min-height: 38px; }
+  .sk-word { max-width: 94px; }
+}
+.kb-btn { flex: none; border: 1px solid var(--line); background: #fff; color: var(--indigo); border-radius: 12px; padding: 0 12px; min-height: 44px; font: 700 .8rem system-ui, sans-serif; cursor: pointer; }
+.kb-btn[hidden], .cal-road:empty, .cal-leaf:empty { display: none; }
+
+/* ---------------- Hikâyeler ızgarası ---------------- */
+.panel-stories[hidden] { display: none; }
+.story-intro { margin: 0 2px 6px; color: var(--muted); font-size: .88rem; }
+.story-season { font-family: var(--serif); font-size: 1.05rem; margin: 14px 2px 8px; }
+.story-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 700px) { .story-row { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.story-tile { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 6px 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+.story-tile:hover { border-color: var(--indigo); }
+.story-ic svg { display: block; width: 62px; height: 62px; }
+.story-name { font-size: .82rem; font-weight: 650; text-align: center; line-height: 1.2; }
+
+/* ---------------- Hikâye oynatıcı ---------------- */
+body.story-open { overflow: hidden; }
+.story { --sky-top: #232349; --ground-deep: #2b2030; --head: #232349; position: fixed; inset: 0; z-index: 20; overflow: auto; background: var(--ground-deep); }
+.story[hidden] { display: none; }
+.story[data-part="gece"], .story[data-part="aksam"] { --head: #fff6e4; }
+.st { position: relative; z-index: 1; min-height: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); }
+.st-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--head); }
+.st-back, .st-nav, .st-play { border: 0; cursor: pointer; font: 700 .85rem system-ui, sans-serif; background: rgba(255, 251, 240, .88); color: #232349; border-radius: 999px; }
+.st-back { padding: 8px 14px; }
+.st-date { text-align: right; font-family: "Segoe Print", "Bradley Hand", Georgia, serif; }
+.st-date b { display: block; font-weight: 400; }
+.st-date small { font-style: italic; opacity: .85; }
+.st-stage { flex: 1 1 auto; min-height: 220px; }
+.st-card { background: rgba(255, 251, 240, .86); color: #24221d; border-radius: 20px; padding: 12px 16px 14px; box-shadow: 0 16px 40px rgba(12, 10, 24, .28); }
+.st-card h2 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.2rem; }
+.st-card p { margin: 0 0 10px; line-height: 1.45; font-size: .93rem; }
+.st-player { display: flex; align-items: center; gap: 8px; }
+.st-nav, .st-play { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: #fff; }
+.st-play { background: #3a3866; }
+.st-play svg { width: 20px; height: 20px; fill: #fff; }
+.st-play .p-pause, .playing .st-play .p-play { display: none; }
+.playing .st-play .p-pause { display: inline; }
+.st-piece { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: .8rem; color: #5d594e; }
+.eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; flex: none; }
+.eq i { width: 3px; height: 4px; background: #c88a1e; border-radius: 2px; }
+.playing .eq i { animation: eq .8s ease-in-out infinite alternate; }
+.playing .eq i:nth-child(2) { animation-delay: -.3s; }
+.playing .eq i:nth-child(3) { animation-delay: -.55s; }
+@keyframes eq { to { height: 14px; } }
+@media (min-width: 900px) {
+  .st { max-width: 1320px; display: grid; grid-template-columns: minmax(0, 1fr) 390px; grid-template-areas: "top top" "stage card"; grid-template-rows: auto 1fr; column-gap: 28px; }
+  .st-top { grid-area: top; }
+  .st-stage { grid-area: stage; }
+  .st-card { grid-area: card; align-self: center; }
+}

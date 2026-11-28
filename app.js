@@ -19,6 +19,8 @@
   const LS_VAULT = 'anahtar.vault';
   const LS_SYNC = 'anahtar.sync';
   const LS_PREFS = 'anahtar.prefs';
+  const LS_TRY = 'anahtar.deneme';  // yanlış giriş denemeleri (bekleme süresi için)
+  const LS_PINKB = 'anahtar.pin';   // bu cihazda şifre rakamlardan oluşuyorsa sayı klavyesi açılır
   const CLIP_CLEAR_MS = 30000;
   const SYNC_DEBOUNCE_MS = 1500;
 
@@ -306,29 +308,33 @@
     $('screen-auth').hidden = !auth;
     document.body.classList.toggle('journal-open', auth);
     if (window.AnahtarJournal) { if (auth) window.AnahtarJournal.start(); else window.AnahtarJournal.stop(); }
+    if (name === 'lock') { applyUnlockKeyboard(); if (waitSeconds()) startWaitCountdown(); }
   }
   function closeDialogs() {
     document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   }
 
-  // ---------------------------------------------------------------- bölümler: Şifreler / Şirketler
+  // ---------------------------------------------------------------- bölümler: Şifreler / Şirketsel / Hikâyeler
   const YM_URL = 'ym/index.html';
+  const MODES = ['sifreler', 'sirketler', 'hikayeler'];
   const isPhone = () => window.innerWidth < 760;
   function setMode(mode) {
-    S.mode = mode === 'sirketler' ? 'sirketler' : 'sifreler';
-    const ym = S.mode === 'sirketler';
+    S.mode = MODES.includes(mode) ? mode : 'sifreler';
+    const ym = S.mode === 'sirketler', list = S.mode === 'sifreler', stories = S.mode === 'hikayeler';
     document.querySelectorAll('.mode').forEach((b) => {
       const on = b.dataset.mode === S.mode;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', String(on));
     });
-    $('panel-sifreler').hidden = ym;
+    $('panel-sifreler').hidden = !list;
     $('panel-sirketler').hidden = !ym;
-    $('searchbar').hidden = ym;
-    $('btn-add').hidden = ym;
+    $('panel-hikayeler').hidden = !stories;
+    $('searchbar').hidden = !list;
+    $('btn-add').hidden = !list;
     document.body.classList.toggle('ym-open', ym);
+    if (stories && window.AnahtarHikaye) window.AnahtarHikaye.render($('story-grid'));
     if (ym) {
-      // Telefonda Şirketler'e her dokunuşta menü kutucuklarına dönülür; bilgisayarda ana sayfa açılır.
+      // Telefonda Şirketsel'e her dokunuşta menü kutucuklarına dönülür; bilgisayarda ana sayfa açılır.
       const f = $('ym-frame');
       const start = isPhone() ? 'menu' : 'home';
       if (f.dataset.loaded !== '1') {
@@ -356,6 +362,7 @@
   function lock() {
     closeDialogs();
     clearTimeout(S.syncTimer);
+    if (window.AnahtarHikaye) window.AnahtarHikaye.close(); // açık hikâye ve müziği kapanır
     unloadFrame();
     S.key = null; S.salt = null; S.vault = null; S.token = null; S.editingId = null;
     $('list').replaceChildren();
@@ -578,25 +585,67 @@
     const symbol = pick(SYMBOLS);
     return randInt(2) ? letters + digits + symbol : letters + symbol + digits;
   }
-  function strengthBits(pw) {
-    let pool = 0;
-    if (/[a-z]/.test(pw)) pool += 26;
-    if (/[A-Z]/.test(pw)) pool += 26;
-    if (/\d/.test(pw)) pool += 10;
-    if (/[^A-Za-z0-9]/.test(pw)) pool += 33;
-    return pool ? pw.length * Math.log2(pool) : 0;
+  // ---------------------------------------------------------------- giriş PIN'i (4–10 rakam)
+  const PIN_MIN = 4, PIN_MAX = 10;
+  const PIN_HINT = '4–10 rakam. En az 8 rakam önerilir.';
+  /** Yeni PIN kurallara uyuyorsa null, uymuyorsa açıklama döner. Eski (harfli) şifreler girişte aynen geçerlidir. */
+  function pinError(pin) {
+    if (!/^\d*$/.test(pin)) return 'PIN yalnızca rakamlardan oluşmalı.';
+    if (pin.length < PIN_MIN || pin.length > PIN_MAX) return `PIN ${PIN_MIN} ile ${PIN_MAX} rakam arasında olmalı.`;
+    if (/^(\d)\1+$/.test(pin)) return 'Aynı rakamın tekrarı çok kolay tahmin edilir.';
+    if ('01234567890123456789'.includes(pin) || '98765432109876543210'.includes(pin)) return 'Sıralı rakamlar çok kolay tahmin edilir.';
+    return null;
+  }
+  function suggestPin() {
+    let pin;
+    do { pin = Array.from({ length: 8 }, () => randInt(10)).join(''); } while (pinError(pin));
+    return pin;
   }
   function updateStrength() {
     const pw = $('new-pw').value;
-    const bits = strengthBits(pw);
     const bar = $('new-pw-bar');
-    bar.style.width = Math.min(100, bits) + '%';
-    let label, color;
-    if (bits < 50) { label = 'Zayıf'; color = 'var(--danger)'; }
-    else if (bits < 75) { label = 'Orta'; color = 'var(--warn)'; }
-    else { label = 'Güçlü'; color = 'var(--ok)'; }
+    const n = pw.length;
+    const [label, color] = n < 6 ? ['Çok zayıf', 'var(--danger)'] : n < 8 ? ['Zayıf', 'var(--danger)'] : n < 10 ? ['Orta', 'var(--warn)'] : ['İyi', 'var(--ok)'];
+    bar.style.width = Math.min(100, n * 10) + '%';
     bar.style.background = color;
-    $('new-pw-hint').textContent = pw ? `Güç: ${label}${pw.length < 8 ? ' · en az 8 karakter' : ''}` : 'En az 8 karakter; harf, rakam ve işaret karışık olsun.';
+    const bad = pw ? pinError(pw) : null;
+    $('new-pw-hint').textContent = !pw ? PIN_HINT : bad && (n >= PIN_MIN || /\D/.test(pw)) ? bad : `PIN gücü: ${label}${n < 8 ? ' · en az 8 rakam önerilir' : ''}`;
+  }
+
+  // ---------------------------------------------------------------- yanlış denemede bekleme (cihaz başında tahmin etmeyi yavaşlatır)
+  const tryState = () => loadJSON(LS_TRY, { n: 0, until: 0 });
+  const waitSeconds = () => Math.max(0, Math.ceil((tryState().until - Date.now()) / 1000));
+  function noteWrongTry() {
+    const t = tryState();
+    t.n += 1;
+    if (t.n >= 5) t.until = Date.now() + Math.min(15 * 60000, 30000 * 2 ** (t.n - 5));
+    localStorage.setItem(LS_TRY, JSON.stringify(t));
+  }
+  function startWaitCountdown() {
+    clearInterval(S.waitTimer);
+    const tick = () => {
+      const left = waitSeconds();
+      $('unlock-btn').disabled = left > 0;
+      $('unlock-err').textContent = left > 0 ? `Çok fazla yanlış deneme. ${left >= 60 ? Math.ceil(left / 60) + ' dakika' : left + ' saniye'} bekle.` : '';
+      if (!left) clearInterval(S.waitTimer);
+    };
+    tick();
+    S.waitTimer = setInterval(tick, 1000);
+  }
+
+  // ---------------------------------------------------------------- giriş klavyesi
+  function setUnlockKeyboard(numeric) {
+    $('unlock-pw').setAttribute('inputmode', numeric ? 'numeric' : 'text');
+    $('unlock-kb').textContent = numeric ? 'ABC' : '123';
+    $('unlock-kb').dataset.numeric = numeric ? '1' : '';
+  }
+  function applyUnlockKeyboard() {
+    const pin = localStorage.getItem(LS_PINKB) === '1';
+    $('unlock-kb').hidden = !pin;
+    setUnlockKeyboard(pin);
+  }
+  function rememberKeyboard(pw) {
+    if (/^\d+$/.test(pw)) localStorage.setItem(LS_PINKB, '1'); else localStorage.removeItem(LS_PINKB);
   }
 
   // ---------------------------------------------------------------- parola sorma diyaloğu
@@ -644,8 +693,11 @@
     const pw = $('new-pw').value, pw2 = $('new-pw2').value;
     const err = $('new-err');
     err.textContent = '';
-    if (pw.length < 8) { err.textContent = 'Şifre en az 8 karakter olmalı.'; return; }
-    if (pw !== pw2) { err.textContent = 'Şifreler eşleşmiyor.'; return; }
+    const bad = pinError(pw);
+    if (bad) { err.textContent = bad; return; }
+    if (pw !== pw2) { err.textContent = 'PIN\'ler eşleşmiyor.'; return; }
+    rememberKeyboard(pw);
+    localStorage.removeItem(LS_TRY);
     await withBusy(ev.submitter || $('form-new').querySelector('button'), async () => {
       const salt = crypto.getRandomValues(new Uint8Array(16));
       S.key = await deriveKey(pw, salt, KDF_ITER);
@@ -690,6 +742,7 @@
     ev.preventDefault();
     const pw = $('unlock-pw').value;
     const err = $('unlock-err');
+    if (waitSeconds()) { startWaitCountdown(); return; }
     err.textContent = '';
     let env;
     try { env = JSON.parse(localStorage.getItem(LS_VAULT)); } catch { env = null; }
@@ -698,10 +751,15 @@
       const opened = await withBusy($('unlock-btn'), () => openEnvelope(env, pw));
       adopt(opened);
     } catch (e) {
-      err.textContent = e.message;
+      noteWrongTry();
       $('unlock-pw').select();
+      if (waitSeconds()) { startWaitCountdown(); return; }
+      // Başka cihazda şifre değiştiyse bu cihaz önce eskisiyle açılır, sonra yenisini sorar.
+      err.textContent = e.message + (S.sync.gistId ? ' Şifreni başka cihazda değiştirdiysen burada önce eskisiyle gir.' : '');
       return;
     }
+    localStorage.removeItem(LS_TRY);
+    rememberKeyboard(pw);
     $('unlock-pw').value = '';
     await enterMain();
   }
@@ -794,8 +852,9 @@
     const err = $('chpw-err');
     err.textContent = '';
     const oldPw = $('chpw-old').value, pw = $('chpw-new').value, pw2 = $('chpw-new2').value;
-    if (pw.length < 8) { err.textContent = 'Yeni giriş şifresi en az 8 karakter olmalı.'; return; }
-    if (pw !== pw2) { err.textContent = 'Yeni şifreler eşleşmiyor.'; return; }
+    const bad = pinError(pw);
+    if (bad) { err.textContent = bad; return; }
+    if (pw !== pw2) { err.textContent = 'Yeni PIN\'ler eşleşmiyor.'; return; }
     const btn = $('form-chpw').querySelector('button');
     await withBusy(btn, async () => {
       try {
@@ -826,6 +885,7 @@
         err.textContent = 'Giriş şifresi değiştirilemedi: ' + e.message;
         return;
       }
+      rememberKeyboard(pw);
       for (const id of ['chpw-old', 'chpw-new', 'chpw-new2']) $(id).value = '';
       $('form-chpw').closest('details').open = false;
       toast(syncConfigured() ? 'Giriş şifresi değişti. Diğer cihazlar yeni şifreyi soracak.' : 'Giriş şifresi değişti.');
@@ -874,7 +934,7 @@
       : 'DİKKAT: Senkron kapalı. Yedeğin yoksa TÜM şifrelerin kalıcı olarak silinir.';
     if (!confirm(warn + '\n\nDevam edilsin mi?')) return;
     if (!confirm('Emin misin? Bu işlem geri alınamaz.')) return;
-    [LS_VAULT, LS_SYNC, LS_PREFS].forEach((k) => localStorage.removeItem(k));
+    [LS_VAULT, LS_SYNC, LS_PREFS, LS_TRY, LS_PINKB].forEach((k) => localStorage.removeItem(k));
     location.reload();
   }
 
@@ -937,16 +997,17 @@
       i.type = i.type === 'password' ? 'text' : 'password';
     });
     $('new-suggest').addEventListener('click', () => {
-      const pw = generatePassword(MAX_LEN);
+      const pw = suggestPin();
       $('new-pw').value = pw;
       $('new-pw').type = 'text';
       $('new-pw2').value = '';
       $('new-suggestion').textContent = pw;
       $('new-suggestion').hidden = false;
       updateStrength();
-      $('new-pw-hint').textContent = 'Bu şifreyi bir kağıda yaz, sonra aşağıya bir kez daha yaz.';
+      $('new-pw-hint').textContent = 'Bu PIN\'i bir kağıda yaz, sonra aşağıya bir kez daha yaz.';
       $('new-pw2').focus();
     });
+    $('unlock-kb').addEventListener('click', () => { setUnlockKeyboard($('unlock-kb').dataset.numeric !== '1'); $('unlock-pw').focus(); });
 
     // ortak
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));

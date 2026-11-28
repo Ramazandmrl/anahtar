@@ -423,7 +423,7 @@ window.AnahtarSahne = (() => {
   const heroX = () => MX + 8;
   const hero = () => S.hero;
   const heroSay = (text, secs) => say(heroX, 128, text, S.hero, secs);
-  const greet = () => { const h = new Date().getHours(); return h < 5 ? 'İyi geceler!' : h < 11 ? 'Günaydın!' : h < 18 ? 'İyi günler!' : 'İyi akşamlar!'; };
+  const greet = () => { const h = S.hour; return h < 5 ? 'İyi geceler!' : h < 11 ? 'Günaydın!' : h < 18 ? 'İyi günler!' : 'İyi akşamlar!'; };
   function pose(name, held) { S.hero.pose = name; S.hero.hold(held || null, held ? HELD[held] : ''); }
   const sitBench = (P) => { P.add(bench()); };
 
@@ -487,7 +487,7 @@ window.AnahtarSahne = (() => {
     },
     window: (P) => {
       const night = S.part === 'gece' || S.part === 'aksam';
-      const shop = pick(['KİTABEVİ', 'SAHAF', 'KIRTASİYE']);
+      const shop = S.forced ? 'SAHAF' : pick(['KİTABEVİ', 'SAHAF', 'KIRTASİYE']);
       P.add(`${night ? glow(381, 186, 92) : ''}<path d="M330 258V122h124v136Z" fill="#b9a183"/><path d="M322 126L392 94L462 126Z" fill="#7d3f2c"/><path d="M330 126h124" stroke="#5e2f21" stroke-width="4"/>
         <rect x="344" y="130" width="96" height="15" rx="3" fill="#2f3a2c"/><text x="392" y="141.4" text-anchor="middle" class="tabela">${shop}</text>
         <rect x="342" y="156" width="62" height="66" rx="3" fill="#5a3c28"/><rect x="346" y="160" width="54" height="58" fill="${night ? '#ffd88c' : '#c6dcec'}"/>
@@ -688,7 +688,7 @@ window.AnahtarSahne = (() => {
   function startActivity(name) {
     S.activity = name;
     if (name === 'walk') return;
-    if (name === 'companions') { startCompanions(); return; }
+    if (name === 'companions') { startCompanions(); emit('act', name); return; }
     const make = ACTS[name];
     if (!make) return;
     const dist = Math.min(520, Math.max(200, S.view.x + S.view.w - 236));
@@ -696,30 +696,41 @@ window.AnahtarSahne = (() => {
     const A = make(P);
     P.script = A;
     S.props.push(P);
-    if (A.walking) { P.off = 0; P.state = 'walking-act'; A.start(); later(ACT_SECONDS, () => { A.stop(); P.dead = true; S.activity = 'walk'; }); }
+    if (A.walking) { P.off = 0; P.state = 'walking-act'; A.start(); emit('act', name); later(ACT_SECONDS, () => { A.stop(); P.dead = true; S.activity = 'walk'; }); }
   }
 
   function arrive(P) {
     P.state = 'stay';
     S.walking = 0;
     P.script.start();
+    emit('act', S.activity);
     later(ACT_SECONDS, () => leave(P));
   }
   function leave(P) {
     if (P.state !== 'stay') return;
     P.state = 'leave';
+    emit('walk', 'walk');
     if (P.script.stop) P.script.stop();
     pose('stand');
     S.L.bubbles.querySelectorAll('.bubble').forEach((b) => b.remove());
     later(1.1, () => { S.walking = 1; S.activity = 'walk'; });
   }
 
+  /* Hikâye oynatılırken sahne o hikâyenin mevsim ve saatinde kurulur */
+  function sceneDate() { const d = new Date(); if (S.forced) d.setHours(S.forced.hour, 10, 0, 0); return d; }
+  function emit(phase, name) { window.dispatchEvent(new CustomEvent('sahne:akis', { detail: { phase, name, season: S.season, part: S.part, hour: S.hour, story: !!S.forced } })); }
+  function restart() { if (S.running) { S.hour = -1; cycle(); } }
+  function story(activity, o) { S.forced = { activity, season: o.season, hour: o.hour }; restart(); }
+  function endStory() { if (!S.forced) return; S.forced = null; restart(); }
+
   function cycle() {
     S.queue = [];
     S.nextCycle = S.time + CYCLE;
-    const now = new Date(), h = now.getHours();
-    if (h !== S.hour || seasonOf(now) !== S.season || partOf(now) !== S.part) { S.hour = h; buildWorld(); }
+    const now = sceneDate(), h = now.getHours(), season = S.forced ? S.forced.season : seasonOf(now);
+    if (h !== S.hour || season !== S.season || partOf(now) !== S.part) { S.hour = h; buildWorld(); }
     else clearAct();
+    emit('walk', 'walk');
+    if (S.forced) { const story = S.forced.activity; later(1.8, () => startActivity(story)); return; }
     const acts = SCEN[S.season][h];
     const name = acts[S.loopIdx % acts.length];
     S.loopIdx++;
@@ -736,9 +747,9 @@ window.AnahtarSahne = (() => {
   }
 
   function buildWorld() {
-    const now = new Date();
-    S.season = seasonOf(now); S.part = partOf(now);
-    S.wx = wxKind(S.weather ? S.weather.code : null);
+    const now = sceneDate();
+    S.season = S.forced ? S.forced.season : seasonOf(now); S.part = partOf(now);
+    S.wx = wxKind(S.weather && !S.forced ? S.weather.code : null);
     S.box.innerHTML = '';
     const svg = mk('svg', { role: 'img', 'aria-label': 'Yolda yürüyen genç', preserveAspectRatio: 'xMidYMax slice' }, S.box);
     S.svg = svg;
@@ -913,5 +924,7 @@ window.AnahtarSahne = (() => {
     advance(sec) { for (let i = 0; i < Math.round(sec * 30); i++) update(1 / 30); },
     state: () => ({ activity: S.activity, season: S.season, part: S.part, hour: S.hour, walking: S.walking, props: S.props.map((p) => p.state), view: S.view }),
   };
-  return { mount, pause, setCity, clearCity, getCity, SCEN, ACTS: Object.keys(ACTS).concat('companions', 'walk'), debug };
+  /* Takvim gibi sahne dışı parçalar aynı renkleri kullansın */
+  const palette = (season, part) => ({ ...LAND[season], sky: part === 'gun' ? SKY.gun[season] : SKY[part], coat: DRESS[season].coat, scarf: DRESS[season].scarf || '#a8322d' });
+  return { mount, story, endStory, palette, partOf, pause, setCity, clearCity, getCity, SCEN, ACTS: Object.keys(ACTS).concat('companions', 'walk'), debug };
 })();

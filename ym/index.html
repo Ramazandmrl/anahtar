@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr" data-theme="light"><head><script>/* Anahtar: bu sayfa yalnızca Anahtar içinde, giriş yapıldıktan sonra açılır */ if (window.top === window.self) { location.replace("../"); }</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>RaDe YM Programı</title>
+<title>Şirketsel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&family=Great+Vibes&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -566,6 +566,9 @@ tr.flag-c td{background:color-mix(in srgb,var(--critical) 6%,var(--surface))}
 </style>
 <style>
 /* ===== Anahtar × RaDe karma palet: gece mavisi/indigo/kehribar + zeytin/krem/lale kırmızısı ===== */
+.sk-side{display:block;width:150px;height:auto;margin-left:-4px}
+#app.collapsed .side-brand .sk-side{display:none}
+.sk-head{display:block;height:44px;width:auto;margin:0 0 2px -3px}
 :root{
   --night:#26253a; --indigo:#3a3866; --amber:#F2AF44;
   --plane:#f4f1ea; --surface:#fffdf8; --surface-2:#f8f5ee; --surface-3:#efebe1; --chart-surface:#fffdf8;
@@ -643,7 +646,7 @@ aside{background:linear-gradient(180deg,#232349 0%,#2b2a40 58%,#3a382d 100%)}
 <section id="login">
   <div class="lj">
     <header class="lj-top">
-      <span class="lj-logo" aria-label="RaDe">RaDe</span><span class="lj-ver">YM Programı · v0.2 önizleme</span>
+      <span class="lj-logo" aria-label="RaDe">RaDe</span><span class="lj-ver">Şirketsel · v0.2 önizleme</span>
       <div class="lj-date"><span id="ljDate">26 Kasım 2026, Perşembe</span><small id="ljWeek">48. hafta · 4. çeyrek</small></div>
     </header>
 
@@ -692,7 +695,7 @@ aside{background:linear-gradient(180deg,#232349 0%,#2b2a40 58%,#3a382d 100%)}
 <!-- ================= UYGULAMA ================= -->
 <div id="app">
   <aside>
-    <div class="side-brand"><span class="logo-slot" data-w="34" data-mark="1" style="color:#fff"></span><small>YM Programı</small></div>
+    <div class="side-brand"><span class="logo-slot" data-w="34" data-mark="1" style="color:#fff"></span><img class="sk-side" src="../img/sirketsel.svg" alt="Şirketsel"></div>
     <div class="side-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="navFilter" placeholder="Menüde ara…" autocomplete="off"></div>
     <nav id="nav"></nav>
     <div class="side-foot">
@@ -909,7 +912,7 @@ function render(){
   const cur = document.querySelector('.mrail .cur'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
   (AFTER[route]||(()=>{}))();
   $('#content').scrollTop = 0;
-  document.title = ($('#crumbs b')?.textContent || 'Ana Sayfa') + ' · RaDe';
+  document.title = ($('#crumbs b')?.textContent || 'Ana Sayfa') + ' · Şirketsel';
 }
 function toast(t){ const el=$('#toast'); el.innerHTML=ic('check',16)+t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2400); }
 function head(title, desc, actions='', meta=''){ return `<div class="page-head"><div><h1>${title}</h1>${desc?`<p class="desc">${desc}</p>`:''}${meta?`<div class="meta-row">${meta}</div>`:''}</div><div class="actions">${actions}</div></div>`; }
@@ -958,7 +961,7 @@ function tileHtml(n, cls=''){
 SCREENS['menu'] = (r='menu') => {
   const sel = menuSel(r), mods = NAV.filter(n => n.id), cols = mCols();
   const path = sel ? `<a href="#/menu">Menü</a><i>›</i><b>${findNav(sel).name}</b>` : `<b>Menü</b>`;
-  let html = head('YM Programı', sel ? 'Bir alt başlığa dokun; seçili bölüme tekrar dokununca kapanır.' : 'Bir bölüme dokun; alt başlıkları sağına doğru açılır.') + mNavBar(path);
+  let html = head('<img class="sk-head" src="../img/sirketsel.svg" alt="Şirketsel">', sel ? 'Bir alt başlığa dokun; seçili bölüme tekrar dokununca kapanır.' : 'Bir bölüme dokun; alt başlıkları sağına doğru açılır.') + mNavBar(path);
   if (sel) {
     const n = findNav(sel);
     html += `<div class="msel">${tileHtml(n, 'sel')}<div class="mrail" aria-label="${n.name} alt başlıkları">${n.items.map(([k, t], i) => `<a href="#/${n.id}/${k}" class="mrt"><em>${i + 1}</em>${t}</a>`).join('')}</div></div>

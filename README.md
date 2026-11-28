@@ -6,21 +6,36 @@ Tek bir web uygulamasıdır (PWA): tarayıcıdan "uygulama olarak yükle" deyinc
 ## Güvenlik nasıl çalışıyor?
 
 - **Giriş şifren hiçbir yere kaydedilmez.** Giriş yaparken şifreden PBKDF2-SHA256 (600.000 tur) ile bir anahtar üretilir.
-- Kayıtların **AES-256-GCM** ile şifrelenir. Cihazda ve GitHub'da yalnızca şifreli veri durur, GitHub dahil kimse içeriği okuyamaz.
+- Kayıtların **AES-256-GCM** ile şifrelenir. Cihazda ve GitHub'da yalnızca şifreli veri durur.
 - GitHub token'ı da aynı anahtarla şifrelenmiş halde yalnızca o cihazda tutulur.
 - Boşta kalınca otomatik kilitlenir (varsayılan 5 dk). Kopyalanan şifre 30 sn sonra panodan silinir.
 - **Giriş şifreni unutursan şifrelerini açmanın bir yolu yok.** Bir kağıda yaz, güvenli bir yerde sakla.
 
+### Giriş PIN'i (4–10 rakam)
+
+Yeni kurulumda ve şifre değiştirirken giriş şifresi 4–10 rakamdır. Daha önce belirlenmiş harfli şifreler girişte aynen çalışmaya devam eder.
+Üst üste 5 yanlış denemeden sonra bekleme süresi başlar (30 saniyeden 15 dakikaya kadar uzar).
+
+> **Dikkat:** Kısa PIN çok daha zayıftır. Bekleme süresi yalnızca cihaz başında tahmin etmeyi yavaşlatır; şifreli dosyayı (GitHub'daki kopyayı, yedeği ya da cihazın tarayıcı verisini) ele geçiren biri PIN'leri uygulamanın dışında deneyebilir. Güçlü bir bilgisayarla 4 rakam saniyeler, 6 rakam dakikalar, 8 rakam da saatler içinde bulunabilir. PIN kullanacaksan **10 rakam** seç; harf, rakam ve işaret karışık, rastgele uzun bir şifre ise her PIN'den çok daha güvenlidir.
+
 ## Açılış ekranı
 
-Tüm ekrana yayılan canlı bir sahne; üzerinde giriş alanı ve her zaman görünen sade bir takvim. Yolda yürüyen genç, mevsime (tarih), günün saatine ve isteğe bağlı olarak havaya göre değişen manzarada yaklaşık bir dakikalık senaryolar yaşar. Her mevsimde her saatin kendi üç senaryosu vardır: kitap, çay, simitçi, kestaneci, dondurmacı, çeşme, uçurtma, yaprak yığını, kuşlar, çiçekler, kedi, köpek, sohbet, kardan adam, ateş, ateş böcekleri, şemsiye, savaşçı ve kurt. Sahnede ses yoktur ve altında yazı bulunmaz. Girişten sonra aynı sahne üst şeritte sürer. Hava için **Ayarlar → Açılış ekranı · hava durumu** bölümüne şehir yazılır (Open-Meteo, anahtar gerekmez).
+Tüm ekrana yayılan canlı bir sahne; üzerinde giriş alanı ve takvim. Yolda yürüyen genç, mevsime (tarih), günün saatine ve isteğe bağlı olarak havaya göre değişen manzarada yaklaşık bir dakikalık senaryolar yaşar. Her mevsimde her saatin kendi üç senaryosu vardır. Sahnede ses yoktur ve altında yazı bulunmaz. Girişten sonra aynı sahne üst şeritte sürer. Hava için **Ayarlar → Açılış ekranı · hava durumu** bölümüne şehir yazılır (Open-Meteo, anahtar gerekmez).
+
+- **Benzetmeli tarih:** Üstte gün, mevsim ve sahnedeki hikâyenin akışına göre kısa bir ifade yazar (ör. "Güzün son cuma gecesi · yıldızlar kıvılcım gibi").
+- **Hikâye takvimi:** Üstteki "ayın yolu"nda genç ayın günlerinde yürür; hafta sonlarında sokak feneri, tatil ve önemli günlerde bayrak vardır. Yandaki takvim yaprağında bugün için o anın hikâyesi, başka bir gün seçilince o gecenin ay evresi görünür.
 
 ## Bölümler
 
-Giriş yaptıktan sonra üstte iki kutu var:
+Giriş yaptıktan sonra üstte üç kutu var:
 
-- **Şifreler:** Kayıtların listesi. Her satırda solda şifre (gizli; dokununca 10 sn görünür, anahtar simgesiyle kopyalanır), ortada kullanıcı adı (dokununca kopyalanır), sağda isim. İsme dokununca kayıt açılır.
-- **Şirketler:** RaDe YM Programı (`ym/` klasörü). Ayrıca giriş istemez; Anahtar'a giriş yapmış olmak yeterli. Doğrudan açılmaya çalışılırsa Anahtar'ın giriş ekranına yönlendirir. İçindeki veriler şimdilik örnek veridir.
+- **Şifreler:** Kayıtların listesi. Her satırda solda büyük kopyalama düğmeleri (🔑 şifre, 👤 kullanıcı adı), sonra harf rozeti ve isim. İsme dokununca kayıt açılır.
+- **Şirketsel:** Şirket programı (`ym/` klasörü). Ayrıca giriş istemez; Anahtar'a giriş yapmış olmak yeterli. Doğrudan açılmaya çalışılırsa Anahtar'ın giriş ekranına yönlendirir. İçindeki veriler şimdilik örnek veridir.
+- **Hikâyeler:** Sahnedeki 23 hikâye, mevsimlere göre simge simge dizilidir. Bir simgeye dokununca hikâye kendi mevsim ve saatinde oynar, kısa metni görünür ve **klasik müzik** çalar. Müzik yalnızca bu bölümde vardır. Besteler kamu malıdır; kayıt değil, tarayıcının ürettiği kısa ve sadeleştirilmiş pasajlardır.
+
+## Simge
+
+Akşam karanlığında hikâyedeki genç ve boz kurt, ışık saçan **Bayat boyu damgasının** altında. Damga, Yazıcıoğlu'na göre (XV. yüzyıl) çizilen biçimden uyarlanmıştır; kaynak: [TDV İslâm Ansiklopedisi, "Bayat"](https://islamansiklopedisi.org.tr/bayat). Aynı maddede Kâşgarlı Mahmud ve Reşîdüddin'e göre farklı biçimler de gösterilir.
 
 ## Şifre üretici
 
@@ -34,7 +49,7 @@ Telefonun uygulamayı açabilmesi için dosyaların HTTPS ile bir adreste durmas
 
 1. <https://github.com> üzerinde ücretsiz hesap aç (yoksa).
 2. Sağ üstte **+ → New repository**. Ad: `anahtar`. **Public** seç (uygulamanın kodu herkese açık olur, şifrelerin değil; onlar ayrı ve şifreli bir gizli gist'te durur). **Create repository**.
-3. Açılan sayfada **uploading an existing file** bağlantısına tıkla. Bu klasördeki her şeyi (`index.html`, `app.js`, `style.css`, `sw.js`, `manifest.webmanifest`, `icons`, `img` ve `ym` klasörleri) sürükle-bırak. **Commit changes**.
+3. Açılan sayfada **uploading an existing file** bağlantısına tıkla. Bu klasördeki her şeyi sürükle-bırak (`icons`, `img` ve `ym` klasörleriyle birlikte). **Commit changes**.
 4. Repo'da **Settings → Pages**. *Source*: **Deploy from a branch**, *Branch*: **main**, klasör **/ (root)** → **Save**.
 5. 1-2 dakika sonra adresin hazır: `https://KULLANICI-ADIN.github.io/anahtar/`
 
@@ -49,7 +64,7 @@ Telefonun uygulamayı açabilmesi için dosyaların HTTPS ile bir adreste durmas
 
 ## 3) İlk cihaz (ör. bilgisayar)
 
-1. Adresi Chrome ya da Edge'de aç → **İlk kurulum** → giriş şifreni belirle (istersen **Bana akılda kalan bir şifre öner**'e bas).
+1. Adresi Chrome ya da Edge'de aç → **İlk kurulum** → giriş PIN'ini belirle (istersen **Bana rastgele bir PIN öner**'e bas).
 2. Adres çubuğundaki **Yükle** simgesine tıkla → masaüstü uygulaması olarak kurulur.
 3. **⚙ Ayarlar → Senkronizasyon**: token'ı yapıştır, *Gist ID*'yi boş bırak → **Kaydet ve bağlan**.
 4. Kutuda beliren **Gist ID**'yi kopyala; diğer cihazlarda lazım.
@@ -65,9 +80,11 @@ Telefonun uygulamayı açabilmesi için dosyaların HTTPS ile bir adreste durmas
 Bundan sonra bir cihazda yaptığın her değişiklik birkaç saniye içinde GitHub'a yüklenir; diğer cihaz uygulamayı açtığında (ya da üstteki **✓ Senkron** düğmesine bastığında) çeker.
 İki cihazda aynı anda farklı kayıtlar değişirse ikisi de korunur; aynı kayıt iki yerde değişirse en son kaydedilen kazanır.
 
+> Ana ekrandaki simgeyi yenilemek için uygulamayı silmeden önce Gist ID ve token'ın elinde olduğundan emin ol: uygulama silinince o cihazdaki kayıtlar ve senkron bağlantısı da silinebilir.
+
 ## Ayarlardaki diğer şeyler
 
-- **Giriş şifresini değiştir:** Değiştirince diğer cihazlar bir sonraki senkronda yeni şifreyi sorar.
+- **Giriş şifresini (PIN) değiştir:** Değiştirdikten sonra diğer cihazlar **önce eski şifreyle** açılır, sonra yenisini sorar.
 - **Şifreli yedeği indir / yedekten içe aktar:** Ara sıra bir yedek indirip güvenli bir yerde tutman önerilir. Yedek dosyası da şifrelidir.
 - **Senkronu kapat:** Bu cihazı bağlantıdan çıkarır; GitHub'daki şifreli kopya silinmez.
 
@@ -80,8 +97,12 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html` | Ekranlar |
-| `app.js` | Şifreleme, kayıtlar, şifre üretici, senkron |
+| `app.js` | Şifreleme, PIN, kayıtlar, şifre üretici, senkron |
 | `style.css` | Görünüm |
+| `sahne.js`, `karakter.js` | Canlı sahne (manzara ve senaryolar) ile eklemli karakterler |
+| `hikaye.js`, `muzik.js` | Hikâyeler, benzetmeli tarih ve klasik müzik |
+| `journal.js` | Açılış başlığı ve hikâye takvimi |
+| `ym/` | Şirketsel programı |
 | `sw.js` | Çevrimdışı çalışma |
-| `manifest.webmanifest`, `icons/` | Uygulama olarak kurulum ve simgeler |
-| `img/` | Hareketli açılış sahnesi (savaşçı ve oturan kurt, rüzgâr ve yapraklar) ve kılıç görseli |
+| `manifest.webmanifest`, `icons/` | Uygulama olarak kurulum ve simgeler (`simge-*`) |
+| `img/` | RaDe el yazısı imzası ve Şirketsel yazısı |

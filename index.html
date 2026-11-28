@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com https://api.open-meteo.com https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#4a4739">
+  <meta name="theme-color" content="#1b1e4c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Anahtar">
   <title>Anahtar — Şifre Yöneticisi</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/simge.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/simge-apple-180.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,6 +28,8 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-sirin" viewBox="0 0 24 24"><path d="M4 21V9.5L12 3l8 6.500V21"/><path d="M2.500 21h19"/><path d="M12 17.200s-3.600-2-3.600-4.400a1.900 1.900 0 0 1 3.600-.9 1.900 1.900 0 0 1 3.600.9c0 2.400-3.600 4.400-3.600 4.400z"/></symbol>
+  <symbol id="i-hikaye" viewBox="0 0 24 24"><path d="M3 19c3-1.500 6-1.300 9 .5 3-1.800 6-2 9-.5V8.500c-3-1.500-6-1.300-9 .5-3-1.800-6-2-9-.5z"/><path d="M12 9v10.500"/><path d="M17.500 1.500l.9 1.900 1.900.9-1.900.9-.9 1.900-.9-1.9-1.9-.9 1.900-.9z"/></symbol>
   <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></symbol>
   <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-11-8-11-8a18 18 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18 18 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></symbol>
   <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r=".8"/><circle cx="16" cy="8" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="8" cy="16" r=".8"/><circle cx="16" cy="16" r=".8"/></symbol>
@@ -38,7 +40,7 @@
   <div class="scene-back" id="sceneSlotAuth"></div>
   <div class="jr">
     <header class="jr-top">
-      <div class="jr-brand"><img src="icons/icon.svg" alt="" class="jr-logo"><span class="jr-name">Anahtar</span></div>
+      <div class="jr-brand"><img src="icons/simge.svg" alt="" class="jr-logo"><span class="jr-name">Anahtar</span></div>
       <div class="jr-date"><span id="jrDate">—</span><small id="jrWeek">—</small></div>
     </header>
 
@@ -56,22 +58,22 @@
       </div>
 
       <form id="form-new" class="stack">
-        <label>Giriş şifreni belirle
+        <label>Giriş PIN'ini belirle (4–10 rakam)
           <div class="field">
-            <input type="password" id="new-pw" autocomplete="new-password" required minlength="8">
+            <input type="password" id="new-pw" inputmode="numeric" autocomplete="new-password" required minlength="4" maxlength="10">
             <button type="button" class="icon-btn" id="new-pw-toggle" title="Göster/gizle" aria-label="Göster/gizle"><svg class="i"><use href="#i-eye"/></svg></button>
           </div>
         </label>
-        <button type="button" class="link-btn" id="new-suggest"><svg class="i"><use href="#i-dice"/></svg> Bana akılda kalan bir şifre öner</button>
+        <button type="button" class="link-btn" id="new-suggest"><svg class="i"><use href="#i-dice"/></svg> Bana rastgele bir PIN öner</button>
         <div class="suggestion" id="new-suggestion" hidden></div>
         <div class="strength"><div id="new-pw-bar"></div></div>
-        <small id="new-pw-hint" class="muted">En az 8 karakter; harf, rakam ve işaret karışık olsun.</small>
-        <label>Şifre (tekrar)
-          <input type="password" id="new-pw2" autocomplete="new-password" required>
+        <small id="new-pw-hint" class="muted">4–10 rakam. En az 8 rakam önerilir.</small>
+        <label>PIN (tekrar)
+          <input type="password" id="new-pw2" inputmode="numeric" autocomplete="new-password" required maxlength="10">
         </label>
         <p class="error" id="new-err"></p>
         <button class="btn accent" type="submit">Oluştur</button>
-        <p class="note">Bu şifre hiçbir yere kaydedilmez. <strong>Unutursan kurtarılamaz</strong>, bir yere not et.</p>
+        <p class="note">Bu PIN hiçbir yere kaydedilmez. <strong>Unutursan kurtarılamaz</strong>, bir yere not et.</p>
       </form>
 
       <form id="form-join" class="stack" hidden>
@@ -94,7 +96,10 @@
           <div class="jr-card-h"><h2>Giriş</h2><img src="img/rade-koyu.svg" alt="RaDe" class="rade-imza"></div>
     <form id="form-unlock" class="stack">
       <label class="sr-only" for="unlock-pw">Şifre</label>
-      <input type="password" id="unlock-pw" placeholder="Şifre" autocomplete="current-password" required>
+      <div class="field">
+        <input type="password" id="unlock-pw" placeholder="Şifre" autocomplete="current-password" required>
+        <button type="button" class="kb-btn" id="unlock-kb" title="Klavyeyi değiştir" aria-label="Klavyeyi değiştir" hidden>ABC</button>
+      </div>
       <p class="error" id="unlock-err"></p>
       <button class="btn accent" type="submit" id="unlock-btn">Giriş</button>
     </form>
@@ -102,13 +107,21 @@
     </div>
 
     <div class="cal" id="cal">
-      <div class="cal-h">
-        <b class="cal-title" id="calTitle"></b>
-        <button type="button" class="cal-today" id="calToday">Bugün</button>
-        <button type="button" class="cal-nav" id="calPrev" aria-label="Önceki ay">‹</button>
-        <button type="button" class="cal-nav" id="calNext" aria-label="Sonraki ay">›</button>
+      <!-- ayın yolu: genç, ayın günlerinde yürür -->
+      <div class="cal-road" id="calRoad"></div>
+      <div class="cal-body">
+        <!-- takvim yaprağı: seçili gün ve o anın hikâyesi -->
+        <div class="cal-leaf" id="calLeaf" aria-live="polite"></div>
+        <div class="cal-month">
+          <div class="cal-h">
+            <b class="cal-title" id="calTitle"></b>
+            <button type="button" class="cal-today" id="calToday">Bugün</button>
+            <button type="button" class="cal-nav" id="calPrev" aria-label="Önceki ay">‹</button>
+            <button type="button" class="cal-nav" id="calNext" aria-label="Sonraki ay">›</button>
+          </div>
+          <div class="cal-grid" id="calBody"></div>
+        </div>
       </div>
-      <div class="cal-grid" id="calBody"></div>
       <div class="cal-hol" id="calHol"></div>
     </div>
     </div>
@@ -119,7 +132,7 @@
   <!-- Üst şerit: açılış sahnesi devam eder, program simgesiyle -->
   <div class="banner" id="banner">
     <div class="scene-slot" id="sceneSlotMain"></div>
-    <div class="banner-brand"><img src="icons/icon.svg" alt="" class="banner-icon"><span>Anahtar</span></div>
+    <div class="banner-brand"><img src="icons/simge.svg" alt="" class="banner-icon"><span>Anahtar</span></div>
   </div>
   <header class="topbar">
     <div class="topbar-row">
@@ -130,15 +143,19 @@
         <button type="button" class="icon-btn" id="btn-lock" title="Kilitle" aria-label="Kilitle"><svg class="i"><use href="#i-door"/></svg></button>
       </div>
     </div>
-    <!-- iki ana kutu -->
+    <!-- üç ana kutu -->
     <div class="modes" role="tablist" aria-label="Bölümler">
       <button type="button" class="mode active" data-mode="sifreler" role="tab" aria-selected="true">
         <span class="mode-ic"><svg class="i"><use href="#i-key"/></svg></span>
         <span class="mode-t"><b>Şifreler</b><small id="count">—</small></span>
       </button>
       <button type="button" class="mode" data-mode="sirketler" role="tab" aria-selected="false">
-        <span class="mode-ic"><svg class="i"><use href="#i-building"/></svg></span>
-        <span class="mode-t"><b>Şirketler</b><small>RaDe YM Programı</small></span>
+        <span class="mode-ic"><svg class="i"><use href="#i-sirin"/></svg></span>
+        <span class="mode-t"><img src="img/sirketsel.svg" alt="Şirketsel" class="sk-word"></span>
+      </button>
+      <button type="button" class="mode" data-mode="hikayeler" role="tab" aria-selected="false">
+        <span class="mode-ic"><svg class="i"><use href="#i-hikaye"/></svg></span>
+        <span class="mode-t"><b>Hikâyeler</b><small id="story-count">klasik müzikli</small></span>
       </button>
     </div>
     <div class="searchbar" id="searchbar">
@@ -155,9 +172,35 @@
     </div>
   </main>
   <section id="panel-sirketler" class="panel-ym" hidden>
-    <iframe id="ym-frame" title="RaDe YM Programı" src="about:blank"></iframe>
+    <iframe id="ym-frame" title="Şirketsel" src="about:blank"></iframe>
   </section>
+  <main id="panel-hikayeler" class="panel-stories" hidden>
+    <p class="story-intro">Bir hikâyeye dokun: sahne canlanır, klasik müzik eşlik eder.</p>
+    <div id="story-grid" class="story-grid"></div>
+  </main>
   <button type="button" class="fab" id="btn-add" aria-label="Yeni kayıt"><svg class="i"><use href="#i-plus"/></svg></button>
+</section>
+
+<!-- ============ HİKÂYE OYNATICI ============ -->
+<section id="story-view" class="story" data-part="gun" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <div class="scene-back" id="sceneSlotStory"></div>
+  <div class="st">
+    <header class="st-top">
+      <button type="button" class="st-back" id="stClose"><span aria-hidden="true">‹</span> Hikâyeler</button>
+      <div class="st-date"><b id="stDate">—</b><small id="stSimile">—</small></div>
+    </header>
+    <div class="st-stage" id="stStage"></div>
+    <article class="st-card">
+      <h2 id="stTitle"></h2>
+      <p id="stText"></p>
+      <div class="st-player">
+        <button type="button" class="st-nav" id="stPrev" aria-label="Önceki hikâye">‹</button>
+        <button type="button" class="st-play" id="stPlay" aria-pressed="true" aria-label="Müziği durdur"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-pause" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="p-play" d="M8 5l11 7-11 7z"/></svg></button>
+        <div class="st-piece"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="stPiece">—</span></div>
+        <button type="button" class="st-nav" id="stNext" aria-label="Sonraki hikâye">›</button>
+      </div>
+    </article>
+  </div>
 </section>
 
 <!-- ============ KAYIT DÜZENLE ============ -->
@@ -260,11 +303,12 @@
         </select>
       </label>
       <details>
-        <summary>Giriş şifresini değiştir</summary>
+        <summary>Giriş şifresini (PIN) değiştir</summary>
         <form id="form-chpw" class="stack">
+          <p class="muted small">Yeni PIN 4–10 rakam olur. Kısa PIN, şifreli dosyayı ele geçiren biri tarafından denenerek bulunabilir; en az 8 rakam önerilir. Diğer cihazlar önce eski şifreyle açılır, sonra yenisini sorar.</p>
           <input type="password" id="chpw-old" placeholder="Şu anki giriş şifresi" autocomplete="current-password" required>
-          <input type="password" id="chpw-new" placeholder="Yeni giriş şifresi (en az 8)" autocomplete="new-password" required minlength="8">
-          <input type="password" id="chpw-new2" placeholder="Yeni giriş şifresi (tekrar)" autocomplete="new-password" required>
+          <input type="password" id="chpw-new" placeholder="Yeni PIN (4–10 rakam)" inputmode="numeric" autocomplete="new-password" required minlength="4" maxlength="10">
+          <input type="password" id="chpw-new2" placeholder="Yeni PIN (tekrar)" inputmode="numeric" autocomplete="new-password" required maxlength="10">
           <p class="error" id="chpw-err"></p>
           <button class="btn primary" type="submit">Değiştir</button>
         </form>
@@ -306,6 +350,8 @@
 
 <script src="karakter.js"></script>
 <script src="sahne.js"></script>
+<script src="muzik.js"></script>
+<script src="hikaye.js"></script>
 <script src="journal.js"></script>
 <script src="app.js"></script>
 </body>
