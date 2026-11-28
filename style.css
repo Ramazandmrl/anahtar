@@ -576,6 +576,9 @@ body.story-open { overflow: hidden; }
 .st-mute .m-on, .st-mute .m-off { fill: none; stroke: #3a3866; stroke-width: 1.7; stroke-linecap: round; }
 .st-mute .m-off, .st-mute[aria-pressed="true"] .m-on { display: none; }
 .st-mute[aria-pressed="true"] .m-off { display: inline; stroke: #a8322d; }
+.st-mic .mic-stand { fill: none; stroke: #3a3866; stroke-width: 1.7; stroke-linecap: round; }
+.st-mic[aria-pressed="true"] svg { opacity: .55; }
+.st-mic[aria-pressed="true"] .m-off { stroke-width: 2.2; }
 .st-piece { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; font-size: .74rem; line-height: 1.25; color: #5d594e; }
 .eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; flex: none; }
 .eq i { width: 3px; height: 4px; background: #c88a1e; border-radius: 2px; }

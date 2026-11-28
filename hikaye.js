@@ -134,6 +134,9 @@ window.AnahtarHikaye = (() => {
      Her bölümde yalnız o bölümün sesi çalar; konuşurken müzik kısılır, söz bitince sahne müzikle sürer. */
   const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true" class="mic-ic"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>';
   const DUCK = 0.22, AFTER_VOICE = 0.7;
+  /* anlatıcının sesi müzikten ayrı açılıp kapanır: daha önce müziği kapatmış olmak onu susturmaz */
+  const VOICE_KEY = 'anahtar.anlatim';
+  const voiceOn = () => { try { return localStorage.getItem(VOICE_KEY) !== '0'; } catch { return true; } };
   const narrator = () => (window.AnahtarSesler ? window.AnahtarSesler.anlatici : '');
   /* o günün kaydı; hikâye metni sonradan değiştiyse (başlık uyuşmuyorsa) ses çalınmaz */
   function recordingFor(gun) {
@@ -146,6 +149,7 @@ window.AnahtarHikaye = (() => {
     if (!speech) {
       speech = new Audio();
       speech.preload = 'auto';
+      speech.addEventListener('ended', () => { if (state) MU().duck(AFTER_VOICE); }); // son sahnede de müzik yükselir
       // ses yüklenemezse (ör. internet yok) hikâye sessizce eski akışıyla sürer
       speech.addEventListener('error', () => { if (state && state.rec) { state.rec = null; state.length = CHAPTER_SECONDS; showNarrator(); MU().duck(1); updateButtons(); } });
     }
@@ -155,7 +159,7 @@ window.AnahtarHikaye = (() => {
   function resumeVoice() {
     if (!state || !state.rec) return;
     if (voiceDone()) { MU().duck(AFTER_VOICE); return; }
-    MU().duck(DUCK);
+    MU().duck(voiceOn() ? DUCK : AFTER_VOICE);
     const started = speech.play();
     if (started) started.catch((err) => { if (state && err && err.name === 'NotAllowedError') { state.playing = false; MU().duck(AFTER_VOICE); updateButtons(); } });
   }
@@ -163,7 +167,7 @@ window.AnahtarHikaye = (() => {
      bölümün başında beklediği için ileri sarılmaz; yalnızca bölüm atlanınca sarılır. */
   function startVoice() {
     if (!state || !state.rec) return;
-    speechEl().muted = !soundOn();
+    speechEl().muted = !voiceOn();
     const from = state.rec.bas[state.i], at = speech.currentTime;
     const ready = state.i > 0 ? at > state.rec.son[state.i - 1] - 0.5 && at < from + 0.3 : at < 0.3;
     if (!ready) speech.currentTime = from;
@@ -183,7 +187,14 @@ window.AnahtarHikaye = (() => {
   function showNarrator() {
     const v = $('stVoice');
     v.hidden = !(state && state.rec);
-    v.textContent = state && state.rec ? `Anlatan: ${narrator()} · Ses: ElevenLabs` : '';
+    v.textContent = state && state.rec ? `Anlatan: ${narrator()}${voiceOn() ? '' : ' (sesi kapalı)'} · Ses: ElevenLabs` : '';
+  }
+  function toggleVoice() {
+    if (!state || !state.rec) return;
+    try { localStorage.setItem(VOICE_KEY, voiceOn() ? '0' : '1'); } catch { /* yok say */ }
+    if (speech) { speech.muted = !voiceOn(); if (!speech.paused) MU().duck(voiceOn() ? DUCK : AFTER_VOICE); }
+    showNarrator();
+    updateButtons();
   }
 
   /* ---------------------------------------------------------------- ızgara */
@@ -272,8 +283,12 @@ window.AnahtarHikaye = (() => {
     $('stPlay').setAttribute('aria-pressed', String(state.playing));
     $('stPlay').setAttribute('aria-label', state.playing ? 'Hikâyeyi duraklat' : 'Hikâyeyi oynat');
     $('stMute').setAttribute('aria-pressed', String(!soundOn()));
-    const what = state.rec ? 'Sesi' : 'Müziği';
-    $('stMute').setAttribute('aria-label', soundOn() ? `${what} kapat` : `${what} aç`);
+    $('stMute').setAttribute('aria-label', soundOn() ? 'Müziği kapat' : 'Müziği aç');
+    const mic = $('stVoiceBtn');
+    mic.hidden = !state.rec;
+    mic.setAttribute('aria-pressed', String(!voiceOn()));
+    mic.setAttribute('aria-label', `${narrator()}’ın sesini ${voiceOn() ? 'kapat' : 'aç'}`);
+    mic.title = mic.getAttribute('aria-label');
   }
   function playMusic() {
     const x = musicFor(state.gun, state.i);
@@ -388,7 +403,6 @@ window.AnahtarHikaye = (() => {
   function toggleSound() {
     if (!state) return;
     try { localStorage.setItem(SOUND_KEY, soundOn() ? '0' : '1'); } catch { /* yok say */ }
-    if (speech) speech.muted = !soundOn(); // söz sessizde de akar, sahneyle eşzamanlı kalır
     if (soundOn()) playMusic(); else { MU().stop(); updateButtons(); }
   }
 
@@ -407,6 +421,7 @@ window.AnahtarHikaye = (() => {
     $('stDots').addEventListener('click', (e) => { const d = e.target.closest('[data-ch]'); if (d && state) show(Number(d.dataset.ch)); });
     $('stPlay').addEventListener('click', togglePlay);
     $('stMute').addEventListener('click', toggleSound);
+    $('stVoiceBtn').addEventListener('click', toggleVoice);
     window.addEventListener('popstate', () => close());
     document.addEventListener('visibilitychange', () => {
       if (!state || !state.rec || !speech) return;
