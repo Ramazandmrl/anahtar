@@ -358,6 +358,7 @@ window.AnahtarSahne = (() => {
     S.fx.push({ g, x, y, vx: 0, vy: 0, g2: 0, rot: 0, vr: 0, life: 1, age: 0, ground: false, ...o });
   }
   function footfall() {
+    if (window.AnahtarDoga) window.AnahtarDoga.adim(); // izleme penceresinde ses açıksa adım sesi
     const x = MX + 13;
     if (S.season === 'kis') { addFx('<ellipse rx="6" ry="1.5" fill="#8fa3b8" opacity=".75"/>', x - 5, 265.4, { life: 4.5, ground: true }); for (let i = 0; i < 3; i++) addFx('<circle r="1.3" fill="#fff"/>', x, 262, { vx: -18 + i * 15, vy: -22 - i * 8, g2: 90, life: 0.55 }); }
     else if (S.wx === 'yagmur' || S.wx === 'firtina' || S.extraRain) { addFx('<ellipse rx="7" ry="1.6" fill="none" stroke="#dbe8f6" stroke-width=".8"/>', x, 265, { life: 0.5, ground: true, grow: 2.4 }); }
@@ -396,7 +397,7 @@ window.AnahtarSahne = (() => {
     const w = Math.max(50, Math.max(...lines.map((l) => l.length)) * 5.6 + 20), bh = lines.length > 1 ? 34 : 22, v = S.view;
     const right = S.compact ? v.x + v.w - 5 : Math.min(v.x + v.w - 5, MX + v.stageHalf + 4);
     const left = Math.min(right - w, Math.max(v.x + 5, x - w / 2));
-    const top = Math.max(v.y + 4, y + 0 - bh);
+    const top = Math.max(S.compact ? v.stageTop + 4 : Math.max(v.y + 4, v.stageTop - 6), y + 0 - bh); // balon üstteki başlığa ve durum çubuğuna girmez
     const tip = Math.min(left + w - 10, Math.max(left + 10, x));
     const g = group(S.L.bubbles, `<g class="bubble-in"><path d="M${f(tip - 5)} ${f(top + bh - 1)}L${f(tip)} ${f(top + bh + 8)}L${f(tip + 5)} ${f(top + bh - 1)}Z" fill="#fffaf0"/><rect x="${f(left)}" y="${f(top)}" width="${f(w)}" height="${bh}" rx="11" fill="#fffaf0"/></g>`, 'bubble');
     lines.forEach((l, i) => {
@@ -1034,6 +1035,12 @@ window.AnahtarSahne = (() => {
     if (an.kind === 'oturankurt' && /^A+u/i.test(text)) { const was = an.mode; an.mode = 'howl'; later(SECS, () => { an.mode = was; }); }
     say(() => an.x + an.ox, an.y - (an.kind === 'oturankurt' ? 88 : 40) * an.scale, text, null, SECS);
   }
+  /* iPhone'da durum çubuğu / çentik yüksekliği (yoksa 0) */
+  let probe = null;
+  function safeTop() {
+    if (!probe) { probe = document.createElement('div'); probe.className = 'safe-probe'; document.body.appendChild(probe); }
+    return probe.offsetHeight || 0;
+  }
   /** Görünen alanı hesaplar: genç, sahne bölgesinin ortasında ve ayakları altta durur. */
   function layout(force) {
     if (!S.svg || !S.slot) return;
@@ -1042,8 +1049,10 @@ window.AnahtarSahne = (() => {
     if (!W || !H) return;
     let view;
     if (S.compact || !S.stage) {
-      const k = H / 178, w = W / k;
-      view = { k, x: MX - w / 2, y: 278 - 178, w, h: 178, stageTop: 100, stageHalf: Math.min(w / 2, 220) };
+      /* üst şerit: sahne çentik / durum çubuğunun altından başlar, gencin başının üstünde de pay kalır */
+      const pad = S.compact ? Math.min(safeTop(), H / 2) : 0, tall = S.compact ? 190 : 178;
+      const k = (H - pad) / tall, w = W / k;
+      view = { k, x: MX - w / 2, y: 278 - H / k, w, h: H / k, stageTop: 278 - tall, stageHalf: Math.min(w / 2, 220) };
     } else {
       const r = S.stage.getBoundingClientRect();
       const top = r.top - box.top + (window.scrollY || 0), bottom = r.bottom - box.top + (window.scrollY || 0);
@@ -1212,5 +1221,8 @@ window.AnahtarSahne = (() => {
   /* Takvim gibi sahne dışı parçalar aynı renkleri kullansın */
   const palette = (season, part) => ({ ...LAND[season], sky: part === 'gun' ? SKY.gun[season] : SKY[part], coat: DRESS[season].coat, scarf: DRESS[season].scarf || '#a8322d' });
   const parcalar = { cast: Object.keys(CAST), props: Object.keys(PROPS), held: Object.keys(HELD), seats: Object.keys(SEATS), sitting: SITTING, animals: Object.keys(K.LOOKS).concat(window.AnahtarHayvan.KINDS) };
-  return { mount, story, endStory, palette, partOf, pause, setCity, clearCity, getCity, SCEN, ACTS: Object.keys(ACTS).concat('companions', 'walk'), parcalar, debug };
+  /* doğa sesi için sahnenin ortamı; "ileri" ile sıradaki ana geçilir */
+  const ortam = () => ({ season: S.season, part: S.part, wx: S.wx, indoor: !!S.indoor });
+  const ileri = () => { if (S.running && !S.forced) cycle(); };
+  return { mount, story, endStory, palette, partOf, pause, setCity, clearCity, getCity, ortam, ileri, SCEN, ACTS: Object.keys(ACTS).concat('companions', 'walk'), parcalar, debug };
 })();

@@ -13,6 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/dost.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/dost-apple-180.png">
+  <script src="tema.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -43,6 +44,15 @@
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9S14.5 18.2 12 21c-2.5-2.8-3.8-5.8-3.8-9S9.5 5.8 12 3z"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.4A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.8 8.6c0 3.5 3.1 6.6 6.6 6.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></symbol>
 </svg>
 
 <!-- ============ AÇILIŞ: tüm ekrana yayılan sahne, üzerinde giriş ve takvim ============ -->
@@ -52,9 +62,10 @@
     <header class="jr-top">
       <div class="jr-brand"><img src="icons/portre.svg" alt="Anahtar" class="jr-logo"><img src="img/damga.svg" alt="Bayat boyu damgası" class="jr-damga"></div>
       <div class="jr-date"><span id="jrDate">—</span><small id="jrWeek">—</small></div>
+      <button type="button" class="tema-btn jr-tema" data-tema-dugme aria-label="Gece görünümüne geç"><svg class="i t-ay"><use href="#i-moon"/></svg><svg class="i t-gunes"><use href="#i-sun"/></svg></button>
     </header>
 
-    <div class="jr-stage" id="jrStage"></div>
+    <div class="jr-stage" id="jrStage"><button type="button" class="izle-btn" id="jr-izle" aria-label="Sahneyi tam ekran izle"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>İzle</button></div>
 
     <div class="jr-side">
     <div class="jr-card">
@@ -145,25 +156,27 @@
   <div class="banner" id="banner">
     <div class="scene-slot" id="sceneSlotMain"></div>
     <div class="banner-brand"><img src="icons/portre.svg" alt="Anahtar" class="banner-icon"><img src="img/damga.svg" alt="Bayat boyu damgası" class="banner-damga"></div>
+    <button type="button" class="izle-btn banner-izle" id="banner-izle" aria-label="Sahneyi tam ekran izle"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>İzle</button>
   </div>
   <header class="topbar">
     <div class="topbar-row">
       <div class="brand"><img src="img/rade.svg" alt="RaDe" class="brand-rade"></div>
       <div class="topbar-actions">
         <button type="button" class="chip" id="sync-status" title="Senkronizasyon">—</button>
+        <button type="button" class="icon-btn tema-btn" data-tema-dugme aria-label="Gece görünümüne geç"><svg class="i t-ay"><use href="#i-moon"/></svg><svg class="i t-gunes"><use href="#i-sun"/></svg></button>
         <button type="button" class="icon-btn" id="btn-settings" title="Ayarlar" aria-label="Ayarlar"><svg class="i"><use href="#i-gear"/></svg></button>
         <button type="button" class="icon-btn" id="btn-lock" title="Kilitle" aria-label="Kilitle"><svg class="i"><use href="#i-door"/></svg></button>
       </div>
     </div>
-    <!-- üç ana kutu -->
+    <!-- dört ana kutu: ilk açılışta Hızlı Bilgi gelir -->
     <div class="modes" role="tablist" aria-label="Bölümler">
-      <button type="button" class="mode active" data-mode="sifreler" role="tab" aria-selected="true">
-        <span class="mode-ic"><svg class="i"><use href="#i-key"/></svg></span>
-        <span class="mode-t"><b>Şifreler</b></span>
-      </button>
-      <button type="button" class="mode" data-mode="hizli" role="tab" aria-selected="false">
+      <button type="button" class="mode active" data-mode="hizli" role="tab" aria-selected="true">
         <span class="mode-ic"><svg class="i"><use href="#i-bolt"/></svg></span>
         <span class="mode-t"><b>Hızlı Bilgi</b></span>
+      </button>
+      <button type="button" class="mode" data-mode="sifreler" role="tab" aria-selected="false">
+        <span class="mode-ic"><svg class="i"><use href="#i-key"/></svg></span>
+        <span class="mode-t"><b>Şifreler</b></span>
       </button>
       <button type="button" class="mode" data-mode="sirketler" role="tab" aria-selected="false">
         <span class="mode-ic"><svg class="i"><use href="#i-sirin"/></svg></span>
@@ -230,12 +243,30 @@
   <button type="button" class="fab" id="btn-add" aria-label="Yeni kayıt"><svg class="i"><use href="#i-plus"/></svg></button>
 </section>
 
+<!-- ============ SAHNEYİ İZLE: açılıştaki gencin yürüyüşü, tam ekran ============ -->
+<section id="scene-view" class="story sv" data-part="gun" hidden role="dialog" aria-modal="true" aria-label="Gencin yürüyüşü">
+  <div class="scene-back" id="sceneSlotView"></div>
+  <div class="sv-ic">
+    <header class="st-top">
+      <button type="button" class="st-back" id="sv-kapat"><span aria-hidden="true">‹</span> Geri</button>
+      <div class="st-date"><b id="sv-tarih">—</b><small id="sv-benzetme">—</small></div>
+    </header>
+    <div class="sv-stage" id="svStage"></div>
+    <div class="sv-alt">
+      <button type="button" class="sv-btn" id="sv-ses" aria-pressed="false"><svg class="i s-kapali" aria-hidden="true"><use href="#i-mute"/></svg><svg class="i s-acik" aria-hidden="true"><use href="#i-sound"/></svg><span>Sesi aç</span></button>
+      <button type="button" class="sv-btn" id="sv-ileri">Sıradaki an<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </div>
+    <p class="sv-not">Rüzgâr, kuşlar ve adım sesleri. iPhone sessiz moddaysa duyulmaz.</p>
+  </div>
+</section>
+
 <!-- ============ HİKÂYE OYNATICI ============ -->
 <section id="story-view" class="story" data-part="gun" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle">
   <div class="scene-back" id="sceneSlotStory"></div>
   <div class="st">
     <header class="st-top">
       <button type="button" class="st-back" id="stClose"><span aria-hidden="true">‹</span> Hikâyeler</button>
+      <button type="button" class="st-back st-yazi" id="stYazi" aria-pressed="false">Yazıyı gizle</button>
       <div class="st-date"><b id="stDate">—</b><small id="stSimile">—</small></div>
     </header>
     <div class="st-stage" id="stStage"></div>
@@ -489,6 +520,63 @@
   </form>
 </dialog>
 
+<!-- ============ PAYLAŞIM: renkli künye görseli ============ -->
+<dialog id="dlg-post" class="sheet post-sheet">
+  <div class="sheet-head">
+    <div><p class="pt-ust">Paylaşıma hazır</p><h2 id="pt-title">Künye</h2></div>
+    <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div id="pt-mod-wrap" hidden>
+    <div class="pt-seg" id="pt-mod" role="radiogroup" aria-label="Paylaşım biçimi">
+      <button type="button" role="radio" data-v="ayri">Ayrı ayrı görseller</button>
+      <button type="button" role="radio" data-v="tek">Tek görselde liste</button>
+    </div>
+  </div>
+  <div id="pt-beni-wrap" hidden>
+    <div class="pt-beni"><span>Beni de ekle:</span>
+      <div class="pt-seg" id="pt-beni" role="radiogroup" aria-label="İletişim kişisi">
+        <button type="button" role="radio" data-v="iletisim">İletişim</button>
+        <button type="button" role="radio" data-v="temsilci">Temsilci</button>
+        <button type="button" role="radio" data-v="yok">Ekleme</button>
+      </div>
+    </div>
+  </div>
+  <div id="pt-uyari" class="pt-uyari" hidden>
+    <p>İletişim kişisi olarak görünmen için önce kendi künyeni doldur (ad, unvan, telefon).</p>
+    <button type="button" class="btn" id="pt-kunyem">Künyemi oluştur</button>
+  </div>
+  <label class="row hb-check" id="pt-iban-wrap" hidden><input type="checkbox" id="pt-iban" checked><span>IBAN’ları da ekle</span></label>
+  <div id="pt-onizleme" class="pt-onizleme"></div>
+  <p id="pt-not" class="muted small pt-not"></p>
+  <div class="pt-dugmeler">
+    <button type="button" class="btn accent" id="pt-paylas"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Paylaş</span></button>
+    <button type="button" class="btn primary" id="pt-kopyala"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Görseli kopyala</span></button>
+    <button type="button" class="btn" id="pt-indir"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>İndir</span></button>
+  </div>
+  <div id="pt-yazi"></div>
+</dialog>
+
+<!-- ============ EXCEL'DEN ŞİRKET EKLEME ============ -->
+<dialog id="dlg-aktar" class="sheet ak-sheet">
+  <div class="sheet-head">
+    <h2>Excel’den şirket ekle</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <ol class="ak-adim">
+    <li>Excel’de tabloyu <b>başlık satırıyla birlikte</b> seç ve kopyala.</li>
+    <li>Aşağıdaki kutuya yapıştır.</li>
+    <li>Listeyi kontrol et ve kaydet.</li>
+  </ol>
+  <textarea id="ak-metin" rows="5" placeholder="Buraya yapıştır" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Excel’den kopyalanan tablo"></textarea>
+  <div class="ak-dosya"><label class="btn" for="ak-file"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>ya da Excel dosyası seç</label><input type="file" id="ak-file" accept=".xlsx,.csv" hidden></div>
+  <div id="ak-sonuc" class="ak-sonuc" aria-live="polite"></div>
+  <p class="muted small">Bilgiler uygulamanın koduna yazılmaz; şifrelerinle birlikte şifreli saklanır. Aynı vergi numarası varsa kart güncellenir.</p>
+  <div class="row between">
+    <button type="button" class="btn ghost" data-close>Vazgeç</button>
+    <button type="button" class="btn primary" id="ak-kaydet" disabled>Kaydet</button>
+  </div>
+</dialog>
+
 <!-- ============ EXCEL ÖZETİ ============ -->
 <dialog id="dlg-dosya" class="sheet dx-sheet">
   <div class="sheet-head dx-head">
@@ -512,6 +600,7 @@
 <script defer src="esyalar.js"></script>
 <script defer src="sahne.js"></script>
 <script defer src="muzik.js"></script>
+<script defer src="doga.js"></script>
 <script defer src="besteci.js"></script>
 <script defer src="bolumler.js"></script>
 <script defer src="gunluk.js"></script>
@@ -519,6 +608,8 @@
 <script defer src="hikaye.js"></script>
 <script defer src="journal.js"></script>
 <script defer src="xlsx.js"></script>
+<script defer src="aktar.js"></script>
+<script defer src="post.js"></script>
 <script defer src="hizli.js"></script>
 <script defer src="dosya.js"></script>
 <script defer src="app.js"></script>

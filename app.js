@@ -345,10 +345,10 @@
 
   // ---------------------------------------------------------------- bölümler: Şifreler / Şirketsel / Hikâyeler
   const YM_URL = 'ym/index.html';
-  const MODES = ['sifreler', 'hizli', 'sirketler', 'hikayeler'];
+  const MODES = ['hizli', 'sifreler', 'sirketler', 'hikayeler']; // girişte ilki açılır
   const isPhone = () => window.innerWidth < 760;
   function setMode(mode) {
-    S.mode = MODES.includes(mode) ? mode : 'sifreler';
+    S.mode = MODES.includes(mode) ? mode : MODES[0];
     const ym = S.mode === 'sirketler', list = S.mode === 'sifreler', stories = S.mode === 'hikayeler';
     document.querySelectorAll('.mode').forEach((b) => {
       const on = b.dataset.mode === S.mode;
@@ -362,6 +362,7 @@
     $('searchbar').hidden = !list;
     if (!list && history.state && history.state.bolum) history.back(); // bölümden çıkılır
     document.body.classList.toggle('ym-open', ym);
+    document.body.classList.toggle('stories-open', stories); // takvim ekrana sığsın diye üst şerit kısalır
     render();
     if (stories && window.AnahtarHikaye) window.AnahtarHikaye.render($('story-grid'));
     if (ym) {
@@ -417,7 +418,7 @@
     S.lastActivity = Date.now();
     S.sec = null;
     show('main');
-    setMode(S.prefs.mode);
+    setMode(MODES[0]); // girişte her zaman Hızlı Bilgi
     refreshSyncChip();
     syncNow({ silent: true });
   }
@@ -496,15 +497,23 @@
   }
 
   // ---------------------------------------------------------------- Hızlı Bilgi ve Şirketsel dosyaları için
-  /* Hızlı Bilgi kartı ya da dosya anahtarı yazar */
-  async function upsertExtra(fields) {
-    if (!unlocked() || !isExtra(fields)) return;
-    const old = S.vault.entries.find((x) => x.id === fields.id);
-    const now = Math.max(Date.now(), old ? old.updatedAt + 1 : 0);
-    const entry = normEntry({ ...fields, createdAt: old && !old.deleted ? old.createdAt : now, updatedAt: now });
-    S.vault.entries = S.vault.entries.filter((x) => x.id !== entry.id).concat(entry);
-    await commit();
+  /* Hızlı Bilgi kartları ya da dosya anahtarı yazar; toplu eklemede tek seferde kaydedilir, sıra korunur */
+  async function upsertMany(list) {
+    if (!unlocked()) return 0;
+    const start = Date.now();
+    let n = 0;
+    for (const fields of list) {
+      if (!isExtra(fields)) continue;
+      const old = S.vault.entries.find((x) => x.id === fields.id);
+      const now = Math.max(start + n, old ? old.updatedAt + 1 : 0);
+      const entry = normEntry({ ...fields, createdAt: old && !old.deleted ? old.createdAt : now, updatedAt: now });
+      S.vault.entries = S.vault.entries.filter((x) => x.id !== entry.id).concat(entry);
+      n++;
+    }
+    if (n) await commit();
+    return n;
   }
+  const upsertExtra = async (fields) => { await upsertMany([fields]); };
   async function removeExtra(id) {
     const old = unlocked() && S.vault.entries.find((x) => x.id === id && isExtra(x));
     if (!old) return;
@@ -541,6 +550,17 @@
     }
     toast(label + ' kopyalandı');
   }
+  /* Künye görseli: dokunuşla aynı anda panoya yazılır; sonra WhatsApp'a ya da e-postaya yapıştırılır */
+  async function copyImageForShare(canvas) {
+    clearTimeout(S.clipTimer);
+    try {
+      await window.AnahtarPost.panoya(canvas);
+    } catch {
+      toast('Bu cihazda görsel kopyalanamadı. “Paylaş” ya da “İndir” kullan.');
+      return;
+    }
+    toast('Görsel kopyalandı: sohbete ya da e-postaya yapıştır');
+  }
   /* Modüllere yalnızca gereken kadarı verilir: şifreler değil, yalnızca Hızlı Bilgi kartları okunur */
   function connectModules() {
     if (window.AnahtarHizli) {
@@ -548,9 +568,11 @@
         acik: unlocked,
         kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-')) : []),
         yaz: upsertExtra,
+        topluYaz: upsertMany,
         sil: removeExtra,
         bildir: toast,
         paketKopyala: copyForShare,
+        resimKopyala: copyImageForShare,
       }));
     }
     if (window.AnahtarDosya) {

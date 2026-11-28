@@ -20,23 +20,30 @@ Yeni kurulumda ve şifre değiştirirken giriş şifresi 4–10 rakamdır. Daha 
 
 ## Açılış ekranı
 
-Tüm ekrana yayılan canlı bir sahne; üzerinde giriş alanı ve takvim. Genç, mevsime (tarih), günün saatine ve isteğe bağlı olarak havaya göre değişen manzarada yürür. Yürüyüş sırayla yön değiştirir: sağa, sola, arada bize doğru ya da ufka (bu sırada şairane bir cümle söyler). Manzara da değişir: park, sahil, orman, köy, çarşı, dağ, göl, antik kent, Kapadokya, plaj. Her mevsimde her saatin kendi üç senaryosu vardır. Sahnede ses yoktur ve altında yazı bulunmaz. Girişten sonra aynı sahne üst şeritte sürer. Hava için **Ayarlar → Açılış ekranı · hava durumu** bölümüne şehir yazılır (Open-Meteo, anahtar gerekmez).
+Tüm ekrana yayılan canlı bir sahne; üzerinde giriş alanı ve takvim. Genç, mevsime (tarih), günün saatine ve isteğe bağlı olarak havaya göre değişen manzarada yürür. Yürüyüş sırayla yön değiştirir: sağa, sola, arada bize doğru ya da ufka (bu sırada şairane bir cümle söyler). Manzara da değişir: park, sahil, orman, köy, çarşı, dağ, göl, antik kent, Kapadokya, plaj. Her mevsimde her saatin kendi üç senaryosu vardır. Açılışta kendiliğinden ses çalmaz ve altında yazı bulunmaz. Girişten sonra aynı sahne üst şeritte sürer. Hava için **Ayarlar → Açılış ekranı · hava durumu** bölümüne şehir yazılır (Open-Meteo, anahtar gerekmez).
+
+- **İzle:** Giriş ekranındaki ya da üst şeritteki **İzle** düğmesi sahneyi tam ekran açar. **Sesi aç** ile doğa sesleri gelir (rüzgâr, gündüz kuşlar, gece cırcır böcekleri, yağmur ve adımlar; tarayıcıda üretilir, müzik değildir). **Sıradaki an** başka bir ana geçer. Ses tercihi hatırlanır. iPhone sessiz moddaysa duyulmayabilir.
+- **Gece / gündüz:** Üstteki ay (🌙) ya da güneş (☀) düğmesi bütün ekranları, pencereleri ve Şirketsel'i birlikte değiştirir; seçim cihazda saklanır. Sahnenin kendi gündüzü ve gecesi saate göredir.
 
 - **Benzetmeli tarih:** Üstte gün, mevsim ve sahnedeki hikâyenin akışına göre kısa bir ifade yazar (ör. "Güzün son cuma gecesi · yıldızlar kıvılcım gibi").
 - **Hikâye takvimi:** Üstteki "ayın yolu"nda genç ayın günlerinde yürür; hafta sonlarında sokak feneri, tatil ve önemli günlerde bayrak vardır. Yandaki takvim yaprağında bugün için o anın hikâyesi, başka bir gün seçilince o gecenin ay evresi görünür.
 
 ## Bölümler
 
-Giriş yaptıktan sonra üstte dört kutu var. Kaç kayıt ve kaç hikâye olduğu yalnızca ilgili bölümün içinde küçük yazar.
+Giriş yaptıktan sonra üstte dört kutu var: **Hızlı Bilgi** (girişte ilk o açılır), **Şifreler**, **Şirketsel** ve **Hikâyeler**. Kaç kayıt olduğu yalnızca ilgili bölümün içinde küçük yazar.
 
+- **Hızlı Bilgi:** Üstte küçük şahsi künye kartı, altında **Şirket Künyeleri** ve **IBAN** kutuları. Her alana dokununca kopyalanır.
+  - **Paylaş / Kopyala:** Künye, ekrandaki kartın açık renkli hâli olan bir **görsel** (PNG) olarak paylaşılır, panoya kopyalanır ya da indirilir. Şirket görselinde fatura, sicil ve iletişim bilgileri birlikte durur. **Beni de ekle** ile adın ve numaran **İletişim** ya da **Temsilci** olarak, unvanınla (boşsa Muhasebe Müdürü) altına eklenir. İstenirse aynı bilgiler yazı olarak da WhatsApp'a, e-postaya ya da panoya gider.
+  - **Birden çok şirket:** **Seç** ile istediklerini işaretle ya da **Tümü**'ne bas. **Ayrı ayrı görseller** her şirketi kendi görseliyle, **Tek görselde liste** hepsini bir arada verir. Altıdan fazla şirkette arama kutusu gelir.
+  - **Excel'den ekle:** Excel'de tabloyu başlık satırıyla kopyalayıp yapıştır ya da `.xlsx` / `.csv` dosyasını seç. Tanınan sütunlar: SAP, Şirket, V.Dairesi, V.D., V.No, Adres, V.Kod, Kısa İsmi, Ticaret Odası, Ticaret Sicil, Mersis, KEP, Nace, Kuruluş Tarihi, Tel, E-posta, Web; öbürleri ek satır olur. Kaydetmeden önce kontrol listesi çıkar: eksik V.D. kodu, 10 haneli olmayan vergi numarası, vergi numarasıyla uyuşmayan MERSİS. Excel'in sildiği baştaki sıfırlar geri eklenir. Aynı vergi numarası varsa yeni kart açılmaz, eskisi güncellenir.
+  - Kartlar şifrelerle aynı **şifreli** dosyada saklanır ve eşitlenir; **uygulamanın koduna ya da bu herkese açık klasöre hiçbir şirket bilgisi yazılmaz**.
 - **Şifreler:** Dokununca üç büyük kutu gelir: **TC'ler**, **Bankalar**, **Diğer Şifreler**. Bir kutuya girince üstteki renkli düğme hangi bölümde olduğunu gösterir; oradan öteki bölümlere geçebilir, **Geri** ile (ya da telefonun geri tuşuyla) üç kutuya dönebilirsin. Üç kutunun üstündeki arama üç bölümde birden arar.
   - **TC'ler:** Her kayıtta TC kimlik numarası, isim ve not (detay) vardır. Listede isim ve numara görünür; soldaki iki düğme numarayı ve ismi kopyalar. Uygulama numaranın TC denetim kuralına uyup uymadığını söyler. Bu yalnızca yazım hatasını yakalar, numaranın kime ait olduğunu doğrulamaz. Kurala uymayan ya da zaten kayıtlı bir numara ikinci basışta yine de kaydedilir.
   - **Bankalar** ve **Diğer Şifreler:** Satırda solda büyük kopyalama düğmeleri (🔑 şifre, 👤 kullanıcı adı), sonra harf rozeti ve isim. İsme dokununca kayıt açılır; formun üstündeki seçimle kayıt iki bölüm arasında taşınır. Bankalar'da banka adı listeden seçilebilir. Bölümler gelmeden önce eklenen kayıtlar **Diğer Şifreler**'dedir.
-- **Hızlı Bilgi:** Üstte şahsi künye kartı; altında **Şirket Künyesi** (içinde **Fatura Bilgileri**) ve **IBAN** kutuları. Her alana dokununca kopyalanır. **Kopyala**, **WhatsApp**, **E-posta** ve (telefonda) **Paylaş** düğmeleri hepsini düzenli bir paket olarak verir; şirket paketinde künye, fatura bilgileri ve istenirse o şirkete bağlı IBAN'lar birlikte gider. IBAN yazım denetimi yapılır. Kartlar şifrelerle aynı şifreli dosyada saklanır ve eşitlenir.
-- **Şirketsel:** Şirket programı (`ym/` klasörü). Ayrıca giriş istemez; Anahtar'a giriş yapmış olmak yeterli. Doğrudan açılmaya çalışılırsa Anahtar'ın giriş ekranına yönlendirir. Programın kendi verileri örnek veridir. Menünün üstündeki arama, sayfaları ve yüklenen dosyaların içindeki satırları bulur.
+- **Şirketsel:** Şirket programı (`ym/` klasörü). Ayrıca giriş istemez; Anahtar'a giriş yapmış olmak yeterli. Doğrudan açılmaya çalışılırsa Anahtar'ın giriş ekranına yönlendirir. Programın kendi verileri örnek veridir. Menüde **sağ oklu** kutuya dokununca alt başlıklar onun sağında hep birlikte açılır. Menünün üstündeki arama, sayfaları ve yüklenen dosyaların içindeki satırları bulur.
   - **Excel yükle:** Her alt sayfada `.xlsx` ya da `.csv` (en çok 10 MB; eski `.xls` değil) yüklenebilir. Dosya cihazda okunur, cihaza özel bir anahtarla **şifrelenir ve yalnızca o cihazda saklanır**: GitHub'a yüklenmez, başka cihaza gitmez. Açınca satır sayısı ve sayı sütunlarının toplamları (dosyada TOPLAM satırı varsa onunki), arama, satır ayrıntısı ve paylaşma gelir.
   - Uygulama silinir ya da **Bu cihazdaki şifreleri sil** denirse bu dosyalar da silinir; asıllarını sakla. Gerçek şirket verisi yüklemeden önce şirketinin bilgi güvenliği kurallarına bak.
-- **Hikâyeler:** Yılın her gününe bir hikâye (365, artık yılda 366). Üstte bugünün hikâyesi, altında aylar ve günler. Bir güne dokununca o gün beş bölüm halinde canlanır; her bölümün kısa anlatımı, sahnedeki insanların konuşmaları ve müziği vardır.
+- **Hikâyeler:** Yılın her gününe bir hikâye (365, artık yılda 366). Üstte seçili günün (açılışta bugünün) hikâyesi, altında on iki ay tek ekranda (her mevsimin kendi simgesiyle) ve ayın takvimi: her günde hikâyenin simgesi, bugün ışıklı, seçili gün büyük. Bir güne dokununca o gün üstteki karta gelir; **karta ya da güne bir kez daha** dokununca büyük oynatıcı açılır: sahne ekranı kaplar, yazı küçük bir panelde durur, **Yazıyı gizle** ile yalnız oynatma düğmeleri kalır. Her gün beş bölümdür; her bölümün kısa anlatımı, sahnedeki insanların konuşmaları ve müziği vardır.
 
 ### Hikâyeler nasıl kuruluyor?
 
@@ -130,7 +137,11 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `muzik.js`, `besteci.js` | Çalgı sesleri, klasik pasajlar ve besteci |
 | `ses.js`, `ses/` | Anlatıcı Ramazan'ın kayıtları ve bölüm zamanları |
 | `journal.js` | Açılış başlığı ve hikâye takvimi |
-| `hizli.js` | Hızlı Bilgi: künyeler, fatura bilgileri, IBAN ve paylaşım |
+| `hizli.js` | Hızlı Bilgi: künyeler, fatura bilgileri, IBAN, seçim ve paylaşım |
+| `post.js` | Paylaşıma hazır künye görselleri (tuvalde, cihazda çizilir) |
+| `aktar.js` | Excel'den yapıştırılan ya da dosyadan gelen şirket tablosunu okuma |
+| `tema.js` | Gece / gündüz görünümü |
+| `doga.js` | Sahneyi izlerken doğa sesleri |
 | `xlsx.js` | Excel ve CSV okuyucu (dış kütüphane yok) |
 | `dosya.js` | Yüklenen Excel'lerin şifreli saklanması, özeti ve araması |
 | `ym/` | Şirketsel programı |

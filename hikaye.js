@@ -121,7 +121,6 @@ window.AnahtarHikaye = (() => {
      ====================================================================== */
   const G = () => window.AnahtarGunluk, SC = () => window.AnahtarSahne, MU = () => window.AnahtarMuzik, BE = () => window.AnahtarBesteci;
   const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-  const WD_SHORT = { pazartesi: 'Pzt', salı: 'Sal', çarşamba: 'Çar', perşembe: 'Per', cuma: 'Cum', cumartesi: 'Cmt', pazar: 'Paz' };
   const CHAPTER_SECONDS = 24, SOUND_KEY = 'anahtar.muzik';
   const cap = (s) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -197,72 +196,93 @@ window.AnahtarHikaye = (() => {
     updateButtons();
   }
 
-  /* ---------------------------------------------------------------- ızgara */
-  let shown = { year: 0, month: -1, today: '' };
-  function todayCard(gun) {
+  /* ---------------------------------------------------------------- ay takvimi
+     Üstte seçili günün hikâyesi (dokununca büyük oynatıcı), altında on iki ay tek ekranda, onun altında ayın günleri. */
+  let shown = { year: 0, month: -1, today: '', sel: '' };
+  /* ayın mevsim simgesi: kar tanesi, çiçek, güneş, yaprak */
+  const GLIF = {
+    kis: '<path d="M8 1.500v13M2.400 4.750l11.200 6.500M2.400 11.250l11.200-6.500M6.200 2.300 8 4l1.800-1.700M6.200 13.700 8 12l1.800 1.700" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/>',
+    ilkbahar: '<g fill="currentColor"><circle cx="8" cy="3.600" r="2.800"/><circle cx="12.200" cy="6.700" r="2.800"/><circle cx="10.600" cy="11.600" r="2.800"/><circle cx="5.400" cy="11.600" r="2.800"/><circle cx="3.800" cy="6.700" r="2.800"/></g><circle cx="8" cy="8" r="2.200" fill="#fff4c4"/>',
+    yaz: '<circle cx="8" cy="8" r="3.600" fill="currentColor"/><path d="M8 .800v2.200M8 13v2.200M.800 8H3M13 8h2.200M2.900 2.900l1.600 1.600M11.500 11.500l1.600 1.600M13.100 2.900l-1.600 1.600M4.500 11.500l-1.600 1.600" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/>',
+    sonbahar: '<path d="M1.800 14.200C1.600 6.400 6.600 2 14.400 1.600c-.2 7.900-4.600 12.800-12.600 12.600Z" fill="currentColor"/><path d="M2 14 10.500 5.500" stroke="#fff4e0" stroke-width="1.200" stroke-linecap="round"/>',
+  };
+  const ayMevsimi = (m) => seasonOf(new Date(2000, m, 15));
+  const sec = (cls, html) => { const s = el('span', cls); s.innerHTML = html; return s; };
+  function dayCard(gun, today) {
     const b = button('day-today');
     b.dataset.day = gun.key;
+    b.dataset.card = '1';
     const t = el('span', 'day-today-t');
-    t.append(el('small', 'day-today-k', `Bugünün hikâyesi · ${longDay(gun)}`), el('b', 'day-today-b', gun.baslik), el('span', 'day-today-s', gun.bolumler.map((c) => c.baslik).join(' · ')));
+    t.append(el('small', 'day-today-k', gun.key === today ? `Bugünün hikâyesi · ${longDay(gun)}` : `${longDay(gun)} · ${gun.ozel || gun.turAdi}`), el('b', 'day-today-b', gun.baslik), el('span', 'day-today-s', gun.bolumler.map((c) => c.baslik).join(' · ')));
     if (recordingFor(gun)) {
       const v = el('span', 'day-today-v');
       v.innerHTML = MIC;
       v.appendChild(el('span', '', `${narrator()} anlatıyor`));
       t.appendChild(v);
     }
-    const play = el('span', 'day-today-play');
-    play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
+    const play = sec('day-today-play', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>');
     b.append(iconEl(gun, 'day-today-ic'), t, play);
+    b.setAttribute('aria-label', `${longDay(gun)} hikâyesini aç: ${gun.baslik}`);
     return b;
   }
-  function monthBar(m) {
-    const bar = el('div', 'month-bar');
+  function monthPicker(m, now) {
+    const bar = el('div', 'ay-sec');
     bar.setAttribute('role', 'tablist');
     bar.setAttribute('aria-label', 'Aylar');
     MONTHS.forEach((name, i) => {
-      const c = button('month-chip' + (i === m ? ' on' : ''), name);
+      const mevsim = ayMevsimi(i);
+      const c = button(`ay-dugme ${mevsim}` + (i === m ? ' on' : '') + (i === now.getMonth() ? ' simdi' : ''));
       c.dataset.month = String(i);
       c.setAttribute('role', 'tab');
       c.setAttribute('aria-selected', String(i === m));
+      c.setAttribute('aria-label', name);
+      c.title = name;
+      c.append(sec('ay-glif', `<svg viewBox="0 0 16 16" aria-hidden="true">${GLIF[mevsim]}</svg>`), el('span', 'ay-ad', name.slice(0, 3)));
       bar.appendChild(c);
     });
     return bar;
   }
-  function dayGrid(list, today) {
-    const g = el('div', 'day-grid');
+  function calendar(list, year, m, today, sel) {
+    const mevsim = ayMevsimi(m);
+    const kap = el('section', `ay-takvim ${mevsim}`);
+    const bas = el('div', 'tk-bas');
+    bas.append(sec('tk-glif', `<svg viewBox="0 0 16 16" aria-hidden="true">${GLIF[mevsim]}</svg>`), el('b', '', `${MONTHS[m]} ${year}`), el('small', '', `yılın 365 hikâyesi`));
+    const g = el('div', 'tk-izgara');
+    for (const h of ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']) g.appendChild(el('span', 'tk-wd', h));
+    for (let k = (new Date(year, m, 1).getDay() + 6) % 7; k > 0; k--) g.appendChild(el('span', 'tk-bos'));
     for (const gun of list) {
-      const b = button('day-tile' + (gun.key === today ? ' today' : '') + (gun.ozel ? ' special' : ''));
+      const haftaSonu = gun.hafta === 'cumartesi' || gun.hafta === 'pazar';
+      const b = button('day-tile' + (gun.key === today ? ' today' : '') + (gun.key === sel ? ' sel' : '') + (gun.ozel ? ' special' : '') + (haftaSonu ? ' hs' : ''));
       b.dataset.day = gun.key;
-      b.title = `${longDay(gun)} · ${gun.ozel || gun.turAdi}`;
-      b.append(iconEl(gun, 'day-ic'), el('span', 'day-date', `${gun.gunNo} ${WD_SHORT[gun.hafta]}`), el('span', 'day-name', gun.baslik));
+      b.title = `${longDay(gun)} · ${gun.baslik}`;
+      b.setAttribute('aria-label', `${longDay(gun)}: ${gun.baslik}${gun.key === today ? ', bugün' : ''}`);
+      b.setAttribute('aria-pressed', String(gun.key === sel));
+      b.append(el('b', 'tk-no', String(gun.gunNo)), iconEl(gun, 'tk-ic'));
+      if (gun.key === today) b.appendChild(el('span', 'tk-bugun', 'bugün'));
       if (recordingFor(gun)) {
         b.classList.add('voiced');
         b.title += ` · ${narrator()} anlatıyor`;
-        const mic = el('span', 'day-mic');
-        mic.innerHTML = MIC;
-        mic.setAttribute('aria-label', `${narrator()} anlatıyor`);
-        b.appendChild(mic);
+        b.appendChild(sec('day-mic', MIC));
       }
       g.appendChild(b);
     }
-    return g;
+    kap.append(bas, g);
+    return kap;
   }
-  /** Hikâyeler bölümü açıldığında: bu yılın günleri, seçili ay ve bugünün hikâyesi */
-  function render(grid, month) {
+  /** Hikâyeler bölümü açıldığında: seçili ay, seçili (yoksa bugünün) hikâyesi */
+  function render(grid, month, day) {
     if (!grid) return;
     const now = new Date(), today = G().keyOf(now), year = now.getFullYear();
-    const m = month !== undefined ? month : shown.year === year && shown.today === today && shown.month >= 0 ? shown.month : now.getMonth();
-    if (grid.childElementCount && shown.year === year && shown.month === m && shown.today === today) return;
-    shown = { year, month: m, today };
-    const days = G().yil(year);
-    $('story-count').textContent = `${days.length} hikâye · ${year}`;
+    const guncel = shown.year === year && shown.today === today;
+    const m = month !== undefined ? month : guncel && shown.month >= 0 ? shown.month : now.getMonth();
+    const days = G().yil(year), list = days.filter((d) => d.ay === m);
+    let sel = day || (guncel && shown.month === m ? shown.sel : '');
+    if (!list.some((d) => d.key === sel)) sel = list.some((d) => d.key === today) ? today : list[0].key;
+    if (grid.childElementCount && guncel && shown.month === m && shown.sel === sel) return;
+    shown = { year, month: m, today, sel };
+    $('story-count').textContent = '';
     grid.textContent = '';
-    const bugun = days.find((d) => d.key === today);
-    const bar = monthBar(m);
-    if (bugun) grid.appendChild(todayCard(bugun));
-    grid.append(bar, dayGrid(days.filter((d) => d.ay === m), today));
-    const on = bar.querySelector('.on');
-    if (on) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
+    grid.append(dayCard(list.find((d) => d.key === sel), today), monthPicker(m, now), calendar(list, year, m, today, sel));
   }
 
   /* ---------------------------------------------------------------- oynatıcı */
@@ -356,6 +376,7 @@ window.AnahtarHikaye = (() => {
     state = { gun, i: 0, playing: true, elapsed: 0, rec, length: chapterLength(rec, 0) };
     if (rec) speechEl().src = `ses/${gun.key}.mp3`;
     showNarrator();
+    showText();
     SC().mount($('sceneSlotStory'), { stage: $('stStage'), host: view });
     show(0);
     clearInterval(timer);
@@ -406,13 +427,37 @@ window.AnahtarHikaye = (() => {
     if (soundOn()) playMusic(); else { MU().stop(); updateButtons(); }
   }
 
+  /* büyük görünüm: sahne ekranı kaplar, yazı küçüktür; istenirse tamamen gizlenir */
+  const TEXT_KEY = 'anahtar.yazi';
+  const textOn = () => { try { return localStorage.getItem(TEXT_KEY) !== '0'; } catch { return true; } };
+  function showText() {
+    const on = textOn();
+    $('story-view').classList.toggle('yazisiz', !on);
+    $('stYazi').setAttribute('aria-pressed', String(!on));
+    $('stYazi').textContent = on ? 'Yazıyı gizle' : 'Yazıyı göster';
+  }
+  function toggleText() {
+    try { localStorage.setItem(TEXT_KEY, textOn() ? '0' : '1'); } catch { /* yok say */ }
+    showText();
+  }
+
   function bind() {
     $('story-grid').addEventListener('click', (e) => {
       const day = e.target.closest('[data-day]');
-      if (day) { open(day.dataset.day); return; }
+      if (day) {
+        /* ortadaki karta ya da seçili güne ikinci dokunuşta oynatıcı açılır; başka güne ilk dokunuş onu seçer */
+        if (day.dataset.card || day.dataset.day === shown.sel) { open(day.dataset.day); return; }
+        render($('story-grid'), shown.month, day.dataset.day);
+        const kart = $('story-grid').querySelector('.day-today');
+        if (kart && kart.getBoundingClientRect().bottom < 90) kart.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        const secili = $('story-grid').querySelector('.day-tile.sel');
+        if (secili) secili.focus({ preventScroll: true });
+        return;
+      }
       const month = e.target.closest('[data-month]');
       if (month) render($('story-grid'), Number(month.dataset.month));
     });
+    $('stYazi').addEventListener('click', toggleText);
     $('stClose').addEventListener('click', userClose);
     $('stPrev').addEventListener('click', () => stepDay(-1));
     $('stNext').addEventListener('click', () => stepDay(1));

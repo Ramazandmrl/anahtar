@@ -207,19 +207,80 @@ window.AnahtarJournal = (() => {
     $('calNext').addEventListener('click', () => month(1));
     $('calToday').addEventListener('click', () => select(dayOnly(new Date()), true));
   }
+  /* ---------------------------------------------------------------- sahneyi ayrıca izlemek
+     Açılış ekranından ya da üst şeritten tam ekran açılır; doğa sesi (doga.js) ayrı açılıp kapanır. */
+  const SES_KEY = 'anahtar.doga';
+  const sesIstenen = () => { try { return localStorage.getItem(SES_KEY) === '1'; } catch { return false; } };
+  let izliyor = false;
+  function izlemeYazisi() {
+    const now = new Date();
+    $('sv-tarih').textContent = H().tarih(now);
+    $('sv-benzetme').textContent = H().benzetme(akis.phase === 'act' ? akis.name : 'walk', seasonOf(now), SC().partOf(now));
+  }
+  function sesDugmesi() {
+    const calisiyor = !!(window.AnahtarDoga && window.AnahtarDoga.acikMi());
+    $('sv-ses').setAttribute('aria-pressed', String(calisiyor));
+    $('sv-ses').querySelector('span').textContent = calisiyor ? 'Sesi kapat' : 'Sesi aç';
+  }
+  function sesDegistir() {
+    const d = window.AnahtarDoga;
+    if (!d) return;
+    const acilacak = !d.acikMi();
+    if (acilacak) d.ac(SC().ortam()); else d.kapat();
+    try { localStorage.setItem(SES_KEY, acilacak ? '1' : '0'); } catch { /* yok say */ }
+    sesDugmesi();
+  }
+  function izle() {
+    if (izliyor) return;
+    izliyor = true;
+    const v = $('scene-view');
+    v.hidden = false;
+    document.body.classList.add('story-open');
+    SC().mount($('sceneSlotView'), { stage: $('svStage'), host: v });
+    if (sesIstenen() && window.AnahtarDoga) window.AnahtarDoga.ac(SC().ortam()); // dokunuşla aynı anda
+    sesDugmesi();
+    izlemeYazisi();
+    try { history.pushState({ izle: true }, ''); } catch { /* yok say */ }
+    $('sv-kapat').focus();
+  }
+  function izlemeyiKapat() {
+    if (!izliyor) return;
+    izliyor = false;
+    $('scene-view').hidden = true;
+    document.body.classList.remove('story-open');
+    if (window.AnahtarDoga) window.AnahtarDoga.kapat();
+    if (!$('screen-auth').hidden) SC().mount($('sceneSlotAuth'), { stage: $('jrStage'), host: $('screen-auth') });
+    else SC().mount($('sceneSlotMain'), { compact: true, host: $('banner') });
+  }
+  /* telefonun geri tuşu da kapatır */
+  const izlemedenCik = () => { if (history.state && history.state.izle) history.back(); else izlemeyiKapat(); };
+
   /* Sahnede hikâye ilerledikçe başlıktaki benzetme ve takvim yaprağı da değişir */
   window.addEventListener('sahne:akis', (e) => {
     if (e.detail.story) return;
     akis = e.detail;
+    if (izliyor) { izlemeYazisi(); if (window.AnahtarDoga) window.AnahtarDoga.ayarla(SC().ortam()); }
     if ($('screen-auth').hidden || !CAL.cursor) return;
     renderHeader();
     if (CAL.day !== keyOf(new Date())) select(dayOnly(new Date()), true);
     else if (!CAL.sel || keyOf(CAL.sel) === CAL.day) renderLeaf(false);
   });
 
+  function bindIzle() {
+    $('jr-izle').addEventListener('click', izle);
+    $('banner-izle').addEventListener('click', izle);
+    $('sv-kapat').addEventListener('click', izlemedenCik);
+    $('sv-ses').addEventListener('click', sesDegistir);
+    $('sv-ileri').addEventListener('click', () => SC().ileri());
+    window.addEventListener('popstate', izlemeyiKapat);
+    document.addEventListener('keydown', (e) => { if (izliyor && e.key === 'Escape') izlemedenCik(); });
+  }
+  bindIzle();
+
   /** Açılış ekranı görünür olduğunda: sahne tüm ekrana yayılır, genç orta alanda yürür. */
   function start() {
     bindOnce();
+    if (izliyor) { izliyor = false; $('scene-view').hidden = true; document.body.classList.remove('story-open'); if (window.AnahtarDoga) window.AnahtarDoga.kapat(); } // kilitlenince izleme kapanır
     const t = dayOnly(new Date());
     CAL.sel = t; CAL.cursor = new Date(t.getFullYear(), t.getMonth(), 1);
     renderHeader(); renderCal(false);
