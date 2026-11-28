@@ -211,36 +211,58 @@
     });
   }
 
-  // ---------------------------------------------------------------- şirket künyesi (tek şirket, tüm bilgiler)
+  /* şirket görselinin başlığı: kısa ad (istenirse SAP), imza ve büyük unvan; alt kenarın y'sini verir */
+  function sirketBasligi(c, a, sap) {
+    let y = 62;
+    const cip = (metin, x, dolgu, renk, cizgi) => {
+      c.font = `800 29px ${SANS}`;
+      const w = c.measureText(metin).width + 46;
+      kutu(c, x, y, w, 56, 28, dolgu, cizgi);
+      yaz(c, metin, x + 23, y + 39, `800 29px ${SANS}`, renk);
+      return x + w + 14;
+    };
+    let cx = 64;
+    if (a.kisa) {
+      /* uzun kısa ad imzaya taşmasın */
+      c.font = `800 29px ${SANS}`;
+      const sapGen = sap ? c.measureText(`SAP ${sap}`).width + 60 : 0;
+      let kisa = buyuk(a.kisa);
+      while (kisa.length > 4 && c.measureText(kisa).width + 46 > W - 270 - 64 - sapGen) kisa = kisa.slice(0, -2) + '…';
+      cx = cip(kisa, cx, R.indigo, '#ffe3a6');
+    }
+    if (sap) cip(`SAP ${sap}`, cx, '#ffffff', R.indigo, '#d9d3ee');
+    imzaCiz(c, W - 250, 52, 178);
+    y += 86;
+    c.beginPath(); c.arc(122, y + 54, 56, 0, Math.PI * 2); c.fillStyle = gecis(c, 66, y, 180, y + 110, '#ffe3a6', '#f2af44'); c.fill();
+    simge(c, 'building', 91, y + 23, 62, R.indigo, 1.7);
+    const unvanSatir = sar(c, a.ad, `700 52px ${SERIF}`, W - 286);
+    const ust = y + Math.max(46, 72 - (unvanSatir.length - 1) * 30);
+    cizSatirlar(c, unvanSatir, 206, ust, `700 52px ${SERIF}`, R.indigo, 62);
+    return Math.max(y + 128, ust + (unvanSatir.length - 1) * 62 + 38);
+  }
+
+  // ---------------------------------------------------------------- kısa şirket künyesi (dışarıya paylaşılan)
+  function kisaPostu({ alan: a, ibanlar = [], iletisim = null }) {
+    return tuvale((c, boy) => {
+      disKart(c, boy);
+      let y = sirketBasligi(c, a, '');
+      const h = bolum(c, y, 'Şirket Bilgileri', '#c07c0c', 'building', [
+        { etiket: 'Vergi Dairesi', deger: a.vd }, { etiket: 'Vergi No', deger: a.vno, mono: true, buyuk: true },
+        { etiket: 'Adres', deger: a.adres, tam: true },
+        { etiket: 'Telefon', deger: a.tel }, { etiket: 'Web', deger: a.web },
+      ]);
+      if (h) y += h + 22;
+      if (ibanlar.length) y += bolum(c, y, 'Banka Hesapları', R.mor, 'bank', ibanlar.map((x) => ({ etiket: [x.banka, x.doviz].filter(Boolean).join(' · ') || 'IBAN', deger: x.iban, mono: true, tam: true }))) + 22;
+      if (iletisim) y += iletisimKarti(c, y, iletisim) + 22;
+      return y + 36;
+    });
+  }
+
+  // ---------------------------------------------------------------- tüm bilgilerle şirket künyesi (“Tümü”)
   function sirketPostu({ alan: a, ek = [], ibanlar = [], iletisim = null }) {
     return tuvale((c, boy) => {
       disKart(c, boy);
-      let y = 62;
-      const cip = (metin, x, dolgu, renk, cizgi) => {
-        c.font = `800 27px ${SANS}`;
-        const w = c.measureText(metin).width + 44;
-        kutu(c, x, y, w, 54, 27, dolgu, cizgi);
-        yaz(c, metin, x + 22, y + 37, `800 27px ${SANS}`, renk);
-        return x + w + 14;
-      };
-      let cx = 64;
-      if (a.kisa) {
-        /* uzun kısa ad imzaya taşmasın */
-        c.font = `800 27px ${SANS}`;
-        const sapGen = a.sap ? c.measureText(`SAP ${a.sap}`).width + 58 : 0;
-        let kisa = buyuk(a.kisa);
-        while (kisa.length > 4 && c.measureText(kisa).width + 44 > W - 270 - 64 - sapGen) kisa = kisa.slice(0, -2) + '…';
-        cx = cip(kisa, cx, R.indigo, '#ffe3a6');
-      }
-      if (a.sap) cip(`SAP ${a.sap}`, cx, '#ffffff', R.indigo, '#d9d3ee');
-      imzaCiz(c, W - 250, 52, 178);
-      y += 84;
-      c.beginPath(); c.arc(122, y + 54, 56, 0, Math.PI * 2); c.fillStyle = gecis(c, 66, y, 180, y + 110, '#ffe3a6', '#f2af44'); c.fill();
-      simge(c, 'building', 91, y + 23, 62, R.indigo, 1.7);
-      const unvanSatir = sar(c, a.ad, `700 48px ${SERIF}`, W - 286);
-      const ust = y + Math.max(44, 70 - (unvanSatir.length - 1) * 28);
-      cizSatirlar(c, unvanSatir, 206, ust, `700 48px ${SERIF}`, R.indigo, 58);
-      y = Math.max(y + 128, ust + (unvanSatir.length - 1) * 58 + 36);
+      let y = sirketBasligi(c, a, a.sap);
       const fAdres = a.f_adres && a.f_adres !== a.adres;
       const bolumler = [
         ['Fatura Bilgileri', '#c07c0c', 'info', [
@@ -273,7 +295,7 @@
 
   // ---------------------------------------------------------------- toplu liste (birden fazla şirket, tek görsel)
   const RENKLER = ['#4a4788', '#2f7d73', '#b0423a', '#95600d', '#62712f', '#6a55a8'];
-  function listePostu({ sirketler, iletisim = null, baslik = 'Şirket Bilgileri' }) {
+  function listePostu({ sirketler, iletisim = null, baslik = 'Şirket Bilgileri', kisa = false }) {
     return tuvale((c, boy) => {
       disKart(c, boy);
       yaz(c, baslik, 70, 128, `700 56px ${SERIF}`, R.indigo);
@@ -284,11 +306,12 @@
       const kw = iki ? (W - 128 - 22) / 2 : W - 128, ic = kw - 48;
       const kart = ({ alan: a, ibanlar = [] }) => {
         const unvan = sar(c, a.ad, `700 27px ${SERIF}`, ic);
-        const alanlar = [
+        const bankalar = ibanlar.map((x) => [`IBAN${x.doviz ? ' ' + x.doviz : ''}`, x.iban]);
+        const alanlar = (kisa ? [['VD', a.vd], ['VKN', a.vno], ['Adres', a.adres], ['Tel', a.tel], ['Web', a.web], ...bankalar] : [
           ['VD', [a.vd, a.vkod ? `(${a.vkod})` : ''].filter(Boolean).join(' ')], ['VKN', a.vno], ['MERSİS', a.mersis],
           ['Sicil', [a.oda, a.sicil].filter(Boolean).join(' · ')], ['Kuruluş', a.kurulus], ['NACE', a.nace], ['Adres', a.adres],
-          ['KEP', a.kep], ['Tel', a.tel], ['e-Fatura', a.f_eposta], ...ibanlar.map((x) => [`IBAN${x.doviz ? ' ' + x.doviz : ''}`, x.iban]),
-        ].filter(([, v]) => v).map(([k, v]) => {
+          ['KEP', a.kep], ['Tel', a.tel], ['Web', a.web], ['e-Fatura', a.f_eposta], ...bankalar,
+        ]).filter(([, v]) => v).map(([k, v]) => {
           c.font = `700 19px ${SANS}`;
           const lw = c.measureText(k).width + 12;
           const ilk = sar(c, v, `600 22px ${SANS}`, ic - lw);
@@ -306,7 +329,7 @@
             while (etiket.length > 4 && c.measureText(etiket).width > ic - 150) etiket = etiket.slice(0, -2) + '…';
             kutu(c, x + 22, yy + 28, c.measureText(etiket).width + 30, 40, 20, renk + '1f');
             yaz(c, etiket, x + 37, yy + 56, `800 21px ${SANS}`, renk);
-            if (a.sap) yaz(c, `SAP ${a.sap}`, x + kw - 24, yy + 56, `700 19px ${SANS}`, R.soluk, 'right');
+            if (a.sap && !kisa) yaz(c, `SAP ${a.sap}`, x + kw - 24, yy + 56, `700 19px ${SANS}`, R.soluk, 'right');
             cizSatirlar(c, unvan, x + 24, yy + 108, `700 27px ${SERIF}`, R.indigo, 34);
             let sy = yy + 82 + unvan.length * 34 + 28;
             for (const s of alanlar) {
@@ -328,19 +351,22 @@
   }
 
   // ---------------------------------------------------------------- panoya, dosyaya
-  const blobYap = (t) => new Promise((ok, hata) => t.toBlob((b) => (b ? ok(b) : hata(new Error('Görsel oluşturulamadı.'))), 'image/png'));
-  /* dokunuşla aynı anda çağrılmalı (iPhone kuralı); görsel verisi sonradan da gelebilir */
+  /* Panoya yazma dokunuşla aynı anda yapılmalı (iPhone kuralı). Görsel de o anda hazırlanır: tuvalin arka planda
+     kodlaması (toBlob), dokunuş Şirketsel çerçevesinin içindeyken sonuçlanmayabiliyor. */
+  function blobHemen(tuval) {
+    const veri = atob(tuval.toDataURL('image/png').split(',')[1]);
+    const bayt = new Uint8Array(veri.length);
+    for (let i = 0; i < veri.length; i++) bayt[i] = veri.charCodeAt(i);
+    return new Blob([bayt], { type: 'image/png' });
+  }
   async function panoya(tuval) {
     if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem !== 'function') throw new Error('desteklenmiyor');
-    const veri = blobYap(tuval);
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': veri })]);
-    } catch (e) {
-      if (e && e.name === 'NotAllowedError') throw e;
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': await veri })]);
-    }
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobHemen(tuval) })]);
   }
-  const dosyaYap = async (tuval, ad) => new File([await blobYap(tuval)], `${dosyaAdi(ad)}.png`, { type: 'image/png' });
+  /* sırayla ve pencere çizildikten sonra hazırlanır */
+  const dosyaYap = (tuval, ad) => new Promise((ok, hata) => setTimeout(() => {
+    try { ok(new File([blobHemen(tuval)], `${dosyaAdi(ad)}.png`, { type: 'image/png' })); } catch (e) { hata(e); }
+  }, 0));
   function paylasilabilir() {
     try { return typeof navigator.share === 'function' && !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.png', { type: 'image/png' })] }); } catch { return false; }
   }
@@ -351,5 +377,5 @@
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
-  window.AnahtarPost = Object.freeze({ kisiPostu, sirketPostu, listePostu, panoya, dosyaYap, paylasilabilir, indir });
+  window.AnahtarPost = Object.freeze({ kisiPostu, kisaPostu, sirketPostu, listePostu, panoya, dosyaYap, paylasilabilir, indir });
 })();

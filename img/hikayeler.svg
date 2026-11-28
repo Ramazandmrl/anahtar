@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 306 76" role="img" aria-label="Hikâyeler">
+  <defs>
+    <linearGradient id="krem" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="62"><stop offset="0" stop-color="#fffdf3"/><stop offset=".5" stop-color="#ffe19a"/><stop offset="1" stop-color="#f2a53a"/></linearGradient>
+    <linearGradient id="lale" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="62"><stop offset="0" stop-color="#ffa084"/><stop offset=".55" stop-color="#e0513b"/><stop offset="1" stop-color="#a8322d"/></linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#2b2757" stroke-width="15.500">
+      <path d="M11 16C10 31 10 46 11 61M36 16C37 31 37 46 36 61M11 39C18 36 29 36 36 39"/>
+      <path d="M51 38V60"/>
+      <path d="M66 16V60M82 37L67 49M73 44.500L84 60"/>
+      <path d="M116 37V60M116 43.500C113 37.500 96 35 96 48.500C96 62 113 62.500 116 54"/>
+      <path d="M131 37.500L141 59.500M152 37.500L140 66C137.500 72.500 133 75 129 73"/>
+      <path d="M164 48.500H187C187 40 182 35.500 175.500 35.500C168 35.500 163 41 163 48.500C163 56 168 61 176 61C181 61 185 59 187 56"/>
+      <path d="M201 16V52C201 59 205.500 62 211.500 59.500"/>
+      <path d="M225 48.500H248C248 40 243 35.500 236.500 35.500C229 35.500 224 41 224 48.500C224 56 229 61 237 61C242 61 246 59 248 56"/>
+      <path d="M262 38V60M262 47C264 39.500 270 36 277.500 38"/>
+    </g>
+    <path d="M100 27.500L106.500 21L113 27.500" stroke="#2b2757" stroke-width="10.500"/>
+    <g stroke="url(#krem)" stroke-width="8.400">
+      <path d="M51 38V60"/>
+      <path d="M66 16V60M82 37L67 49M73 44.500L84 60"/>
+      <path d="M116 37V60M116 43.500C113 37.500 96 35 96 48.500C96 62 113 62.500 116 54"/>
+      <path d="M131 37.500L141 59.500M152 37.500L140 66C137.500 72.500 133 75 129 73"/>
+      <path d="M164 48.500H187C187 40 182 35.500 175.500 35.500C168 35.500 163 41 163 48.500C163 56 168 61 176 61C181 61 185 59 187 56"/>
+      <path d="M201 16V52C201 59 205.500 62 211.500 59.500"/>
+      <path d="M225 48.500H248C248 40 243 35.500 236.500 35.500C229 35.500 224 41 224 48.500C224 56 229 61 237 61C242 61 246 59 248 56"/>
+      <path d="M262 38V60M262 47C264 39.500 270 36 277.500 38"/>
+    </g>
+    <path d="M100 27.500L106.500 21L113 27.500" stroke="url(#krem)" stroke-width="4.800"/>
+    <path d="M11 16C10 31 10 46 11 61M36 16C37 31 37 46 36 61M11 39C18 36 29 36 36 39" stroke="url(#lale)" stroke-width="9"/>
+    <g stroke="#fff" stroke-width="2.200" opacity=".75">
+      <path d="M9.500 21V31M63.800 20V30M198.800 20V30"/>
+      <path d="M167 43.500C168.500 40.500 171 39 174 38.800M228 43.500C229.500 40.500 232 39 235 38.800"/>
+    </g>
+  </g>
+  <!-- i'nin noktası: minik açık kitap -->
+  <g stroke="#2b2757" stroke-width="2.400" stroke-linejoin="round">
+    <path d="M45 21C46.800 19.200 49.400 19.600 51 21C52.600 19.600 55.200 19.200 57 21V30C55.200 28.600 52.600 29 51 30.300C49.400 29 46.800 28.600 45 30Z" fill="#fff6dc"/>
+    <path d="M51 21V30" fill="none"/>
+  </g>
+  <path d="M52.800 19.800V26.400l1.500-1.200 1.500 1.200v-6.600Z" fill="#e0513b"/>
+  <path d="M292 15l2.600 7.400l7.400 2.600l-7.400 2.600l-2.600 7.400l-2.600-7.400l-7.400-2.600l7.400-2.600Z" fill="#ffc04a" stroke="#2b2757" stroke-width="2" stroke-linejoin="round"/>
+</svg>

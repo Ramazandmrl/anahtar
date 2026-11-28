@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 264 76" role="img" aria-label="Şifreler">
+  <defs>
+    <linearGradient id="krem" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="62"><stop offset="0" stop-color="#fffdf3"/><stop offset=".5" stop-color="#ffe19a"/><stop offset="1" stop-color="#f2a53a"/></linearGradient>
+    <linearGradient id="lale" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="62"><stop offset="0" stop-color="#ffa084"/><stop offset=".55" stop-color="#e0513b"/><stop offset="1" stop-color="#a8322d"/></linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#2b2757" stroke-width="15.500">
+      <path d="M33 21C29 12 11 12.500 11 25C11 37 34 34 34 48C34 62.500 13 63.500 8.500 54.500"/>
+      <path d="M49 38V60"/>
+      <path d="M81 18.500C74 14.500 70 19 70 27V60M63 37.500H80"/>
+      <path d="M94 38V60M94 47C96 39.500 102 36 109.500 38"/>
+      <path d="M122 48.500H145C145 40 140 35.500 133.500 35.500C126 35.500 121 41 121 48.500C121 56 126 61 134 61C139 61 143 59 145 56"/>
+      <path d="M159 16V52C159 59 163.500 62 169.500 59.500"/>
+      <path d="M183 48.500H206C206 40 201 35.500 194.500 35.500C187 35.500 182 41 182 48.500C182 56 187 61 195 61C200 61 204 59 206 56"/>
+      <path d="M220 38V60M220 47C222 39.500 228 36 235.500 38"/>
+    </g>
+    <path d="M22 62C20.500 65 20.500 67.500 22 67.500C29.500 66.500 30.500 77 17.500 76" stroke="#2b2757" stroke-width="11"/>
+    <g stroke="url(#krem)" stroke-width="8.400">
+      <path d="M49 38V60"/>
+      <path d="M81 18.500C74 14.500 70 19 70 27V60M63 37.500H80"/>
+      <path d="M94 38V60M94 47C96 39.500 102 36 109.500 38"/>
+      <path d="M122 48.500H145C145 40 140 35.500 133.500 35.500C126 35.500 121 41 121 48.500C121 56 126 61 134 61C139 61 143 59 145 56"/>
+      <path d="M159 16V52C159 59 163.500 62 169.500 59.500"/>
+      <path d="M183 48.500H206C206 40 201 35.500 194.500 35.500C187 35.500 182 41 182 48.500C182 56 187 61 195 61C200 61 204 59 206 56"/>
+      <path d="M220 38V60M220 47C222 39.500 228 36 235.500 38"/>
+    </g>
+    <path d="M33 21C29 12 11 12.500 11 25C11 37 34 34 34 48C34 62.500 13 63.500 8.500 54.500" stroke="url(#lale)" stroke-width="9"/>
+    <path d="M22 62C20.500 65 20.500 67.500 22 67.500C29.500 66.500 30.500 77 17.500 76" stroke="#ffc04a" stroke-width="5"/>
+    <g stroke="#fff" stroke-width="2.200" opacity=".75">
+      <path d="M27.500 17C21 14.500 14 17.500 13.500 23.500"/>
+      <path d="M125 43.500C126.500 40.500 129 39 132 38.800M186 43.500C187.500 40.500 190 39 193 38.800"/>
+      <path d="M156.800 20V30"/>
+    </g>
+    <!-- i'nin noktası: minik anahtar -->
+    <g stroke="#2b2757" stroke-width="6.600">
+      <circle cx="45.500" cy="23.500" r="4.600"/>
+      <path d="M50 23.500H61M56.500 23.500V28M60.500 23.500V27"/>
+    </g>
+    <g stroke="#ffc04a" stroke-width="3">
+      <circle cx="45.500" cy="23.500" r="4.600"/>
+      <path d="M50 23.500H61M56.500 23.500V28M60.500 23.500V27"/>
+    </g>
+  </g>
+  <path d="M250 15l2.600 7.400l7.400 2.600l-7.400 2.600l-2.600 7.400l-2.600-7.400l-7.400-2.600l7.400-2.600Z" fill="#ffc04a" stroke="#2b2757" stroke-width="2" stroke-linejoin="round"/>
+</svg>

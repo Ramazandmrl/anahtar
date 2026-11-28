@@ -494,6 +494,10 @@
     $('empty-title').textContent = pool.length && q ? 'Sonuç bulunamadı.' : sec ? SECTIONS[sec].empty : 'Sonuç bulunamadı.';
     $('empty-hint').hidden = !sec || pool.length > 0;
     if (S.mode === 'hizli' && window.AnahtarHizli) window.AnahtarHizli.ciz();
+    if (S.mode === 'sirketler') refreshYmCompanies(); // Şirketsel'deki şirket kartları da güncellenir
+  }
+  function refreshYmCompanies() {
+    try { const w = $('ym-frame').contentWindow; if (w && typeof w.ymSirketlerCiz === 'function') w.ymSirketlerCiz(); } catch { /* yok say */ }
   }
 
   // ---------------------------------------------------------------- Hızlı Bilgi ve Şirketsel dosyaları için

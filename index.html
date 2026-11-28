@@ -45,6 +45,7 @@
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.4A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.8 8.6c0 3.5 3.1 6.6 6.6 6.6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19.500 8.500a2.800 2.800 0 0 0-4-4L4 16z"/><path d="m13.500 6.500 4 4"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></symbol>
@@ -172,19 +173,19 @@
     <div class="modes" role="tablist" aria-label="Bölümler">
       <button type="button" class="mode active" data-mode="hizli" role="tab" aria-selected="true">
         <span class="mode-ic"><svg class="i"><use href="#i-bolt"/></svg></span>
-        <span class="mode-t"><b>Hızlı Bilgi</b></span>
+        <span class="mode-t"><img src="img/hizli-bilgi.svg" alt="Hızlı Bilgi" class="mode-word"></span>
       </button>
       <button type="button" class="mode" data-mode="sifreler" role="tab" aria-selected="false">
         <span class="mode-ic"><svg class="i"><use href="#i-key"/></svg></span>
-        <span class="mode-t"><b>Şifreler</b></span>
+        <span class="mode-t"><img src="img/sifreler.svg" alt="Şifreler" class="mode-word"></span>
       </button>
       <button type="button" class="mode" data-mode="sirketler" role="tab" aria-selected="false">
         <span class="mode-ic"><svg class="i"><use href="#i-sirin"/></svg></span>
-        <span class="mode-t"><img src="img/sirketsel.svg" alt="Şirketsel" class="sk-word"></span>
+        <span class="mode-t"><img src="img/sirketsel.svg" alt="Şirketsel" class="mode-word"></span>
       </button>
       <button type="button" class="mode" data-mode="hikayeler" role="tab" aria-selected="false">
         <span class="mode-ic"><svg class="i"><use href="#i-hikaye"/></svg></span>
-        <span class="mode-t"><b>Hikâyeler</b></span>
+        <span class="mode-t"><img src="img/hikayeler.svg" alt="Hikâyeler" class="mode-word"></span>
       </button>
     </div>
     <div class="searchbar" id="searchbar">
@@ -499,7 +500,6 @@
     </div>
   </div>
   <div id="hb-d-body" class="stack"></div>
-  <label class="row hb-check" id="hb-d-iban-wrap" hidden><input type="checkbox" id="hb-d-iban" checked><span id="hb-d-iban-say"></span></label>
   <div id="hb-d-share"></div>
 </dialog>
 
@@ -525,6 +525,15 @@
   <div class="sheet-head">
     <div><p class="pt-ust">Paylaşıma hazır</p><h2 id="pt-title">Künye</h2></div>
     <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div id="pt-bicim-wrap" hidden>
+    <div class="pt-beni"><span>Künye:</span>
+      <div class="pt-seg" id="pt-bicim" role="radiogroup" aria-label="Künye içeriği">
+        <button type="button" role="radio" data-v="kisa">Kısa</button>
+        <button type="button" role="radio" data-v="tam">Tümü</button>
+      </div>
+    </div>
+    <p class="muted small pt-bicim-not" id="pt-bicim-not"></p>
   </div>
   <div id="pt-mod-wrap" hidden>
     <div class="pt-seg" id="pt-mod" role="radiogroup" aria-label="Paylaşım biçimi">

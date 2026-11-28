@@ -688,6 +688,65 @@ aside{background:linear-gradient(180deg,#232349 0%,#2b2a40 58%,#3a382d 100%)}
   body.on-menu .page{padding-top:10px}
 }
 
+/* ===== Şirketler ve Kimlik Bilgileri: Hızlı Bilgi kartlarıyla aynı görünüm ===== */
+body.gercek-veri .sample,body.gercek-veri .topbar .ctx,body.gercek-veri .topbar .vsep{display:none} /* örnek şirket seçicisi bu sayfada karışmasın */
+body.gercek-veri .xfiles{margin:16px 0 0}
+.srk{display:flex;flex-direction:column;gap:9px} /* “.sr” adı ekran okuyucu gizlemesi için kullanılıyor */
+.sr-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.sr-say{margin-right:auto;font:600 14px Poppins,Inter,sans-serif}
+.sr-bos{margin:0;color:var(--muted)}
+.sr-mini{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 11px;border-radius:999px;border:1px solid rgba(246,241,227,.3);background:transparent;color:#f6f1e3;font:700 12px Inter,sans-serif;cursor:pointer}
+.sr-mini svg{width:14px;height:14px;color:var(--amber)}
+.sr-mini.koyu{border-color:var(--line);background:var(--surface);color:var(--primary-ink)}
+.sr-mini.koyu.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.sr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:7px}
+@media (min-width:761px){.sr-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1200px){.sr-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sr-co{display:flex;align-items:center;gap:8px;min-width:0;min-height:58px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--sh-1)}
+.sr-co-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sr-co-t b{font:700 13.5px/1.2 Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.sr-co-t small{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-co.secili{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--surface))}
+.sr-check{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
+.sr-co.secili .sr-check{background:var(--amber);border-color:var(--amber);color:#232349}
+.sr-mono{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;font:800 13px Inter,sans-serif}
+.sr-mono.kucuk{width:34px;height:34px;border-radius:11px;font-size:11px}
+.sr-mono[data-renk="0"]{background:linear-gradient(135deg,#6a66b4,#35356a)}.sr-mono[data-renk="1"]{background:linear-gradient(135deg,#46a094,#1f5059)}
+.sr-mono[data-renk="2"]{background:linear-gradient(135deg,#cf6154,#75303a)}.sr-mono[data-renk="3"]{background:linear-gradient(135deg,#e0a236,#915813)}
+.sr-mono[data-renk="4"]{background:linear-gradient(135deg,#8a9c46,#48561f)}.sr-mono[data-renk="5"]{background:linear-gradient(135deg,#917bcd,#4b3979)}
+.sr-card{grid-column:1/-1;justify-self:center;width:100%;max-width:640px;position:relative;overflow:hidden;padding:11px 12px 12px;border-radius:18px;color:#f6f1e3;background:linear-gradient(140deg,#1f2045 0%,#34325a 52%,#4a4635 100%);border:1px solid rgba(242,175,68,.55);box-shadow:0 12px 28px rgba(35,35,73,.26);animation:sr-in .22s ease-out}
+.sr-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#a8322d,var(--amber),#5b6b2a)}
+@keyframes sr-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.sr-top{display:flex;align-items:center;gap:8px}
+.sr-open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.sr-who{display:flex;flex-direction:column;min-width:0}
+.sr-who b{font:700 19px/1.2 Poppins,Inter,sans-serif;overflow-wrap:anywhere}
+.sr-who span{margin-top:2px;font:600 12px/1.3 Inter,sans-serif;color:#f3d79c;overflow-wrap:anywhere}
+.sr-x{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;border:1px solid rgba(246,241,227,.25);background:transparent;color:#f6f1e3;cursor:pointer}
+.sr-cizgi{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:7px;padding:3px 0;border:0;background:none;color:#f3d79c;font:700 11px Inter,sans-serif;cursor:pointer}
+.sr-cizgi::before,.sr-cizgi::after{content:"";flex:1;height:1px;background:rgba(242,175,68,.45)}
+.sr-cizgi::before{margin-right:4px}.sr-cizgi::after{margin-left:4px;order:2}
+.sr-cizgi svg{transform:rotate(90deg)}.sr-cizgi[aria-expanded="true"] svg{transform:rotate(-90deg)}
+.sr-cizgi span{order:0}.sr-cizgi svg{order:1}
+.sr-detay{animation:sr-in .22s ease-out}
+.sr-row{display:flex;align-items:center;gap:8px;width:100%;padding:6px 4px;border:0;border-bottom:1px solid rgba(246,241,227,.1);background:none;color:#f6f1e3;text-align:left;cursor:pointer}
+.sr-row-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.sr-row-t small{font-size:10.5px;color:#ebcb8f}
+.sr-row-t span{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.sr-row svg{flex:none;color:var(--amber);opacity:.7}
+.sr-bolum{margin:9px 4px 2px;color:var(--amber);font:800 10.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.sr-alt{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sr-acts{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:7px}
+.sr-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:50px;padding:5px 2px;border-radius:13px;border:1px solid rgba(246,241,227,.26);background:rgba(255,255,255,.09);color:#f6f1e3;font:700 11.5px/1.15 Inter,sans-serif;text-align:center;cursor:pointer}
+.sr-btn.ana{background:var(--amber);border-color:var(--amber);color:#232349}
+.sr-btn.wa{color:#c2f2d4}
+.sr-secbar{position:sticky;bottom:10px;z-index:3;display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-radius:16px;background:linear-gradient(120deg,#232349,#3a3866);color:#f6f1e3;box-shadow:0 14px 30px rgba(20,18,44,.38)}
+.sr-sec-say{flex:1;min-width:0;font:700 12px Inter,sans-serif}
+.sr-secbar button{flex:none;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:11px;font:700 12px Inter,sans-serif;white-space:nowrap;cursor:pointer}
+.sr-sec-tum{border:1px solid rgba(246,241,227,.35);background:transparent;color:#f6f1e3}
+.sr-sec-paylas{border:1px solid var(--amber);background:var(--amber);color:#232349}
+.sr-sec-paylas:disabled{opacity:.45;cursor:default}
+
 /* ===== Telefon: sol menü gizlenir, yerine kutucuk menüsü ===== */
 @media (max-width:760px){
   #app,#app.collapsed{grid-template-columns:1fr}
@@ -820,6 +879,10 @@ const I = {
   sort:'<path d="m8 9 4-4 4 4M16 15l-4 4-4-4"/>',
   alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.500l-6.8 4"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  edit:'<path d="M4 20h4L19.500 8.500a2.800 2.800 0 0 0-4-4L4 16z"/><path d="m13.500 6.500 4 4"/>',
   history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
   palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="16" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h2"/>'
 };
@@ -968,7 +1031,10 @@ function render(){
   buildNav($('#navFilter').value); crumbs(); closeAll();
   $('#mBack').classList.toggle('here', isMenu(route));
   document.body.classList.toggle('on-menu', isMenu(route)); // menüde üst çubuk incelir
-  $('#view').innerHTML = isMenu(route) ? SCREENS['menu'](route) : mStrip(route) + ymSerit(route) + (SCREENS[route] || genericScreen)(route);
+  const gercek = route === 'sirketler/kimlik'; // bu sayfada örnek değil, Hızlı Bilgi'deki şirketler görünür
+  document.body.classList.toggle('gercek-veri', gercek);
+  const govde = () => (SCREENS[route] || genericScreen)(route);
+  $('#view').innerHTML = isMenu(route) ? SCREENS['menu'](route) : mStrip(route) + (gercek ? govde() + ymSerit(route) : ymSerit(route) + govde());
   const cur = document.querySelector('.mrail .cur'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
   (AFTER[route]||(()=>{}))();
   ymSonra();
@@ -1228,7 +1294,105 @@ function companiesScreen(tab){
     <div class="card-f">6 şirket · toplam ödenmiş sermaye <b style="color:var(--ink-2)" class="tnum">${nf.format(CO.reduce((a,c)=>a+c.sermaye,0))} ₺</b><div class="pager"><button class="on">1</button></div></div>
   </div>`;
 }
-['kimlik','sermaye','sermaye-degisim','ortaklik','personel'].forEach(k=>{ SCREENS['sirketler/'+k] = () => companiesScreen(k==='sermaye-degisim'?'sermaye':k); if(k!=='kimlik') AFTER['sirketler/'+k] = () => openCompany(0, k==='sermaye-degisim'?'sermaye':k); });
+['sermaye','sermaye-degisim','ortaklik','personel'].forEach(k=>{ SCREENS['sirketler/'+k] = () => companiesScreen(k==='sermaye-degisim'?'sermaye':k); AFTER['sirketler/'+k] = () => openCompany(0, k==='sermaye-degisim'?'sermaye':k); });
+
+/* ---------- Şirketler ve Kimlik Bilgileri: Hızlı Bilgi'deki şirket kartları, aynı mantıkla ----------
+   Bu dosyada şirket bilgisi yoktur. Kartlar Anahtar'ın şifreli kayıtlarından yalnızca giriş açıkken okunur ve burada
+   yalnızca gösterilir; paylaşma, kopyalama, ekleme ve düzenleme Anahtar'da yapılır. */
+const ymHizliApi = () => { try { return window.parent.AnahtarHizli || null; } catch (e) { return null; } };
+const YM_SR = { acik:null, detay:false, secim:false, secili:new Set() };
+const ymIslem = (islem, idler) => { const a = ymHizliApi(); if (a) a.sirketIslemi(islem, idler); };
+const ymAlan = (deger, ad) => { const a = ymHizliApi(); if (a) a.alanKopyala(deger, ad); };
+SCREENS['sirketler/kimlik'] = () => `${head('Şirketler ve Kimlik Bilgileri','Kutuya dokun: künye kartı açılır. Karta tekrar dokun: bütün bilgiler iner.')}<div id="srKok" class="srk"></div>`;
+AFTER['sirketler/kimlik'] = () => ymSirketlerCiz();
+function ymDugme(sinif, ikon, yazi, fn, ad) {
+  const b = ymEl('button', sinif); b.type = 'button';
+  if (ikon) b.innerHTML = ic(ikon, 18);
+  if (yazi != null) b.appendChild(ymEl('span', '', yazi));
+  if (ad) b.setAttribute('aria-label', ad);
+  b.onclick = fn;
+  return b;
+}
+function ymOdak(secici) {
+  const k = document.querySelector('#srKok .sr-card');
+  if (!k) return;
+  const h = k.querySelector(secici); if (h) h.focus({ preventScroll:true });
+  k.scrollIntoView({ block:'nearest', behavior:'smooth' });
+}
+function ymKartCizgi() {
+  YM_SR.detay = !YM_SR.detay; ymSirketlerCiz(); ymOdak('.sr-cizgi');
+}
+function ymMono(s, i, sinif) { const m = ymEl('span', 'sr-mono ' + (sinif || ''), s.kisaltma); m.dataset.renk = String(i % 6); return m; }
+function ymSirketKarti(s, i) {
+  const kart = ymEl('article', 'sr-card');
+  const ust = ymEl('div', 'sr-top');
+  const ac = ymDugme('sr-open', '', null, ymKartCizgi); ac.setAttribute('aria-expanded', String(YM_SR.detay));
+  const kim = ymEl('span', 'sr-who'); kim.appendChild(ymEl('b', '', s.kisa)); if (s.ad !== s.kisa) kim.appendChild(ymEl('span', '', s.ad));
+  ac.append(ymMono(s, i), kim);
+  ust.append(ac, ymDugme('sr-x', 'x', null, () => { YM_SR.acik = null; YM_SR.detay = false; ymSirketlerCiz(); }, `${s.kisa} kartını kapat`));
+  const cizgi = ymDugme('sr-cizgi', '', YM_SR.detay ? 'Gizle' : 'Detay', ymKartCizgi); cizgi.setAttribute('aria-expanded', String(YM_SR.detay)); cizgi.insertAdjacentHTML('beforeend', ic('chev', 13));
+  kart.append(ust, cizgi);
+  if (YM_SR.detay) {
+    const det = ymEl('div', 'sr-detay');
+    const satir = (k, v, kopya) => { const b = ymDugme('sr-row', '', null, () => ymAlan(kopya || v, k), k + ' kopyala'); const t = ymEl('span', 'sr-row-t'); t.append(ymEl('small', '', k), ymEl('span', '', v)); b.appendChild(t); b.insertAdjacentHTML('beforeend', ic('copy', 14)); return b; };
+    s.satirlar.forEach(([k, v]) => det.appendChild(satir(k, v)));
+    if (s.fatura.length) { det.appendChild(ymEl('p', 'sr-bolum', 'Fatura Bilgileri')); s.fatura.forEach(([k, v]) => det.appendChild(satir(k, v))); }
+    s.ibanlar.forEach(x => det.appendChild(satir('IBAN' + (x.doviz ? ' (' + x.doviz + ')' : ''), x.iban, x.iban.replace(/\s/g, ''))));
+    const alt = ymEl('div', 'sr-alt');
+    alt.append(ymDugme('sr-mini', 'copy', 'Fatura bilgilerini kopyala', () => ymIslem('fatura', s.id)), ymDugme('sr-mini', 'edit', 'Düzenle', () => ymIslem('duzenle', s.id)));
+    det.appendChild(alt);
+    kart.appendChild(det);
+  }
+  const eylem = ymEl('div', 'sr-acts');
+  eylem.append(
+    ymDugme('sr-btn ana', 'share', 'Paylaş', () => ymIslem('paylas', s.id)),
+    ymDugme('sr-btn wa', 'msg', 'WhatsApp', () => ymIslem('whatsapp', s.id)),
+    ymDugme('sr-btn', 'mail', 'E-posta', () => ymIslem('eposta', s.id)),
+    ymDugme('sr-btn', 'copy', 'Görsel kopyala', () => ymIslem('gorsel', s.id)));
+  kart.appendChild(eylem);
+  return kart;
+}
+function ymSirketKutusu(s, i) {
+  const b = ymDugme('sr-co' + (YM_SR.secili.has(s.id) ? ' secili' : ''), '', null, () => {
+    if (YM_SR.secim) { if (YM_SR.secili.has(s.id)) YM_SR.secili.delete(s.id); else YM_SR.secili.add(s.id); ymSirketlerCiz(); return; }
+    YM_SR.acik = s.id; YM_SR.detay = false; ymSirketlerCiz(); ymOdak('.sr-cizgi');
+  });
+  b.dataset.id = s.id;
+  b.setAttribute(YM_SR.secim ? 'aria-pressed' : 'aria-expanded', String(YM_SR.secim && YM_SR.secili.has(s.id)));
+  const t = ymEl('span', 'sr-co-t'); t.append(ymEl('b', '', s.kisa), ymEl('small', '', [s.vno ? 'VKN ' + s.vno : '', s.vd].filter(Boolean).join(' · ') || 'Künye'));
+  b.append(ymMono(s, i, 'kucuk'), t);
+  if (YM_SR.secim) { const c = ymEl('span', 'sr-check'); c.innerHTML = ic('check', 13); b.appendChild(c); }
+  return b;
+}
+function ymSirketlerCiz() {
+  const kok = document.getElementById('srKok');
+  if (!kok) return;
+  const api = ymHizliApi(), liste = api ? api.sirketler() : [];
+  for (const id of [...YM_SR.secili]) if (!liste.some(s => s.id === id)) YM_SR.secili.delete(id);
+  if (liste.length < 2) { YM_SR.secim = false; YM_SR.secili.clear(); }
+  if (YM_SR.acik && !liste.some(s => s.id === YM_SR.acik)) { YM_SR.acik = null; YM_SR.detay = false; }
+  const ust = ymEl('div', 'sr-bar');
+  ust.appendChild(ymEl('b', 'sr-say', liste.length ? liste.length + ' şirket' : 'Henüz şirket yok'));
+  if (liste.length > 1) ust.append(
+    ymDugme('sr-mini koyu' + (YM_SR.secim ? ' on' : ''), YM_SR.secim ? 'x' : 'check', YM_SR.secim ? 'Vazgeç' : 'Seç', () => { YM_SR.secim = !YM_SR.secim; YM_SR.secili.clear(); YM_SR.acik = null; ymSirketlerCiz(); }),
+    ymDugme('sr-mini koyu', 'share', 'Tümü', () => ymIslem('tumu', liste.map(s => s.id))));
+  ust.append(ymDugme('sr-mini koyu', 'upload', 'Excel’den', () => ymIslem('excel')), ymDugme('sr-mini koyu', 'plus', 'Şirket ekle', () => ymIslem('ekle')));
+  const dugumler = [ust];
+  if (!liste.length) dugumler.push(ymEl('p', 'sr-bos', 'Excel tablonu eklediğinde şirketler hem burada hem Hızlı Bilgi’de görünür.'));
+  const izgara = ymEl('div', 'sr-list');
+  liste.forEach((s, i) => izgara.appendChild(!YM_SR.secim && YM_SR.acik === s.id ? ymSirketKarti(s, i) : ymSirketKutusu(s, i)));
+  dugumler.push(izgara);
+  if (YM_SR.secim) {
+    const c = ymEl('div', 'sr-secbar');
+    const hepsi = liste.every(s => YM_SR.secili.has(s.id));
+    const paylas = ymDugme('sr-sec-paylas', 'share', YM_SR.secili.size ? `Paylaş (${YM_SR.secili.size})` : 'Paylaş', () => ymIslem('paylas', liste.filter(s => YM_SR.secili.has(s.id)).map(s => s.id)));
+    paylas.disabled = !YM_SR.secili.size;
+    c.append(ymEl('span', 'sr-sec-say', YM_SR.secili.size ? `${YM_SR.secili.size} şirket seçildi` : 'Şirketlere dokun'),
+      ymDugme('sr-sec-tum', '', hepsi ? 'Seçimi kaldır' : 'Tümünü seç', () => { liste.forEach(s => hepsi ? YM_SR.secili.delete(s.id) : YM_SR.secili.add(s.id)); ymSirketlerCiz(); }), paylas);
+    dugumler.push(c);
+  }
+  kok.replaceChildren(...dugumler);
+}
 
 function openCompany(i, tab='kimlik'){
   const c = CO[i];
@@ -1513,8 +1677,7 @@ const PAL_ITEMS = () => {
   const out=[['Ekranlar',null]];
   NAV.forEach(n=>{ if(n.label) return; if(!n.items) out.push([n.name,n.id,n.icon,'']); else n.items.forEach(([k,t])=>out.push([t,n.id+'/'+k,n.icon,n.name])); });
   out.push(['İşlemler',null], ['Mizanı SAP’tan yenile','finansal/mizan-kontrol','refresh','İşlem'], ['Yeni kullanıcı ekle','ayarlar/kullanicilar','plus','İşlem'], ['Excel’den içe aktar','maliyet/birim','upload','İşlem']);
-  out.push(['Şirketler',null]); CO.forEach(c=>out.push([c.ad,'sirketler/kimlik','building',c.kod]));
-  return out;
+  return out; // örnek şirket adları listelenmez: “Şirketler ve Kimlik Bilgileri” artık gerçek kartları gösterir
 };
 let palSel = 0;
 function renderPal(){
