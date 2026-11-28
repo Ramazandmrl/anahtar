@@ -784,7 +784,7 @@ input.tc-input { font-size: 1.18rem; letter-spacing: .1em; font-variant-numeric:
 .tc-hint.warn { color: #93560c; font-weight: 600; }
 
 /* ---------------- Hızlı Bilgi: şahsi künye kartı, şirket ve IBAN kutuları ---------------- */
-.hb-root { display: flex; flex-direction: column; gap: 12px; }
+.hb-root { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 640px; margin: 0 auto; }
 /* şahsi künye: küçük kart, bütün bilgiler iki sütunda görünür */
 .hb-vcard {
   position: relative; overflow: hidden; border-radius: 18px; padding: 11px 12px 12px; color: var(--cream);
@@ -835,9 +835,13 @@ input.tc-input { font-size: 1.18rem; letter-spacing: .1em; font-variant-numeric:
 .hb-v-satir-t span { font-size: .84rem; line-height: 1.3; overflow-wrap: anywhere; white-space: pre-line; }
 .hb-v-satir .i { width: 14px; height: 14px; color: var(--amber); opacity: .7; }
 .hb-v-bolum { margin: 9px 4px 2px; color: var(--amber); font: 800 .68rem system-ui, "Segoe UI", sans-serif; text-transform: uppercase; letter-spacing: .06em; }
-.hb-vcard.hb-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 22px 16px 22px; font: inherit; cursor: pointer; border-style: dashed; }
-.hb-empty b { font: 700 1.2rem var(--serif); }
-.hb-empty small { color: #f3d79c; }
+/* şahsi künyenin kapalı hâli: şirket satırlarıyla aynı boyda, altın çerçeveli tek satır */
+.hb-co.hb-ben { border: 1.5px solid rgba(242, 175, 68, .8); background: linear-gradient(100deg, rgba(242, 175, 68, .2), var(--card) 62%); }
+.hb-co-ic.ben { border-radius: 50%; color: #232349; background: linear-gradient(145deg, #ffdd93, #f2af44); font: 700 .82rem var(--serif); }
+.hb-ben .hb-co-t b { font-family: var(--serif); font-size: 1rem; }
+.hb-co.hb-ben.hb-empty { border-style: dashed; }
+.hb-v-kisi .hb-v-open { flex: 1; }
+@media (max-width: 380px) { .hb-v-kisi .hb-v-sign { display: none; } } /* dar telefonda ada yer kalsın */
 
 .hb-share { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 10px; }
 .hb-sbtn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 2px; border-radius: 13px; border: 1px solid var(--line); background: var(--card); color: var(--indigo); font: 700 .74rem system-ui, "Segoe UI", sans-serif; cursor: pointer; }
@@ -849,7 +853,8 @@ input.tc-input { font-size: 1.18rem; letter-spacing: .1em; font-variant-numeric:
 .hb-h { margin: 8px 4px -2px; font-size: 1.02rem; color: var(--indigo); }
 .hb-h small { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(242, 175, 68, .22); color: #8a5a0c; font: 700 .72rem system-ui, "Segoe UI", sans-serif; vertical-align: 2px; }
 .hb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 760px) { .hb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hb-vcard { max-width: 620px; width: 100%; align-self: center; } }
+@media (min-width: 760px) { .hb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hb-vcard { width: 100%; }
 
 /* şirket listesi: sıkı kutular, arama ve çoklu seçim */
 .hb-co-sec { display: flex; flex-direction: column; gap: 8px; }
@@ -857,10 +862,13 @@ input.tc-input { font-size: 1.18rem; letter-spacing: .1em; font-variant-numeric:
 .hb-co-head .hb-h { margin: 4px 4px 0; }
 .hb-co-acts { display: flex; gap: 5px; margin-left: auto; }
 .hb-mini.on { background: var(--indigo); border-color: var(--indigo); color: #fff; }
-.hb-cos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 7px; }
-/* kutuya dokununca aynı yerde, kendi künyem gibi bir kart açılır */
-.hb-vcard.hb-cocard { grid-column: 1 / -1; justify-self: center; width: 100%; scroll-margin: 190px 0 20px; animation: hb-in .22s ease-out; }
+/* her şirket tek satır; dokunulan satır olduğu yerde aşağıya, kendi künyem gibi bir karta açılır */
+.hb-cos { display: flex; flex-direction: column; gap: 7px; }
+.hb-vcard.hb-cocard, .hb-vcard.hb-v-kisi { animation: hb-ac .28s ease-out; }
+@keyframes hb-ac { from { opacity: .35; clip-path: inset(0 0 62% 0 round 18px); } to { opacity: 1; clip-path: inset(0 0 0 0 round 18px); } }
 .hb-cocard .hb-v-open { flex: 1; }
+.hb-co-ok { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-left: auto; border-radius: 50%; background: rgba(242, 175, 68, .2); color: #8a5a0c; }
+.hb-co-ok .i { width: 15px; height: 15px; transform: rotate(90deg); stroke-width: 2.6; }
 .hb-cocard .hb-v-name { font-size: 1.22rem; }
 .hb-cocard .hb-v-company { margin-top: 2px; font: 600 .78rem/1.3 system-ui, "Segoe UI", sans-serif; color: #f3d79c; }
 .hb-cocard .hb-v-mono { width: 46px; height: 46px; border-radius: 15px; color: #fff; font: 800 .84rem system-ui, "Segoe UI", sans-serif; }
@@ -872,9 +880,6 @@ input.tc-input { font-size: 1.18rem; letter-spacing: .1em; font-variant-numeric:
 .hb-cocard .hb-v-mono[data-renk="5"] { background: linear-gradient(135deg, #917bcd, #4b3979); }
 .hb-co-kapat { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid rgba(246, 241, 227, .25); border-radius: 10px; background: transparent; color: var(--cream); cursor: pointer; }
 .hb-co-kapat .i { width: 16px; height: 16px; }
-@media (min-width: 760px) { .hb-cos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { .hb-cos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.hb-cos .hb-note { grid-column: 1 / -1; margin: 4px 0; }
 .hb-co { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 56px; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 2px 8px rgba(35, 35, 73, .05); }
 .hb-co:active { transform: scale(.98); }
 .hb-co-ic { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; font: 800 .7rem system-ui, "Segoe UI", sans-serif; letter-spacing: .02em; }
@@ -910,6 +915,16 @@ dialog.sheet .hb-d-who { padding-top: 0; }
 .hb-paylas .btn { padding: 11px 8px; }
 .hb-paylas .btn.accent { font-size: .98rem; padding: 11px 8px; }
 .hb-yazi { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; font-size: .8rem; color: var(--muted); }
+
+/* bilgisayarda WhatsApp / e-posta: kopyalanan görsel ve üç adım */
+@media (min-width: 601px) { dialog.sheet.gn-sheet { width: min(470px, calc(100vw - 24px)); } }
+.gn-onizleme { display: flex; justify-content: center; align-items: flex-start; max-height: 40dvh; overflow: auto; margin-top: 10px; border-radius: 14px; background: #e9e4d9; }
+dialog.sheet > .gn-onizleme { padding: 8px; }
+.gn-onizleme canvas { display: block; width: 100%; max-width: 280px; height: auto; border-radius: 9px; box-shadow: 0 6px 18px rgba(0, 0, 0, .14); }
+.gn-dugmeler { display: flex; gap: 8px; }
+.gn-dugmeler .btn.accent { flex: 1; }
+:root[data-tema="koyu"] .gn-onizleme { background: #2a2a44; }
+:root[data-tema="koyu"] .hb-co-ok { color: #f3cf86; }
 
 /* paylaşım penceresi: görsel önizleme */
 @media (min-width: 601px) { dialog.sheet.post-sheet { width: min(600px, calc(100vw - 24px)); } }
@@ -1036,18 +1051,23 @@ dialog.sheet > .dx-chips:empty { display: none; }
 .dx-table tr.toplam td { font-weight: 700; background: rgba(242, 175, 68, .16); }
 #dx-sil { align-self: flex-start; margin-top: 14px; padding-top: 11px; }
 
-/* ---------------- Seçili bölüm belirgin: kehribar zemin, hafif yükselme, altında ok ---------------- */
+/* ---------------- Her bölümün kendi rengi; seçili bölüm belirgin: renkli zemin, hafif yükselme, altında ok ---------------- */
 .mode { position: relative; transition: transform .15s, box-shadow .15s, background .15s, opacity .15s; }
-.mode:not(.active) { opacity: .82; }
+.mode[data-mode="hizli"] { --m: #1fc2a2; --m-yazi: #6ff0d0; --m-acik: #ffffff; --m-orta: #f2fffb; --m-koyu: #e2fbf3; --m-derin: #0b4a46; }
+.mode[data-mode="sifreler"] { --m: #8f62ee; --m-yazi: #c9b0ff; --m-acik: #fbf8ff; --m-orta: #e8ddff; --m-koyu: #cfbbff; --m-derin: #382272; }
+.mode[data-mode="sirketler"] { --m: #3a8ae6; --m-yazi: #97ccff; --m-acik: #f5fbff; --m-orta: #d5ecff; --m-koyu: #aad6ff; --m-derin: #123d73; }
+.mode[data-mode="hikayeler"] { --m: #f2af44; --m-yazi: #f2af44; --m-acik: #fffaf0; --m-orta: #ffe6ab; --m-koyu: #ffd477; --m-derin: #232349; }
+.mode .mode-ic { background: color-mix(in srgb, var(--m-yazi) 18%, transparent); color: var(--m-yazi); }
+.mode:not(.active) { opacity: .86; border-bottom: 3px solid color-mix(in srgb, var(--m) 75%, transparent); }
 .mode:not(.active):hover { opacity: 1; }
 .mode.active, :root[data-tema="koyu"] .mode.active {
-  z-index: 1; opacity: 1; color: #232349; border: 2px solid var(--amber);
-  background: linear-gradient(180deg, #fffaf0 0%, #ffe6ab 62%, #ffd477 100%);
-  box-shadow: 0 0 0 3px rgba(242, 175, 68, .38), 0 12px 26px rgba(8, 6, 28, .42);
+  z-index: 1; opacity: 1; color: #232349; border: 2px solid var(--m);
+  background: linear-gradient(180deg, var(--m-acik) 0%, var(--m-orta) 62%, var(--m-koyu) 100%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--m) 42%, transparent), 0 12px 26px rgba(8, 6, 28, .42);
   transform: translateY(-2px) scale(1.045);
 }
-.mode.active::after { content: ""; position: absolute; left: 50%; bottom: -11px; width: 0; height: 0; margin-left: -8px; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid var(--amber); }
-.mode.active .mode-ic, :root[data-tema="koyu"] .mode.active .mode-ic { background: linear-gradient(145deg, #45427c, #232349); color: var(--amber); box-shadow: 0 4px 10px rgba(35, 35, 73, .35); }
+.mode.active::after { content: ""; position: absolute; left: 50%; bottom: -11px; width: 0; height: 0; margin-left: -8px; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid var(--m); }
+.mode.active .mode-ic, :root[data-tema="koyu"] .mode.active .mode-ic { background: var(--m-derin); color: var(--m-yazi); box-shadow: 0 4px 10px rgba(35, 35, 73, .35); }
 
 /* ---------------- Sahneyi izle ---------------- */
 .jr-stage { position: relative; }

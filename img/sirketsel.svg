@@ -1,49 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 290 76" role="img" aria-label="Şirketsel">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 276 76" role="img" aria-label="Şirketsel">
+  <!-- Şirketsel: zıplayan balon harfler · gök mavisi, mercan ev -->
   <defs>
-    <linearGradient id="krem" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="62"><stop offset="0" stop-color="#fffdf3"/><stop offset=".5" stop-color="#ffe19a"/><stop offset="1" stop-color="#f2a53a"/></linearGradient>
-    <linearGradient id="lale" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="62"><stop offset="0" stop-color="#ffa084"/><stop offset=".55" stop-color="#e0513b"/><stop offset="1" stop-color="#a8322d"/></linearGradient>
+    <linearGradient id="gok" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="64"><stop offset="0" stop-color="#d9f1ff"/><stop offset=".45" stop-color="#6cc4ff"/><stop offset="1" stop-color="#2468d8"/></linearGradient>
+    <linearGradient id="buz" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="62"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cfeaff"/><stop offset="1" stop-color="#5aaef5"/></linearGradient>
+    <path id="h1" d="M33 21C29 12 11 12.500 11 25C11 37 34 34 34 48C34 62.500 13 63.500 8.500 54.500"/>
+    <path id="h2" d="M49 38V60"/>
+    <path id="h3" d="M65 38V60M65 47C67 39.500 73 36 80.500 38"/>
+    <path id="h4" d="M93 16V60M109 37L94 49M100 44.500L111 60"/>
+    <path id="h5" d="M123 48.500H146C146 40 141 35.500 134.500 35.500C127 35.500 122 41 122 48.500C122 56 127 61 135 61C140 61 144 59 146 56"/>
+    <path id="h6" d="M160 24V52C160 59 164.500 62 171 59.500M152.500 37.500H170"/>
+    <path id="h7" d="M201 40.500C198 34 183.500 34 183.500 41C183.500 49 202 47 202 54.500C202 63 186 63.500 182 57.500"/>
+    <path id="h8" d="M215 48.500H238C238 40 233 35.500 226.500 35.500C219 35.500 214 41 214 48.500C214 56 219 61 227 61C232 61 236 59 238 56"/>
+    <path id="h9" d="M252 16V52C252 59 256.500 62 262.500 59.500"/>
   </defs>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <!-- koyu kontur: açık ve koyu zeminde okunur -->
-    <g stroke="#2b2757" stroke-width="15.5">
-      <path d="M33 21C29 12 11 12.5 11 25C11 37 34 34 34 48C34 62.5 13 63.5 8.5 54.5"/>
-      <path d="M49 38V60"/>
-      <path d="M65 38V60M65 47C67 39.5 73 36 80.5 38"/>
-      <path d="M93 16V60M109 37L94 49M100 44.5L111 60"/>
-      <path d="M123 48.5H146C146 40 141 35.5 134.5 35.5C127 35.5 122 41 122 48.5C122 56 127 61 135 61C140 61 144 59 146 56"/>
-      <path d="M160 24V52C160 59 164.5 62 171 59.5M152.5 37.5H170"/>
-      <path d="M201 40.5C198 34 183.500 34 183.500 41C183.500 49 202 47 202 54.500C202 63 186 63.500 182 57.500"/>
-      <path d="M215 48.500H238C238 40 233 35.500 226.500 35.500C219 35.500 214 41 214 48.500C214 56 219 61 227 61C232 61 236 59 238 56"/>
-      <path d="M252 16V52C252 59 256.500 62 262.500 59.500"/>
-    </g>
-    <path d="M22 62C20.500 65 20.500 67.500 22 67.500C29.500 66.500 30.500 77 17.500 76" stroke="#2b2757" stroke-width="11"/>
-    <!-- harf dolguları -->
-    <g stroke="url(#krem)" stroke-width="8.4">
-      <path d="M49 38V60"/>
-      <path d="M65 38V60M65 47C67 39.500 73 36 80.500 38"/>
-      <path d="M93 16V60M109 37L94 49M100 44.500L111 60"/>
-      <path d="M123 48.500H146C146 40 141 35.500 134.500 35.500C127 35.500 122 41 122 48.500C122 56 127 61 135 61C140 61 144 59 146 56"/>
-      <path d="M160 24V52C160 59 164.500 62 171 59.500M152.500 37.500H170"/>
-      <path d="M201 40.500C198 34 183.500 34 183.500 41C183.500 49 202 47 202 54.500C202 63 186 63.500 182 57.500"/>
-      <path d="M215 48.500H238C238 40 233 35.500 226.500 35.500C219 35.500 214 41 214 48.500C214 56 219 61 227 61C232 61 236 59 238 56"/>
-      <path d="M252 16V52C252 59 256.500 62 262.500 59.500"/>
-    </g>
-    <path d="M33 21C29 12 11 12.500 11 25C11 37 34 34 34 48C34 62.500 13 63.500 8.500 54.500" stroke="url(#lale)" stroke-width="9"/>
-    <path d="M22 62C20.500 65 20.500 67.500 22 67.500C29.500 66.500 30.500 77 17.500 76" stroke="#ffc04a" stroke-width="5"/>
-    <!-- parlama çizgileri -->
-    <g stroke="#fff" stroke-width="2.200" opacity=".75">
-      <path d="M27.500 17C21 14.500 14 17.500 13.500 23.500"/>
-      <path d="M126 43.500C127.500 40.500 130 39 133 38.800M218 43.500C219.500 40.500 222 39 225 38.800"/>
-      <path d="M90.800 20V30M249.800 20V30"/>
-    </g>
+    <g transform="rotate(-9 22 40)"><use href="#h1" stroke="#102a5c" stroke-width="17"/><use href="#h1" stroke="url(#buz)" stroke-width="10"/><path d="M27.500 17C21 14.500 14 17.500 13.500 23.500" stroke="#fff" stroke-width="2.600"/>
+      <path d="M22 62C20.500 65 20.500 67 22 67C29 66.500 30 75 18.500 74.500" stroke="#102a5c" stroke-width="11"/><path d="M22 62C20.500 65 20.500 67 22 67C29 66.500 30 75 18.500 74.500" stroke="#ff7a66" stroke-width="5"/></g>
+    <g transform="translate(0 3) rotate(9 49 50)"><use href="#h2" stroke="#102a5c" stroke-width="17"/><use href="#h2" stroke="url(#gok)" stroke-width="10"/>
+      <!-- i'nin noktası: mercan çatılı minik ev -->
+      <g stroke="#102a5c" stroke-width="3.200"><path d="M42.500 21.500H55.500V30H42.500Z" fill="#fff7ec"/><path d="M39 22.500L49 12.500L59 22.500Z" fill="#ff7a66"/></g><path d="M47 24.500H51V30H47Z" fill="#102a5c"/></g>
+    <g transform="translate(0 -3.500) rotate(-11 72 49)"><use href="#h3" stroke="#102a5c" stroke-width="17"/><use href="#h3" stroke="url(#gok)" stroke-width="10"/></g>
+    <g transform="translate(0 2) rotate(8 101 42)"><use href="#h4" stroke="#102a5c" stroke-width="17"/><use href="#h4" stroke="url(#gok)" stroke-width="10"/></g>
+    <g transform="translate(0 -3.500) rotate(-10 134 48)"><use href="#h5" stroke="#102a5c" stroke-width="17"/><use href="#h5" stroke="url(#gok)" stroke-width="10"/><path d="M127 43C128.500 40.500 131 39.500 133.500 39.500" stroke="#fff" stroke-width="2.600"/></g>
+    <g transform="translate(0 2.500) rotate(10 161 44)"><use href="#h6" stroke="#102a5c" stroke-width="17"/><use href="#h6" stroke="url(#gok)" stroke-width="10"/></g>
+    <g transform="translate(0 -3.500) rotate(-9 192 49)"><use href="#h7" stroke="#102a5c" stroke-width="17"/><use href="#h7" stroke="url(#gok)" stroke-width="10"/></g>
+    <g transform="translate(0 3) rotate(10 226 48)"><use href="#h8" stroke="#102a5c" stroke-width="17"/><use href="#h8" stroke="url(#gok)" stroke-width="10"/><path d="M219 43C220.500 40.500 223 39.500 225.500 39.500" stroke="#fff" stroke-width="2.600"/></g>
+    <g transform="translate(0 -2) rotate(-8 257 40)"><use href="#h9" stroke="#102a5c" stroke-width="17"/><use href="#h9" stroke="url(#gok)" stroke-width="10"/></g>
   </g>
-  <!-- i'nin noktası: minik ev -->
-  <g stroke="#2b2757" stroke-width="3.200" stroke-linejoin="round">
-    <path d="M42.500 21.500H55.500V30.500H42.500Z" fill="#fff6dc"/>
-    <path d="M39 22.500L49 13L59 22.500Z" fill="#e0513b"/>
-  </g>
-  <rect x="46.800" y="24.500" width="4.400" height="6" fill="#2b2757"/>
-  <circle cx="45.200" cy="25.800" r="1.100" fill="#f2a53a"/><circle cx="52.800" cy="25.800" r="1.100" fill="#f2a53a"/>
-  <!-- pırıltılar -->
-  <path d="M275 15l2.600 7.400l7.400 2.600l-7.400 2.600l-2.600 7.400l-2.600-7.400l-7.400-2.600l7.400-2.600Z" fill="#ffc04a" stroke="#2b2757" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="270" cy="22" r="4" fill="#ff7a66" stroke="#102a5c" stroke-width="2.400"/>
 </svg>

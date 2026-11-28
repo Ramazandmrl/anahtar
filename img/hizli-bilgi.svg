@@ -1,41 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 294 76" role="img" aria-label="Hızlı Bilgi">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 296 76" role="img" aria-label="Hızlı Bilgi">
+  <!-- Hızlı Bilgi: öne eğik, hız çizgili harfler · turkuaz -->
   <defs>
-    <linearGradient id="krem" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="62"><stop offset="0" stop-color="#fffdf3"/><stop offset=".5" stop-color="#ffe19a"/><stop offset="1" stop-color="#f2a53a"/></linearGradient>
-    <linearGradient id="lale" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="62"><stop offset="0" stop-color="#ffa084"/><stop offset=".55" stop-color="#e0513b"/><stop offset="1" stop-color="#a8322d"/></linearGradient>
+    <linearGradient id="turkuaz" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="68"><stop offset="0" stop-color="#8ff6dc"/><stop offset=".45" stop-color="#2fd9b8"/><stop offset="1" stop-color="#079580"/></linearGradient>
+    <linearGradient id="beyaz" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="62"><stop offset="0" stop-color="#d2fff1"/><stop offset=".5" stop-color="#6defd0"/><stop offset="1" stop-color="#12b99e"/></linearGradient>
+    <path id="kucuk" d="M51 38V60M64 38H83L64 60H84M98 16V53C98 59 102 61.500 108 59M122 38V60M188 38V60M203 16V53C203 59 207 61.500 213 59M247 38V63C247 72 235 73.500 230 68.500M247 43C243.500 37 227 35.500 227 49C227 61.500 243.500 62 247 55M263 38V60"/>
+    <path id="buyuk" d="M12 16V60M36 16V60M12 38H36M151 16V60M151 16.500H163C177 16.500 177 37 163 37H151M163 37C181 37 181 60 163 60H151"/>
   </defs>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <!-- koyu kontur: açık ve koyu zeminde okunur -->
-    <g stroke="#2b2757" stroke-width="15.500">
-      <path d="M11 16C10 31 10 46 11 61M36 16C37 31 37 46 36 61M11 39C18 36 29 36 36 39"/>
-      <path d="M51 38V60"/>
-      <path d="M64 37.500H83L64 60.500H84"/>
-      <path d="M98 16V52C98 59 102.500 62 108.500 59.500"/>
-      <path d="M122 38V60"/>
-      <path d="M151 15V61M151 15.500C176 13 177 37 152 37.500C182 36 182 63 151 60.500"/>
-      <path d="M188 38V60"/>
-      <path d="M203 16V52C203 59 207.500 62 213.500 59.500"/>
-      <path d="M247 38V65C247 76 232 77.500 228 71M247 42.500C243.500 36.500 227 34.500 227 48.500C227 62 243.500 62.500 247 55"/>
-      <path d="M262 38V60"/>
-    </g>
-    <g stroke="url(#krem)" stroke-width="8.400">
-      <path d="M51 38V60"/>
-      <path d="M64 37.500H83L64 60.500H84"/>
-      <path d="M98 16V52C98 59 102.500 62 108.500 59.500"/>
-      <path d="M122 38V60"/>
-      <path d="M188 38V60"/>
-      <path d="M203 16V52C203 59 207.500 62 213.500 59.500"/>
-      <path d="M247 38V65C247 76 232 77.500 228 71M247 42.500C243.500 36.500 227 34.500 227 48.500C227 62 243.500 62.500 247 55"/>
-      <path d="M262 38V60"/>
-    </g>
-    <path d="M11 16C10 31 10 46 11 61M36 16C37 31 37 46 36 61M11 39C18 36 29 36 36 39" stroke="url(#lale)" stroke-width="9"/>
-    <path d="M151 15V61M151 15.500C176 13 177 37 152 37.500C182 36 182 63 151 60.500" stroke="url(#lale)" stroke-width="9"/>
-    <g stroke="#fff" stroke-width="2.200" opacity=".75">
-      <path d="M9.500 21V31M149 20V30M95.800 20V30M200.800 20V30"/>
-      <path d="M231 43.500C232.500 40.500 235 39 238 38.800"/>
-    </g>
+  <!-- hız çizgileri -->
+  <g stroke-linecap="round" fill="none">
+    <path d="M7 29H19M2 42H18M9 55H19" stroke="#0c3b44" stroke-width="9"/>
+    <path d="M7 29H19M2 42H18M9 55H19" stroke="#4ee6c4" stroke-width="4"/>
   </g>
-  <!-- i'lerin noktaları: şimşek ve ışık -->
-  <path d="M191 11L182 26H188L185.500 33L197 18.500H190.500L194 11Z" fill="#ffc04a" stroke="#2b2757" stroke-width="2.600" stroke-linejoin="round"/>
-  <circle cx="262" cy="27" r="4.600" fill="#ffd77a" stroke="#2b2757" stroke-width="3"/>
-  <path d="M282 15l2.600 7.400l7.400 2.600l-7.400 2.600l-2.600 7.400l-2.600-7.400l-7.400-2.600l7.400-2.600Z" fill="#ffc04a" stroke="#2b2757" stroke-width="2" stroke-linejoin="round"/>
+  <g transform="translate(30 0) skewX(-13)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(-3.500 3.500)" stroke="#06242b" stroke-width="15" opacity=".55"><use href="#kucuk"/><use href="#buyuk"/></g>
+    <g stroke="#0c3b44" stroke-width="15.500"><use href="#kucuk"/><use href="#buyuk"/></g>
+    <use href="#kucuk" stroke="url(#turkuaz)" stroke-width="9"/>
+    <use href="#buyuk" stroke="url(#beyaz)" stroke-width="9.500"/>
+    <path d="M10.500 21V31M149.500 21V29" stroke="#ffffff" stroke-width="2.400" opacity=".9"/>
+    <!-- i'lerin noktaları: şimşek ve turkuaz boncuk -->
+    <path d="M192 10L182 26H188L185 34L198 18H191L195 10Z" fill="#ffe14d" stroke="#0c3b44" stroke-width="2.800" stroke-linejoin="round"/>
+    <circle cx="263" cy="27" r="4.800" fill="#6ff0d0" stroke="#0c3b44" stroke-width="3"/>
+  </g>
 </svg>

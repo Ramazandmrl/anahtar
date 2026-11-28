@@ -363,9 +363,10 @@
     if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem !== 'function') throw new Error('desteklenmiyor');
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobHemen(tuval) })]);
   }
+  const dosyaHemen = (tuval, ad) => new File([blobHemen(tuval)], `${dosyaAdi(ad)}.png`, { type: 'image/png' });
   /* sırayla ve pencere çizildikten sonra hazırlanır */
   const dosyaYap = (tuval, ad) => new Promise((ok, hata) => setTimeout(() => {
-    try { ok(new File([blobHemen(tuval)], `${dosyaAdi(ad)}.png`, { type: 'image/png' })); } catch (e) { hata(e); }
+    try { ok(dosyaHemen(tuval, ad)); } catch (e) { hata(e); }
   }, 0));
   function paylasilabilir() {
     try { return typeof navigator.share === 'function' && !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.png', { type: 'image/png' })] }); } catch { return false; }
@@ -377,5 +378,5 @@
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
-  window.AnahtarPost = Object.freeze({ kisiPostu, kisaPostu, sirketPostu, listePostu, panoya, dosyaYap, paylasilabilir, indir });
+  window.AnahtarPost = Object.freeze({ kisiPostu, kisaPostu, sirketPostu, listePostu, panoya, dosyaYap, dosyaHemen, paylasilabilir, indir });
 })();

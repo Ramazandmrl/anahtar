@@ -699,9 +699,12 @@ body.gercek-veri .xfiles{margin:16px 0 0}
 .sr-mini svg{width:14px;height:14px;color:var(--amber)}
 .sr-mini.koyu{border-color:var(--line);background:var(--surface);color:var(--primary-ink)}
 .sr-mini.koyu.on{background:var(--primary);border-color:var(--primary);color:#fff}
-.sr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:7px}
-@media (min-width:761px){.sr-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (min-width:1200px){.sr-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* her şirket tek satır; dokunulan satır aşağıya karta açılır */
+.srk{width:100%;max-width:680px;margin:0 auto}
+.sr-list{display:flex;flex-direction:column;gap:7px}
+.sr-ok{flex:none;display:grid;place-items:center;width:28px;height:28px;margin-left:auto;border-radius:50%;background:color-mix(in srgb,var(--amber) 22%,transparent);color:#8a5a0c}
+.sr-ok svg{transform:rotate(90deg)}
+:root[data-theme="dark"] .sr-ok{color:#f3cf86}
 .sr-co{display:flex;align-items:center;gap:8px;min-width:0;min-height:58px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--sh-1)}
 .sr-co-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .sr-co-t b{font:700 13.5px/1.2 Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
@@ -714,7 +717,8 @@ body.gercek-veri .xfiles{margin:16px 0 0}
 .sr-mono[data-renk="0"]{background:linear-gradient(135deg,#6a66b4,#35356a)}.sr-mono[data-renk="1"]{background:linear-gradient(135deg,#46a094,#1f5059)}
 .sr-mono[data-renk="2"]{background:linear-gradient(135deg,#cf6154,#75303a)}.sr-mono[data-renk="3"]{background:linear-gradient(135deg,#e0a236,#915813)}
 .sr-mono[data-renk="4"]{background:linear-gradient(135deg,#8a9c46,#48561f)}.sr-mono[data-renk="5"]{background:linear-gradient(135deg,#917bcd,#4b3979)}
-.sr-card{grid-column:1/-1;justify-self:center;width:100%;max-width:640px;position:relative;overflow:hidden;padding:11px 12px 12px;border-radius:18px;color:#f6f1e3;background:linear-gradient(140deg,#1f2045 0%,#34325a 52%,#4a4635 100%);border:1px solid rgba(242,175,68,.55);box-shadow:0 12px 28px rgba(35,35,73,.26);animation:sr-in .22s ease-out}
+.sr-card{width:100%;position:relative;overflow:hidden;padding:11px 12px 12px;border-radius:18px;color:#f6f1e3;background:linear-gradient(140deg,#1f2045 0%,#34325a 52%,#4a4635 100%);border:1px solid rgba(242,175,68,.55);box-shadow:0 12px 28px rgba(35,35,73,.26);animation:sr-ac .28s ease-out}
+@keyframes sr-ac{from{opacity:.35;clip-path:inset(0 0 62% 0 round 18px)}to{opacity:1;clip-path:inset(0 0 0 0 round 18px)}}
 .sr-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#a8322d,var(--amber),#5b6b2a)}
 @keyframes sr-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .sr-top{display:flex;align-items:center;gap:8px}
@@ -862,6 +866,7 @@ const I = {
   sap:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   chev:'<path d="m9 6 6 6-6 6"/>',
+  eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
   upload:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
   download:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1303,7 +1308,7 @@ const ymHizliApi = () => { try { return window.parent.AnahtarHizli || null; } ca
 const YM_SR = { acik:null, detay:false, secim:false, secili:new Set() };
 const ymIslem = (islem, idler) => { const a = ymHizliApi(); if (a) a.sirketIslemi(islem, idler); };
 const ymAlan = (deger, ad) => { const a = ymHizliApi(); if (a) a.alanKopyala(deger, ad); };
-SCREENS['sirketler/kimlik'] = () => `${head('Şirketler ve Kimlik Bilgileri','Kutuya dokun: künye kartı açılır. Karta tekrar dokun: bütün bilgiler iner.')}<div id="srKok" class="srk"></div>`;
+SCREENS['sirketler/kimlik'] = () => `${head('Şirketler ve Kimlik Bilgileri','Satıra dokun: künye aşağıya açılır. Karta tekrar dokun: bütün bilgiler iner.')}<div id="srKok" class="srk"></div>`;
 AFTER['sirketler/kimlik'] = () => ymSirketlerCiz();
 function ymDugme(sinif, ikon, yazi, fn, ad) {
   const b = ymEl('button', sinif); b.type = 'button';
@@ -1313,11 +1318,15 @@ function ymDugme(sinif, ikon, yazi, fn, ad) {
   b.onclick = fn;
   return b;
 }
+/* kart aşağıya açılır: başlığı yerinde kalır, altı sığmıyorsa yalnızca gerektiği kadar kayar */
 function ymOdak(secici) {
   const k = document.querySelector('#srKok .sr-card');
   if (!k) return;
   const h = k.querySelector(secici); if (h) h.focus({ preventScroll:true });
-  k.scrollIntoView({ block:'nearest', behavior:'smooth' });
+  const kap = document.getElementById('content'), a = kap.getBoundingClientRect(), r = k.getBoundingClientRect();
+  const sinir = a.top + 8, tasma = r.bottom + 12 - a.bottom;
+  const kayma = r.top < sinir ? r.top - sinir : Math.max(0, Math.min(tasma, r.top - sinir));
+  if (Math.abs(kayma) > 1) kap.scrollBy({ top: kayma, behavior: 'smooth' });
 }
 function ymKartCizgi() {
   YM_SR.detay = !YM_SR.detay; ymSirketlerCiz(); ymOdak('.sr-cizgi');
@@ -1339,7 +1348,7 @@ function ymSirketKarti(s, i) {
     if (s.fatura.length) { det.appendChild(ymEl('p', 'sr-bolum', 'Fatura Bilgileri')); s.fatura.forEach(([k, v]) => det.appendChild(satir(k, v))); }
     s.ibanlar.forEach(x => det.appendChild(satir('IBAN' + (x.doviz ? ' (' + x.doviz + ')' : ''), x.iban, x.iban.replace(/\s/g, ''))));
     const alt = ymEl('div', 'sr-alt');
-    alt.append(ymDugme('sr-mini', 'copy', 'Fatura bilgilerini kopyala', () => ymIslem('fatura', s.id)), ymDugme('sr-mini', 'edit', 'Düzenle', () => ymIslem('duzenle', s.id)));
+    alt.append(ymDugme('sr-mini', 'copy', 'Fatura bilgilerini kopyala', () => ymIslem('fatura', s.id)), ymDugme('sr-mini', 'eye', 'Önizle', () => ymIslem('onizle', s.id)), ymDugme('sr-mini', 'edit', 'Düzenle', () => ymIslem('duzenle', s.id)));
     det.appendChild(alt);
     kart.appendChild(det);
   }
@@ -1362,6 +1371,7 @@ function ymSirketKutusu(s, i) {
   const t = ymEl('span', 'sr-co-t'); t.append(ymEl('b', '', s.kisa), ymEl('small', '', [s.vno ? 'VKN ' + s.vno : '', s.vd].filter(Boolean).join(' · ') || 'Künye'));
   b.append(ymMono(s, i, 'kucuk'), t);
   if (YM_SR.secim) { const c = ymEl('span', 'sr-check'); c.innerHTML = ic('check', 13); b.appendChild(c); }
+  else { const o = ymEl('span', 'sr-ok'); o.innerHTML = ic('chev', 15); b.appendChild(o); }
   return b;
 }
 function ymSirketlerCiz() {

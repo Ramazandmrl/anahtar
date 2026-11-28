@@ -561,9 +561,10 @@
       await window.AnahtarPost.panoya(canvas);
     } catch {
       toast('Bu cihazda görsel kopyalanamadı. “Paylaş” ya da “İndir” kullan.');
-      return;
+      return false;
     }
     toast('Görsel kopyalandı: sohbete ya da e-postaya yapıştır');
+    return true;
   }
   /* Modüllere yalnızca gereken kadarı verilir: şifreler değil, yalnızca Hızlı Bilgi kartları okunur */
   function connectModules() {
