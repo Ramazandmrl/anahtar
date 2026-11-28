@@ -21,6 +21,7 @@
   const LS_PREFS = 'anahtar.prefs';
   const LS_TRY = 'anahtar.deneme';  // yanlış giriş denemeleri (bekleme süresi için)
   const LS_PINKB = 'anahtar.pin';   // bu cihazda şifre rakamlardan oluşuyorsa sayı klavyesi açılır
+  const LS_DEVICE = 'anahtar.cihaz'; // bu cihazın kimliği (Şirketsel dosya anahtarı için)
   const CLIP_CLEAR_MS = 30000;
   const SYNC_DEBOUNCE_MS = 1500;
 
@@ -116,6 +117,8 @@
      tanımayan eski bir sürüm de bu alanları korur. */
   const KINDS = ['tc', 'banka', 'diger'];
   const kindOf = (e) => (e.kind === 'tc' || e.kind === 'banka' ? e.kind : 'diger');
+  /* "hb-" Hızlı Bilgi kartları, "dek-" cihaz dosya anahtarlarıdır; şifre listelerinde görünmez. */
+  const isExtra = (e) => e.id.startsWith('hb-') || e.id.startsWith('dek-');
 
   function normEntry(e) {
     if (e.deleted) return { id: e.id, deleted: true, updatedAt: Number(e.updatedAt) || 0 };
@@ -342,7 +345,7 @@
 
   // ---------------------------------------------------------------- bölümler: Şifreler / Şirketsel / Hikâyeler
   const YM_URL = 'ym/index.html';
-  const MODES = ['sifreler', 'sirketler', 'hikayeler'];
+  const MODES = ['sifreler', 'hizli', 'sirketler', 'hikayeler'];
   const isPhone = () => window.innerWidth < 760;
   function setMode(mode) {
     S.mode = MODES.includes(mode) ? mode : 'sifreler';
@@ -353,6 +356,7 @@
       b.setAttribute('aria-selected', String(on));
     });
     $('panel-sifreler').hidden = !list;
+    $('panel-hizli').hidden = S.mode !== 'hizli';
     $('panel-sirketler').hidden = !ym;
     $('panel-hikayeler').hidden = !stories;
     $('searchbar').hidden = !list;
@@ -400,6 +404,8 @@
     $('unlock-err').textContent = '';
     $('unlock-pw').type = 'password';
     $('toast').classList.remove('show');
+    if (window.AnahtarHizli) window.AnahtarHizli.temizle();
+    if (window.AnahtarDosya) window.AnahtarDosya.temizle();
     show('lock');
     $('unlock-pw').focus();
   }
@@ -455,7 +461,7 @@
     const sec = S.sec || null;
     const q = $('search').value.trim().toLocaleLowerCase('tr');
     const home = !sec && !q;
-    const live = S.vault.entries.filter((e) => !e.deleted);
+    const live = S.vault.entries.filter((e) => !e.deleted && !isExtra(e));
     const pool = sec ? live.filter((e) => kindOf(e) === sec) : live;
     const items = home ? [] : pool.filter((e) => !q || matches(e, q)).sort(byTitle);
 
@@ -486,6 +492,70 @@
     $('empty').hidden = home || items.length > 0;
     $('empty-title').textContent = pool.length && q ? 'Sonuç bulunamadı.' : sec ? SECTIONS[sec].empty : 'Sonuç bulunamadı.';
     $('empty-hint').hidden = !sec || pool.length > 0;
+    if (S.mode === 'hizli' && window.AnahtarHizli) window.AnahtarHizli.ciz();
+  }
+
+  // ---------------------------------------------------------------- Hızlı Bilgi ve Şirketsel dosyaları için
+  /* Hızlı Bilgi kartı ya da dosya anahtarı yazar */
+  async function upsertExtra(fields) {
+    if (!unlocked() || !isExtra(fields)) return;
+    const old = S.vault.entries.find((x) => x.id === fields.id);
+    const now = Math.max(Date.now(), old ? old.updatedAt + 1 : 0);
+    const entry = normEntry({ ...fields, createdAt: old && !old.deleted ? old.createdAt : now, updatedAt: now });
+    S.vault.entries = S.vault.entries.filter((x) => x.id !== entry.id).concat(entry);
+    await commit();
+  }
+  async function removeExtra(id) {
+    const old = unlocked() && S.vault.entries.find((x) => x.id === id && isExtra(x));
+    if (!old) return;
+    S.vault.entries = S.vault.entries.filter((x) => x.id !== id).concat({ id, deleted: true, updatedAt: Math.max(Date.now(), old.updatedAt + 1) });
+    await commit();
+  }
+  /* Her cihazın dosya anahtarı rastgeledir ve şifrelerle birlikte şifreli saklanır: giriş şifresi değişse de
+     yüklenen Excel dosyaları açılmaya devam eder. */
+  async function deviceKey(create) {
+    if (!unlocked()) throw new Error('Uygulama kilitli.');
+    let dev = localStorage.getItem(LS_DEVICE);
+    if (!dev) {
+      if (!create) return null;
+      dev = crypto.randomUUID();
+      localStorage.setItem(LS_DEVICE, dev);
+    }
+    const id = 'dek-' + dev;
+    let entry = S.vault.entries.find((x) => x.id === id && !x.deleted);
+    if (!entry) {
+      if (!create) return null;
+      await upsertExtra({ id, title: 'Dosya anahtarı (silmeyin)', notes: toB64(crypto.getRandomValues(new Uint8Array(32))) });
+      entry = S.vault.entries.find((x) => x.id === id);
+    }
+    return crypto.subtle.importKey('raw', fromB64(entry.notes), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  }
+  /* Paylaşmak için kopyalanan bilgi panodan silinmez (az önceki şifre kopyasının silme sayacı da iptal edilir) */
+  async function copyForShare(text, label) {
+    clearTimeout(S.clipTimer);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      toast('Panoya kopyalanamadı.');
+      return;
+    }
+    toast(label + ' kopyalandı');
+  }
+  /* Modüllere yalnızca gereken kadarı verilir: şifreler değil, yalnızca Hızlı Bilgi kartları okunur */
+  function connectModules() {
+    if (window.AnahtarHizli) {
+      window.AnahtarHizli.baslat(Object.freeze({
+        acik: unlocked,
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-')) : []),
+        yaz: upsertExtra,
+        sil: removeExtra,
+        bildir: toast,
+        paketKopyala: copyForShare,
+      }));
+    }
+    if (window.AnahtarDosya) {
+      window.AnahtarDosya.baslat(Object.freeze({ acik: unlocked, cihazAnahtari: deviceKey, bildir: toast, paketKopyala: copyForShare }));
+    }
   }
   /* telefonun geri tuşu bölümden üç kutuya döner */
   function openSection(sec) {
@@ -1190,11 +1260,17 @@
     const warn = syncConfigured()
       ? 'Bu cihazdaki şifreler silinecek. GitHub\'daki şifreli kopya durur; tekrar bağlanabilirsin.'
       : 'DİKKAT: Senkron kapalı. Yedeğin yoksa TÜM şifrelerin kalıcı olarak silinir.';
-    if (!confirm(warn + '\n\nDevam edilsin mi?')) return;
+    if (!confirm(warn + '\n\nŞirketsel’e yüklediğin Excel dosyaları yalnızca bu cihazdadır; onlar da silinir.\n\nDevam edilsin mi?')) return;
     if (!confirm('Emin misin? Bu işlem geri alınamaz.')) return;
     const kept = Object.keys(localStorage).filter((k) => k.startsWith(LS_VAULT + '.eski.') || k.startsWith(LS_SYNC + '.eski.'));
-    [LS_VAULT, LS_SYNC, LS_PREFS, LS_TRY, LS_PINKB, ...kept].forEach((k) => localStorage.removeItem(k));
-    location.reload();
+    [LS_VAULT, LS_SYNC, LS_PREFS, LS_TRY, LS_PINKB, LS_DEVICE, ...kept].forEach((k) => localStorage.removeItem(k));
+    const reload = () => location.reload();
+    try {
+      const q = indexedDB.deleteDatabase('anahtar-dosya');
+      q.onsuccess = q.onerror = q.onblocked = reload;
+    } catch {
+      reload();
+    }
   }
 
   // ---------------------------------------------------------------- otomatik kilit
@@ -1355,6 +1431,7 @@
       return;
     }
     bind();
+    connectModules();
     let hasVault = false;
     try { hasVault = isEnvelope(JSON.parse(localStorage.getItem(LS_VAULT))); } catch { hasVault = false; }
     if (hasVault) { show('lock'); $('unlock-pw').focus(); } else { show('setup'); }

@@ -27,12 +27,15 @@ Tüm ekrana yayılan canlı bir sahne; üzerinde giriş alanı ve takvim. Genç,
 
 ## Bölümler
 
-Giriş yaptıktan sonra üstte üç kutu var. Kaç kayıt ve kaç hikâye olduğu yalnızca ilgili bölümün içinde küçük yazar.
+Giriş yaptıktan sonra üstte dört kutu var. Kaç kayıt ve kaç hikâye olduğu yalnızca ilgili bölümün içinde küçük yazar.
 
 - **Şifreler:** Dokununca üç büyük kutu gelir: **TC'ler**, **Bankalar**, **Diğer Şifreler**. Bir kutuya girince üstteki renkli düğme hangi bölümde olduğunu gösterir; oradan öteki bölümlere geçebilir, **Geri** ile (ya da telefonun geri tuşuyla) üç kutuya dönebilirsin. Üç kutunun üstündeki arama üç bölümde birden arar.
   - **TC'ler:** Her kayıtta TC kimlik numarası, isim ve not (detay) vardır. Listede isim ve numara görünür; soldaki iki düğme numarayı ve ismi kopyalar. Uygulama numaranın TC denetim kuralına uyup uymadığını söyler. Bu yalnızca yazım hatasını yakalar, numaranın kime ait olduğunu doğrulamaz. Kurala uymayan ya da zaten kayıtlı bir numara ikinci basışta yine de kaydedilir.
   - **Bankalar** ve **Diğer Şifreler:** Satırda solda büyük kopyalama düğmeleri (🔑 şifre, 👤 kullanıcı adı), sonra harf rozeti ve isim. İsme dokununca kayıt açılır; formun üstündeki seçimle kayıt iki bölüm arasında taşınır. Bankalar'da banka adı listeden seçilebilir. Bölümler gelmeden önce eklenen kayıtlar **Diğer Şifreler**'dedir.
-- **Şirketsel:** Şirket programı (`ym/` klasörü). Ayrıca giriş istemez; Anahtar'a giriş yapmış olmak yeterli. Doğrudan açılmaya çalışılırsa Anahtar'ın giriş ekranına yönlendirir. İçindeki veriler şimdilik örnek veridir.
+- **Hızlı Bilgi:** Üstte şahsi künye kartı; altında **Şirket Künyesi** (içinde **Fatura Bilgileri**) ve **IBAN** kutuları. Her alana dokununca kopyalanır. **Kopyala**, **WhatsApp**, **E-posta** ve (telefonda) **Paylaş** düğmeleri hepsini düzenli bir paket olarak verir; şirket paketinde künye, fatura bilgileri ve istenirse o şirkete bağlı IBAN'lar birlikte gider. IBAN yazım denetimi yapılır. Kartlar şifrelerle aynı şifreli dosyada saklanır ve eşitlenir.
+- **Şirketsel:** Şirket programı (`ym/` klasörü). Ayrıca giriş istemez; Anahtar'a giriş yapmış olmak yeterli. Doğrudan açılmaya çalışılırsa Anahtar'ın giriş ekranına yönlendirir. Programın kendi verileri örnek veridir. Menünün üstündeki arama, sayfaları ve yüklenen dosyaların içindeki satırları bulur.
+  - **Excel yükle:** Her alt sayfada `.xlsx` ya da `.csv` (en çok 10 MB; eski `.xls` değil) yüklenebilir. Dosya cihazda okunur, cihaza özel bir anahtarla **şifrelenir ve yalnızca o cihazda saklanır**: GitHub'a yüklenmez, başka cihaza gitmez. Açınca satır sayısı ve sayı sütunlarının toplamları (dosyada TOPLAM satırı varsa onunki), arama, satır ayrıntısı ve paylaşma gelir.
+  - Uygulama silinir ya da **Bu cihazdaki şifreleri sil** denirse bu dosyalar da silinir; asıllarını sakla. Gerçek şirket verisi yüklemeden önce şirketinin bilgi güvenliği kurallarına bak.
 - **Hikâyeler:** Yılın her gününe bir hikâye (365, artık yılda 366). Üstte bugünün hikâyesi, altında aylar ve günler. Bir güne dokununca o gün beş bölüm halinde canlanır; her bölümün kısa anlatımı, sahnedeki insanların konuşmaları ve müziği vardır.
 
 ### Hikâyeler nasıl kuruluyor?
@@ -124,6 +127,9 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `hikaye.js` | Hikâyeler ekranı, oynatıcı ve benzetmeli tarih |
 | `muzik.js`, `besteci.js` | Çalgı sesleri, klasik pasajlar ve besteci |
 | `journal.js` | Açılış başlığı ve hikâye takvimi |
+| `hizli.js` | Hızlı Bilgi: künyeler, fatura bilgileri, IBAN ve paylaşım |
+| `xlsx.js` | Excel ve CSV okuyucu (dış kütüphane yok) |
+| `dosya.js` | Yüklenen Excel'lerin şifreli saklanması, özeti ve araması |
 | `ym/` | Şirketsel programı |
 | `sw.js` | Çevrimdışı çalışma |
 | `manifest.webmanifest`, `icons/` | Uygulama olarak kurulum ve simgeler (`dost-*`, `portre`) |

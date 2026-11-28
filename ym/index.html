@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr" data-theme="light"><head><script>/* Anahtar: bu sayfa yalnızca Anahtar içinde, giriş yapıldıktan sonra açılır */ if (window.top === window.self) { location.replace("../"); }</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="tr" data-theme="light"><head><script>/* Anahtar: bu sayfa yalnızca Anahtar içinde, giriş yapıldıktan sonra açılır */ if (window.top === window.self) { location.replace("../"); }</script><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Şirketsel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&family=Great+Vibes&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
@@ -582,6 +582,29 @@ aside{background:linear-gradient(180deg,#232349 0%,#2b2a40 58%,#3a382d 100%)}
 .toast{background:#26253a}
 .btn.primary{background:var(--primary);border-color:var(--primary)}
 
+/* ===== Hızlı arama ve Excel dosyaları ===== */
+.mquick{display:flex;flex-direction:column;gap:10px;margin:-4px 0 14px}
+.mq-box{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1);color:var(--muted)}
+.mq-box:focus-within{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 28%,transparent)}
+.mq-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 15px Inter,sans-serif}
+.mq-out,.xf-list{display:flex;flex-direction:column;gap:8px}
+.mq-out[hidden],.xf-list[hidden],.xf-list:empty{display:none}
+.mq-row,.xf-card{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--sh-1)}
+.mq-row:active,.xf-card:active{transform:scale(.99)}
+.mq-row.dosya{border-color:color-mix(in srgb,var(--amber) 55%,var(--line))}
+.xf-ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#3f8a80,#1c3f4c);color:#ffe7b0}
+.xf-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.xf-t b{font:600 13.5px/1.25 Poppins,Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xf-t small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xf-v{flex:none;max-width:44%;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.xf-v span{display:flex;align-items:baseline;gap:5px}
+.xf-v small{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--muted)}
+.xf-v b{font:700 12.5px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.xfiles{margin:0 0 18px;padding:11px;border-radius:16px;background:color-mix(in srgb,var(--amber) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--amber) 38%,transparent)}
+.xf-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.xf-h b{display:flex;align-items:center;gap:7px;font:600 13px Poppins,Inter,sans-serif}
+.xf-empty{margin:0;font-size:12px;color:var(--muted)}
+
 /* ===== Menü kutucukları ===== */
 .mback{display:none}
 .mtiles{display:grid;gap:10px;align-items:start}
@@ -695,7 +718,7 @@ aside{background:linear-gradient(180deg,#232349 0%,#2b2a40 58%,#3a382d 100%)}
 <!-- ================= UYGULAMA ================= -->
 <div id="app">
   <aside>
-    <div class="side-brand"><span class="logo-slot" data-w="34" data-mark="1" style="color:#fff"></span><img class="sk-side" src="../img/sirketsel.svg" alt="Şirketsel"></div>
+    <div class="side-brand"><span class="logo-slot" data-w="34" data-mark="1" style="color:#fff"></span></div>
     <div class="side-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="navFilter" placeholder="Menüde ara…" autocomplete="off"></div>
     <nav id="nav"></nav>
     <div class="side-foot">
@@ -728,6 +751,7 @@ aside{background:linear-gradient(180deg,#232349 0%,#2b2a40 58%,#3a382d 100%)}
   <div class="palette-f"><span><span class="kbd">↑</span> <span class="kbd">↓</span> gezin</span><span><span class="kbd">Enter</span> aç</span><span><span class="kbd">Esc</span> kapat</span></div>
 </div></div>
 <div class="toast" id="toast"></div>
+<input type="file" id="xfIn" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden>
 <div class="tip" id="tip"></div>
 
 <script>
@@ -908,16 +932,17 @@ function render(){
   histPush(route);
   buildNav($('#navFilter').value); crumbs(); closeAll();
   $('#mBack').classList.toggle('here', isMenu(route));
-  $('#view').innerHTML = isMenu(route) ? SCREENS['menu'](route) : mStrip(route) + (SCREENS[route] || genericScreen)(route);
+  $('#view').innerHTML = isMenu(route) ? SCREENS['menu'](route) : mStrip(route) + ymSerit(route) + (SCREENS[route] || genericScreen)(route);
   const cur = document.querySelector('.mrail .cur'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
   (AFTER[route]||(()=>{}))();
+  ymSonra();
   $('#content').scrollTop = 0;
   document.title = ($('#crumbs b')?.textContent || 'Ana Sayfa') + ' · Şirketsel';
 }
 function toast(t){ const el=$('#toast'); el.innerHTML=ic('check',16)+t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2400); }
 function head(title, desc, actions='', meta=''){ return `<div class="page-head"><div><h1>${title}</h1>${desc?`<p class="desc">${desc}</p>`:''}${meta?`<div class="meta-row">${meta}</div>`:''}</div><div class="actions">${actions}</div></div>`; }
 const B = {
-  imp: `<button class="btn" onclick="toast('Excel dosyası seçme penceresi açılacak')">${ic('upload',15)}İçe aktar</button>`,
+  imp: `<button class="btn" onclick="ymYukle()">${ic('upload',15)}Excel yükle</button>`,
   exp: `<button class="btn" onclick="toast('Excel dosyası hazırlanıyor')">${ic('download',15)}Excel</button>`,
   more:`<button class="btn" style="padding:0 9px" title="Diğer işlemler" onclick="toast('Yazdır, PDF, paylaş…')">${ic('dots',16)}</button>`
 };
@@ -961,7 +986,8 @@ function tileHtml(n, cls=''){
 SCREENS['menu'] = (r='menu') => {
   const sel = menuSel(r), mods = NAV.filter(n => n.id), cols = mCols();
   const path = sel ? `<a href="#/menu">Menü</a><i>›</i><b>${findNav(sel).name}</b>` : `<b>Menü</b>`;
-  let html = head('<img class="sk-head" src="../img/sirketsel.svg" alt="Şirketsel">', sel ? 'Bir alt başlığa dokun; seçili bölüme tekrar dokununca kapanır.' : 'Bir bölüme dokun; alt başlıkları sağına doğru açılır.') + mNavBar(path);
+  YM_COLS = cols;
+  let html = ymHizli() + mNavBar(path);
   if (sel) {
     const n = findNav(sel);
     html += `<div class="msel">${tileHtml(n, 'sel')}<div class="mrail" aria-label="${n.name} alt başlıkları">${n.items.map(([k, t], i) => `<a href="#/${n.id}/${k}" class="mrt"><em>${i + 1}</em>${t}</a>`).join('')}</div></div>
@@ -975,6 +1001,96 @@ function mTile(id){
   if (!n.items) { go(id); return; }
   go(menuSel(route) === id ? 'menu' : 'menu/' + id);
 }
+/* ---------- Hızlı arama ve Excel dosyaları ----------
+   Dosyaları Anahtar okur ve cihazda şifreli saklar (window.parent.AnahtarDosya); bu sayfa yalnızca listeler. */
+let YM_COLS = 0, ymAranan = '', ymHedef = 'genel';
+const ymDepo = () => { try { return window.parent.AnahtarDosya || null; } catch (e) { return null; } };
+const ymKucuk = s => String(s).toLocaleLowerCase('tr');
+const ymKacis = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ymUygun = r => { const [m, s] = String(r).split('/'); const n = findNav(m); return !!(n && n.items && s && m !== 'ayarlar'); };
+const ymSayfaAdi = r => { const [m, s] = String(r).split('/'); const n = findNav(m); return (n && s && subName(m, s)) || (n && n.name) || 'Genel'; };
+const ymEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const ymTutar = v => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(v);
+function ymHizli() {
+  return `<div class="mquick"><label class="mq-box">${ic('search',18)}<input id="mqIn" type="search" placeholder="Ara…" autocomplete="off" aria-label="Sayfalarda ve yüklenen dosyalarda ara" value="${ymKacis(ymAranan)}"></label>
+    <div id="mqOut" class="mq-out" hidden></div><div id="mqFiles" class="xf-list"></div></div>`;
+}
+function ymSerit(r) {
+  if (!ymUygun(r)) return '';
+  return `<section class="xfiles"><div class="xf-h"><b>${ic('sheet',15)}Excel dosyaları</b><button class="btn xf-add" onclick="ymYukle()">${ic('upload',15)}Excel yükle</button></div><div id="xfList" class="xf-list"></div></section>`;
+}
+function ymIkon(ad) { const s = ymEl('span', 'xf-ic'); s.innerHTML = ic(ad, 18); return s; }
+function ymKart(m, sayfaYaz) {
+  const b = ymEl('button', 'xf-card'); b.type = 'button';
+  const s = m.sayfalar[0] || { satir: 0, kartlar: [] };
+  const t = ymEl('span', 'xf-t');
+  t.append(ymEl('b', '', m.ad.replace(/\.(xlsx|csv|tsv|txt)$/i, '')),
+    ymEl('small', '', [sayfaYaz ? ymSayfaAdi(m.route) : null, m.okunamadi ? 'açılamıyor' : s.satir + ' satır', m.eklendi ? new Date(m.eklendi).toLocaleDateString('tr-TR') : null].filter(Boolean).join(' · ')));
+  const v = ymEl('span', 'xf-v');
+  s.kartlar.slice(0, 2).forEach(k => { const x = ymEl('span'); x.append(ymEl('small', '', k.ad), ymEl('b', '', ymTutar(k.deger))); v.appendChild(x); });
+  b.append(ymIkon('sheet'), t, v);
+  b.onclick = () => { const d = ymDepo(); if (d) d.goster(m.id); };
+  return b;
+}
+async function ymDosyaYenile() {
+  const serit = $('#xfList'), menu = $('#mqFiles');
+  if (!serit && !menu) return;
+  let hepsi = [];
+  try { const d = ymDepo(); hepsi = d ? await d.liste() : []; } catch (e) { hepsi = []; }
+  if (serit && serit.isConnected) {
+    const burada = hepsi.filter(m => m.route === route);
+    serit.replaceChildren(...burada.map(m => ymKart(m, false)));
+    if (!burada.length) serit.appendChild(ymEl('p', 'xf-empty', 'Yüklediğin Excel yalnızca bu cihazda, şifreli saklanır; özet ve aramayla hızlı açılır.'));
+  }
+  if (menu && menu.isConnected) menu.replaceChildren(...hepsi.slice(0, 4).map(m => ymKart(m, true)));
+}
+async function ymAra(metin) {
+  ymAranan = metin;
+  const q = ymKucuk(metin.trim()), cikti = $('#mqOut'), son = $('#mqFiles');
+  if (!cikti) return;
+  if (!q) { cikti.hidden = true; cikti.replaceChildren(); if (son) son.hidden = false; return; }
+  if (son) son.hidden = true;
+  const sayfalar = [];
+  NAV.forEach(n => {
+    if (!n.id) return;
+    if (!n.items) { if (ymKucuk(n.name).includes(q)) sayfalar.push([n.id, n.name, '', n.icon]); }
+    else n.items.forEach(([k, t]) => { if (ymKucuk(t + ' ' + n.name).includes(q)) sayfalar.push([n.id + '/' + k, t, n.name, n.icon]); });
+  });
+  const goster = (satirlar, adaUyan = []) => {
+    const dugumler = sayfalar.slice(0, 6).map(([r, ad, ust, ikon]) => { const a = ymEl('button', 'mq-row'); a.type = 'button'; const t = ymEl('span', 'xf-t'); t.append(ymEl('b', '', ad), ymEl('small', '', ust || 'Sayfa')); a.append(ymIkon(ikon), t); a.onclick = () => { ymAranan = ''; go(r); }; return a; });
+    dugumler.push(...adaUyan.slice(0, 5).map(m => ymKart(m, true)));
+    for (const s of satirlar) {
+      const a = ymEl('button', 'mq-row dosya'); a.type = 'button';
+      const t = ymEl('span', 'xf-t'); t.append(ymEl('b', '', `${s.ad.replace(/\.(xlsx|csv|tsv|txt)$/i, '')} · ${s.adet} satır`), ymEl('small', '', s.ornek));
+      a.append(ymIkon('sheet'), t); a.onclick = () => { const d = ymDepo(); if (d) d.goster(s.id, { sira: s.sira, q: metin.trim() }); };
+      dugumler.push(a);
+    }
+    if (!dugumler.length) dugumler.push(ymEl('p', 'xf-empty', 'Sonuç yok.'));
+    cikti.replaceChildren(...dugumler); cikti.hidden = false;
+  };
+  goster([]);
+  try {
+    const d = ymDepo(); if (!d) return;
+    const [dosyalar, satirlar] = await Promise.all([d.liste(), d.ara(metin)]);
+    if (ymAranan === metin && cikti.isConnected) goster(satirlar, dosyalar.filter(m => ymKucuk(m.ad + ' ' + ymSayfaAdi(m.route)).includes(q)));
+  } catch (e) { /* kilitli */ }
+}
+function ymYukle() { ymHedef = ymUygun(route) ? route : 'genel'; $('#xfIn').click(); }
+async function ymDosyaSec(e) {
+  const dosya = e.target.files[0]; e.target.value = '';
+  if (!dosya) return;
+  const d = ymDepo();
+  if (!d) { toast('Önce Anahtar’a giriş yap.'); return; }
+  toast('Dosya okunuyor…');
+  try { const m = await d.ekle(ymHedef, dosya); ymDosyaYenile(); toast('Yüklendi: yalnızca bu cihazda'); d.goster(m.id); }
+  catch (err) { toast(ymKacis((err && err.message) || 'Dosya yüklenemedi.')); }
+}
+function ymSonra() {
+  const girdi = $('#mqIn');
+  if (girdi) { girdi.addEventListener('input', () => ymAra(girdi.value)); if (ymAranan) ymAra(ymAranan); }
+  ymDosyaYenile();
+}
+
 /* Alt sayfalarda üst şerit: Geri/İleri + yol + aynı bölümdeki kardeş sayfalar */
 function mStrip(r){
   const [mod, sub] = r.split('/'), n = findNav(mod);
@@ -1655,7 +1771,9 @@ $('#navFilter').addEventListener('input', e=>buildNav(e.target.value));
 $('#collapseBtn').onclick = () => { $('#app').classList.toggle('collapsed'); setTimeout(()=>{ if(route==='home') lineChart(); },200); };
 $('#themeBtn').onclick = () => { const d=document.documentElement; d.dataset.theme = d.dataset.theme==='dark'?'light':'dark'; };
 window.addEventListener('hashchange', render);
-window.addEventListener('resize', ()=>{ if(route==='home') lineChart(); if(isMenu(route)) $('#view').innerHTML = SCREENS['menu'](route); });
+/* menü yalnızca sütun sayısı değişince yeniden çizilir (telefonda klavye açılınca arama kutusu kapanmasın) */
+window.addEventListener('resize', ()=>{ if(route==='home') lineChart(); if(isMenu(route) && mCols() !== YM_COLS) { $('#view').innerHTML = SCREENS['menu'](route); ymSonra(); } });
+$('#xfIn').addEventListener('change', ymDosyaSec);
 if(location.hash){ $('#login').classList.add('hidden'); render(); }
 </script>
 </body></html>
