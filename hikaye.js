@@ -130,6 +130,62 @@ window.AnahtarHikaye = (() => {
   const dateOf = (gun) => { const [y, m, d] = gun.key.split('-').map(Number); return new Date(y, m - 1, d); };
   const longDay = (gun) => `${gun.gunNo} ${MONTHS[gun.ay]} ${cap(gun.hafta)}`;
 
+  /* ---------------------------------------------------------------- anlatıcı (ses.js)
+     Her bölümde yalnız o bölümün sesi çalar; konuşurken müzik kısılır, söz bitince sahne müzikle sürer. */
+  const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true" class="mic-ic"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>';
+  const DUCK = 0.22, AFTER_VOICE = 0.7;
+  const narrator = () => (window.AnahtarSesler ? window.AnahtarSesler.anlatici : '');
+  /* o günün kaydı; hikâye metni sonradan değiştiyse (başlık uyuşmuyorsa) ses çalınmaz */
+  function recordingFor(gun) {
+    const r = window.AnahtarSesler && window.AnahtarSesler.gunler[gun.key];
+    return r && r.baslik === gun.baslik && r.bas.length === gun.bolumler.length ? r : null;
+  }
+  const chapterLength = (rec, i) => (rec ? Math.max(14, Math.ceil(rec.son[i] - rec.bas[i]) + 5) : CHAPTER_SECONDS);
+  let speech = null, speechWatch = null; // tek ses öğesi: ilk dokunuşla açılır, sonraki günlerde yeniden kullanılır
+  function speechEl() {
+    if (!speech) {
+      speech = new Audio();
+      speech.preload = 'auto';
+      // ses yüklenemezse (ör. internet yok) hikâye sessizce eski akışıyla sürer
+      speech.addEventListener('error', () => { if (state && state.rec) { state.rec = null; state.length = CHAPTER_SECONDS; showNarrator(); MU().duck(1); updateButtons(); } });
+    }
+    return speech;
+  }
+  const voiceDone = () => !state || !state.rec || speech.ended || speech.currentTime >= state.rec.son[state.i] - 0.03;
+  function resumeVoice() {
+    if (!state || !state.rec) return;
+    if (voiceDone()) { MU().duck(AFTER_VOICE); return; }
+    MU().duck(DUCK);
+    const started = speech.play();
+    if (started) started.catch((err) => { if (state && err && err.name === 'NotAllowedError') { state.playing = false; MU().duck(AFTER_VOICE); updateButtons(); } });
+  }
+  /* bölümün sesini başlatır (iPhone için dokunuşla aynı anda çağrılır). Sırayla akarken ses zaten bu
+     bölümün başında beklediği için ileri sarılmaz; yalnızca bölüm atlanınca sarılır. */
+  function startVoice() {
+    if (!state || !state.rec) return;
+    speechEl().muted = !soundOn();
+    const from = state.rec.bas[state.i], at = speech.currentTime;
+    const ready = state.i > 0 ? at > state.rec.son[state.i - 1] - 0.5 && at < from + 0.3 : at < 0.3;
+    if (!ready) speech.currentTime = from;
+    if (state.playing) resumeVoice(); else { speech.pause(); MU().duck(AFTER_VOICE); }
+  }
+  function stopVoice() {
+    if (speech) { speech.pause(); speech.removeAttribute('src'); speech.load(); }
+    MU().duck(1);
+  }
+  /* bölümün sözü bitince ses durur; sıradaki bölümün sözü kendi sahnesinde başlar */
+  function watchVoice() {
+    if (!state || !state.rec || !speech || speech.paused || speech.seeking) return;
+    if (speech.currentTime >= state.rec.son[state.i]) { speech.pause(); MU().duck(AFTER_VOICE); return; }
+    // ileri sarılamadıysa (ses baştan çalıyorsa) yanlış bölüm okunmasın diye anlatım kapatılır
+    if (speech.currentTime < state.rec.bas[state.i] - 3) { state.rec = null; stopVoice(); state.length = CHAPTER_SECONDS; showNarrator(); updateButtons(); }
+  }
+  function showNarrator() {
+    const v = $('stVoice');
+    v.hidden = !(state && state.rec);
+    v.textContent = state && state.rec ? `Anlatan: ${narrator()} · Ses: ElevenLabs` : '';
+  }
+
   /* ---------------------------------------------------------------- ızgara */
   let shown = { year: 0, month: -1, today: '' };
   function todayCard(gun) {
@@ -137,6 +193,12 @@ window.AnahtarHikaye = (() => {
     b.dataset.day = gun.key;
     const t = el('span', 'day-today-t');
     t.append(el('small', 'day-today-k', `Bugünün hikâyesi · ${longDay(gun)}`), el('b', 'day-today-b', gun.baslik), el('span', 'day-today-s', gun.bolumler.map((c) => c.baslik).join(' · ')));
+    if (recordingFor(gun)) {
+      const v = el('span', 'day-today-v');
+      v.innerHTML = MIC;
+      v.appendChild(el('span', '', `${narrator()} anlatıyor`));
+      t.appendChild(v);
+    }
     const play = el('span', 'day-today-play');
     play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
     b.append(iconEl(gun, 'day-today-ic'), t, play);
@@ -162,6 +224,14 @@ window.AnahtarHikaye = (() => {
       b.dataset.day = gun.key;
       b.title = `${longDay(gun)} · ${gun.ozel || gun.turAdi}`;
       b.append(iconEl(gun, 'day-ic'), el('span', 'day-date', `${gun.gunNo} ${WD_SHORT[gun.hafta]}`), el('span', 'day-name', gun.baslik));
+      if (recordingFor(gun)) {
+        b.classList.add('voiced');
+        b.title += ` · ${narrator()} anlatıyor`;
+        const mic = el('span', 'day-mic');
+        mic.innerHTML = MIC;
+        mic.setAttribute('aria-label', `${narrator()} anlatıyor`);
+        b.appendChild(mic);
+      }
       g.appendChild(b);
     }
     return g;
@@ -202,7 +272,8 @@ window.AnahtarHikaye = (() => {
     $('stPlay').setAttribute('aria-pressed', String(state.playing));
     $('stPlay').setAttribute('aria-label', state.playing ? 'Hikâyeyi duraklat' : 'Hikâyeyi oynat');
     $('stMute').setAttribute('aria-pressed', String(!soundOn()));
-    $('stMute').setAttribute('aria-label', soundOn() ? 'Müziği kapat' : 'Müziği aç');
+    const what = state.rec ? 'Sesi' : 'Müziği';
+    $('stMute').setAttribute('aria-label', soundOn() ? `${what} kapat` : `${what} aç`);
   }
   function playMusic() {
     const x = musicFor(state.gun, state.i);
@@ -210,11 +281,12 @@ window.AnahtarHikaye = (() => {
     if (soundOn()) MU().play(x.piece); else MU().stop();
     updateButtons();
   }
-  const progress = () => { $('stBar').style.width = `${Math.min(100, (state.elapsed / CHAPTER_SECONDS) * 100)}%`; };
+  const progress = () => { $('stBar').style.width = `${Math.min(100, (state.elapsed / state.length) * 100)}%`; };
   function show(i) {
     const gun = state.gun, last = gun.bolumler.length - 1;
     state.i = Math.max(0, Math.min(last, i));
     state.elapsed = 0;
+    state.length = chapterLength(state.rec, state.i);
     const ch = gun.bolumler[state.i];
     $('stChapter').textContent = `${state.i + 1}/${last + 1} · ${ch.ad} · ${ch.baslik}`;
     $('stIntro').textContent = state.i === 0 ? gun.giris : '';
@@ -230,6 +302,7 @@ window.AnahtarHikaye = (() => {
     $('stChNext').disabled = state.i === last;
     SC().story(ch.sahne);
     playMusic();
+    startVoice();
     progress();
   }
   /* akış açıkken bölümler sırayla ilerler */
@@ -237,7 +310,8 @@ window.AnahtarHikaye = (() => {
     if (!state || !state.playing || document.visibilityState === 'hidden') return;
     state.elapsed += 0.25;
     progress();
-    if (state.elapsed < CHAPTER_SECONDS) return;
+    if (state.elapsed < state.length) return;
+    if (!voiceDone() && state.elapsed < state.length + 20) return; // yavaş yüklenen sözün bitmesi beklenir
     if (state.i < state.gun.bolumler.length - 1) show(state.i + 1);
     else { state.playing = false; updateButtons(); }
   }
@@ -262,11 +336,17 @@ window.AnahtarHikaye = (() => {
       d.setAttribute('aria-label', `${k + 1}. bölüm: ${c.baslik}`);
       $('stDots').appendChild(d);
     });
-    state = { gun, i: 0, playing: true, elapsed: 0 };
+    const rec = recordingFor(gun);
+    stopVoice();
+    state = { gun, i: 0, playing: true, elapsed: 0, rec, length: chapterLength(rec, 0) };
+    if (rec) speechEl().src = `ses/${gun.key}.mp3`;
+    showNarrator();
     SC().mount($('sceneSlotStory'), { stage: $('stStage'), host: view });
     show(0);
     clearInterval(timer);
     timer = setInterval(tick, 250);
+    clearInterval(speechWatch);
+    speechWatch = rec ? setInterval(watchVoice, 60) : null;
     if (first) {
       try { history.pushState({ hikaye: true }, ''); } catch { /* yok say */ }
       $('stClose').focus();
@@ -280,6 +360,9 @@ window.AnahtarHikaye = (() => {
     state = null;
     clearInterval(timer);
     timer = null;
+    clearInterval(speechWatch);
+    speechWatch = null;
+    stopVoice();
     document.body.classList.remove('story-open');
     MU().stop();
     SC().mount($('sceneSlotMain'), { compact: true, host: $('banner') });
@@ -296,13 +379,16 @@ window.AnahtarHikaye = (() => {
   }
   function togglePlay() {
     if (!state) return;
-    const finished = state.i === state.gun.bolumler.length - 1 && state.elapsed >= CHAPTER_SECONDS;
+    const finished = state.i === state.gun.bolumler.length - 1 && state.elapsed >= state.length && voiceDone();
     state.playing = !state.playing;
-    if (finished && state.playing) show(0); else updateButtons();
+    if (finished && state.playing) { show(0); return; }
+    if (state.rec) { if (state.playing) resumeVoice(); else { speech.pause(); MU().duck(AFTER_VOICE); } }
+    updateButtons();
   }
   function toggleSound() {
     if (!state) return;
     try { localStorage.setItem(SOUND_KEY, soundOn() ? '0' : '1'); } catch { /* yok say */ }
+    if (speech) speech.muted = !soundOn(); // söz sessizde de akar, sahneyle eşzamanlı kalır
     if (soundOn()) playMusic(); else { MU().stop(); updateButtons(); }
   }
 
@@ -322,6 +408,11 @@ window.AnahtarHikaye = (() => {
     $('stPlay').addEventListener('click', togglePlay);
     $('stMute').addEventListener('click', toggleSound);
     window.addEventListener('popstate', () => close());
+    document.addEventListener('visibilitychange', () => {
+      if (!state || !state.rec || !speech) return;
+      if (document.visibilityState === 'hidden') speech.pause();
+      else if (state.playing) resumeVoice();
+    });
     document.addEventListener('keydown', (e) => {
       if ($('story-view').hidden || !state) return;
       if (e.key === 'Escape') userClose();

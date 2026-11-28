@@ -7,6 +7,7 @@
 'use strict';
 window.AnahtarMuzik = (() => {
   let ctx = null, out = null, bus = null, nodes = [], timer = null, current = null, on = false;
+  let level_ = 1; // genel ses düzeyi (anlatım konuşurken kısılır)
 
   const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   function freq(n) {
@@ -26,7 +27,7 @@ window.AnahtarMuzik = (() => {
     return buf;
   }
   function buildChain() {
-    out = ctx.createGain(); out.gain.value = 0.62;
+    out = ctx.createGain(); out.gain.value = 0.62 * level_;
     const comp = ctx.createDynamicsCompressor(), verb = ctx.createConvolver(), wet = ctx.createGain();
     verb.buffer = impulse(2.4, 2.8); wet.gain.value = 0.3;
     out.connect(comp); out.connect(verb); verb.connect(wet); wet.connect(comp); comp.connect(ctx.destination);
@@ -319,6 +320,11 @@ window.AnahtarMuzik = (() => {
     return true;
   }
   function stop() { on = false; silence(); }
+  /** Anlatım konuşurken müziği kısar (1: normal). */
+  function duck(value) {
+    level_ = Math.max(0, Math.min(1, value));
+    if (ctx && out) out.gain.setTargetAtTime(0.62 * level_, ctx.currentTime, 0.35);
+  }
 
   document.addEventListener('visibilitychange', () => {
     if (!on || !ctx) return;
@@ -340,5 +346,5 @@ window.AnahtarMuzik = (() => {
     return { peak: Math.round(peak * 1000) / 1000, rms: Math.round(Math.sqrt(sum / d.length) * 1000) / 1000 };
   }
 
-  return { play, stop, isOn: () => on, current: () => current, PIECES, freq, measure };
+  return { play, stop, duck, level: () => level_, isOn: () => on, current: () => current, PIECES, freq, measure };
 })();

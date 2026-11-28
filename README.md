@@ -43,7 +43,8 @@ Giriş yaptıktan sonra üstte dört kutu var. Kaç kayıt ve kaç hikâye oldu�
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
 - **Nasıl üretiliyor:** Elle yazılmış 160'tan fazla bölüm (sahne, anlatım, konuşmalar) bir kurguyla gün gün birleştirilir; mevsim cümleleri ve gencin iç sesi eklenir. Aynı bölümler yıl içinde farklı günlerde yeniden geçebilir; başlıkların her biri farklıdır. Aynı yıl her açılışta aynı hikâyeler gelir.
 - **Dinî bayram tarihleri** şimdilik 2025–2027 için tanımlı (açılış takvimiyle aynı liste: `journal.js` ve `gunluk.js`).
-- **Müzik:** Her bölüm için kod, o anın havasına göre kısa bir ezgi besteler (ney, santur, saz, flüt, yaylı, darbuka… hicaz ve uşşak gibi makamlar dahil). Bazı sakin bölümlerde kamu malı klasik eserlerin kısa, sadeleştirilmiş pasajları çalar. Bütün sesler tarayıcıda üretilir; ses dosyası yoktur. Müzik düğmesiyle kapatılabilir. Müzik yalnızca bu bölümde vardır.
+- **Müzik:** Her bölüm için kod, o anın havasına göre kısa bir ezgi besteler (ney, santur, saz, flüt, yaylı, darbuka… hicaz ve uşşak gibi makamlar dahil). Bazı sakin bölümlerde kamu malı klasik eserlerin kısa, sadeleştirilmiş pasajları çalar. Müzik tarayıcıda üretilir; ses düğmesiyle kapatılabilir. Müzik yalnızca bu bölümde vardır.
+- **Anlatıcı Ramazan:** Bazı günlerin hikâyesini Ramazan okur; şimdilik 28, 29, 30 Kasım ve 1, 3, 9, 14 Aralık 2026. Bu günler listede mikrofon simgesiyle işaretlidir. Her sahnede o bölümün sözü okunur, bu sırada müzik kısılır; söz bitince sahne müzikle sürer. Kayıtlar `ses/` klasöründedir (zamanları `ses.js`). İnternet yoksa hikâye eskisi gibi sessiz anlatımla akar. Seslendirme [ElevenLabs](https://elevenlabs.io) ile, ücretsiz paketle üretildi; ticari kullanım için uygun değildir.
 
 ## Simge
 
@@ -126,6 +127,7 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `bolumler.js`, `gunluk.js` | Hikâye bölümleri ve yılın günlerine göre kurgu |
 | `hikaye.js` | Hikâyeler ekranı, oynatıcı ve benzetmeli tarih |
 | `muzik.js`, `besteci.js` | Çalgı sesleri, klasik pasajlar ve besteci |
+| `ses.js`, `ses/` | Anlatıcı Ramazan'ın kayıtları ve bölüm zamanları |
 | `journal.js` | Açılış başlığı ve hikâye takvimi |
 | `hizli.js` | Hızlı Bilgi: künyeler, fatura bilgileri, IBAN ve paylaşım |
 | `xlsx.js` | Excel ve CSV okuyucu (dış kütüphane yok) |

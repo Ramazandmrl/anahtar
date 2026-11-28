@@ -1,10 +1,10 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
 // Strateji: önce ağ (güncellemeler hemen gelsin), ağ yoksa önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v16';
+const CACHE = 'anahtar-v17';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js',
-  'karakter.js', 'onyuz.js', 'hayvanlar.js', 'dekor.js', 'esyalar.js', 'sahne.js', 'muzik.js', 'besteci.js', 'bolumler.js', 'gunluk.js', 'hikaye.js', 'journal.js', 'xlsx.js', 'hizli.js', 'dosya.js',
+  'karakter.js', 'onyuz.js', 'hayvanlar.js', 'dekor.js', 'esyalar.js', 'sahne.js', 'muzik.js', 'besteci.js', 'bolumler.js', 'gunluk.js', 'ses.js', 'hikaye.js', 'journal.js', 'xlsx.js', 'hizli.js', 'dosya.js',
   'manifest.webmanifest', 'img/rade.svg', 'img/rade-koyu.svg', 'img/sirketsel.svg', 'img/damga.svg', 'ym/index.html',
   'icons/portre.svg', 'icons/dost.svg', 'icons/dost-192.png', 'icons/dost-512.png', 'icons/dost-maskable-512.png', 'icons/dost-apple-180.png',
 ];
@@ -24,6 +24,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // ses dosyaları parça parça (Range) istenir; iPhone'da doğru çalışması için tarayıcıya bırakılır
+  if (req.headers.has('range') || new URL(req.url).pathname.endsWith('.mp3')) return;
   e.respondWith(
     fetch(req)
       .then((res) => {

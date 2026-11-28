@@ -785,3 +785,12 @@ dialog.sheet > .dx-chips:empty { display: none; }
 .dx-table tbody tr:hover { background: rgba(242, 175, 68, .1); }
 .dx-table tr.toplam td { font-weight: 700; background: rgba(242, 175, 68, .16); }
 #dx-sil { align-self: flex-start; margin-top: 14px; padding-top: 11px; }
+
+/* ---------------- Anlatıcı (Ramazan) ---------------- */
+.mic-ic { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; flex: none; }
+.day-tile.voiced { position: relative; }
+.day-mic { position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--indigo); color: var(--amber); }
+.day-mic .mic-ic { width: 12px; height: 12px; }
+.day-today-v { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 3px; padding: 3px 10px; border-radius: 999px; background: rgba(255, 217, 138, .18); border: 1px solid rgba(255, 217, 138, .45); color: #ffd98a; font-size: .72rem; font-weight: 700; }
+.st-voice { display: block; margin-top: 3px; font-size: .74rem; font-weight: 700; color: #8a4a12; }
+.st-voice[hidden] { display: none; }
