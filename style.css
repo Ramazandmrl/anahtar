@@ -359,6 +359,8 @@ body.journal-open { background: #232349; }
 .journal input::placeholder { color: #8f8977; }
 .journal .error { color: var(--danger); }
 .journal #unlock-err:empty { display: none; }
+.link-btn[hidden] { display: none; }
+.journal .unlock-help { align-self: center; margin: 0; min-height: 36px; padding: 6px 12px; }
 
 /* Hikâye takvimi: ayın yolu, koparılan takvim yaprağı ve ay görünümü */
 .cal { padding: 7px; color: var(--text); }

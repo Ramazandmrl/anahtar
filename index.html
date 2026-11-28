@@ -100,11 +100,13 @@
     <form id="form-unlock" class="stack">
       <label class="sr-only" for="unlock-pw">Şifre</label>
       <div class="field">
-        <input type="password" id="unlock-pw" placeholder="Şifre" autocomplete="current-password" required>
+        <input type="password" id="unlock-pw" placeholder="Şifre" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        <button type="button" class="icon-btn" id="unlock-eye" title="Göster/gizle" aria-label="Göster/gizle"><svg class="i"><use href="#i-eye"/></svg></button>
         <button type="button" class="kb-btn" id="unlock-kb" title="Klavyeyi değiştir" aria-label="Klavyeyi değiştir" hidden>ABC</button>
       </div>
       <p class="error" id="unlock-err"></p>
       <button class="btn accent" type="submit" id="unlock-btn">Giriş</button>
+      <button type="button" class="link-btn unlock-help" id="unlock-help" hidden>Açamıyorum</button>
     </form>
         </div>
     </div>
@@ -429,7 +431,10 @@
   <form id="form-prompt" class="stack" method="dialog">
     <h2 id="prompt-title">Şifre</h2>
     <p class="muted small" id="prompt-msg"></p>
-    <input type="password" id="prompt-pw" autocomplete="current-password">
+    <div class="field">
+      <input type="password" id="prompt-pw" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="button" class="icon-btn" id="prompt-eye" title="Göster/gizle" aria-label="Göster/gizle"><svg class="i"><use href="#i-eye"/></svg></button>
+    </div>
     <p class="error" id="prompt-err"></p>
     <div class="row between">
       <button type="button" class="btn ghost" id="prompt-cancel">Vazgeç</button>

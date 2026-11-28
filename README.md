@@ -91,6 +91,15 @@ Bundan sonra bir cihazda yaptığın her değişiklik birkaç saniye içinde Git
 
 > Ana ekrandaki simgeyi yenilemek için uygulamayı silmeden önce Gist ID ve token'ın elinde olduğundan emin ol: uygulama silinince o cihazdaki kayıtlar ve senkron bağlantısı da silinebilir.
 
+## Bir cihaz açılmıyorsa
+
+Yanlış bir denemeden sonra (ya da cihazdaki dosya bozuksa) giriş ekranında **“Açamıyorum”** görünür. Ona dokunup **çalışan cihazdaki** giriş şifresini yazınca uygulama GitHub'daki şifreli kopyadan açılır. Token gerekmez; şifre olmadan o kopya yine açılamaz.
+
+- Cihazdaki eski şifre dosyası silinmez, cihazda ayrıca saklanır.
+- Eski dosya aynı şifreyle yazılmışsa (yalnızca bozulmuşsa) içindeki kayıtlar ve senkron ayarı da kurtarılır.
+- Kurtarılamazsa şifreler yine açılır; eşitlemek için Ayarlar'a bir GitHub token girilir.
+- Bu yol yalnızca senkronu açık cihazlarda vardır.
+
 ## Ayarlardaki diğer şeyler
 
 - **Giriş şifresini (PIN) değiştir:** Değiştirdikten sonra diğer cihazlar **önce eski şifreyle** açılır, sonra yenisini sorar.
