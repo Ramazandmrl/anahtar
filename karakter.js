@@ -66,6 +66,18 @@ window.AnahtarKarakter = (() => {
     };
   }
 
+  /* Gencin yürüyüşü: dik omuzlar, hafif kalkık çene, uzun ve ölçülü adım, sakin kol salınımı */
+  function heroWalk(p) {
+    const c = Math.cos(2 * Math.PI * p);
+    return {
+      hN: cyc(HIP, p) * 1.08, kN: cyc(KNEE, p) * 0.95, aN: cyc(ANKLE, p),
+      hF: cyc(HIP, p + 0.5) * 1.08, kF: cyc(KNEE, p + 0.5) * 0.95, aF: cyc(ANKLE, p + 0.5),
+      sN: -17 * c + 1, eN: 19 + 11 * Math.max(0, -c),
+      sF: 20 * c + 1, eF: 17 + 13 * Math.max(0, c),
+      lean: 1.4 + 0.7 * Math.sin(4 * Math.PI * p), head: -6.5 + 0.9 * Math.sin(4 * Math.PI * p + 1), sit: 0,
+    };
+  }
+
   const STAND = { hN: 4, kN: 3, aN: 0, hF: -5, kF: 2, aF: 0, sN: 4, eN: 13, sF: -3, eF: 11, lean: 1, head: 0, sit: 0 };
   const SIT = { ...STAND, hN: 85, kN: 87, hF: 77, kF: 78, lean: -3, sit: 1 };
   const THROW_S = [[0, -12], [0.1, -52], [0.2, 128], [0.3, 92], [0.48, 18], [0.8, -4]];
@@ -95,6 +107,36 @@ window.AnahtarKarakter = (() => {
     drink: (t) => ({ ...STAND, hN: 20, kN: 30, aN: 8, hF: -10, kF: 18, aF: 6, lean: 36 + 2 * Math.sin(t * 2), sN: 62, eN: 52, sF: 40, eF: 62, head: 10 }),
     admire: (t) => ({ ...STAND, sN: 6, eN: 14, head: -20 + 6 * Math.sin(t * 0.9), lean: -2 }),
     catch: (t) => ({ ...STAND, sN: 94 + 34 * Math.sin(t * 1.9), eN: 24 + 14 * Math.sin(t * 2.7), head: -14 + 9 * Math.sin(t * 1.9), lean: 3 }),
+    /* günlük hayat: masa başı, ev işleri, tören, gezi */
+    type: (t) => ({ ...SIT, lean: 7, sN: 36 + 2 * Math.sin(t * 5), eN: 64 + 6 * Math.sin(t * 13), sF: 32, eF: 66 + 6 * Math.sin(t * 13 + 2), head: 9 + 2 * Math.sin(t * 0.7) }),
+    sitTalk: (t) => ({ ...SIT, lean: 2, sN: 30 + 18 * Math.sin(t * 2.2), eN: 70 + 22 * Math.sin(t * 2.2 + 1), sF: 20, eF: 60, head: 4 * Math.sin(t * 2) }),
+    sitEat: (t) => { const u = Math.max(0, Math.sin(t * 1.6)); return { ...SIT, lean: 4, sN: 24 + 30 * u, eN: 66 + 64 * u, sF: 22, eF: 66, head: 6 * u }; },
+    write: (t) => ({ ...SIT, lean: 11, sN: 36 + 3 * Math.sin(t * 6), eN: 66 + 5 * Math.sin(t * 9), sF: 30, eF: 70, head: 17 }),
+    cook: (t) => ({ ...STAND, lean: 7, sN: 42 + 8 * Math.sin(t * 4), eN: 54 + 11 * Math.cos(t * 4), sF: 20, eF: 40, head: 11 }),
+    sweep: (t) => ({ ...STAND, hN: 14, hF: -14, kN: 9, lean: 17 + 3 * Math.sin(t * 3), sN: 40 + 18 * Math.sin(t * 3), eN: 20 + 6 * Math.sin(t * 3), sF: 54 + 14 * Math.sin(t * 3), eF: 30, head: 12 }),
+    water: (t) => ({ ...STAND, lean: 13, sN: 52 + 4 * Math.sin(t * 2), eN: 20, sF: 4, eF: 14, head: 15 }),
+    laundry: (t) => { const u = (Math.sin(t * 1.4) + 1) / 2; return { ...STAND, sN: 128 + 22 * u, eN: 16 + 10 * u, sF: 108 + 20 * (1 - u), eF: 20, head: -14, lean: -2 }; },
+    present: (t) => ({ ...STAND, sN: 108 + 10 * Math.sin(t * 1.3), eN: 12 + 8 * Math.sin(t * 2), sF: 20 + 14 * Math.sin(t * 2.4), eF: 60, head: -4 }),
+    respect: () => ({ ...STAND, hN: 1, hF: -1, kN: 0, kF: 0, sN: 0, eN: 4, sF: 0, eF: 4, lean: 0, head: 10 }),
+    flag: (t) => ({ ...STAND, sN: 92 + 7 * Math.sin(t * 4.4), eN: 42 + 9 * Math.sin(t * 4.4), head: -8 }),
+    fish: (t) => ({ ...SIT, lean: 4, sN: 50 + 3 * Math.sin(t), eN: 34, sF: 44, eF: 46, head: 5 }),
+    photo: () => ({ ...STAND, sN: 72, eN: 108, sF: 60, eF: 114, head: -2 }),
+    phone: (t) => ({ ...STAND, sN: 32, eN: 146, head: 5 + 2 * Math.sin(t), lean: 2 }),
+    knead: (t) => ({ ...STAND, lean: 17, sN: 44 + 12 * Math.sin(t * 3.4), eN: 24 + 10 * Math.sin(t * 3.4), sF: 40 + 12 * Math.sin(t * 3.4 + 3.14), eF: 26, head: 14 }),
+    paint: (t) => { const u = Math.sin(t * 2); return { ...STAND, sN: 98 + 32 * u, eN: 22 + 10 * u, sF: 12, eF: 30, head: -12 - 8 * u }; },
+    wipe: (t) => ({ ...STAND, sN: 90 + 22 * Math.sin(t * 3.2), eN: 40 + 28 * Math.cos(t * 3.2), sF: 8, eF: 20, head: -6 }),
+    iron: (t) => ({ ...STAND, lean: 14, sN: 46 + 16 * Math.sin(t * 2.2), eN: 30 - 8 * Math.sin(t * 2.2), sF: 30, eF: 44, head: 14 }),
+    dig: (t) => ({ ...STAND, hN: 28, kN: 36, hF: -14, kF: 18, lean: 24 + 11 * Math.sin(t * 2.6), sN: 38 + 20 * Math.sin(t * 2.6), eN: 18, sF: 52 + 16 * Math.sin(t * 2.6), eF: 30, head: 14 }),
+    hammer: (t) => { const u = Math.max(0, Math.sin(t * 6)); return { ...STAND, hN: 78, kN: 104, aN: 22, hF: -6, kF: 96, aF: -34, lean: 22, sN: 40 + 46 * u, eN: 30 + 36 * u, sF: 40, eF: 30, head: 14 }; },
+    bow: () => ({ ...STAND, hN: 11, hF: -9, lean: 38, sN: 58, eN: 40, sF: 48, eF: 40, head: 16 }),
+    rail: (t) => ({ ...STAND, lean: 11, sN: 54, eN: 40, sF: 50, eF: 46, head: -7 + 3 * Math.sin(t * 0.7) }),
+    arrange: (t) => { const u = (Math.sin(t * 1.8) + 1) / 2; return { ...STAND, sN: 70 + 60 * u, eN: 40 - 20 * u, sF: 40, eF: 60, head: -6 - 10 * u }; },
+    think: (t) => ({ ...STAND, sN: 28, eN: 136, sF: 10, eF: 30, head: 6 + 3 * Math.sin(t) }),
+    point: () => ({ ...STAND, sN: 96, eN: 6, head: -7 }),
+    sitGround: (t) => ({ ...STAND, hN: 92, kN: 18, aN: -4, hF: 100, kF: 46, aF: 0, lean: -10 + Math.sin(t), sN: 24, eN: 64, sF: -26, eF: 8, head: -6 }),
+    ney: (t) => ({ ...SIT, sN: 52, eN: 100, sF: 40, eF: 112, head: 8 + 3 * Math.sin(t * 1.4) }),
+    violin: (t) => ({ ...STAND, sN: 64 + 14 * Math.sin(t * 3.3), eN: 108, sF: 72, eF: 86 + 22 * Math.sin(t * 3.3), head: 13 }),
+    hold: (t) => ({ ...STAND, sN: 38 + 2 * Math.sin(t * 1.6), eN: 70, sF: 30, eF: 74 }),
   };
   const KEYS = Object.keys(STAND);
   const mix = (a, b, u) => { const o = {}; for (const k of KEYS) o[k] = lerp(a[k], b[k], u); return o; };
@@ -159,6 +201,7 @@ window.AnahtarKarakter = (() => {
     } else if (look.shirt) {
       torsoHtml.push('<path d="M4.4-43C8-32 8-14 7.4 2" stroke="#bfb59c" stroke-width="1" fill="none"/>', [-32, -23, -14, -5].map((y) => `<circle cx="7.4" cy="${y}" r=".9" fill="#8f866f"/>`).join(''));
     } else {
+      if (look.hero) torsoHtml.push(`<path d="M-7-41L-10-52.5L-1.5-47.5L1-43Z" fill="${shade(coat, -0.16)}" stroke="${shade(coat, -0.4)}" stroke-width=".7"/><path d="M1-43.6L8.4-52L10.8-42.4L6.4-34Z" fill="${shade(coat, 0.14)}" stroke="${shade(coat, -0.4)}" stroke-width=".7"/>`);
       torsoHtml.push(`<path d="M1-43.6L6.4-30L10.6-38" fill="${shade(coat, 0.16)}"/><path d="M1-43.6L6.4-30L5 1" stroke="${shade(coat, -0.42)}" stroke-width="1.1" fill="none"/>`,
         [-22, -12].map((y) => `<circle cx="8" cy="${y}" r="1.4" fill="${shade(coat, -0.5)}"/>`).join(''),
         `<path d="M-10.2-6.4C-3-4.2 4-4.2 9.4-6.8L9.4-2.6C4 .2-4 .2-10.2-2.2Z" fill="${shade(coat, -0.24)}"/><path d="M-3-17l8.6 1" stroke="${shade(coat, -0.38)}" stroke-width="1.2" stroke-linecap="round"/>`);
@@ -194,8 +237,13 @@ window.AnahtarKarakter = (() => {
     }
     if (look.beanie) h2 += `<path d="M-8.6-14.6C-9.2-29 12.4-29.6 11.8-15Z" fill="${look.beanie}"/><path d="M-9.4-17.4L12.4-17.4L12-12.8L-9-12.8Z" fill="${shade(look.beanie, -0.25)}"/><path d="M-6-17v4M-2-17v4M2-17v4M6-17v4M10-17v4" stroke="${shade(look.beanie, 0.18)}" stroke-width=".7"/><circle cx="1" cy="-27" r="3.8" fill="#f4eee0"/>`;
     if (look.cap) h2 += `<path d="M-8.4-16C-7.4-25 9-26 11-17.4L16.4-15.6L-7.8-14.4Z" fill="${look.cap}"/>`;
+    if (look.glasses) h2 += '<circle cx="8.7" cy="-12.2" r="2.8" fill="#dfeef5" fill-opacity=".18" stroke="#2b2622" stroke-width=".75"/><path d="M5.9-12.6L-1-11.2M11.5-12.4h1.4" stroke="#2b2622" stroke-width=".65"/>';
+    if (look.bun) h2 += `<circle cx="-8.4" cy="-15.4" r="5.2" fill="${hair}"/><path d="M-11.6-17.6q3-2.4 6.2 0" stroke="${shade(hair, 0.25)}" stroke-width=".8" fill="none"/>`;
+    if (look.yazma) h2 += `<path d="M-9.6-7C-11.6-22-3-27.4 5-25.4C12-23.8 14.4-18 12.2-13.8C8-19 2-19.4-1.4-15C-3.2-11.6-3-6-1.8-1.6C-5 .4-8.6-1.6-9.6-7Z" fill="${look.yazma}"/><path d="M-9.4-9C-13.6-3-14 4-11 9L-6.6 1Z" fill="${shade(look.yazma, -0.18)}"/><path d="M-7-18l1 1M-3-22l1 1M2-23l1 1M7-22l1 1M-8-12l1 1M-5-6l1 1" stroke="#a8322d" stroke-width="1.4" stroke-linecap="round"/>`;
+    if (look.beret) h2 += `<path d="M-9.4-17.4C-10-27.6 12-30 14.4-19.4C8-21.6-2-21.4-9.4-17.4Z" fill="${look.beret}"/><circle cx="3" cy="-27.4" r="1.4" fill="${look.beret}"/>`;
+    if (look.captain) h2 += '<path d="M-8.6-16.2C-8.2-24.6 9.4-25.4 11.2-18L11.2-16Z" fill="#f4f2ea"/><path d="M-8.8-16.8H11.6V-13.8H-8.8Z" fill="#1c2440"/><path d="M8.4-15.4L17.2-14.2L10.8-13Z" fill="#10172a"/><circle cx="2.4" cy="-19.4" r="1.7" fill="#d9b04a"/>';
     group(head, h2);
-    const tuft = look.bork || look.beanie || look.cap ? null : mk('path', { fill: hair }, head);
+    const tuft = look.bork || look.beanie || look.cap || look.captain || look.beret || look.yazma ? null : mk('path', { fill: hair }, head);
     let borkCloth = null;
     if (look.bork) {
       borkCloth = mk('path', { fill: '#ddd3bb' }, head);
@@ -205,11 +253,29 @@ window.AnahtarKarakter = (() => {
         <path d="M-9-20C-1-22 6-22 12.6-19.6L12.4-13.4C6-15.6-1-15.6-8.8-13.8Z" fill="#b8903f"/><path d="M-8.8-17C-1-19 6-19 12.5-16.6" stroke="#f1d58c" stroke-width="1" fill="none"/>
         <path d="M5.6-21L8.4-36L11.4-21Z" fill="#8a6f3a"/><circle cx="8.4" cy="-19" r="2" fill="#a8322d"/>`);
     }
+    /* Gencin yürürken arada bize dönüp hafifçe gülümsediği üç çeyrek yüz */
+    let profile = null, glance = null;
+    if (look.hero) {
+      profile = mk('g', {});
+      while (head.firstChild) profile.appendChild(head.firstChild);
+      head.appendChild(profile);
+      glance = group(head, `<path d="M-3.6-7C-3.2-1-3.8 2-4.6 4.4L5 4.4C4.4 1.4 4.6-1.6 5.6-4.6Z" fill="${shade(skin, -0.16)}"/>
+        <ellipse cx="-6.4" cy="-10.4" rx="2.2" ry="3.4" fill="${shade(skin, -0.1)}"/>
+        <path d="M-6.6-13C-6.8-20.2-1.4-23.2 3.8-22.8C9.6-22.4 12-17.6 11.8-12C11.6-5.8 8.8 .6 3.6 1.4C-1.6 1-6.4-5.4-6.6-13Z" fill="url(#${id}s)"/>
+        <path d="M-3.4-15.2Q-.8-16.8 2-15.4M4.8-15.6Q7.6-17 10.2-15.2" stroke="${hair}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <path d="M-2.8-12.6Q-.6-14.2 1.8-12.6Q-.6-11.4-2.8-12.6ZM5-12.8Q7.4-14.4 9.8-12.8Q7.4-11.6 5-12.8Z" fill="#fbf3e6"/>
+        <circle cx="-.3" cy="-12.7" r="1.05" fill="#2b1c11"/><circle cx="7.6" cy="-12.9" r="1.05" fill="#2b1c11"/><circle cx="0" cy="-13" r=".32" fill="#fff"/><circle cx="7.9" cy="-13.2" r=".32" fill="#fff"/>
+        <path d="M4-12L5-7.2L3-6.6" stroke="${shade(skin, -0.34)}" stroke-width=".7" fill="none"/>
+        <path d="M-.2-3.6Q3.6-1.2 7.8-4.2" stroke="#8a4434" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <path d="M-8-12C-10.4-22.4-2.6-27.4 5-26C12.4-24.8 14.8-19.6 12.4-14.6C10.4-19 6.2-20.2 2-18.4C-2-17-4.8-14.6-5.6-10C-7-9.2-7.8-10.4-8-12Z" fill="${hair}"/>
+        <path d="M-1-24.4C3-29.8 10.6-28.4 11.6-21.6C8.4-24 3.6-24.8-1-24.4Z" fill="${shade(hair, 0.14)}"/>`);
+      glance.setAttribute('opacity', '0');
+    }
     const armN = armSvg(front, false);
 
     const held = group(root, '', 'elde');
     const cur = { ...STAND };
-    let blink = 2 + Math.random() * 3, heldName = null;
+    let blink = 2 + Math.random() * 3, heldName = null, gaze = 6 + Math.random() * 6, gazing = 0;
     const api = {
       g: root, x: 300, y: 264, dir: 1, scale: look.scale || 1, phase: Math.random(), walkW: 0,
       pose: 'stand', armHold: null, talking: 0, hand: { x: 300, y: 200 },
@@ -222,7 +288,15 @@ window.AnahtarKarakter = (() => {
         if (api.walkW > 0.04) api.phase = (api.phase + (dt / period) * Math.min(1, api.walkW * 1.25)) % 1;
         const target = (POSES[api.pose] || POSES.stand)(t), k = 1 - Math.exp(-dt * 7);
         for (const key of KEYS) cur[key] += (target[key] - cur[key]) * k;
-        const P = mix(cur, walkPose(api.phase), api.walkW);
+        const P = mix(cur, (look.hero ? heroWalk : walkPose)(api.phase), api.walkW);
+        if (glance) {
+          gaze -= dt;
+          if (gaze <= 0 && api.walkW > 0.8) { gazing = 2.1; gaze = 9 + Math.random() * 7; }
+          if (gazing > 0) gazing -= dt;
+          const look3 = gazing > 0 && api.walkW > 0.5;
+          glance.setAttribute('opacity', look3 ? '1' : '0'); profile.setAttribute('opacity', look3 ? '0' : '1');
+          if (look3) { P.head = -2; }
+        }
         P.lean += Math.sin(t * 1.9) * 0.5 * (1 - api.walkW);
         if (api.armHold) { P.sN = api.armHold.s; P.eN = api.armHold.e; }
 
@@ -323,6 +397,9 @@ window.AnahtarKarakter = (() => {
   const LOOKS = {
     wolf: { dark: '#34322e', mid: '#6c675c', light: '#c4bba6', leg: '#7d766a', eye: '#e8a62c', scale: 1.08 },
     dog: { dark: '#8a4f24', mid: '#bd7d3d', light: '#efd3a4', leg: '#b0743a', eye: '#3a2212', scale: 0.72 },
+    fox: { dark: '#9a3f12', mid: '#d8691f', light: '#f6e6d0', leg: '#6e3010', eye: '#f0b83a', scale: 0.68, tip: '#f8efe2' },
+    kangal: { dark: '#2f2417', mid: '#c7a26e', light: '#ecdab6', leg: '#bd9865', eye: '#4a2c12', scale: 0.98 },
+    kopekSiyah: { dark: '#17140f', mid: '#33302a', light: '#d9cdb4', leg: '#2a2721', eye: '#7a4a1c', scale: 0.8 },
   };
 
   /** Tüy dokusu: kısa fırça darbeleri */
@@ -340,7 +417,7 @@ window.AnahtarKarakter = (() => {
   }
 
   function Beast(parent, kind) {
-    const C = LOOKS[kind], wolf = kind === 'wolf', id = 'b' + (++uid);
+    const C = LOOKS[kind], wolf = kind === 'wolf' || kind === 'fox', id = 'b' + (++uid);
     const root = group(parent, '', 'hayvan');
     root.innerHTML = `<defs>${grad(id + 'v', C.dark, C.mid, C.light, false)}${grad(id + 'l', shade(C.leg, -0.34), C.leg, shade(C.leg, 0.2))}</defs>`;
     const shadow = mk('ellipse', { cx: 0, cy: 1, rx: 40, ry: 4, fill: '#000', opacity: '.24' }, root);
@@ -363,7 +440,7 @@ window.AnahtarKarakter = (() => {
     const FF = leg(farLegs, true, true), FH = leg(farLegs, false, true);
     const tail = group(body);
     if (wolf) {
-      tail.innerHTML = `<path d="M3-4C-9-5-19 4-23 17C-27 29-26 38-20 43C-19 38-15 39-13 33C-11 36-9 31-9 27C-6 29-5 23-5 19C-2 18 2 10 7 5Z" fill="url(#${id}v)"/><path d="M-23 25C-26 33-25 40-20 43C-19 38-15 39-14 34C-17 33-20 30-23 25Z" fill="#1d1c19"/>`
+      tail.innerHTML = `<path d="M3-4C-9-5-19 4-23 17C-27 29-26 38-20 43C-19 38-15 39-13 33C-11 36-9 31-9 27C-6 29-5 23-5 19C-2 18 2 10 7 5Z" fill="url(#${id}v)"/><path d="M-23 25C-26 33-25 40-20 43C-19 38-15 39-14 34C-17 33-20 30-23 25Z" fill="${C.tip || '#1d1c19'}"/>`
         + fur(strokes(24, 3, 1, -20, (x) => -1 - x * 0.9, 8, -4, 6), C.dark, 0.9, 0.8) + fur(strokes(16, 8, -2, -16, (x) => 8 - x * 0.9, 6, -3, 6), C.light, 0.7, 0.6);
     } else {
       tail.innerHTML = `<path d="M3-3C-8-2-16-10-15-24C-14-28-10-28-10-24C-10-14-4-8 6-4Z" fill="url(#${id}v)"/><path d="M-15-24C-14-28-10-28-10-24C-10-21-11-19-12-18C-14-20-15-22-15-24Z" fill="${C.light}"/>`;
@@ -458,5 +535,5 @@ window.AnahtarKarakter = (() => {
     return api;
   }
 
-  return { Human, Beast, shade, mk, group };
+  return { Human, Beast, shade, mk, group, cyc, LOOKS };
 })();

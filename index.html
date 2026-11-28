@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-title" content="Anahtar">
   <title>Anahtar — Şifre Yöneticisi</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/simge.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/simge-apple-180.png">
+  <link rel="icon" href="icons/dost.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/dost-apple-180.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -40,7 +40,7 @@
   <div class="scene-back" id="sceneSlotAuth"></div>
   <div class="jr">
     <header class="jr-top">
-      <div class="jr-brand"><img src="icons/simge.svg" alt="" class="jr-logo"><span class="jr-name">Anahtar</span></div>
+      <div class="jr-brand"><img src="icons/portre.svg" alt="Anahtar" class="jr-logo"><img src="img/damga.svg" alt="Bayat boyu damgası" class="jr-damga"></div>
       <div class="jr-date"><span id="jrDate">—</span><small id="jrWeek">—</small></div>
     </header>
 
@@ -132,7 +132,7 @@
   <!-- Üst şerit: açılış sahnesi devam eder, program simgesiyle -->
   <div class="banner" id="banner">
     <div class="scene-slot" id="sceneSlotMain"></div>
-    <div class="banner-brand"><img src="icons/simge.svg" alt="" class="banner-icon"><span>Anahtar</span></div>
+    <div class="banner-brand"><img src="icons/portre.svg" alt="Anahtar" class="banner-icon"><img src="img/damga.svg" alt="Bayat boyu damgası" class="banner-damga"></div>
   </div>
   <header class="topbar">
     <div class="topbar-row">
@@ -147,7 +147,7 @@
     <div class="modes" role="tablist" aria-label="Bölümler">
       <button type="button" class="mode active" data-mode="sifreler" role="tab" aria-selected="true">
         <span class="mode-ic"><svg class="i"><use href="#i-key"/></svg></span>
-        <span class="mode-t"><b>Şifreler</b><small id="count">—</small></span>
+        <span class="mode-t"><b>Şifreler</b></span>
       </button>
       <button type="button" class="mode" data-mode="sirketler" role="tab" aria-selected="false">
         <span class="mode-ic"><svg class="i"><use href="#i-sirin"/></svg></span>
@@ -155,7 +155,7 @@
       </button>
       <button type="button" class="mode" data-mode="hikayeler" role="tab" aria-selected="false">
         <span class="mode-ic"><svg class="i"><use href="#i-hikaye"/></svg></span>
-        <span class="mode-t"><b>Hikâyeler</b><small id="story-count">klasik müzikli</small></span>
+        <span class="mode-t"><b>Hikâyeler</b></span>
       </button>
     </div>
     <div class="searchbar" id="searchbar">
@@ -164,6 +164,7 @@
     </div>
   </header>
   <main id="panel-sifreler">
+    <p id="count" class="panel-count"></p>
     <ul id="list" class="list"></ul>
     <div id="empty" class="empty" hidden>
       <img src="img/rade-koyu.svg" alt="RaDe" class="empty-sign">
@@ -175,7 +176,7 @@
     <iframe id="ym-frame" title="Şirketsel" src="about:blank"></iframe>
   </section>
   <main id="panel-hikayeler" class="panel-stories" hidden>
-    <p class="story-intro">Bir hikâyeye dokun: sahne canlanır, klasik müzik eşlik eder.</p>
+    <p id="story-count" class="panel-count"></p>
     <div id="story-grid" class="story-grid"></div>
   </main>
   <button type="button" class="fab" id="btn-add" aria-label="Yeni kayıt"><svg class="i"><use href="#i-plus"/></svg></button>
@@ -191,13 +192,28 @@
     </header>
     <div class="st-stage" id="stStage"></div>
     <article class="st-card">
-      <h2 id="stTitle"></h2>
-      <p id="stText"></p>
+      <div class="st-head">
+        <span class="st-icon" id="stIcon" aria-hidden="true"></span>
+        <div><h2 id="stTitle"></h2><small id="stDay"></small></div>
+      </div>
+      <div class="st-dots" id="stDots" role="tablist" aria-label="Bölümler"></div>
+      <div class="st-bar" aria-hidden="true"><i id="stBar"></i></div>
+      <div class="st-body" aria-live="polite">
+        <b class="st-chapter" id="stChapter"></b>
+        <p class="st-intro" id="stIntro"></p>
+        <p id="stText"></p>
+        <p class="st-outro" id="stOutro"></p>
+      </div>
       <div class="st-player">
-        <button type="button" class="st-nav" id="stPrev" aria-label="Önceki hikâye">‹</button>
-        <button type="button" class="st-play" id="stPlay" aria-pressed="true" aria-label="Müziği durdur"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-pause" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="p-play" d="M8 5l11 7-11 7z"/></svg></button>
+        <button type="button" class="st-nav" id="stChPrev" aria-label="Önceki bölüm"><svg viewBox="0 0 24 24" aria-hidden="true" class="st-chev"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="st-play" id="stPlay" aria-pressed="true" aria-label="Hikâyeyi duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-pause" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="p-play" d="M8 5l11 7-11 7z"/></svg></button>
+        <button type="button" class="st-nav" id="stChNext" aria-label="Sonraki bölüm"><svg viewBox="0 0 24 24" aria-hidden="true" class="st-chev"><path d="M9.5 6l6 6-6 6"/></svg></button>
         <div class="st-piece"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="stPiece">—</span></div>
-        <button type="button" class="st-nav" id="stNext" aria-label="Sonraki hikâye">›</button>
+        <button type="button" class="st-mute" id="stMute" aria-pressed="false" aria-label="Müziği kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path class="m-on" d="M16 9q2 3 0 6M18.5 6.5q4 5.500 0 11"/><path class="m-off" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
+      </div>
+      <div class="st-days">
+        <button type="button" id="stPrev">‹ Önceki gün</button>
+        <button type="button" id="stNext">Sonraki gün ›</button>
       </div>
     </article>
   </div>
@@ -349,8 +365,15 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="karakter.js"></script>
+<script src="onyuz.js"></script>
+<script src="hayvanlar.js"></script>
+<script src="dekor.js"></script>
+<script src="esyalar.js"></script>
 <script src="sahne.js"></script>
 <script src="muzik.js"></script>
+<script src="besteci.js"></script>
+<script src="bolumler.js"></script>
+<script src="gunluk.js"></script>
 <script src="hikaye.js"></script>
 <script src="journal.js"></script>
 <script src="app.js"></script>

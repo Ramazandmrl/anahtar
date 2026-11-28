@@ -89,6 +89,7 @@ window.AnahtarSahne = (() => {
     time: 0, scroll: 0, queue: [], nextCycle: 0, loopIdx: 0, hour: -1, activity: 'walk',
     hero: null, walking: 1, actors: [], props: [], parts: [], fx: [], layers: [], clouds: [], stars: [],
     raf: 0, last: 0, running: false, ro: null, extraRain: 0,
+    set: 'park', shot: 'right', mirror: false, indoor: false, wantSet: 'park', wantShot: 'right', ticks: [], cover: { x: 0, w: 600 }, sunX: 380, viewIdx: 0, forced: null,
   };
   const later = (sec, fn) => S.queue.push({ at: S.time + sec, fn });
 
@@ -128,55 +129,91 @@ window.AnahtarSahne = (() => {
   /** 600 birimlik bir şeridi görünen genişliği kaplayacak kadar tekrarlar ve kaydırılabilir yapar. */
   function strip(parent, factor, html) {
     const g = group(parent);
-    const first = Math.floor(S.view.x / 600) - 1, last = Math.ceil((S.view.x + S.view.w) / 600) + 1;
+    const first = Math.floor(S.cover.x / 600) - 1, last = Math.ceil((S.cover.x + S.cover.w) / 600) + 1;
     let o = '';
     for (let i = first; i <= last; i++) o += `<g transform="translate(${i * 600} 0)">${html}</g>`;
     g.innerHTML = o;
     S.layers.push({ g, factor });
   }
 
-  function buildScenery() {
-    const { x: vx, y: vy, w: vw, h: vh } = S.view;
-    const season = S.season, part = S.part, wx = S.wx, L = LAND[season], night = part === 'gece';
-    const sky = part === 'gun' ? SKY.gun[season] : SKY[part];
-    const back = S.L.back, fg = S.L.fg, over = S.L.over;
-    back.innerHTML = ''; fg.innerHTML = ''; over.innerHTML = '';
-    S.layers = []; S.clouds = []; S.stars = [];
-    const bottom = vy + vh;
-
-    S.L.defs.innerHTML = `<linearGradient id="skyG" gradientUnits="userSpaceOnUse" x1="0" y1="${f(Math.max(vy, -150))}" x2="0" y2="228"><stop offset="0" stop-color="${sky[0]}"/><stop offset=".58" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[2]}"/></linearGradient>
-      <linearGradient id="deepG" gradientUnits="userSpaceOnUse" x1="0" y1="276" x2="0" y2="${f(Math.max(330, Math.min(bottom, 470)))}"><stop offset="0" stop-color="${L.ground}"/><stop offset="1" stop-color="${L.deep}"/></linearGradient>
-      <radialGradient id="lampG"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".8"/><stop offset=".5" stop-color="#ffd27a" stop-opacity=".22"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-      <radialGradient id="sunG"><stop offset="0" stop-color="#fff4cf" stop-opacity=".9"/><stop offset=".35" stop-color="#ffdf9a" stop-opacity=".35"/><stop offset="1" stop-color="#ffdf9a" stop-opacity="0"/></radialGradient>
-      <linearGradient id="hazeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[2]}" stop-opacity="0"/><stop offset="1" stop-color="${sky[2]}" stop-opacity=".75"/></linearGradient>`;
-
-    group(back, `<rect x="${f(vx - 2)}" y="${f(vy - 2)}" width="${f(vw + 4)}" height="${f(vh + 4)}" fill="url(#skyG)"/>`);
-
-    /* güneş / ay görünen sahne alanının sağ üstünde */
+  /* Gökyüzü: gradyan, yıldızlar, güneş/ay ve bulutlar (açık havadaki bütün mekânlarda ortak) */
+  function drawSky(back, sky, sunX) {
+    const { y: vy, h: vh } = S.view, { x: cx, w: cw } = S.cover;
+    const season = S.season, part = S.part, wx = S.wx, night = part === 'gece';
+    group(back, `<rect x="${f(cx - 2)}" y="${f(vy - 2)}" width="${f(cw + 4)}" height="${f(vh + 4)}" fill="url(#skyG)"/>`);
     const stageTop = Math.max(vy, S.view.stageTop);
-    const sunX = MX + Math.min(118, S.view.stageHalf * 0.64);
     const sunY = part === 'safak' || part === 'aksam' ? 150 : Math.max(stageTop + 34, 40);
     const hidden = ['yagmur', 'firtina', 'kar', 'sis'].includes(wx);
     if (night) {
       let stars = '';
-      const count = Math.min(150, Math.round((vw * Math.max(80, 175 - vy)) / 1500));
-      for (let i = 0; i < count; i++) stars += `<circle cx="${f(vx + rand(i * 11 + 3, vw))}" cy="${f(vy + rand(i * 29 + 7, 172 - vy))}" r="${i % 9 === 0 ? 1.5 : i % 3 ? 0.65 : 1}" fill="#fff"/>`;
+      const count = Math.min(170, Math.round((cw * Math.max(80, 175 - vy)) / 1600));
+      for (let i = 0; i < count; i++) stars += `<circle cx="${f(cx + rand(i * 11 + 3, cw))}" cy="${f(vy + rand(i * 29 + 7, 172 - vy))}" r="${i % 9 === 0 ? 1.5 : i % 3 ? 0.65 : 1}" fill="#fff"/>`;
       const g = group(back, stars);
       S.stars = Array.from(g.children).filter((_, i) => i % 4 === 0);
       if (!hidden) group(back, `<circle cx="${f(sunX)}" cy="${f(sunY)}" r="46" fill="#cdd6ff" opacity=".09"/><circle cx="${f(sunX)}" cy="${f(sunY)}" r="27" fill="#cdd6ff" opacity=".12"/><circle cx="${f(sunX)}" cy="${f(sunY)}" r="15" fill="#f4f0dc"/><circle cx="${f(sunX - 4)}" cy="${f(sunY - 3)}" r="3.2" fill="#ddd8c2"/><circle cx="${f(sunX + 5)}" cy="${f(sunY + 4)}" r="2.2" fill="#ddd8c2"/><circle cx="${f(sunX + 3)}" cy="${f(sunY - 7)}" r="1.5" fill="#ddd8c2"/>`);
     } else if (!hidden) group(back, `<circle cx="${f(sunX)}" cy="${f(sunY)}" r="92" fill="url(#sunG)"/><circle cx="${f(sunX)}" cy="${f(sunY)}" r="17" fill="${part === 'gun' ? '#fff6cc' : '#ffcf86'}"/>`);
 
-    const cloudN = Math.round((['bulut', 'yagmur', 'firtina', 'kar'].includes(wx) ? 9 : 4) * Math.max(1, vw / 520));
+    const cloudN = Math.round((['bulut', 'yagmur', 'firtina', 'kar'].includes(wx) ? 9 : 4) * Math.max(1, cw / 520));
     const cloudFill = wx === 'yagmur' || wx === 'firtina' ? '#8b93a6' : night ? '#4b5483' : part === 'aksam' ? '#f3b49a' : '#ffffff';
     for (let i = 0; i < cloudN; i++) {
-      const s = 0.65 + rand(i * 5, 0.75), cy = Math.max(vy + 18, stageTop - 30) + rand(i * 23, 100);
+      const s = 0.65 + rand(i * 5, 0.75), cy = Math.max(vy + 18, stageTop - 30) + rand(i * 23, season === 'kis' ? 80 : 100);
       const g = group(back, [[0, 0, 36, 10], [-20, 3, 24, 7], [22, 2, 26, 8], [-4, -7, 21, 10], [14, -6, 17, 9]].map(([dx, dy, rx, ry]) => `<ellipse cx="${f(dx * s)}" cy="${f(dy * s)}" rx="${f(rx * s)}" ry="${f(ry * s)}" fill="${cloudFill}" opacity="${night ? 0.34 : 0.46}"/>`).join(''));
-      S.clouds.push({ g, x: vx + (i / cloudN) * (vw + 160) + rand(i * 41, 50), y: Math.min(cy, 150), v: 2 + rand(i * 13, 4) });
+      S.clouds.push({ g, x: cx + (i / cloudN) * (cw + 160) + rand(i * 41, 50), y: Math.min(cy, 150), v: 2 + rand(i * 13, 4) });
+      g.setAttribute('transform', `translate(${f(S.clouds[S.clouds.length - 1].x)} ${f(S.clouds[S.clouds.length - 1].y)})`);
     }
+  }
+
+  let uidN = 0;
+  /* Dekorlara verilen çizim araçları */
+  function dekorApi(sky, sunX) {
+    return {
+      back: S.L.back, fg: S.L.fg, over: S.L.over, view: S.view, cover: S.cover, season: S.season, part: S.part, wx: S.wx, L: LAND[S.season], sky, hour: S.hour, sunX,
+      yarim: !!(S.forced && S.forced.yarim),
+      g: (parent, html, cls) => group(parent, html, cls),
+      strip: (parent, factor, html) => strip(parent, factor, html),
+      skyBase: () => drawSky(S.L.back, sky, sunX),
+      uid: (p) => `${p}${++uidN}`,
+      tick: (fn) => { S.ticks.push(fn); fn(S.time, 0, 0); },
+    };
+  }
+
+  function buildScenery() {
+    const { y: vy, h: vh } = S.view;
+    const half = Math.max(MX - S.view.x, S.view.x + S.view.w - MX) + 6;
+    S.cover = { x: MX - half, y: S.view.y, w: half * 2, h: S.view.h };
+    const { x: cx, w: cw } = S.cover;
+    const season = S.season, part = S.part, wx = S.wx, L = LAND[season], night = part === 'gece';
+    const sky = part === 'gun' ? SKY.gun[season] : SKY[part];
+    const back = S.L.back, fg = S.L.fg, over = S.L.over;
+    back.innerHTML = ''; fg.innerHTML = ''; over.innerHTML = '';
+    S.layers = []; S.clouds = []; S.stars = []; S.ticks = []; S.indoor = false;
+    const bottom = vy + vh;
+
+    S.L.defs.innerHTML = `<linearGradient id="skyG" gradientUnits="userSpaceOnUse" x1="0" y1="${f(Math.max(vy, -150))}" x2="0" y2="228"><stop offset="0" stop-color="${sky[0]}"/><stop offset=".58" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[2]}"/></linearGradient>
+      <linearGradient id="camG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[2]}"/></linearGradient>
+      <linearGradient id="deepG" gradientUnits="userSpaceOnUse" x1="0" y1="276" x2="0" y2="${f(Math.max(330, Math.min(bottom, 470)))}"><stop offset="0" stop-color="${L.ground}"/><stop offset="1" stop-color="${L.deep}"/></linearGradient>
+      <radialGradient id="lampG"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".8"/><stop offset=".5" stop-color="#ffd27a" stop-opacity=".22"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="sunG"><stop offset="0" stop-color="#fff4cf" stop-opacity=".9"/><stop offset=".35" stop-color="#ffdf9a" stop-opacity=".35"/><stop offset="1" stop-color="#ffdf9a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hazeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[2]}" stop-opacity="0"/><stop offset="1" stop-color="${sky[2]}" stop-opacity=".75"/></linearGradient>`;
+
+    /* güneş / ay görünen sahne alanının sağ üstünde (aynalı görünümde de ekranda sağda kalır) */
+    const sunOffset = Math.min(118, S.view.stageHalf * 0.64);
+    const sunX = S.mirror ? MX - sunOffset : MX + sunOffset;
+    S.sunX = sunX;
+    const dekor = window.AnahtarDekor;
+    let special = null;
+    if (S.shot === 'front' || S.shot === 'back') special = dekor.persp(dekorApi(sky, sunX), dekor.PERSP.includes(S.set) ? S.set : 'park', S.shot === 'front' ? 1 : -1);
+    else if (S.set !== 'park') special = dekor.build(S.set, dekorApi(sky, sunX));
+    if (special) {
+      S.indoor = !!special.indoor;
+      finishScenery(sky, L, bottom);
+      return;
+    }
+    drawSky(back, sky, sunX);
 
     const cityColor = night ? '#141a3c' : part === 'aksam' ? '#5d4766' : part === 'safak' ? '#7d7396' : shade(sky[1], -0.24);
     strip(back, 0.05, skyline(cityColor, night || part === 'aksam'));
-    group(back, `<rect x="${f(vx - 2)}" y="170" width="${f(vw + 4)}" height="56" fill="url(#hazeG)" opacity=".5"/>`);
+    group(back, `<rect x="${f(cx - 2)}" y="170" width="${f(cw + 4)}" height="56" fill="url(#hazeG)" opacity=".5"/>`);
     const hill = (y0, a, fill) => `<path d="M0 ${y0}C50 ${y0 - a} 100 ${y0 - a} 150 ${y0 - a * 0.4}S250 ${y0 + a * 0.1} 300 ${y0 - a * 0.5}S400 ${y0 - a * 1.1} 450 ${y0 - a * 0.6}S550 ${y0 + a * 0.2} 600 ${y0}V268H0Z" fill="${fill}"/>`;
     strip(back, 0.11, hill(222, 22, L.far));
     strip(back, 0.3, [26, 104, 168, 246, 338, 404, 486, 552].map((x, i) => tree(season, L, x, 236, 0.68 + ((i * 37) % 5) / 14, i)).join(''));
@@ -184,8 +221,8 @@ window.AnahtarSahne = (() => {
     for (let x = 6; x < 600; x += 13) tufts += `M${x} ${f(243 + rand(x, 6))}l2.4-${f(4 + rand(x * 3, 4))}l2 ${f(4 + rand(x * 3, 4))}`;
     strip(back, 0.52, hill(244, 12, L.near) + `<path d="${tufts}" stroke="${shade(L.near, season === 'kis' ? 0.5 : -0.22)}" stroke-width="1.4" fill="none"/>`);
 
-    group(back, `<rect x="${f(vx - 2)}" y="251" width="${f(vw + 4)}" height="26" fill="${L.ground}"/><rect x="${f(vx - 2)}" y="276" width="${f(vw + 4)}" height="${f(Math.max(0, bottom - 274))}" fill="url(#deepG)"/>
-      <rect x="${f(vx - 2)}" y="254.5" width="${f(vw + 4)}" height="19" fill="${L.path}"/><rect x="${f(vx - 2)}" y="253.5" width="${f(vw + 4)}" height="1.6" fill="${shade(L.path, -0.3)}"/><rect x="${f(vx - 2)}" y="273.5" width="${f(vw + 4)}" height="2.2" fill="${shade(L.path, -0.38)}"/>`);
+    group(back, `<rect x="${f(cx - 2)}" y="251" width="${f(cw + 4)}" height="26" fill="${L.ground}"/><rect x="${f(cx - 2)}" y="276" width="${f(cw + 4)}" height="${f(Math.max(0, bottom - 274))}" fill="url(#deepG)"/>
+      <rect x="${f(cx - 2)}" y="254.5" width="${f(cw + 4)}" height="19" fill="${L.path}"/><rect x="${f(cx - 2)}" y="253.5" width="${f(cw + 4)}" height="1.6" fill="${shade(L.path, -0.3)}"/><rect x="${f(cx - 2)}" y="273.5" width="${f(cw + 4)}" height="2.2" fill="${shade(L.path, -0.38)}"/>`);
     /* Arnavut kaldırımı */
     let stones = '';
     for (let row = 0; row < 3; row++) for (let x = 0; x < 600; x += 20) {
@@ -214,10 +251,15 @@ window.AnahtarSahne = (() => {
     }
     strip(fg, 1.35, `<g opacity=".8">${near}</g>`);
 
-    const tint = { bulut: ['#7f8799', 0.15], sis: ['#eef0ec', 0.4], yagmur: ['#3c4658', 0.26], kar: ['#eef3f8', 0.1], firtina: ['#232a38', 0.36] }[wx];
-    if (tint) group(over, `<rect x="${f(vx - 2)}" y="${f(vy - 2)}" width="${f(vw + 4)}" height="${f(vh + 4)}" fill="${tint[0]}" opacity="${tint[1]}"/>`);
-    if (night) group(over, `<rect x="${f(vx - 2)}" y="${f(vy - 2)}" width="${f(vw + 4)}" height="${f(vh + 4)}" fill="#0a1034" opacity=".1"/>`);
-    S.L.dim.innerHTML = NIGHT_DIM[part] ? `<rect x="${f(vx - 2)}" y="224" width="${f(vw + 4)}" height="${f(Math.max(0, bottom - 222))}" fill="#0a0f2e" opacity="${NIGHT_DIM[part] * 0.62}"/>` : '';
+    finishScenery(sky, L, bottom);
+  }
+  function finishScenery(sky, L, bottom) {
+    const { y: vy, h: vh } = S.view, { x: cx, w: cw } = S.cover, part = S.part, night = part === 'gece', over = S.L.over;
+    const tint = !S.indoor && { bulut: ['#7f8799', 0.15], sis: ['#eef0ec', 0.4], yagmur: ['#3c4658', 0.26], kar: ['#eef3f8', 0.1], firtina: ['#232a38', 0.36] }[S.wx];
+    if (tint) group(over, `<rect x="${f(cx - 2)}" y="${f(vy - 2)}" width="${f(cw + 4)}" height="${f(vh + 4)}" fill="${tint[0]}" opacity="${tint[1]}"/>`);
+    if (night) group(over, `<rect x="${f(cx - 2)}" y="${f(vy - 2)}" width="${f(cw + 4)}" height="${f(vh + 4)}" fill="#0a1034" opacity="${S.indoor ? 0.14 : 0.1}"/>`);
+    S.L.dim.innerHTML = !S.indoor && NIGHT_DIM[part] ? `<rect x="${f(cx - 2)}" y="224" width="${f(cw + 4)}" height="${f(Math.max(0, bottom - 222))}" fill="#0a0f2e" opacity="${NIGHT_DIM[part] * 0.62}"/>` : '';
+    if (S.mirror) { unmirrorText(S.L.back); unmirrorText(S.L.fg); }
     scrollLayers();
     resetParticles();
     paintHost(sky, L);
@@ -241,8 +283,16 @@ window.AnahtarSahne = (() => {
      UÇUŞANLAR: yaprak, kar, yağmur, taç yaprak, polen, ateş böceği
      ====================================================================== */
   function particleKinds() {
+    if (S.indoor) return [];
     const wet = S.wx === 'yagmur' || S.wx === 'firtina';
     if (wet) return [['rain', 90]];
+    if (S.forced) {
+      if (S.wx === 'kar') return [['snow', 60]];
+      if (S.season === 'sonbahar') return [['leaf', 14]];
+      if (S.season === 'ilkbahar') return [['petal', 12]];
+      if (S.season === 'yaz') return S.part === 'gece' ? [['firefly', 14]] : [['seed', 8]];
+      return [];
+    }
     if (S.wx === 'kar' || S.season === 'kis') return [['snow', 60]];
     if (S.season === 'sonbahar') return [['leaf', 24]];
     if (S.season === 'ilkbahar') return [['petal', 22]];
@@ -262,7 +312,7 @@ window.AnahtarSahne = (() => {
   }
   function placeParticle(p, anywhere) {
     const v = S.view;
-    p.x = v.x + Math.random() * (v.w + 90);
+    p.x = S.cover.x + Math.random() * (S.cover.w + 90);
     p.y = anywhere ? v.y + Math.random() * (GY - v.y) : v.y - 14 - Math.random() * 30;
     if (p.kind === 'firefly') p.y = 150 + Math.random() * 105;
   }
@@ -292,7 +342,7 @@ window.AnahtarSahne = (() => {
       else if (p.kind === 'leaf' || p.kind === 'petal') { p.x += (Math.sin(t * 1.8 + p.ph) * 30 - 32) * dt - drift * 0.28; p.y += (20 + p.sc * 20 + Math.cos(t * 2.3 + p.ph) * 12) * dt; p.rot += p.vr * dt * 1.5; }
       else if (p.kind === 'seed') { p.x += -13 * dt - drift * 0.18; p.y += (Math.sin(t + p.ph) * 9 + 5) * dt; }
       else { p.x += Math.sin(t * 0.9 + p.ph * 3) * 17 * dt - drift * 0.5; p.y += Math.cos(t * 1.3 + p.ph) * 13 * dt; }
-      if (p.x < v.x - 24) p.x += v.w + 48;
+      if (p.x < S.cover.x - 24) p.x += S.cover.w + 48;
       if (p.y > (p.kind === 'rain' || p.kind === 'snow' ? 262 + p.sc * 18 : 260 + p.sc * 24)) placeParticle(p, false);
       if (p.kind === 'firefly') {
         p.el.setAttribute('transform', `translate(${f(p.x)} ${f(p.y)})`);
@@ -336,34 +386,37 @@ window.AnahtarSahne = (() => {
   function say(getX, y, text, actor, secs = 3.2) {
     if (!S.svg) return;
     S.L.bubbles.querySelectorAll('.bubble').forEach((b) => b.remove());
-    const x = typeof getX === 'function' ? getX() : getX;
-    const w = Math.max(50, text.length * 5.7 + 20), v = S.view;
+    let x = typeof getX === 'function' ? getX() : getX;
+    if (S.mirror) x = 2 * MX - x;
+    const lines = [text];
+    if (text.length > 30) {
+      const mid = text.length / 2, cut = [...text.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+      if (cut) lines.splice(0, 1, text.slice(0, cut), text.slice(cut + 1));
+    }
+    const w = Math.max(50, Math.max(...lines.map((l) => l.length)) * 5.6 + 20), bh = lines.length > 1 ? 34 : 22, v = S.view;
     const right = S.compact ? v.x + v.w - 5 : Math.min(v.x + v.w - 5, MX + v.stageHalf + 4);
     const left = Math.min(right - w, Math.max(v.x + 5, x - w / 2));
-    const top = Math.max(v.y + 4, y - 22);
+    const top = Math.max(v.y + 4, y + 0 - bh);
     const tip = Math.min(left + w - 10, Math.max(left + 10, x));
-    const g = group(S.L.bubbles, `<g class="bubble-in"><path d="M${f(tip - 5)} ${f(top + 21)}L${f(tip)} ${f(top + 30)}L${f(tip + 5)} ${f(top + 21)}Z" fill="#fffaf0"/><rect x="${f(left)}" y="${f(top)}" width="${f(w)}" height="22" rx="11" fill="#fffaf0"/></g>`, 'bubble');
-    const label = mk('text', { x: f(left + w / 2), y: f(top + 14.8), 'text-anchor': 'middle', class: 'btext' }, g.firstChild);
-    label.textContent = text;
-    if (actor) actor.talking = Math.min(secs, 1.8);
+    const g = group(S.L.bubbles, `<g class="bubble-in"><path d="M${f(tip - 5)} ${f(top + bh - 1)}L${f(tip)} ${f(top + bh + 8)}L${f(tip + 5)} ${f(top + bh - 1)}Z" fill="#fffaf0"/><rect x="${f(left)}" y="${f(top)}" width="${f(w)}" height="${bh}" rx="11" fill="#fffaf0"/></g>`, 'bubble');
+    lines.forEach((l, i) => {
+      const label = mk('text', { x: f(left + w / 2), y: f(top + 14.8 + i * 12.4), 'text-anchor': 'middle', class: 'btext' }, g.firstChild);
+      label.textContent = l;
+    });
+    if (actor) actor.talking = Math.min(secs, 1.4 + text.length * 0.04);
     later(secs, () => g.classList.add('out'));
     later(secs + 0.5, () => g.remove());
   }
 
-  /* ======================================================================
-     ELDE TUTULAN NESNELER
-     ====================================================================== */
-  const HELD = {
-    book: '<path d="M-3-9L11-12L12 3L-2 6Z" fill="#8e2a26"/><path d="M-.6-8.4L9.4-10.6L10.2 1.2L.2 3.4Z" fill="#fff7e6"/><path d="M4.6-9.5L5.4 2.3" stroke="#c9b98f" stroke-width=".8"/><path d="M1.4-5.6l2.4-.5M1.5-3l2.4-.5M6.4-6.6l2.4-.5M6.6-4l2.4-.5" stroke="#8d826a" stroke-width=".7"/>',
-    tea: '<ellipse cx="2" cy="3.4" rx="6.4" ry="1.5" fill="#e8e2d2"/><path d="M-1-8C.6-4-.6-2 .2 2.6L4 2.6C4.8-2 3.4-4 5.2-8Z" fill="#a5321f" stroke="#f3eee2" stroke-width=".9"/><path class="buhar" d="M1-11q-2.4-3 0-6t0-6M4-10q2.4-3 0-6" stroke="#fff" stroke-width="1" fill="none" opacity=".6" stroke-linecap="round"/>',
-    simit: '<circle cx="3" cy="-3" r="5.4" fill="none" stroke="#a85f22" stroke-width="3.6"/><circle cx="3" cy="-3" r="5.4" fill="none" stroke="#f0cf8a" stroke-width="1" stroke-dasharray=".8 2.4"/>',
-    cone: '<path d="M-1-4L3 10L7-4Z" fill="#d49a4c"/><path d="M0-1.6L5 4M6-1.6L1.4 4.4" stroke="#a86f2c" stroke-width=".7"/><circle cx="3" cy="-7" r="4.6" fill="#fff3da"/><circle cx="5" cy="-11" r="3.4" fill="#d9788a"/>',
-    kese: '<path d="M-2-8L8-8L6 5L0 5Z" fill="#c9a66b"/><circle cx="0" cy="-9" r="2.6" fill="#6e3a1c"/><circle cx="4" cy="-10" r="2.8" fill="#7d4420"/><circle cx="7" cy="-8.6" r="2.3" fill="#6e3a1c"/>',
-    umbrella: '<path d="M1.6 5V-52" stroke="#3a2a1e" stroke-width="2" stroke-linecap="round"/><path d="M1.6 5q0 5-5 3.6" stroke="#3a2a1e" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-36-45C-33-68 36-68 39-45C32-50 27-50 20-45C15-50 8-50 1.6-45C-5-50-12-50-17-45C-24-50-29-50-36-45Z" fill="#a8322d"/><path d="M1.6-62C-7-58-15-53-17-45M1.6-62C10-58 18-53 20-45M1.6-62V-45" stroke="#7c201c" stroke-width="1" fill="none"/><path d="M1.6-62v-5" stroke="#3a2a1e" stroke-width="1.6"/>',
-    flower: '<path d="M2 5Q3-4 6-10" stroke="#4d7a2e" stroke-width="1.3" fill="none"/><g fill="#e9617f"><circle cx="6" cy="-14" r="2.6"/><circle cx="9.4" cy="-11.4" r="2.6"/><circle cx="8" cy="-7.6" r="2.6"/><circle cx="3.8" cy="-7.8" r="2.6"/><circle cx="2.6" cy="-11.8" r="2.6"/></g><circle cx="6" cy="-10.6" r="2" fill="#f7cf4a"/>',
-    crumbs: '<circle cx="2" cy="1" r="3" fill="#caa66a"/>',
-  };
-
+  /* Elde tutulanlar, oturma yerleri, bölüm eşyaları ve insanlar esyalar.js dosyasında */
+  const { HELD, ARM_HOLD, SEATS, SITTING, SEAT_FOR, CAST, PROPS, vendorLook, warriorLook } = window.AnahtarEsya;
+  const sitting = (p) => SITTING.includes(p);
+  function holdItem(h, name) {
+    if (!name || !HELD[name]) { h.hold(null); return; }
+    /* sola dönük taşınan bayrakta da ay-yıldız doğru yönde görünür */
+    const flip = name === 'flag' && ((h.dir < 0) !== S.mirror);
+    h.hold(name + (flip ? '~' : ''), flip ? `<g transform="scale(-1 1)">${HELD[name]}</g>` : HELD[name]);
+  }
   /* ======================================================================
      SAHNE NESNELERİ
      ====================================================================== */
@@ -375,7 +428,6 @@ window.AnahtarSahne = (() => {
     <path d="M268 240L265 263M280 240v23M326 240v23M336 240L340 263" stroke="#26251f" stroke-width="3.4" stroke-linecap="round"/>
     <path d="M334 235q10-3 9-14q-1-6-9-4" stroke="#26251f" stroke-width="2.6" fill="none"/></g>`;
   const cartWheel = (x) => `<circle cx="${x}" cy="252" r="11" fill="none" stroke="#3a2a1e" stroke-width="3"/><path d="M${x - 11} 252h22M${x} 241v22M${x - 8} 244l16 16M${x - 8} 260l16-16" stroke="#3a2a1e" stroke-width="1"/><circle cx="${x}" cy="252" r="2.6" fill="#c79b45"/>`;
-  const vendorLook = (coat, apron, cap) => ({ coat, pants: '#38332a', apron, cap, moustache: true, skin: '#d59d74', hair: '#3a2a20', skirt: 0, scale: 0.98 });
 
   function cart(kind) {
     const night = S.part === 'gece' || S.part === 'aksam';
@@ -396,13 +448,19 @@ window.AnahtarSahne = (() => {
       <rect x="348" y="212" width="78" height="30" rx="5" fill="#f4ead2" stroke="#a8322d" stroke-width="2"/><path d="M356 212c0-9 14-9 14 0M376 212c0-9 14-9 14 0M396 212c0-9 14-9 14 0" fill="#e9c27a"/><text x="387" y="232" text-anchor="middle" class="tabela koyu">DONDURMA</text>${cartWheel(364)}${cartWheel(410)}` };
   }
 
+  /* Aynalı (sola yürüyüş) görünümde tabela yazıları tersten görünmesin */
+  function unmirrorText(g) {
+    g.querySelectorAll('text').forEach((t) => { const x = Number(t.getAttribute('x')) || 0; t.setAttribute('transform', `translate(${2 * x} 0) scale(-1 1)`); });
+  }
+
   /** Bir etkinliğin kurulumu. Dönen nesne: prop konumuyla birlikte kayan her şey. */
   function makeProp(dist) {
-    const P = { off: dist, state: 'approach', back: group(S.L.propsBack), front: group(S.L.propsFront), actors: [], tickers: [], statics: [], alpha: 0 };
-    P.add = (html, front) => { const g = group(front ? P.front : P.back, html); P.statics.push(g); return g; };
+    const P = { off: dist, state: 'approach', back: group(S.L.propsBack), front: group(S.L.propsFront), actors: [], tickers: [], statics: [], animals: [], alpha: 0 };
+    P.add = (html, front) => { const g = group(front ? P.front : P.back, html); if (S.mirror) unmirrorText(g); P.statics.push(g); return g; };
+    P.animal = (kind, o = {}) => { const a = window.AnahtarHayvan.make(kind, o.front ? P.front : P.back, o); if (a) P.animals.push(a); return a; };
     /** Sahne nesnesiyle birlikte kayan karakter. rx: sahnedeki yeri; kendi yürüyüşü varsa rx değişir. */
     P.human = (look, rx, o = {}) => {
-      const h = K.Human(o.front ? P.front : P.back, { ...look, rim: RIM[S.part] });
+      const h = o.onden ? window.AnahtarOnyuz.Walker(o.front ? P.front : P.back, { ...look, rim: RIM[S.part] }, S.shot === 'back') : K.Human(o.front ? P.front : P.back, { ...look, rim: RIM[S.part] });
       const a = { h, rx, goal: null, speed: 40, dir: -1, ...o };
       h.dir = a.dir;
       P.actors.push(a);
@@ -420,11 +478,13 @@ window.AnahtarSahne = (() => {
   }
 
   const pick = (list) => list[(S.loopIdx + S.hour) % list.length];
-  const heroX = () => MX + 8;
-  const hero = () => S.hero;
-  const heroSay = (text, secs) => say(heroX, 128, text, S.hero, secs);
+  const heroX = () => S.hero.x + 8 * (S.hero.dir || 1);
+  const frontShot = () => S.shot === 'front' || S.shot === 'back';
+  /* balonun alt kenarı başın hemen üstünde: ayakta, otururken ve önden yürürken */
+  const headY = (h, p, onden) => GY - (onden ? 146 : sitting(p) ? 112 : 136) * h.scale;
+  const heroSay = (text, secs) => say(heroX, headY(S.hero, S.hero.pose, frontShot()), text, S.hero, secs);
   const greet = () => { const h = S.hour; return h < 5 ? 'İyi geceler!' : h < 11 ? 'Günaydın!' : h < 18 ? 'İyi günler!' : 'İyi akşamlar!'; };
-  function pose(name, held) { S.hero.pose = name; S.hero.hold(held || null, held ? HELD[held] : ''); }
+  function pose(name, held) { S.hero.pose = name; holdItem(S.hero, held); }
   const sitBench = (P) => { P.add(bench()); };
 
   const benchScene = (poseName, held, lines) => (P) => {
@@ -448,7 +508,7 @@ window.AnahtarSahne = (() => {
           later(3.8, () => { v.h.pose = 'offer'; heroSay(heroLine); });
           later(8.5, () => { pose('eat', item); v.h.pose = 'stand'; });
           later(15, () => heroSay(endLine));
-          later(23, () => { v.h.pose = 'wave'; say(() => 400, 124, 'Yine bekleriz!', v.h); });
+          later(23, () => { v.h.pose = 'wave'; say(() => 400, 124, 'Yine bekleriz, yolun açık olsun!', v.h); });
           later(27, () => { v.h.pose = 'stand'; });
         },
         stop() { S.hero.hold(null); },
@@ -457,10 +517,10 @@ window.AnahtarSahne = (() => {
   }
 
   const ACTS = {
-    read: benchScene('read', 'book', [[9, 'Ne güzel bir kitap…'], [24, 'Bir sayfa daha.']]),
-    stars: benchScene('stars', null, [[2, 'Yıldızlar ne güzel…'], [19, 'Bak, biri kaydı!']]),
-    sleepy: benchScene('sleepy', null, [[2, 'Biraz dinleneyim…']]),
-    cay: benchScene('tea', 'tea', [[3, 'Tavşankanı çay, oh!'], [20, 'Çayın yanında huzur…']]),
+    read: benchScene('read', 'book', [[9, 'Her sayfa, açılmamış bir kapı gibi…'], [24, 'Bir satır daha; gece uzun.']]),
+    stars: benchScene('stars', null, [[2, 'Gökyüzü, ışıktan harflerle yazılmış.'], [19, 'Bir yıldız kaydı… dileğim bende saklı.']]),
+    sleepy: benchScene('sleepy', null, [[2, 'Yorgunluk, yumuşak bir yorgan gibi…']]),
+    cay: benchScene('tea', 'tea', [[3, 'Tavşankanı çay; günün özeti bir bardakta.'], [20, 'Buharı bile bir türkü söylüyor.']]),
     kus: (P) => {
       sitBench(P);
       const birds = [];
@@ -481,7 +541,7 @@ window.AnahtarSahne = (() => {
         }
       });
       return {
-        start() { pose('feed', 'crumbs'); later(2, () => heroSay('Gelin bakalım, buyurun!')); for (let i = 0; i < 20; i++) later(1 + i * 1.5, () => addFx('<circle r="1.1" fill="#e2c07e"/><circle cx="4" cy="2" r=".9" fill="#e2c07e"/>', S.hero.hand.x + 4, S.hero.hand.y, { vx: 52 + (i % 4) * 12, vy: -44, g2: 160, life: 1.4 })); },
+        start() { pose('feed', 'crumbs'); later(2, () => heroSay('Buyurun dostlar, sofra sizin.')); for (let i = 0; i < 20; i++) later(1 + i * 1.5, () => addFx('<circle r="1.1" fill="#e2c07e"/><circle cx="4" cy="2" r=".9" fill="#e2c07e"/>', S.hero.hand.x + 4, S.hero.hand.y, { vx: 52 + (i % 4) * 12, vy: -44, g2: 160, life: 1.4 })); },
         stop() { flying = true; S.hero.hold(null); },
       };
     },
@@ -495,7 +555,7 @@ window.AnahtarSahne = (() => {
         <path d="M346 198.6h54M346 216.6h54" stroke="#5a3c28" stroke-width="2"/><path d="M373 160v58" stroke="#5a3c28" stroke-width="2.4"/>${night ? '' : '<path d="M350 164h18l-14 40h-4Z" fill="#fff" opacity=".35"/>'}
         <path d="M338 150h72l6 10h-84Z" fill="#a8322d"/><path d="M416 258V176q14-14 28 0v82Z" fill="#6a4630"/><circle cx="421" cy="218" r="2" fill="#e6c06a"/><rect x="338" y="222" width="70" height="5" fill="#7d5c42"/>
         <g class="wincat"><ellipse cx="392" cy="212" rx="6.4" ry="6" fill="#26221d"/><circle cx="392" cy="204" r="4.4" fill="#26221d"/><path d="M388.6 201.6l.6-5l3 3.4ZM395.4 201.6l-.6-5l-3 3.4Z" fill="#26221d"/><circle cx="390.4" cy="203.8" r=".8" fill="#e8c04a"/></g>`);
-      return { start() { pose('watch'); later(1.8, () => heroSay(night ? 'İçerisi ne sıcacık…' : 'Ne güzel bir vitrin!')); later(18, () => heroSay('Yarın uğrayayım.')); } };
+      return { start() { pose('watch'); later(1.8, () => heroSay(night ? 'Camın ardı sıcak, dışarısı masal.' : 'Her kitap, bekleyen bir yolculuk.')); later(18, () => heroSay('Yarın uğrarım, raflar sabretsin.')); } };
     },
     cat: (P) => {
       const fur = pick(['#d98a34', '#8a8f99', '#3a342c']);
@@ -512,7 +572,7 @@ window.AnahtarSahne = (() => {
         tail.setAttribute('transform', `rotate(${f(Math.sin(S.time * (petting ? 4 : 1.6)) * 9)} 12 -5)`);
         head.setAttribute('transform', petting ? `rotate(${f(-8 + Math.sin(S.time * 4) * 5)} -4 -18)` : `rotate(${f(Math.sin(S.time * 0.7) * 4)} -4 -18)`);
       });
-      return { start() { pose('crouch'); petting = true; later(0.8, () => heroSay('Merhaba pisi!')); later(4.6, () => say(() => 356, 206, 'Miyav!')); for (let i = 0; i < 10; i++) later(3 + i * 2.9, () => addFx('<text class="kalp">♥</text>', 348 + P.off, 214, { vx: 4, vy: -17, life: 2.2, ground: true })); later(21, () => say(() => 356, 206, 'Mırrr…')); }, stop() { petting = false; } };
+      return { start() { pose('crouch'); petting = true; later(0.8, () => heroSay('Merhaba küçük dostum, nasılsın?')); later(4.6, () => say(() => 356, 206, 'Miyav!')); for (let i = 0; i < 10; i++) later(3 + i * 2.9, () => addFx('<text class="kalp">♥</text>', 348 + P.off, 214, { vx: 4, vy: -17, life: 2.2, ground: true })); later(21, () => say(() => 356, 206, 'Mırrr…')); }, stop() { petting = false; } };
     },
     cicek: (P) => {
       let bed = '';
@@ -523,7 +583,7 @@ window.AnahtarSahne = (() => {
       P.add(`<ellipse cx="384" cy="265" rx="48" ry="5" fill="#3f6a2c"/>${bed}`, true);
       const flies = [0, 1, 2].map((i) => P.add(`<path d="M0 0C-7-8-12-2-5 1C-10 4-5 8 0 2C5 8 10 4 5 1C12-2 7-8 0 0Z" fill="${['#f2a93a', '#7fa8e8', '#f6f0ff'][i]}"/><path d="M0-2v6" stroke="#2a2018" stroke-width="1.2"/>`, true));
       P.tickers.push(() => flies.forEach((g, i) => g.setAttribute('transform', `translate(${f(P.off + 365 + i * 24 + Math.sin(S.time * 1.2 + i * 2) * 24)} ${f(214 - i * 12 + Math.sin(S.time * 2.3 + i) * 13)}) scale(${f(0.35 + Math.abs(Math.sin(S.time * 13 + i)) * 0.65)} 1)`)));
-      return { start() { pose('crouch'); later(2, () => heroSay('Mis gibi kokuyor!')); later(14, () => pose('admire', 'flower')); later(17, () => heroSay('Bahar çok güzel.')); }, stop() { S.hero.hold(null); } };
+      return { start() { pose('crouch'); later(2, () => heroSay('Toprak, bahara teşekkür ediyor.')); later(14, () => pose('admire', 'flower')); later(17, () => heroSay('Bir çiçek, bin kelimeden güzel.')); }, stop() { S.hero.hold(null); } };
     },
     dog: (P) => {
       const d = P.beast('dog', 374, { dir: -1, y: 266 });
@@ -540,7 +600,7 @@ window.AnahtarSahne = (() => {
         }
         ball.setAttribute('transform', `translate(${f(bx)} ${f(by)})`);
       });
-      return { start() { pose('throw'); on = true; t0 = S.time; later(0.4, () => heroSay('Hadi getir!', 2.4)); later(4.6, () => say(() => 366, 214, 'Hav hav!', null, 2)); later(17, () => heroSay('Aferin sana!')); }, stop() { on = false; d.goal = 520; d.dir = 1; d.gait = 'run'; d.speed = 90; d.b.pose = 'stand'; ball.setAttribute('opacity', '0'); } };
+      return { start() { pose('throw'); on = true; t0 = S.time; later(0.4, () => heroSay('Hadi, rüzgârla yarış!', 2.4)); later(4.6, () => say(() => 366, 214, 'Hav hav!', null, 2)); later(17, () => heroSay('Aferin sana, vefalı dostum!')); }, stop() { on = false; d.goal = 520; d.dir = 1; d.gait = 'run'; d.speed = 90; d.b.pose = 'stand'; ball.setAttribute('opacity', '0'); } };
     },
     talk: (P) => {
       const woman = (S.loopIdx + S.hour) % 2 === 0;
@@ -548,8 +608,8 @@ window.AnahtarSahne = (() => {
       const look = woman ? { coat: '#6a4fb0', pants: '#2f3a4f', hair: '#4a2c18', longHair: true, skirt: winter ? 36 : 26, scarf: winter ? '#e8a83a' : null, skin: '#e6b693', boots: winter, scale: 0.95 }
         : { coat: '#2f5c5a', pants: '#3a342a', hair: '#8b8680', moustache: true, cap: '#4a3a2a', skirt: winter ? 28 : 12, scarf: winter ? '#a8322d' : null, scale: 1.01 };
       const a = P.human(look, 396 + 90, { goal: 396, speed: 34 });
-      const small = { sonbahar: 'Yapraklar ne güzel dökülüyor.', kis: 'Kar ne güzel yağıyor!', ilkbahar: 'Her yer çiçek açmış!', yaz: 'Bugün hava çok sıcak!' }[S.season];
-      const lines = [[0.5, 1, greet()], [4.2, 0, 'Merhaba! Nasılsın?'], [8.2, 1, 'İyiyim, sağ ol. Sen?'], [12.4, 0, small], [17, 1, 'Evet, tam yürüyüş havası.'], [22, 0, 'Selam söyle herkese.'], [26.4, 1, 'Görüşürüz!']];
+      const small = { sonbahar: 'Yapraklar mektup gibi dökülüyor.', kis: 'Kar, şehri beyaz bir sayfa yaptı.', ilkbahar: 'Dallar yeni uyanmış, bak!', yaz: 'Güneş bugün süzme bal gibi.' }[S.season];
+      const lines = [[0.5, 1, greet()], [4.2, 0, 'Merhaba! Yüzün güneş gibi.'], [8.2, 1, 'Sağ ol; yol insanı güzelleştiriyor.'], [12.4, 0, small], [17, 1, 'Günün tadı yürümekte, değil mi?'], [22, 0, 'Sevdiklerine selam söyle.'], [26.4, 1, 'Gönülden… yolun açık olsun!']];
       return {
         start() {
           pose('talk');
@@ -575,7 +635,7 @@ window.AnahtarSahne = (() => {
         ball.setAttribute('opacity', u >= 0.36 || (u > 0.02 && u < 0.08) ? '0' : '1');
         ball.setAttribute('transform', `translate(${f(x)} ${f(y)})`);
       });
-      return { start() { pose('throw'); on = true; t0 = S.time; later(0.6, () => heroSay('Kardan adama atış!')); later(13, () => heroSay('İsabet!')); }, stop() { on = false; } };
+      return { start() { pose('throw'); on = true; t0 = S.time; later(0.6, () => heroSay('Hazır ol kar bekçisi, geliyorum!')); later(13, () => heroSay('Tam isabet! Kusura bakma dostum.')); }, stop() { on = false; } };
     },
     ball: (P) => {
       const ball = P.add('<circle r="7" fill="#fbfbf6" stroke="#23222c" stroke-width="1.1"/><path d="M0-3.4l3.2 2.4l-1.2 3.8h-4L-3.2-1Z" fill="#23222c"/><path d="M0-3.4V-7M3.2-1l3.4-1.2M2 2.8l2 3M-2 2.8l-2 3M-3.2-1l-3.4-1.2" stroke="#23222c" stroke-width=".8"/>', true);
@@ -585,7 +645,7 @@ window.AnahtarSahne = (() => {
         if (on) { const u = (((S.time - t0) / 1.15) - 0.3 + 1) % 1; x = 322 + Math.sin(u * Math.PI) * 5; y = 240 - Math.sin(u * Math.PI) * 56; r = (S.time - t0) * 220; }
         ball.setAttribute('transform', `translate(${f(x)} ${f(y)}) rotate(${f(r)})`);
       });
-      return { start() { pose('kick'); on = true; t0 = S.time; later(0.9, () => heroSay('Bir… iki… üç…')); later(15, () => heroSay('Yirmi oldu!')); }, stop() { on = false; } };
+      return { start() { pose('kick'); on = true; t0 = S.time; later(0.9, () => heroSay('Bir… iki… üç… çocukluğum sayıyor.')); later(15, () => heroSay('Yirmi! İçimde hâlâ o çocuk.')); }, stop() { on = false; } };
     },
     ates: (P) => {
       P.add(`<circle cx="372" cy="238" r="86" fill="url(#lampG)" class="atesisik"/><path d="M354 262h36l-5-22h-26Z" fill="#2d2b26"/><path d="M356 240h32" stroke="#5a5448" stroke-width="3"/><path d="M361 252h4M370 252h4M379 252h4" stroke="#ff8a2a" stroke-width="3" stroke-linecap="round"/><path d="M358 262l-3 4M386 262l3 4" stroke="#2d2b26" stroke-width="3"/>`);
@@ -597,7 +657,7 @@ window.AnahtarSahne = (() => {
         flames.setAttribute('transform', `translate(${f(P.off)} 0)`);
         acc += dt; if (acc > 0.2) { acc = 0; addFx('<circle r="1.1" fill="#ffc04a"/>', 366 + Math.random() * 14 + P.off, 224, { vx: Math.random() * 18 - 9, vy: -28 - Math.random() * 28, life: 1.5, ground: true }); }
       });
-      return { start() { pose('warm'); later(2.4, () => heroSay('Ateş içimi ısıttı.')); later(19, () => heroSay('Oh, ne güzel…')); } };
+      return { start() { pose('warm'); later(2.4, () => heroSay('Ateşin dili eski masallar anlatıyor.')); later(19, () => heroSay('Isınan yalnız eller değil, gönül de.')); } };
     },
     cesme: (P) => {
       P.add(`<path d="M342 264V168q0-8 8-8h60q8 0 8 8v96Z" fill="#cfc3a6"/><path d="M336 168h88l-8-14h-72Z" fill="#9c8a68"/><path d="M356 154q24-26 48 0Z" fill="#7d8f8a"/><path d="M380 128v-9" stroke="#c79b45" stroke-width="2"/><circle cx="380" cy="118" r="2.6" fill="#c79b45"/>
@@ -609,7 +669,7 @@ window.AnahtarSahne = (() => {
         for (let i = 0; i < 5; i++) { const u = (S.time * 1.8 + i / 5) % 1; o += `<circle cx="${f(359 + (i - 2) * u * 7)}" cy="${f(238 - Math.sin(u * Math.PI) * 7)}" r="1.3" fill="#e6f7ff"/>`; }
         water.innerHTML = o; water.setAttribute('transform', `translate(${f(P.off)} 0)`);
       });
-      return { start() { pose('drink'); later(3, () => heroSay('Buz gibi su… Oh!')); later(15, () => pose('watch')); later(17, () => heroSay('Eski çeşmelerin suyu bir başka.')); } };
+      return { start() { pose('drink'); later(3, () => heroSay('Buz gibi su… dağlardan selam getirmiş.')); later(15, () => pose('watch')); later(17, () => heroSay('Nice yolcu içti, hâlâ cömert.')); } };
     },
     ucurtma: (P) => {
       const line = P.add('', true), kite = P.add('<path d="M0-19L14 0L0 24L-14 0Z" fill="#a8322d"/><path d="M0-19L14 0L0 0Z" fill="#F2AF44"/><path d="M0 24L-14 0L0 0Z" fill="#F2AF44"/><path d="M0-19V24M-14 0H14" stroke="#4a2f1c" stroke-width="1"/>', true), tail = P.add('', true);
@@ -628,7 +688,7 @@ window.AnahtarSahne = (() => {
         const op = P.state === 'stay' || up > 0.05 ? '1' : '0';
         [line, kite, tail].forEach((g) => g.setAttribute('opacity', op));
       });
-      return { start() { pose('kite'); flying = true; later(3, () => heroSay('Haydi yüksel!')); later(20, () => heroSay('Rüzgâr tam kıvamında!')); }, stop() { flying = false; } };
+      return { start() { pose('kite'); flying = true; later(3, () => heroSay('Yüksel, göğe selamımı götür!')); later(20, () => heroSay('İp elimde, hayallerim yukarıda.')); }, stop() { flying = false; } };
     },
     yaprak: (P) => {
       const c = LAND.sonbahar.leaves;
@@ -637,13 +697,13 @@ window.AnahtarSahne = (() => {
       P.add(pile, true);
       let on = false, acc = 0;
       P.tickers.push((dt) => { if (!on) return; acc += dt; if (acc >= 1.15) { acc = 0; burst(334, 252, c, 12); } });
-      return { start() { pose('kick'); on = true; acc = 0.75; later(1.6, () => heroSay('Hışır hışır!')); later(15, () => heroSay('Çocukken de çok severdim.')); }, stop() { on = false; } };
+      return { start() { pose('kick'); on = true; acc = 0.75; later(1.6, () => heroSay('Hışır hışır… güzün alkışı bu.')); later(15, () => heroSay('Çocukken de böyle gülerdim.')); }, stop() { on = false; } };
     },
-    semsiye: () => ({ walking: true, start() { addRain(true); S.hero.armHold = { s: 34, e: 100 }; S.hero.hold('umbrella', HELD.umbrella); later(1.2, () => heroSay('Yağmur başladı…')); later(20, () => heroSay('Yağmurda yürümek güzel.')); }, stop() { addRain(false); S.hero.armHold = null; S.hero.hold(null); } }),
-    atesbocegi: () => ({ start() { pose('catch'); const added = []; for (let i = 0; i < 18; i++) { const p = makeParticle('firefly', i); p.x = MX - 40 + rand(i * 7, 150); p.y = 150 + rand(i * 5, 90); S.parts.push(p); added.push(p); } this.added = added; later(2, () => heroSay('Ateş böcekleri!')); later(18, () => heroSay('Yaz geceleri bir masal.')); }, stop() { const a = this.added || []; a.forEach((p) => p.el.remove()); S.parts = S.parts.filter((p) => !a.includes(p)); } }),
-    kestane: cartScene('kestane', 'kese', 'Kestane kebap!', 'Bir kese alayım, mis gibi koktu.', 'Sıcacık, çok güzel.'),
-    simit: cartScene('simit', 'simit', 'Taze simit!', 'Bir simit lütfen.', 'Çıtır çıtır, afiyet olsun.'),
-    dondurma: cartScene('dondurma', 'cone', 'Maraş dondurması!', 'Külahta olsun, lütfen.', 'Buz gibi, harika!'),
+    semsiye: () => ({ walking: true, start() { addRain(true); S.hero.armHold = { s: 34, e: 100 }; S.hero.hold('umbrella', HELD.umbrella); later(1.2, () => heroSay('İlk damlalar… şehir yıkanıyor.')); later(20, () => heroSay('Yağmurda yürümek, şiir ezberlemek gibi.')); }, stop() { addRain(false); S.hero.armHold = null; S.hero.hold(null); } }),
+    atesbocegi: () => ({ start() { pose('catch'); const added = []; for (let i = 0; i < 18; i++) { const p = makeParticle('firefly', i); p.x = MX - 40 + rand(i * 7, 150); p.y = 150 + rand(i * 5, 90); S.parts.push(p); added.push(p); } this.added = added; later(2, () => heroSay('Yeryüzüne küçük yıldızlar inmiş!')); later(18, () => heroSay('Bu yaz gecesi bir masal.')); }, stop() { const a = this.added || []; a.forEach((p) => p.el.remove()); S.parts = S.parts.filter((p) => !a.includes(p)); } }),
+    kestane: cartScene('kestane', 'kese', 'Kestane kebap, yemesi sevap!', 'Bir kese lütfen, kokusu çağırdı.', 'Elim de gönlüm de ısındı.'),
+    simit: cartScene('simit', 'simit', 'Sıcacık, sabahın altın halkası!', 'Bir simit ver, sabah tamam olsun.', 'Çıtır çıtır… ömre bedel.'),
+    dondurma: cartScene('dondurma', 'cone', 'Maraş dondurması, uzar da uzar!', 'Külahta olsun, yaz erimeden.', 'Buz gibi bir mutluluk bu.'),
     warrior: (P) => {
       const w = P.human(warriorLook(), 438 + 130, { goal: 438, speed: 40 });
       const wolf = P.beast('wolf', 390 + 190, { goal: 390, speed: 56 });
@@ -651,13 +711,13 @@ window.AnahtarSahne = (() => {
         start() {
           pose('stand');
           const night = S.part === 'gece';
-          later(0.4, () => { w.h.pose = 'wave'; say(() => 432, 108, 'Selam, yolcu!', w.h); wolf.b.pose = 'look'; });
-          later(4.4, () => { w.h.pose = 'stand'; S.hero.pose = 'wave'; heroSay('Aleyküm selam!'); });
-          later(8.4, () => { S.hero.pose = 'stand'; w.h.pose = 'talk'; say(() => 432, 108, 'Yolun uzun mu?', w.h); });
-          later(12.6, () => { w.h.pose = 'stand'; S.hero.pose = 'talk'; heroSay('Biraz daha yürüyeceğim.'); });
+          later(0.4, () => { w.h.pose = 'wave'; say(() => 432, 108, 'Selam olsun, genç yolcu!', w.h); wolf.b.pose = 'look'; });
+          later(4.4, () => { w.h.pose = 'stand'; S.hero.pose = 'wave'; heroSay('Aleyküm selam, ata yadigârı!'); });
+          later(8.4, () => { S.hero.pose = 'stand'; w.h.pose = 'talk'; say(() => 432, 108, 'Yolun uzun, yüreğin geniş mi?', w.h); });
+          later(12.6, () => { w.h.pose = 'stand'; S.hero.pose = 'talk'; heroSay('Adım adım; ufuk beni bekliyor.'); });
           later(17, () => { S.hero.pose = 'stand'; wolf.b.pose = night ? 'howl' : 'sniff'; if (night) say(() => 372, 162, 'Auuuu…', null, 3.4); });
-          later(22, () => { wolf.b.pose = 'look'; w.h.pose = 'talk'; say(() => 432, 108, 'Yolun açık olsun.', w.h); });
-          later(26.4, () => { w.h.pose = 'stand'; S.hero.pose = 'talk'; heroSay('Sizin de!'); });
+          later(22, () => { wolf.b.pose = 'look'; w.h.pose = 'talk'; say(() => 432, 108, 'Yıldızlar yoldaşın olsun.', w.h); });
+          later(26.4, () => { w.h.pose = 'stand'; S.hero.pose = 'talk'; heroSay('Eyvallah, sizin de!'); });
           later(29.6, () => { S.hero.pose = 'wave'; w.h.pose = 'wave'; });
         },
         stop() { w.goal = -230; w.speed = 54; w.h.pose = 'stand'; wolf.goal = -190; wolf.speed = 66; wolf.b.pose = 'stand'; },
@@ -665,19 +725,18 @@ window.AnahtarSahne = (() => {
     },
   };
 
-  const warriorLook = () => ({ coat: '#23282f', pants: '#1b1d22', shoe: '#6e2b20', skin: '#c58f68', hair: '#17120e', beard: '#1c1612', skirt: 40, kaftan: true, trim: '#c79b45', sash: '#9c2b27', cape: '#6f201d', bork: true, boots: true, scale: 1.08 });
 
   /** Savaşçı ve kurt: arkadan yetişip yanında yürür, sonra yollarına gider. */
   function startCompanions() {
     const P = makeProp(0);
     P.state = 'companions';
-    const edge = Math.min(250, MX - S.view.x + 60);
+    const edge = Math.min(250, (S.mirror ? S.view.x + S.view.w - MX : MX - S.view.x) + 60);
     const w = P.human(warriorLook(), MX - edge - 50, { goal: MX - 62, speed: 52, dir: 1, walker: true });
     const wolf = P.beast('wolf', MX - edge, { goal: MX + 82, speed: 64, dir: 1, walker: true, y: 267.5, front: true });
     S.props.push(P);
-    later(7.5, () => say(() => MX - 56, 112, 'Beraber yürüyelim mi?', w.h));
-    later(11.6, () => heroSay('Yoldaşlık başım üstüne.'));
-    later(24, () => say(() => MX - 56, 112, 'Rüzgâr güzel esiyor.', w.h));
+    later(7.5, () => say(() => MX - 56, 112, 'Gel, bu yolu beraber yürüyelim.', w.h));
+    later(11.6, () => heroSay('Yoldaşı olan yolda yorulmaz.'));
+    later(24, () => say(() => MX - 56, 112, 'Rüzgâr ata yurdundan esiyor.', w.h));
     later(38, () => { wolf.goal = MX + S.view.w; wolf.speed = 74; w.goal = MX - S.view.w; w.speed = 34; });
     later(52, () => { P.dead = true; });
   }
@@ -691,7 +750,7 @@ window.AnahtarSahne = (() => {
     if (name === 'companions') { startCompanions(); emit('act', name); return; }
     const make = ACTS[name];
     if (!make) return;
-    const dist = Math.min(520, Math.max(200, S.view.x + S.view.w - 236));
+    const dist = Math.min(520, Math.max(200, (S.mirror ? 2 * MX - S.view.x : S.view.x + S.view.w) - 236));
     const P = makeProp(dist);
     const A = make(P);
     P.script = A;
@@ -716,25 +775,70 @@ window.AnahtarSahne = (() => {
     later(1.1, () => { S.walking = 1; S.activity = 'walk'; });
   }
 
-  /* Hikâye oynatılırken sahne o hikâyenin mevsim ve saatinde kurulur */
-  function sceneDate() { const d = new Date(); if (S.forced) d.setHours(S.forced.hour, 10, 0, 0); return d; }
-  function emit(phase, name) { window.dispatchEvent(new CustomEvent('sahne:akis', { detail: { phase, name, season: S.season, part: S.part, hour: S.hour, story: !!S.forced } })); }
-  function restart() { if (S.running) { S.hour = -1; cycle(); } }
-  function story(activity, o) { S.forced = { activity, season: o.season, hour: o.hour }; restart(); }
-  function endStory() { if (!S.forced) return; S.forced = null; restart(); }
+  /* ======================================================================
+     AÇILIŞ AKIŞI: yön ve manzara sırayla değişir; arada bize doğru ya da ufka karizmatik yürüyüş
+     ====================================================================== */
+  const PLAN = [['right', 'park'], ['left', 'out'], ['left', 'park'], ['front', 'persp'], ['right', 'out'], ['left', 'out'], ['right', 'park'], ['back', 'persp']];
+  const OUTDOOR = {
+    sonbahar: ['orman', 'koy', 'carsi', 'sahil', 'gol'],
+    kis: ['dag', 'carsi', 'sahil', 'orman'],
+    ilkbahar: ['koy', 'gol', 'sahil', 'antik', 'kapadokya'],
+    yaz: ['plaj', 'sahil', 'koy', 'gol', 'antik', 'kapadokya'],
+  };
+  const NIGHT = { sonbahar: ['sahil', 'carsi'], kis: ['carsi', 'sahil', 'dag'], ilkbahar: ['sahil', 'carsi'], yaz: ['sahil', 'plaj', 'carsi'] };
+  const MONO = {
+    front: [
+      ['Her adım, yarına yazılmış bir mektup.', 'Acelem yok; yolun da bir şiiri var.', 'Rüzgâr saçımda, umut cebimde.'],
+      ['Bugün, dünden bir adım ileride olacağım.', 'Gözüm ufukta, gönlüm yerinde.', 'Yürüdükçe açılır insanın içi.'],
+      ['Kapılar, yürüyene açılır.', 'Sabırla atılan adım yolu kısaltır.', 'Hadi, gün bizi bekliyor!'],
+    ],
+    back: [
+      ['Ufka yürüyen, gölgesinden büyür.', 'Geride bir hatıra, önümde bir hayal.', 'Yol uzun olsun; ben hazırım.'],
+      ['Güneşin izinden gidiyorum.', 'Her dönemeçte yeni bir kapı var.', 'Arkama değil, yarına bakıyorum.'],
+    ],
+    gece: [
+      ['Yıldızlar pusulam, gece yoldaşım.', 'Karanlık bile yürüyene yol verir.', 'Bir lamba yeter, gerisi cesaret.'],
+      ['Şehir uyurken düşler uyanık.', 'Ay peşimde, sessizce yürüyor.', 'Yarın, bu gecenin armağanı.'],
+    ],
+  };
+  function plan(i, season, part, activity) {
+    const [shot, kind] = PLAN[i % PLAN.length];
+    const outdoor = part === 'gece' ? NIGHT[season] : OUTDOOR[season];
+    if (kind === 'persp') {
+      const list = ['park', ...outdoor.filter((s) => window.AnahtarDekor.PERSP.includes(s))];
+      return { shot, set: list[Math.floor(i / 4) % list.length], mono: true };
+    }
+    return { shot, set: kind === 'park' || activity === 'window' ? 'park' : outdoor[Math.floor(i / 2) % outdoor.length], mono: false };
+  }
+  function monologue(shot, part) {
+    const list = part === 'gece' ? MONO.gece : MONO[shot];
+    const lines = list[(S.viewIdx >> 2) % list.length];
+    lines.forEach((t, i) => later(2.4 + i * 8.6, () => heroSay(t, 5)));
+    if (part === 'gece') return;
+    const P = makeProp(0);
+    P.state = 'companions'; P.alpha = 1;
+    const bird = { ilkbahar: 'kirlangic', yaz: 'kirlangic', sonbahar: 'leylek', kis: 'marti' }[S.season];
+    P.animal(bird, { x: MX - 118, y: 92, span: 84, mode: 'fly', scale: 0.8 });
+    P.animal(bird, { x: MX + 124, y: 118, span: 56, ph: 2.2, mode: 'fly', scale: 0.62 });
+    S.props.push(P);
+  }
 
   function cycle() {
+    if (S.forced) { playChapter(); return; }
     S.queue = [];
-    S.nextCycle = S.time + CYCLE;
-    const now = sceneDate(), h = now.getHours(), season = S.forced ? S.forced.season : seasonOf(now);
-    if (h !== S.hour || season !== S.season || partOf(now) !== S.part) { S.hour = h; buildWorld(); }
-    else clearAct();
+    const now = sceneDate(), h = now.getHours(), season = seasonOf(now), part = partOf(now);
+    const acts = SCEN[season][h];
+    const mono = PLAN[S.viewIdx % PLAN.length][1] === 'persp';
+    const name = mono ? 'walk' : acts[S.loopIdx % acts.length];
+    const next = plan(S.viewIdx, season, part, name);
+    const rebuild = !S.svg || h !== S.hour || season !== S.season || part !== S.part || next.set !== S.set || next.shot !== S.shot;
+    S.wantSet = next.set; S.wantShot = next.shot;
+    S.nextCycle = S.time + (mono ? 32 : CYCLE);
+    if (rebuild) { S.hour = h; buildWorld(); } else clearAct();
     emit('walk', 'walk');
-    if (S.forced) { const story = S.forced.activity; later(1.8, () => startActivity(story)); return; }
-    const acts = SCEN[S.season][h];
-    const name = acts[S.loopIdx % acts.length];
-    S.loopIdx++;
-    later(5.5, () => startActivity(name));
+    if (mono) monologue(next.shot, part);
+    else { S.loopIdx++; later(5.5, () => startActivity(name)); }
+    S.viewIdx++;
   }
 
   function clearAct() {
@@ -746,24 +850,190 @@ window.AnahtarSahne = (() => {
     S.hero.armHold = null; pose('stand');
   }
 
+  /* Hikâyede gencin kıyafeti geçtiği yere göre */
+  const OUTFIT = {
+    is: () => ({ coat: '#2f3a52', pants: '#232733', skirt: 13, shoe: '#2a1c12' }),
+    ev: () => ({ coat: '#7d8f6a', pants: '#44566e', skirt: 4, shirt: true, shoe: '#6a4a30' }),
+    ic: () => ({ coat: DRESS[S.season].coat, pants: DRESS[S.season].pants, skirt: 7, shoe: '#3d2a1d' }),
+    toren: () => ({ coat: '#23252e', pants: '#1c1e25', skirt: 22, scarf: '#a8322d', shoe: '#141414' }),
+    bayram: () => ({ coat: '#6e2a34', pants: '#22232b', skirt: 18, scarf: '#f2c14e', shoe: '#2a1c12' }),
+    yazlik: () => ({ ...DRESS.yaz }),
+  };
+  function outfitFor(c) {
+    if (!c) return DRESS[S.season];
+    const key = c.outfit || (['ofis', 'toplanti'].includes(c.set) ? 'is' : ['ev', 'mutfak'].includes(c.set) ? 'ev' : ['kutuphane', 'tren'].includes(c.set) ? 'ic' : '');
+    return OUTFIT[key] ? OUTFIT[key]() : DRESS[S.season];
+  }
+
   function buildWorld() {
-    const now = sceneDate();
-    S.season = S.forced ? S.forced.season : seasonOf(now); S.part = partOf(now);
-    S.wx = wxKind(S.weather && !S.forced ? S.weather.code : null);
+    const c = S.forced, now = sceneDate();
+    S.season = c ? c.season : seasonOf(now); S.part = partOf(now);
+    S.wx = c ? c.weather || 'yok' : wxKind(S.weather ? S.weather.code : null);
+    const view = c ? c.view || 'right' : S.wantShot;
+    S.set = (c ? c.set : S.wantSet) || 'park';
+    S.shot = view === 'still' ? 'right' : view;
+    if (S.set === 'meydan' && S.shot === 'left') S.shot = 'right';
+    S.mirror = S.shot === 'left';
     S.box.innerHTML = '';
-    const svg = mk('svg', { role: 'img', 'aria-label': 'Yolda yürüyen genç', preserveAspectRatio: 'xMidYMax slice' }, S.box);
+    const svg = mk('svg', { role: 'img', 'aria-label': 'Yolda yürüyen genç', preserveAspectRatio: 'xMidYMax slice', class: 'sahne-gecis' }, S.box);
     S.svg = svg;
-    const layer = (cls) => mk('g', { class: cls }, svg);
-    S.L = { defs: mk('defs', {}, svg), back: layer('l-back'), dim: layer('l-dim'), propsBack: layer('l-props-back'), companions: layer('l-comp'), hero: layer('l-hero'), propsFront: layer('l-props-front'), fx: layer('l-fx'), fg: layer('l-fg'), over: layer('l-over'), ptcl: layer('l-ptcl'), bubbles: layer('l-bubbles') };
+    const defs = mk('defs', {}, svg);
+    /* sola yürüyüş: dünya aynalanır; renk örtüsü ve balonlar düz kalır */
+    const world = () => { const g = mk('g', { class: 'l-world' }, svg); if (S.mirror) g.setAttribute('transform', `translate(${2 * MX} 0) scale(-1 1)`); return g; };
+    const layer = (cls, parent) => mk('g', { class: cls }, parent);
+    const w1 = world();
+    const L = { defs, back: layer('l-back', w1), dim: layer('l-dim', w1), propsBack: layer('l-props-back', w1), companions: layer('l-comp', w1), hero: layer('l-hero', w1), propsFront: layer('l-props-front', w1), fx: layer('l-fx', w1), fg: layer('l-fg', w1), over: layer('l-over', svg) };
+    L.ptcl = layer('l-ptcl', world());
+    L.bubbles = layer('l-bubbles', svg);
+    S.L = L;
     S.props = []; S.fx = []; S.parts = []; S.extraRain = 0;
-    S.hero = K.Human(S.L.hero, { hair: '#3a281c', skin: '#e0ad85', ...DRESS[S.season], rim: RIM[S.part] });
-    S.hero.x = MX; S.hero.y = GY; S.hero.scale = 1.04;
+    const front = frontShot();
+    const look = { hair: '#3a281c', skin: '#e0ad85', ...outfitFor(c), rim: RIM[S.part], hero: true };
+    S.hero = front ? window.AnahtarOnyuz.Walker(S.L.hero, look, S.shot === 'back') : K.Human(S.L.hero, look);
+    S.hero.x = MX; S.hero.y = GY; S.hero.scale = front ? 1.12 : 1.04;
     S.walking = 1; S.activity = 'walk';
     layout(true);
-    S.hero.snap('stand', true);
+    if (S.hero.snap) S.hero.snap('stand', true); else { S.hero.pose = 'walk'; S.hero.walkW = 1; }
     update(0.016);
   }
 
+  /* ======================================================================
+     HİKÂYE BÖLÜMLERİ
+     tarif: { season, hour, weather, set, view: 'right'|'left'|'front'|'back'|'still', walk, outfit,
+              hero: { x, pose, held, dir, seat }, cast: [{ look, x, pose, held, dir, seat, enter }],
+              animals: [{ k, x, y, mode, dir, s, color, span }], props: [ad | [ad, x, yazı]], lines: [[kim, söz, poz]] }
+     kim: 'g' genç · sayı: cast sırası · 'a0': hayvan sırası.  x değerleri gencin ortasına (MX) göredir.
+     ====================================================================== */
+  /* Hikâye oynatılırken sahne o bölümün mevsim ve saatinde kurulur */
+  function sceneDate() { const d = new Date(); if (S.forced) d.setHours(S.forced.hour, 10, 0, 0); return d; }
+  function emit(phase, name) { window.dispatchEvent(new CustomEvent('sahne:akis', { detail: { phase, name, season: S.season, part: S.part, hour: S.hour, story: !!S.forced } })); }
+  function story(spec) { S.forced = spec; if (S.running) playChapter(); }
+  function endStory() { if (!S.forced) return; S.forced = null; if (S.running) { S.hour = -1; cycle(); } }
+
+  const ANIMAL_Y = { marti: 108, kirlangic: 96, kelebek: 196, yunus: 236, balik: 240, ordek: 240, kugu: 240, baykus: 142 };
+  const seatSvg = (kind, x, d, s) => `<g transform="translate(${f(x)} ${GY}) scale(${f(d * s)} ${f(s)}) translate(0 ${-GY})">${SEATS[kind]()}</g>`;
+  const holdsUp = (held, p, walking) => (ARM_HOLD[held] && (walking || ['stand', 'watch', 'talk', 'admire'].includes(p)) ? ARM_HOLD[held] : null);
+  const propTools = () => ({
+    night: S.part === 'gece' || S.part === 'aksam', cart, hero: () => S.hero, cover: () => S.cover,
+    puff: (x, y) => addFx('<circle r="4" fill="#f2efe8" opacity=".5"/>', x, y, { vx: -9, vy: -24, life: 2.1, grow: 2.2, ground: true }),
+  });
+
+  function playChapter() {
+    const c = S.forced;
+    S.queue = [];
+    S.nextCycle = Infinity;
+    S.hour = c.hour;
+    buildWorld();
+    const front = frontShot();
+    const walking = c.view !== 'still' && c.walk !== false;
+    S.walking = walking ? 1 : 0;
+    S.activity = 'chapter';
+    const P = makeProp(0);
+    P.state = 'chapter'; P.alpha = 1;
+    S.props.push(P);
+
+    const tools = propTools();
+    const built = (c.props || []).map((item) => (Array.isArray(item) ? item : [item, 0])).filter(([name]) => PROPS[name]).map(([name, x, arg]) => PROPS[name](MX + (x || 0), arg, tools));
+    const place = (z) => built.filter((b) => b.z === z).forEach((b) => { const g = P.add(b.html, z === 'front'); if (b.tick) P.tickers.push(b.tick(g)); });
+    place('under');
+
+    const h = c.hero || {};
+    const hp = front ? (h.pose === 'wave' || h.pose === 'respect' ? h.pose : walking ? 'walk' : 'stand') : h.pose || 'stand';
+    S.hero.x = MX + (front ? 0 : h.x || 0);
+    S.hero.dir = front ? 1 : h.dir || 1;
+    const seatOf = (m, p) => (walking || front ? null : (m.seat || (sitting(p) ? SEAT_FOR[p] || 'chair' : null)));
+    const faceOf = (m) => (walking ? 1 : m.dir || ((m.x || 0) > (h.x || 0) ? -1 : 1));
+    /* önce bütün oturma yerleri, sonra insanlar: kimse başkasının sandalyesinin arkasında kalmaz */
+    const heroSeat = seatOf(h, hp);
+    if (SEATS[heroSeat]) P.add(seatSvg(heroSeat, S.hero.x, S.hero.dir, 1.04));
+    for (const m of c.cast || []) {
+      const seat = seatOf(m, m.pose || 'stand');
+      if (SEATS[seat]) P.add(seatSvg(seat, MX + (m.x || 0), faceOf(m), (CAST[m.look] || CAST.mert).scale || 1));
+    }
+    const cast = (c.cast || []).map((m) => {
+      const look = CAST[m.look] || CAST.mert, x = MX + (m.x || 0), mp = m.pose || 'stand';
+      if (front) {
+        const a = P.human(look, x, { onden: true });
+        a.h.walkW = walking ? 1 : 0;
+        a.h.pose = mp === 'wave' || mp === 'respect' ? mp : walking ? 'walk' : 'stand';
+        holdItem(a.h, m.held);
+        return { a, base: a.h.pose };
+      }
+      const enter = !walking && m.enter;
+      const start = enter ? MX + (enter === 'left' ? -1 : 1) * (S.view.stageHalf + 70) : x;
+      const a = P.human(look, start, { goal: enter ? x : null, speed: 38, dir: faceOf(m), walker: walking });
+      a.h.snap(mp, walking);
+      holdItem(a.h, m.held);
+      a.h.armHold = holdsUp(m.held, mp, walking);
+      return { a, base: mp };
+    });
+    place('over');
+
+    const animals = (c.animals || []).map((m) => {
+      if (K.LOOKS[m.k]) {
+        if (front) return null;
+        const mode = m.mode || (walking ? 'stand' : 'look');
+        const a = P.beast(m.k, MX + (m.x || 0), { dir: faceOf(m), walker: walking, y: m.y || 266.5, back: !!m.back });
+        if (m.s) a.b.scale *= m.s;
+        a.b.pose = mode;
+        return { beast: a, base: mode };
+      }
+      const flying = m.mode === 'fly';
+      const y = m.y !== undefined ? m.y : m.k === 'marti' && m.mode === 'dur' ? 262.5 : m.k === 'leylek' && flying ? 104 : ANIMAL_Y[m.k] || 262.5;
+      const an = P.animal(m.k, { x: MX + (m.x || 0), y, dir: m.dir || ((m.x || 0) > 0 ? -1 : 1), scale: m.s || 1, mode: m.mode, color: m.color, span: m.span, front: !!m.front });
+      if (an) an.drift = walking && !front && m.drift !== false;
+      return an ? { animal: an } : null;
+    });
+    place('front');
+
+    if (S.hero.snap) { S.hero.snap(hp, walking); S.hero.armHold = holdsUp(h.held, hp, walking); }
+    else { S.hero.walkW = walking ? 1 : 0; S.hero.pose = hp; }
+    holdItem(S.hero, h.held);
+
+    const stage = { cast, animals, heroBase: hp, walking };
+    const lines = c.lines || [];
+    const round = (delay) => {
+      lines.forEach((ln, i) => later(delay + i * 4.4, () => speak(ln, stage)));
+      if (lines.length) later(delay + lines.length * 4.4 + 7, () => round(0.5));
+    };
+    round(1.6);
+    emit('chapter', 'chapter');
+    update(0.016);
+  }
+
+  function speak([who, text, p], stage) {
+    const SECS = 3.9;
+    const act = (human, base) => {
+      const tp = p || (!stage.walking && (base === 'stand' || base === 'watch' || base === 'admire') ? 'talk' : !stage.walking && base === 'sit' ? 'sitTalk' : null);
+      if (!tp) return;
+      human.pose = tp;
+      later(SECS, () => { human.pose = base; });
+    };
+    if (who === 'g') {
+      act(S.hero, stage.heroBase);
+      say(heroX, headY(S.hero, stage.heroBase, frontShot()), text, S.hero, SECS);
+      return;
+    }
+    if (typeof who === 'number') {
+      const m = stage.cast[who];
+      if (!m) return;
+      act(m.a.h, m.base);
+      say(() => m.a.h.x, headY(m.a.h, m.base, m.a.onden), text, m.a.h, SECS);
+      return;
+    }
+    const z = stage.animals[Number(String(who).slice(1))];
+    if (!z) return;
+    if (z.beast) {
+      const b = z.beast.b;
+      b.pose = p || (/^A+u/i.test(text) ? 'howl' : 'bark');
+      later(SECS, () => { b.pose = z.base; });
+      say(() => b.x, GY - 84 * b.scale, text, null, SECS);
+      return;
+    }
+    const an = z.animal;
+    if (an.kind === 'oturankurt' && /^A+u/i.test(text)) { const was = an.mode; an.mode = 'howl'; later(SECS, () => { an.mode = was; }); }
+    say(() => an.x + an.ox, an.y - (an.kind === 'oturankurt' ? 88 : 40) * an.scale, text, null, SECS);
+  }
   /** Görünen alanı hesaplar: genç, sahne bölgesinin ortasında ve ayakları altta durur. */
   function layout(force) {
     if (!S.svg || !S.slot) return;
@@ -797,15 +1067,17 @@ window.AnahtarSahne = (() => {
       if (S.queue[i].at <= t) { const [job] = S.queue.splice(i, 1); i--; job.fn(); }
     }
     const wind = S.wx === 'firtina' ? 1 : S.compact ? 0.45 : 0.5 + 0.3 * Math.sin(t * 0.37) * Math.sin(t * 0.13 + 1);
-    const struck = S.hero.update(dt, t, S.walking, wind);
-    const drift = SPEED * S.hero.walkW * dt;
+    const struck = S.hero.update(dt, t, S.walking, wind, 1.2);
+    const side = S.shot === 'right' || S.shot === 'left';
+    const drift = side && !S.indoor ? SPEED * S.hero.walkW * dt : 0;
     S.scroll += drift;
-    if (struck) footfall();
+    if (struck && side && !S.indoor) footfall();
     scrollLayers();
+    for (const fn of S.ticks) fn(t, dt, S.hero.walkW);
 
     for (const c of S.clouds) {
       c.x -= c.v * dt + drift * 0.03;
-      if (c.x < S.view.x - 80) c.x = S.view.x + S.view.w + 80;
+      if (c.x < S.cover.x - 80) c.x = S.cover.x + S.cover.w + 80;
       c.g.setAttribute('transform', `translate(${f(c.x)} ${f(c.y)})`);
     }
     S.stars.forEach((s, i) => s.setAttribute('opacity', f(0.35 + 0.65 * Math.abs(Math.sin(t * 0.9 + i)))));
@@ -827,11 +1099,17 @@ window.AnahtarSahne = (() => {
         } else if (a.h) a.h.dir = a.dir; else a.b.dir = a.dir;
         if (a.walker) { if (S.hero.walkW > 0.5) walking = 1; if (a.h) a.h.dir = 1; else a.b.dir = 1; }
         const x = a.rx + (a.walker ? 0 : P.off);
+        if (a.onden) { a.h.x = a.rx; a.h.y = GY - 1; a.h.update(dt, t + a.rx * 0.01, S.walking, wind, 1.2); continue; }
         if (a.h) { a.h.x = x; a.h.y = GY - (a.walker ? 4 : 0.5); a.h.update(dt, t + a.rx * 0.01, walking, wind, a.walker ? 1.12 : 1.18); }
         else { a.b.x = x; a.b.update(dt, t, walking, a.gait === 'run' && walking ? 'run' : 'walk'); }
       }
-      for (const fn of P.tickers) fn(dt);
-      if (P.dead || (P.state === 'leave' && P.off < -(MX - S.view.x + 250))) P.gone = true;
+      for (const fn of P.tickers) fn(dt, S.time);
+      for (const an of P.animals) {
+        if (an.drift) { an.ox -= drift; if (an.x + an.ox < S.cover.x - 60) an.ox += S.cover.w + 120; }
+        else if (P.state !== 'companions') an.ox = P.off;
+        an.update(t);
+      }
+      if (P.dead || (P.state === 'leave' && P.off < -(S.cover.w / 2 + 250))) P.gone = true;
     }
     S.props = S.props.filter((p) => { if (p.gone) p.remove(); return !p.gone; });
 
@@ -882,12 +1160,12 @@ window.AnahtarSahne = (() => {
     const city = { name: c.name, lat: Math.round(c.latitude * 100) / 100, lon: Math.round(c.longitude * 100) / 100, country: c.country || '' };
     localStorage.setItem(LS_CITY, JSON.stringify(city));
     localStorage.removeItem(LS_WX);
-    loadWeather().then(() => { if (S.running) { buildWorld(); S.queue = []; S.nextCycle = S.time + 2; } });
+    loadWeather().then(() => { if (S.running && !S.forced) { buildWorld(); S.queue = []; S.nextCycle = S.time + 2; } });
     return city;
   }
   function clearCity() {
     localStorage.removeItem(LS_CITY); localStorage.removeItem(LS_WX); S.weather = null;
-    if (S.running) { buildWorld(); S.queue = []; S.nextCycle = S.time + 2; }
+    if (S.running && !S.forced) { buildWorld(); S.queue = []; S.nextCycle = S.time + 2; }
   }
 
   /* ======================================================================
@@ -909,7 +1187,7 @@ window.AnahtarSahne = (() => {
       S.nextCycle = 0;
       cycle();
       if (!reduced()) S.raf = requestAnimationFrame(frame);
-      loadWeather().then((ok) => { if (ok && S.running) { buildWorld(); S.queue = []; later(4, () => startActivity(SCEN[S.season][S.hour][0])); } });
+      loadWeather().then((ok) => { if (ok && S.running && !S.forced) { buildWorld(); S.queue = []; later(4, () => startActivity(SCEN[S.season][S.hour][0])); } });
     }
     requestAnimationFrame(() => layout(true));
   }
@@ -921,10 +1199,13 @@ window.AnahtarSahne = (() => {
   /* Deneme için: bir etkinliği hemen başlatır ve zamanı ileri sarar. */
   const debug = {
     run(name) { S.queue = []; S.nextCycle = S.time + 600; clearAct(); startActivity(name); },
+    view(shot, set) { S.forced = null; S.queue = []; S.nextCycle = S.time + 600; S.wantShot = shot; S.wantSet = set; buildWorld(); if (shot === 'front' || shot === 'back') monologue(shot, S.part); },
+    next() { cycle(); },
     advance(sec) { for (let i = 0; i < Math.round(sec * 30); i++) update(1 / 30); },
-    state: () => ({ activity: S.activity, season: S.season, part: S.part, hour: S.hour, walking: S.walking, props: S.props.map((p) => p.state), view: S.view }),
+    state: () => ({ set: S.set, shot: S.shot, story: !!S.forced, bubble: S.L && S.L.bubbles ? S.L.bubbles.textContent : '', activity: S.activity, season: S.season, part: S.part, hour: S.hour, walking: S.walking, props: S.props.map((p) => p.state), view: S.view }),
   };
   /* Takvim gibi sahne dışı parçalar aynı renkleri kullansın */
   const palette = (season, part) => ({ ...LAND[season], sky: part === 'gun' ? SKY.gun[season] : SKY[part], coat: DRESS[season].coat, scarf: DRESS[season].scarf || '#a8322d' });
-  return { mount, story, endStory, palette, partOf, pause, setCity, clearCity, getCity, SCEN, ACTS: Object.keys(ACTS).concat('companions', 'walk'), debug };
+  const parcalar = { cast: Object.keys(CAST), props: Object.keys(PROPS), held: Object.keys(HELD), seats: Object.keys(SEATS), sitting: SITTING, animals: Object.keys(K.LOOKS).concat(window.AnahtarHayvan.KINDS) };
+  return { mount, story, endStory, palette, partOf, pause, setCity, clearCity, getCity, SCEN, ACTS: Object.keys(ACTS).concat('companions', 'walk'), parcalar, debug };
 })();

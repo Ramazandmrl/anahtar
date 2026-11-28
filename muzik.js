@@ -1,7 +1,8 @@
 /*
- * Anahtar · Klasik müzik
- * Yalnızca Hikâyeler bölümünde çalar. Besteler kamu malıdır; buradaki notalar kısa, sadeleştirilmiş pasajlardır ve
- * tarayıcıda (Web Audio) piyano, yaylı, flüt ve müzik kutusu sesleriyle üretilir; kayıt dosyası kullanılmaz.
+ * Anahtar · Müzik
+ * Yalnızca Hikâyeler bölümünde çalar. İki kaynak var: kamu malı klasik eserlerin kısa, sadeleştirilmiş pasajları
+ * ve besteci.js'in bölümlere özgü ürettiği ezgiler. Bütün sesler tarayıcıda (Web Audio) üretilir:
+ * piyano, yaylı, flüt, müzik kutusu, ney, santur, saz, bakır üflemeli, yumuşak tını ve darbuka; kayıt dosyası yok.
  */
 'use strict';
 window.AnahtarMuzik = (() => {
@@ -24,16 +25,64 @@ window.AnahtarMuzik = (() => {
     }
     return buf;
   }
+  function buildChain() {
+    out = ctx.createGain(); out.gain.value = 0.62;
+    const comp = ctx.createDynamicsCompressor(), verb = ctx.createConvolver(), wet = ctx.createGain();
+    verb.buffer = impulse(2.4, 2.8); wet.gain.value = 0.3;
+    out.connect(comp); out.connect(verb); verb.connect(wet); wet.connect(comp); comp.connect(ctx.destination);
+    hiss = null; strings_.clear();
+  }
   function ensure() {
     if (ctx) return true;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     ctx = new AC();
-    out = ctx.createGain(); out.gain.value = 0.62;
-    const comp = ctx.createDynamicsCompressor(), verb = ctx.createConvolver(), wet = ctx.createGain();
-    verb.buffer = impulse(2.4, 2.8); wet.gain.value = 0.3;
-    out.connect(comp); out.connect(verb); verb.connect(wet); wet.connect(comp); comp.connect(ctx.destination);
+    buildChain();
     return true;
+  }
+
+  /* Gürültü (nefes ve vurmalı) ile tel sesi (Karplus-Strong) tamponları */
+  let hiss = null;
+  const strings_ = new Map();
+  function noise() {
+    if (hiss) return hiss;
+    hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = hiss.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return hiss;
+  }
+  function stringTone(f, seconds, damp, bright) {
+    const sr = ctx.sampleRate, N = Math.max(2, Math.floor(sr / f - 0.5)), key = `${N}|${seconds}|${damp}|${bright}`;
+    let buf = strings_.get(key);
+    if (!buf) {
+      const len = Math.ceil(sr * seconds);
+      buf = ctx.createBuffer(1, len, sr);
+      const d = buf.getChannelData(0);
+      let seed = 7 + N, last = 0;
+      for (let i = 0; i < N && i < len; i++) { seed = (seed * 1103515245 + 12345) % 2147483648; last = bright * (seed / 1073741824 - 1) + (1 - bright) * last; d[i] = last; }
+      for (let i = N; i < len; i++) d[i] = damp * 0.5 * (d[i - N] + d[i - N + 1]);
+      const fade = Math.floor(sr * 0.06);
+      for (let i = 0; i < fade && i < len; i++) d[len - 1 - i] *= i / fade;
+      if (strings_.size > 180) strings_.clear();
+      strings_.set(key, buf);
+    }
+    /* ortalama süzgecinin periyodu N+0,5 örnektir; akort bununla düzeltilir */
+    return { buf, rate: (f * (N + 0.5)) / sr };
+  }
+  function source(buf, t, stopAt, dest, rate = 1) {
+    const s = ctx.createBufferSource();
+    s.buffer = buf; s.playbackRate.value = rate; s.connect(dest);
+    s.start(t); s.stop(stopAt); nodes.push(s);
+    return s;
+  }
+  const level = (value, dest) => { const g = ctx.createGain(); g.gain.value = value; g.connect(dest); return g; };
+  function burst(t, peak, length, type, f, q) {
+    const g = ctx.createGain(), bp = ctx.createBiquadFilter();
+    bp.type = type; bp.frequency.value = f; bp.Q.value = q;
+    g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    bp.connect(g); g.connect(bus);
+    const s = source(noise(), t, t + length + 0.02, bp);
+    s.loop = true;
   }
 
   function voice(type, f, t, stopAt, dest) {
@@ -71,6 +120,64 @@ window.AnahtarMuzik = (() => {
       g.gain.exponentialRampToValueAtTime(0.0001, end + 0.45);
       g.connect(lp); lp.connect(bus);
       for (const cents of [-6, 6]) voice('sawtooth', f * Math.pow(2, cents / 1200), t, end + 0.5, g);
+    },
+    /* ney: nefesli, perdeye hafifçe kayarak girer, titreşimi sonradan açılır */
+    ney(f, t, d, v) {
+      const g = ctx.createGain(), end = t + Math.max(0.2, d - 0.03), lfo = ctx.createOscillator(), depth = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.17 * v, t + Math.min(0.13, d * 0.4));
+      g.gain.setValueAtTime(0.15 * v, end); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.4);
+      g.connect(bus);
+      const a = voice('sine', f, t, end + 0.45, g), b = voice('triangle', f * 2, t, end + 0.45, level(0.1, g));
+      a.frequency.setValueAtTime(f * 0.975, t); a.frequency.exponentialRampToValueAtTime(f, t + 0.1);
+      lfo.frequency.value = 5.3; depth.gain.setValueAtTime(0.0001, t); depth.gain.linearRampToValueAtTime(f * 0.009, t + Math.min(0.6, d));
+      lfo.connect(depth); depth.connect(a.frequency); depth.connect(b.frequency); lfo.start(t); lfo.stop(end + 0.45); nodes.push(lfo);
+      const breath = ctx.createBiquadFilter(), bg = ctx.createGain();
+      breath.type = 'bandpass'; breath.frequency.value = Math.min(6000, f * 2.02); breath.Q.value = 9;
+      bg.gain.setValueAtTime(0.0001, t); bg.gain.linearRampToValueAtTime(0.09 * v, t + 0.05); bg.gain.exponentialRampToValueAtTime(0.0001, end + 0.2);
+      breath.connect(bg); bg.connect(bus);
+      source(noise(), t, end + 0.25, breath).loop = true;
+    },
+    /* santur: her perdede iki tel, biri azıcık ince */
+    santur(f, t, d, v) {
+      for (const [cents, amp] of [[-3, 0.2], [4, 0.15]]) { const s = stringTone(f * Math.pow(2, cents / 1200), 1.7, 0.9965, 0.82); source(s.buf, t, t + 1.72, level(amp * v, bus), s.rate); }
+    },
+    saz(f, t, d, v) {
+      const s = stringTone(f, 1.2, 0.9935, 0.96), lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = Math.min(7000, 1600 + f * 5); lp.connect(level(0.27 * v, bus));
+      source(s.buf, t, t + 1.22, lp, s.rate);
+      burst(t, 0.035 * v, 0.025, 'bandpass', 2600, 1.2);
+    },
+    pad(f, t, d, v) {
+      const g = ctx.createGain(), lp = ctx.createBiquadFilter(), rise = Math.min(0.9, d * 0.35), end = t + Math.max(rise, d);
+      lp.type = 'lowpass'; lp.frequency.value = Math.min(1800, 500 + f * 2);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.075 * v, t + rise);
+      g.gain.setValueAtTime(0.075 * v, end); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.9);
+      g.connect(lp); lp.connect(bus);
+      for (const cents of [-5, 5]) voice('triangle', f * Math.pow(2, cents / 1200), t, end + 0.95, g);
+    },
+    brass(f, t, d, v) {
+      const g = ctx.createGain(), lp = ctx.createBiquadFilter(), end = t + Math.max(0.12, d - 0.05);
+      lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(Math.min(4200, f * 6), t + 0.07); lp.frequency.linearRampToValueAtTime(Math.min(3000, f * 4), end);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.075 * v, t + 0.035);
+      g.gain.setValueAtTime(0.062 * v, end); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.16);
+      g.connect(lp); lp.connect(bus);
+      for (const cents of [-4, 4]) voice('sawtooth', f * Math.pow(2, cents / 1200), t, end + 0.2, g);
+    },
+    bass(f, t, d, v) {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(bus);
+      pluck(f, t, 0.24 * v, Math.max(0.35, d * 1.15), lp, 'triangle');
+      pluck(f * 2, t, 0.05 * v, Math.max(0.2, d * 0.6), lp);
+    },
+    /* darbuka: D = düm, T = tek, K = ka */
+    perc(kind, t, d, v) {
+      if (kind === 'D') {
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.34 * v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26); g.connect(bus);
+        const o = voice('sine', 150, t, t + 0.3, g);
+        o.frequency.setValueAtTime(165, t); o.frequency.exponentialRampToValueAtTime(62, t + 0.17);
+      } else if (kind === 'T') burst(t, 0.2 * v, 0.07, 'highpass', 2400, 0.8);
+      else burst(t, 0.13 * v, 0.05, 'bandpass', 1300, 2.4);
     },
     flute(f, t, d, v) {
       const g = ctx.createGain(), lfo = ctx.createOscillator(), depth = ctx.createGain(), end = t + Math.max(0.12, d - 0.04);
@@ -160,17 +267,21 @@ window.AnahtarMuzik = (() => {
       })() },
   };
 
+  /* nota: 'C#4' gibi ad, MIDI numarası (kesirli olabilir: komalar) ya da darbuka vuruşu */
+  const pitch = (x) => (typeof x === 'number' ? 440 * Math.pow(2, (x - 69) / 12) : x === 'D' || x === 'T' || x === 'K' ? x : freq(x));
+  const resolve = (x) => (typeof x === 'string' ? PIECES[x] : x);
   function schedule(p) {
     const t0 = ctx.currentTime + 0.12;
     const run = (seq, inst, vel) => {
       let t = t0;
       for (const [n, units, v] of seq) {
         const d = units * p.unit;
-        if (n) for (const x of Array.isArray(n) ? n : [n]) inst(freq(x), t, d, (v || 1) * vel);
+        if (n !== null && n !== undefined) for (const x of Array.isArray(n) ? n : [n]) inst(pitch(x), t, d, (v || 1) * vel);
         t += d;
       }
       return t - t0;
     };
+    if (p.tracks) return Math.max(...p.tracks.map((tr) => run(tr.seq, INST[tr.inst], tr.vel || 1)));
     const len = run(p.mel, INST[p.inst], 1);
     if (p.bass) run(p.bass, INST[p.bassInst || p.inst], 0.5);
     return len;
@@ -178,7 +289,7 @@ window.AnahtarMuzik = (() => {
   function loop() {
     if (!on || !current) return;
     nodes = nodes.slice(-1500);
-    const p = PIECES[current], len = schedule(p);
+    const p = resolve(current), len = schedule(p);
     timer = setTimeout(loop, (len + (p.gap || 2.5)) * 1000);
   }
   /* Çalan parçayı yumuşakça susturur */
@@ -202,7 +313,7 @@ window.AnahtarMuzik = (() => {
   }
   /** Bir dokunuş içinde çağrılmalıdır (tarayıcılar sesi yalnızca kullanıcı hareketiyle başlatır). */
   function play(id) {
-    if (!PIECES[id] || !ensure()) return false;
+    if (!resolve(id) || !ensure()) return false;
     if (ctx.state === 'suspended') ctx.resume();
     start(id);
     return true;
@@ -214,5 +325,20 @@ window.AnahtarMuzik = (() => {
     if (document.visibilityState === 'hidden') { silence(); ctx.suspend(); } else { ctx.resume(); start(current); }
   });
 
-  return { play, stop, isOn: () => on, current: () => current, PIECES, freq };
+  /* Deneme: bir parçayı sessizce (çevrimdışı) üretip ses düzeyini ölçer */
+  async function measure(id, seconds = 6) {
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const saved = { ctx, out, bus, nodes, hiss };
+    ctx = new OC(2, Math.ceil(44100 * seconds), 44100);
+    nodes = []; buildChain(); bus = ctx.createGain(); bus.connect(out);
+    schedule(resolve(id));
+    const rendering = ctx.startRendering();
+    ({ ctx, out, bus, nodes, hiss } = saved); strings_.clear();
+    const buf = await rendering, d = buf.getChannelData(0);
+    let peak = 0, sum = 0;
+    for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > peak) peak = a; sum += a * a; }
+    return { peak: Math.round(peak * 1000) / 1000, rms: Math.round(Math.sqrt(sum / d.length) * 1000) / 1000 };
+  }
+
+  return { play, stop, isOn: () => on, current: () => current, PIECES, freq, measure };
 })();

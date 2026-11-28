@@ -407,7 +407,7 @@
       .filter((e) => !q || [e.title, e.username, e.url, e.notes].some((f) => f.toLocaleLowerCase('tr').includes(q)))
       .sort((a, b) => a.title.localeCompare(b.title, 'tr', { sensitivity: 'base' }));
     $('list').replaceChildren(...items.map(itemEl));
-    $('count').textContent = !live.length ? 'Henüz kayıt yok' : q ? `${items.length} / ${live.length} kayıt` : `${live.length} kayıt`;
+    $('count').textContent = !live.length ? '' : q ? `${items.length} / ${live.length} kayıt` : `${live.length} kayıt`;
     $('empty').hidden = items.length > 0;
     $('empty-title').textContent = live.length ? 'Sonuç bulunamadı.' : 'Henüz kayıt yok.';
     $('empty-hint').hidden = live.length > 0;

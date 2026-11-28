@@ -1,10 +1,12 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
 // Strateji: önce ağ (güncellemeler hemen gelsin), ağ yoksa önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v12';
+const CACHE = 'anahtar-v13';
 const SHELL = [
-  './', 'index.html', 'style.css', 'app.js', 'karakter.js', 'sahne.js', 'muzik.js', 'hikaye.js', 'journal.js', 'manifest.webmanifest', 'img/rade.svg', 'img/rade-koyu.svg', 'img/sirketsel.svg', 'ym/index.html',
-  'icons/simge.svg', 'icons/simge-192.png', 'icons/simge-512.png', 'icons/simge-maskable-512.png', 'icons/simge-apple-180.png',
+  './', 'index.html', 'style.css', 'app.js',
+  'karakter.js', 'onyuz.js', 'hayvanlar.js', 'dekor.js', 'esyalar.js', 'sahne.js', 'muzik.js', 'besteci.js', 'bolumler.js', 'gunluk.js', 'hikaye.js', 'journal.js',
+  'manifest.webmanifest', 'img/rade.svg', 'img/rade-koyu.svg', 'img/sirketsel.svg', 'img/damga.svg', 'ym/index.html',
+  'icons/portre.svg', 'icons/dost.svg', 'icons/dost-192.png', 'icons/dost-512.png', 'icons/dost-maskable-512.png', 'icons/dost-apple-180.png',
 ];
 
 self.addEventListener('install', (e) => {

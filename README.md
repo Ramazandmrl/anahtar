@@ -20,22 +20,29 @@ Yeni kurulumda ve şifre değiştirirken giriş şifresi 4–10 rakamdır. Daha 
 
 ## Açılış ekranı
 
-Tüm ekrana yayılan canlı bir sahne; üzerinde giriş alanı ve takvim. Yolda yürüyen genç, mevsime (tarih), günün saatine ve isteğe bağlı olarak havaya göre değişen manzarada yaklaşık bir dakikalık senaryolar yaşar. Her mevsimde her saatin kendi üç senaryosu vardır. Sahnede ses yoktur ve altında yazı bulunmaz. Girişten sonra aynı sahne üst şeritte sürer. Hava için **Ayarlar → Açılış ekranı · hava durumu** bölümüne şehir yazılır (Open-Meteo, anahtar gerekmez).
+Tüm ekrana yayılan canlı bir sahne; üzerinde giriş alanı ve takvim. Genç, mevsime (tarih), günün saatine ve isteğe bağlı olarak havaya göre değişen manzarada yürür. Yürüyüş sırayla yön değiştirir: sağa, sola, arada bize doğru ya da ufka (bu sırada şairane bir cümle söyler). Manzara da değişir: park, sahil, orman, köy, çarşı, dağ, göl, antik kent, Kapadokya, plaj. Her mevsimde her saatin kendi üç senaryosu vardır. Sahnede ses yoktur ve altında yazı bulunmaz. Girişten sonra aynı sahne üst şeritte sürer. Hava için **Ayarlar → Açılış ekranı · hava durumu** bölümüne şehir yazılır (Open-Meteo, anahtar gerekmez).
 
 - **Benzetmeli tarih:** Üstte gün, mevsim ve sahnedeki hikâyenin akışına göre kısa bir ifade yazar (ör. "Güzün son cuma gecesi · yıldızlar kıvılcım gibi").
 - **Hikâye takvimi:** Üstteki "ayın yolu"nda genç ayın günlerinde yürür; hafta sonlarında sokak feneri, tatil ve önemli günlerde bayrak vardır. Yandaki takvim yaprağında bugün için o anın hikâyesi, başka bir gün seçilince o gecenin ay evresi görünür.
 
 ## Bölümler
 
-Giriş yaptıktan sonra üstte üç kutu var:
+Giriş yaptıktan sonra üstte üç kutu var. Kaç kayıt ve kaç hikâye olduğu yalnızca ilgili bölümün içinde küçük yazar.
 
 - **Şifreler:** Kayıtların listesi. Her satırda solda büyük kopyalama düğmeleri (🔑 şifre, 👤 kullanıcı adı), sonra harf rozeti ve isim. İsme dokununca kayıt açılır.
 - **Şirketsel:** Şirket programı (`ym/` klasörü). Ayrıca giriş istemez; Anahtar'a giriş yapmış olmak yeterli. Doğrudan açılmaya çalışılırsa Anahtar'ın giriş ekranına yönlendirir. İçindeki veriler şimdilik örnek veridir.
-- **Hikâyeler:** Sahnedeki 23 hikâye, mevsimlere göre simge simge dizilidir. Bir simgeye dokununca hikâye kendi mevsim ve saatinde oynar, kısa metni görünür ve **klasik müzik** çalar. Müzik yalnızca bu bölümde vardır. Besteler kamu malıdır; kayıt değil, tarayıcının ürettiği kısa ve sadeleştirilmiş pasajlardır.
+- **Hikâyeler:** Yılın her gününe bir hikâye (365, artık yılda 366). Üstte bugünün hikâyesi, altında aylar ve günler. Bir güne dokununca o gün beş bölüm halinde canlanır; her bölümün kısa anlatımı, sahnedeki insanların konuşmaları ve müziği vardır.
+
+### Hikâyeler nasıl kuruluyor?
+
+- **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
+- **Nasıl üretiliyor:** Elle yazılmış 160'tan fazla bölüm (sahne, anlatım, konuşmalar) bir kurguyla gün gün birleştirilir; mevsim cümleleri ve gencin iç sesi eklenir. Aynı bölümler yıl içinde farklı günlerde yeniden geçebilir; başlıkların her biri farklıdır. Aynı yıl her açılışta aynı hikâyeler gelir.
+- **Dinî bayram tarihleri** şimdilik 2025–2027 için tanımlı (açılış takvimiyle aynı liste: `journal.js` ve `gunluk.js`).
+- **Müzik:** Her bölüm için kod, o anın havasına göre kısa bir ezgi besteler (ney, santur, saz, flüt, yaylı, darbuka… hicaz ve uşşak gibi makamlar dahil). Bazı sakin bölümlerde kamu malı klasik eserlerin kısa, sadeleştirilmiş pasajları çalar. Bütün sesler tarayıcıda üretilir; ses dosyası yoktur. Müzik düğmesiyle kapatılabilir. Müzik yalnızca bu bölümde vardır.
 
 ## Simge
 
-Akşam karanlığında hikâyedeki genç ve boz kurt, ışık saçan **Bayat boyu damgasının** altında. Damga, Yazıcıoğlu'na göre (XV. yüzyıl) çizilen biçimden uyarlanmıştır; kaynak: [TDV İslâm Ansiklopedisi, "Bayat"](https://islamansiklopedisi.org.tr/bayat). Aynı maddede Kâşgarlı Mahmud ve Reşîdüddin'e göre farklı biçimler de gösterilir.
+Akşam karanlığında hikâyedeki genç ayakta, boz kurt yanında oturuyor; ikisi de bize bakıyor. Ana ekran simgesinde üstlerinde ışık saçan **Bayat boyu damgası** vardır. Uygulamanın içinde damga simgenin hemen yanında, dışarıda durur. Damga, Yazıcıoğlu'na göre (XV. yüzyıl) çizilen biçimden uyarlanmıştır; kaynak: [TDV İslâm Ansiklopedisi, "Bayat"](https://islamansiklopedisi.org.tr/bayat). Aynı maddede Kâşgarlı Mahmud ve Reşîdüddin'e göre farklı biçimler de gösterilir.
 
 ## Şifre üretici
 
@@ -99,10 +106,14 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `index.html` | Ekranlar |
 | `app.js` | Şifreleme, PIN, kayıtlar, şifre üretici, senkron |
 | `style.css` | Görünüm |
-| `sahne.js`, `karakter.js` | Canlı sahne (manzara ve senaryolar) ile eklemli karakterler |
-| `hikaye.js`, `muzik.js` | Hikâyeler, benzetmeli tarih ve klasik müzik |
+| `sahne.js` | Canlı sahne: manzara akışı, yürüyüş yönleri, senaryolar ve hikâye bölümlerinin oynatılması |
+| `karakter.js`, `onyuz.js` | Eklemli karakterler (yandan; önden ve arkadan yürüyüş) |
+| `dekor.js`, `hayvanlar.js`, `esyalar.js` | Mekânlar, hayvanlar, eşyalar ve hikâye insanları |
+| `bolumler.js`, `gunluk.js` | Hikâye bölümleri ve yılın günlerine göre kurgu |
+| `hikaye.js` | Hikâyeler ekranı, oynatıcı ve benzetmeli tarih |
+| `muzik.js`, `besteci.js` | Çalgı sesleri, klasik pasajlar ve besteci |
 | `journal.js` | Açılış başlığı ve hikâye takvimi |
 | `ym/` | Şirketsel programı |
 | `sw.js` | Çevrimdışı çalışma |
-| `manifest.webmanifest`, `icons/` | Uygulama olarak kurulum ve simgeler (`simge-*`) |
-| `img/` | RaDe el yazısı imzası ve Şirketsel yazısı |
+| `manifest.webmanifest`, `icons/` | Uygulama olarak kurulum ve simgeler (`dost-*`, `portre`) |
+| `img/` | RaDe el yazısı imzası, Şirketsel yazısı ve Bayat damgası |

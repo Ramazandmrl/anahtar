@@ -1,7 +1,7 @@
 /*
  * Anahtar · Hikâyeler
- * Sahnedeki her senaryo kendi simgesi, kısa metni ve klasik müziğiyle bir hikâyedir.
- * Ayrıca tarih yerine kullanılan kısa benzetmeli ifadeler burada üretilir (açılış ekranı, takvim ve oynatıcı).
+ * Yılın her gününe bir hikâye (gunluk.js): ay ay ızgara, bölüm bölüm oynayan sahne ve her bölüme müzik.
+ * Ayrıca açılış takvimindeki sahne simgeleri ile tarih yerine kullanılan kısa benzetmeli ifadeler burada üretilir.
  * Güvenlik kuralı (CSP) satır içi kod/stil kabul etmez: olaylar addEventListener ile bağlanır.
  */
 'use strict';
@@ -117,63 +117,156 @@ window.AnahtarHikaye = (() => {
   }
 
   /* ======================================================================
-     SİMGE IZGARASI VE OYNATICI
+     365 GÜNLÜK HİKÂYE: ay ay ızgara ve bölüm bölüm oynatıcı
      ====================================================================== */
-  const SEASONS = ['ilkbahar', 'yaz', 'sonbahar', 'kis'];
-  const HEADING = { sonbahar: 'Güz hikâyeleri', kis: 'Kış hikâyeleri', ilkbahar: 'Bahar hikâyeleri', yaz: 'Yaz hikâyeleri' };
-  /* Izgaranın sırası: içinde bulunulan mevsim en üstte */
-  function inOrder() {
-    const from = SEASONS.indexOf(seasonOf(new Date()));
-    return SEASONS.map((_, i) => SEASONS[(from + i) % 4]);
+  const G = () => window.AnahtarGunluk, SC = () => window.AnahtarSahne, MU = () => window.AnahtarMuzik, BE = () => window.AnahtarBesteci;
+  const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  const WD_SHORT = { pazartesi: 'Pzt', salı: 'Sal', çarşamba: 'Çar', perşembe: 'Per', cuma: 'Cum', cumartesi: 'Cmt', pazar: 'Paz' };
+  const CHAPTER_SECONDS = 24, SOUND_KEY = 'anahtar.muzik';
+  const cap = (s) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const iconEl = (gun, cls) => { const s = el('span', cls); s.innerHTML = G().ikon(gun); return s; };
+  const button = (cls, text) => { const b = el('button', cls, text); b.type = 'button'; return b; };
+  const dateOf = (gun) => { const [y, m, d] = gun.key.split('-').map(Number); return new Date(y, m - 1, d); };
+  const longDay = (gun) => `${gun.gunNo} ${MONTHS[gun.ay]} ${cap(gun.hafta)}`;
+
+  /* ---------------------------------------------------------------- ızgara */
+  let shown = { year: 0, month: -1, today: '' };
+  function todayCard(gun) {
+    const b = button('day-today');
+    b.dataset.day = gun.key;
+    const t = el('span', 'day-today-t');
+    t.append(el('small', 'day-today-k', `Bugünün hikâyesi · ${longDay(gun)}`), el('b', 'day-today-b', gun.baslik), el('span', 'day-today-s', gun.bolumler.map((c) => c.baslik).join(' · ')));
+    const play = el('span', 'day-today-play');
+    play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
+    b.append(iconEl(gun, 'day-today-ic'), t, play);
+    return b;
   }
-  const ordered = () => inOrder().flatMap((season) => LIST.filter((s) => s.season === season));
-  function render(grid) {
-    if (!grid || grid.childElementCount) return;
-    for (const season of inOrder()) {
-      const head = document.createElement('h3');
-      head.className = 'story-season';
-      head.textContent = HEADING[season];
-      const row = document.createElement('div');
-      row.className = 'story-row';
-      for (const s of LIST.filter((x) => x.season === season)) {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'story-tile'; b.dataset.story = s.id;
-        b.innerHTML = `<span class="story-ic">${icon(s.id)}</span><span class="story-name"></span>`;
-        b.querySelector('.story-name').textContent = s.title;
-        row.appendChild(b);
-      }
-      grid.append(head, row);
+  function monthBar(m) {
+    const bar = el('div', 'month-bar');
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'Aylar');
+    MONTHS.forEach((name, i) => {
+      const c = button('month-chip' + (i === m ? ' on' : ''), name);
+      c.dataset.month = String(i);
+      c.setAttribute('role', 'tab');
+      c.setAttribute('aria-selected', String(i === m));
+      bar.appendChild(c);
+    });
+    return bar;
+  }
+  function dayGrid(list, today) {
+    const g = el('div', 'day-grid');
+    for (const gun of list) {
+      const b = button('day-tile' + (gun.key === today ? ' today' : '') + (gun.ozel ? ' special' : ''));
+      b.dataset.day = gun.key;
+      b.title = `${longDay(gun)} · ${gun.ozel || gun.turAdi}`;
+      b.append(iconEl(gun, 'day-ic'), el('span', 'day-date', `${gun.gunNo} ${WD_SHORT[gun.hafta]}`), el('span', 'day-name', gun.baslik));
+      g.appendChild(b);
     }
+    return g;
+  }
+  /** Hikâyeler bölümü açıldığında: bu yılın günleri, seçili ay ve bugünün hikâyesi */
+  function render(grid, month) {
+    if (!grid) return;
+    const now = new Date(), today = G().keyOf(now), year = now.getFullYear();
+    const m = month !== undefined ? month : shown.year === year && shown.today === today && shown.month >= 0 ? shown.month : now.getMonth();
+    if (grid.childElementCount && shown.year === year && shown.month === m && shown.today === today) return;
+    shown = { year, month: m, today };
+    const days = G().yil(year);
+    $('story-count').textContent = `${days.length} hikâye · ${year}`;
+    grid.textContent = '';
+    const bugun = days.find((d) => d.key === today);
+    const bar = monthBar(m);
+    if (bugun) grid.appendChild(todayCard(bugun));
+    grid.append(bar, dayGrid(days.filter((d) => d.ay === m), today));
+    const on = bar.querySelector('.on');
+    if (on) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
   }
 
-  const SC = () => window.AnahtarSahne, MU = () => window.AnahtarMuzik;
-  let open_ = null;
-  const partOf = (h) => (h >= 5 && h < 8 ? 'safak' : h >= 8 && h < 17 ? 'gun' : h >= 17 && h < 20 ? 'aksam' : 'gece');
-
-  function updatePlayer() {
-    const playing = MU().isOn();
-    $('stPlay').setAttribute('aria-pressed', String(playing));
-    $('stPlay').setAttribute('aria-label', playing ? 'Müziği durdur' : 'Müziği çal');
-    $('story-view').classList.toggle('playing', playing);
+  /* ---------------------------------------------------------------- oynatıcı */
+  let state = null, timer = null;
+  const soundOn = () => { try { return localStorage.getItem(SOUND_KEY) !== '0'; } catch { return true; } };
+  /* her bölümün müziği: kendi bestesi ya da bazı sakin anlarda klasik bir parça */
+  function musicFor(gun, i) {
+    const m = gun.bolumler[i].muzik;
+    if (m.startsWith('k:')) { const id = m.slice(2); return { piece: id, label: MU().PIECES[id].title }; }
+    const piece = BE().compose(gun.n * 10 + i, m);
+    return { piece, label: `Özgün beste · ${piece.title}` };
   }
-  /** Bir hikâyeyi açar: sahne o hikâyenin mevsim ve saatinde oynar, klasik müzik başlar. */
-  function open(id) {
-    const s = BY[id];
-    if (!s) return;
+  function updateButtons() {
+    if (!state) return;
+    const view = $('story-view');
+    view.classList.toggle('flowing', state.playing);
+    view.classList.toggle('playing', MU().isOn());
+    $('stPlay').setAttribute('aria-pressed', String(state.playing));
+    $('stPlay').setAttribute('aria-label', state.playing ? 'Hikâyeyi duraklat' : 'Hikâyeyi oynat');
+    $('stMute').setAttribute('aria-pressed', String(!soundOn()));
+    $('stMute').setAttribute('aria-label', soundOn() ? 'Müziği kapat' : 'Müziği aç');
+  }
+  function playMusic() {
+    const x = musicFor(state.gun, state.i);
+    $('stPiece').textContent = x.label;
+    if (soundOn()) MU().play(x.piece); else MU().stop();
+    updateButtons();
+  }
+  const progress = () => { $('stBar').style.width = `${Math.min(100, (state.elapsed / CHAPTER_SECONDS) * 100)}%`; };
+  function show(i) {
+    const gun = state.gun, last = gun.bolumler.length - 1;
+    state.i = Math.max(0, Math.min(last, i));
+    state.elapsed = 0;
+    const ch = gun.bolumler[state.i];
+    $('stChapter').textContent = `${state.i + 1}/${last + 1} · ${ch.ad} · ${ch.baslik}`;
+    $('stIntro').textContent = state.i === 0 ? gun.giris : '';
+    $('stText').textContent = ch.metin;
+    $('stOutro').textContent = state.i === last ? gun.son : '';
+    $('stSimile').textContent = hikayeTarihi(gun.season, ch.saat);
+    Array.from($('stDots').children).forEach((d, k) => {
+      d.classList.toggle('on', k === state.i);
+      d.classList.toggle('done', k < state.i);
+      d.setAttribute('aria-selected', String(k === state.i));
+    });
+    $('stChPrev').disabled = state.i === 0;
+    $('stChNext').disabled = state.i === last;
+    SC().story(ch.sahne);
+    playMusic();
+    progress();
+  }
+  /* akış açıkken bölümler sırayla ilerler */
+  function tick() {
+    if (!state || !state.playing || document.visibilityState === 'hidden') return;
+    state.elapsed += 0.25;
+    progress();
+    if (state.elapsed < CHAPTER_SECONDS) return;
+    if (state.i < state.gun.bolumler.length - 1) show(state.i + 1);
+    else { state.playing = false; updateButtons(); }
+  }
+
+  /** Bir günün hikâyesini açar: sahne o günün ilk bölümünde kurulur, müziği başlar. */
+  function open(key) {
+    const gun = G().yil(Number(String(key).slice(0, 4))).find((d) => d.key === key);
+    if (!gun) return;
     const view = $('story-view'), first = view.hidden;
-    open_ = id;
     view.hidden = false;
     view.scrollTop = 0;
     document.body.classList.add('story-open');
-    $('stTitle').textContent = s.title;
-    $('stText').textContent = s.text;
-    $('stDate').textContent = hikayeTarihi(s.season, s.hour);
-    $('stSimile').textContent = benzetme('walk', s.season, partOf(s.hour));
-    $('stPiece').textContent = MU().PIECES[s.piece].title;
-    MU().play(s.piece);
-    updatePlayer();
+    $('stTitle').textContent = gun.baslik;
+    $('stDay').textContent = `${longDay(gun)} · ${gun.ozel || gun.turAdi}`;
+    $('stIcon').innerHTML = G().ikon(gun);
+    $('stDate').textContent = gunTarihi(dateOf(gun));
+    $('stDots').textContent = '';
+    gun.bolumler.forEach((c, k) => {
+      const d = button('st-dot', c.ad);
+      d.dataset.ch = String(k);
+      d.setAttribute('role', 'tab');
+      d.setAttribute('aria-label', `${k + 1}. bölüm: ${c.baslik}`);
+      $('stDots').appendChild(d);
+    });
+    state = { gun, i: 0, playing: true, elapsed: 0 };
     SC().mount($('sceneSlotStory'), { stage: $('stStage'), host: view });
-    SC().story(s.id, { season: s.season, hour: s.hour });
+    show(0);
+    clearInterval(timer);
+    timer = setInterval(tick, 250);
     if (first) {
       try { history.pushState({ hikaye: true }, ''); } catch { /* yok say */ }
       $('stClose').focus();
@@ -184,7 +277,9 @@ window.AnahtarHikaye = (() => {
     const view = $('story-view');
     if (view.hidden) return;
     view.hidden = true;
-    open_ = null;
+    state = null;
+    clearInterval(timer);
+    timer = null;
     document.body.classList.remove('story-open');
     MU().stop();
     SC().mount($('sceneSlotMain'), { compact: true, host: $('banner') });
@@ -194,30 +289,45 @@ window.AnahtarHikaye = (() => {
   function userClose() {
     if (history.state && history.state.hikaye) history.back(); else close();
   }
-  function step(d) {
-    const list = ordered(), i = list.findIndex((s) => s.id === open_);
-    if (i >= 0) open(list[(i + d + list.length) % list.length].id);
+  function stepDay(d) {
+    if (!state) return;
+    const days = G().yil(Number(state.gun.key.slice(0, 4)));
+    open(days[(state.gun.n - 1 + d + days.length) % days.length].key);
+  }
+  function togglePlay() {
+    if (!state) return;
+    const finished = state.i === state.gun.bolumler.length - 1 && state.elapsed >= CHAPTER_SECONDS;
+    state.playing = !state.playing;
+    if (finished && state.playing) show(0); else updateButtons();
+  }
+  function toggleSound() {
+    if (!state) return;
+    try { localStorage.setItem(SOUND_KEY, soundOn() ? '0' : '1'); } catch { /* yok say */ }
+    if (soundOn()) playMusic(); else { MU().stop(); updateButtons(); }
   }
 
   function bind() {
-    $('story-grid').addEventListener('click', (e) => { const b = e.target.closest('[data-story]'); if (b) open(b.dataset.story); });
+    $('story-grid').addEventListener('click', (e) => {
+      const day = e.target.closest('[data-day]');
+      if (day) { open(day.dataset.day); return; }
+      const month = e.target.closest('[data-month]');
+      if (month) render($('story-grid'), Number(month.dataset.month));
+    });
     $('stClose').addEventListener('click', userClose);
-    $('stPrev').addEventListener('click', () => step(-1));
-    $('stNext').addEventListener('click', () => step(1));
-    $('stPlay').addEventListener('click', () => {
-      if (!open_) return;
-      if (MU().isOn()) MU().stop(); else MU().play(BY[open_].piece);
-      updatePlayer();
-    });
+    $('stPrev').addEventListener('click', () => stepDay(-1));
+    $('stNext').addEventListener('click', () => stepDay(1));
+    $('stChPrev').addEventListener('click', () => { if (state) show(state.i - 1); });
+    $('stChNext').addEventListener('click', () => { if (state) show(state.i + 1); });
+    $('stDots').addEventListener('click', (e) => { const d = e.target.closest('[data-ch]'); if (d && state) show(Number(d.dataset.ch)); });
+    $('stPlay').addEventListener('click', togglePlay);
+    $('stMute').addEventListener('click', toggleSound);
     window.addEventListener('popstate', () => close());
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('story-view').hidden) userClose(); });
-    window.addEventListener('sahne:akis', (e) => {
-      const d = e.detail;
-      if (!open_ || !d.story) return;
-      $('stSimile').textContent = benzetme(d.phase === 'act' ? d.name : 'walk', d.season, d.part);
+    document.addEventListener('keydown', (e) => {
+      if ($('story-view').hidden || !state) return;
+      if (e.key === 'Escape') userClose();
+      else if (e.key === 'ArrowRight') show(state.i + 1);
+      else if (e.key === 'ArrowLeft') show(state.i - 1);
     });
-    const count = $('story-count');
-    if (count) count.textContent = `${LIST.length} hikâye`;
   }
   bind();
 
