@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 232 76" role="img" aria-label="Notlar">
+  <!-- Notlar: sarı fosforlu kalem şeridi üstünde mercan rengi el yazısı ve küçük bir kurşun kalem -->
+  <defs>
+    <linearGradient id="mercan" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="64"><stop offset="0" stop-color="#ffa07f"/><stop offset="1" stop-color="#e4502f"/></linearGradient>
+    <path id="harfler" d="M14 60V22L42 60V22M66 38C72.100 38 77 42.900 77 49S72.100 60 66 60 55 55.100 55 49 59.900 38 66 38ZM95 27V53Q95 60 102 60H105M86 39H106M120 17V53Q120 60 127 60M150 38C156.100 38 161 42.900 161 49S156.100 60 150 60 139 55.100 139 49 143.900 38 150 38ZM161 39V60M176 60V39M176 48Q178 38 188 38H192"/>
+  </defs>
+  <path d="M10 56C48 49 92 60 132 54S182 50 196 55" fill="none" stroke="#ffd23f" stroke-width="17" stroke-linecap="round" opacity=".6"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(2.500 3)" stroke="#5a1c0e"><use href="#harfler" stroke-width="13"/></g>
+    <use href="#harfler" stroke="#fff3ea" stroke-width="12.500"/>
+    <use href="#harfler" stroke="url(#mercan)" stroke-width="7.800"/>
+    <path d="M14.500 26V32M66 41.500Q70 42 72.500 45" stroke="#ffffff" stroke-width="2" opacity=".8"/>
+  </g>
+  <!-- kurşun kalem -->
+  <g transform="translate(211 40) rotate(38)" stroke="#5a1c0e" stroke-width="2.600" stroke-linejoin="round">
+    <rect x="-6.500" y="-27" width="13" height="8" rx="2.500" fill="#ff8fa8"/>
+    <rect x="-6.500" y="-19" width="13" height="30" fill="#ffd23f"/>
+    <path d="M0 -19V11" stroke-width="1.600" opacity=".55"/>
+    <path d="M-6.500 11L0 25L6.500 11Z" fill="#f7d7ae"/>
+    <path d="M-2.300 20L0 25L2.300 20Z" fill="#5a1c0e"/>
+  </g>
+</svg>

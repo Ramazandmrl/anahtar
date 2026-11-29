@@ -1,6 +1,6 @@
 {
-  "name": "Anahtar — Şifre Yöneticisi",
-  "short_name": "Anahtar",
+  "name": "RaDe — Şifre Yöneticisi",
+  "short_name": "RaDe",
   "description": "Uçtan uca şifreli, cihazlar arası senkron şifre yöneticisi",
   "lang": "tr",
   "start_url": "./",

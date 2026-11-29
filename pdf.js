@@ -80,7 +80,7 @@
     const enc = new TextEncoder();
     const akis = (sozluk, veri) => [`<< ${sozluk} /Length ${veri.length} >>\nstream\n`, veri, '\nendstream'];
     nesneler[4] = akis('', enc.encode(cmap));
-    nesneler[5] = [`<< /Title <FEFF${utf16(String(baslik || 'Kartvizit'))}> /Producer (Anahtar) >>`];
+    nesneler[5] = [`<< /Title <FEFF${utf16(String(baslik || 'Kartvizit'))}> /Producer (RaDe) >>`];
     sayfalar.forEach((s, i) => {
       const n = sayfaNo(i);
       nesneler[n] = [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${sayi(s.W)} ${sayi(s.H)}] /Resources << /XObject << /Gorsel ${n + 1} 0 R >> /Font << /F1 3 0 R >> >> /Contents ${n + 2} 0 R >>`];

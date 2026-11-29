@@ -1,0 +1,21 @@
+Fotoğraftan yazı okuma için açık kaynaklı Tesseract dosyaları
+===========================================================
+
+Aşağıdaki dosyalar değiştirilmeden eklendi. npm paketlerinden cdn.jsdelivr.net üzerinden 29.11.2026 tarihinde
+indirildi; boyutları ve SHA-256 özetleri paket listesindeki değerlerle doğrulandı.
+
+tesseract.js 7.0.0  (https://github.com/naptha/tesseract.js)
+  tesseract.min.js                   000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e
+  worker.min.js                      576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d
+
+tesseract.js-core 7.0.0  (https://github.com/naptha/tesseract.js-core), Tesseract OCR'ın WebAssembly derlemesi
+  tesseract-core-simd-lstm.wasm.js   c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38
+
+@tesseract.js-data/tur 1.0.0 (4.0.0_best_int), Tesseract'ın Türkçe dil verisi
+  tur.traineddata.gz                 384ba0dc28040451b7818d7d60e0a88df0d3003fa5a01d713a468779bc3d8c04
+
+Lisans: Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Haklar ilgili projelerin
+sahiplerine aittir. Yazılım "olduğu gibi", herhangi bir garanti verilmeden sunulur.
+
+Bu klasördeki dosyalar değiştirilirse sw.js içindeki OCR_CACHE adının sonundaki sayı artırılmalıdır; yoksa
+cihazlar eski dosyaları önbellekten kullanmaya devam eder.

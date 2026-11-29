@@ -264,7 +264,7 @@
     const g = await gh('/gists', token, {
       method: 'POST',
       body: {
-        description: 'Anahtar — şifrelenmiş şifreler (elle düzenleme)',
+        description: 'RaDe — şifrelenmiş şifreler (elle düzenleme)',
         public: false,
         files: { [GIST_FILE]: { content: JSON.stringify(env) } },
       },
@@ -376,6 +376,7 @@
     document.body.classList.toggle('journal-open', auth);
     if (window.AnahtarJournal) { if (auth) window.AnahtarJournal.start(); else window.AnahtarJournal.stop(); }
     if (name === 'lock') { applyUnlockKeyboard(); applyUnlockHelp(); if (waitSeconds()) startWaitCountdown(); }
+    if (window.AnahtarTakvim) window.AnahtarTakvim.ekran(); // giriş ekranındaki "Hatırlatman var" uyarısı
   }
   function closeDialogs() {
     document.querySelectorAll('dialog[open]').forEach((d) => d.close());
@@ -383,7 +384,7 @@
 
   // ---------------------------------------------------------------- bölümler: Şifreler / Şirketsel / Hikâyeler
   const YM_URL = 'ym/index.html';
-  const MODES = ['hizli', 'sifreler', 'sirketler', 'hikayeler']; // girişte ilki açılır
+  const MODES = ['hizli', 'sifreler', 'sirketler', 'notlar', 'hikayeler']; // girişte ilki açılır
   const isPhone = () => window.innerWidth < 760;
   function setMode(mode) {
     S.mode = MODES.includes(mode) ? mode : MODES[0];
@@ -396,6 +397,7 @@
     $('panel-sifreler').hidden = !list;
     $('panel-hizli').hidden = S.mode !== 'hizli';
     $('panel-sirketler').hidden = !ym;
+    $('panel-notlar').hidden = S.mode !== 'notlar';
     $('panel-hikayeler').hidden = !stories;
     $('searchbar').hidden = !list;
     if (!list && history.state && history.state.bolum) history.back(); // bölümden çıkılır
@@ -446,6 +448,8 @@
     $('toast').classList.remove('show');
     if (window.AnahtarHizli) window.AnahtarHizli.temizle();
     if (window.AnahtarDosya) window.AnahtarDosya.temizle();
+    if (window.AnahtarNot) window.AnahtarNot.temizle();
+    if (window.AnahtarTakvim) window.AnahtarTakvim.kilitlendi();
     show('lock');
     $('unlock-pw').focus();
   }
@@ -458,6 +462,7 @@
     S.sec = null;
     show('main');
     setMode(MODES[0]); // girişte her zaman Hızlı Bilgi
+    if (window.AnahtarTakvim) window.AnahtarTakvim.girildi(); // bekleyen hatırlatma varsa uyarır
     refreshSyncChip();
     syncNow({ silent: true });
   }
@@ -547,6 +552,8 @@
     $('empty-title').textContent = pool.length && q ? 'Sonuç bulunamadı.' : sec ? SECTIONS[sec].empty : 'Sonuç bulunamadı.';
     $('empty-hint').hidden = !sec || pool.length > 0;
     if (S.mode === 'hizli' && window.AnahtarHizli) window.AnahtarHizli.ciz();
+    if (S.mode === 'notlar' && window.AnahtarNot) window.AnahtarNot.ciz();
+    if (window.AnahtarTakvim) window.AnahtarTakvim.ciz();
     if (S.mode === 'sirketler') refreshYmCompanies(); // Şirketsel'deki şirket kartları da güncellenir
   }
   function refreshYmCompanies() {
@@ -635,7 +642,7 @@
     if (window.AnahtarHizli) {
       window.AnahtarHizli.baslat(Object.freeze({
         acik: unlocked,
-        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-')) : []),
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-') && !e.id.startsWith('hb-nt-') && !e.id.startsWith('hb-tk-')) : []),
         yaz: upsertExtra,
         topluYaz: upsertMany,
         sil: removeExtra,
@@ -647,6 +654,33 @@
     }
     if (window.AnahtarDosya) {
       window.AnahtarDosya.baslat(Object.freeze({ acik: unlocked, cihazAnahtari: deviceKey, bildir: toast, paketKopyala: copyForShare }));
+    }
+    /* Not Defteri: notlar "hb-nt-…" kayıtlarıdır (eski sürümler de gizli tutar); ses dosyaları cihaz anahtarıyla şifrelenir */
+    if (window.AnahtarNot) {
+      window.AnahtarNot.baslat(Object.freeze({
+        acik: unlocked,
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-nt-')) : []),
+        yaz: upsertExtra,
+        sil: removeExtra,
+        bildir: toast,
+        paketKopyala: copyForShare,
+        cihazAnahtari: deviceKey,
+        cihazKimligi: () => localStorage.getItem(LS_DEVICE),
+        dokun: touch,
+        kartvizitim: () => (window.AnahtarHizli ? window.AnahtarHizli.kartvizitim() : null),
+      }));
+    }
+    /* Takvim: hatırlatmalar "hb-tk-…" kayıtlarıdır (eski sürümler gizli tutar) */
+    if (window.AnahtarTakvim) {
+      window.AnahtarTakvim.baslat(Object.freeze({
+        acik: unlocked,
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-tk-')) : []),
+        yaz: upsertExtra,
+        sil: removeExtra,
+        bildir: toast,
+        dokun: touch,
+        notaGit: (id) => { setMode('notlar'); if (window.AnahtarNot) window.AnahtarNot.ac(id); },
+      }));
     }
   }
   /* telefonun geri tuşu bölümden üç kutuya döner */
@@ -1397,17 +1431,15 @@
     const warn = syncConfigured()
       ? 'Bu cihazdaki şifreler silinecek. GitHub\'daki şifreli kopya durur; tekrar bağlanabilirsin.'
       : 'DİKKAT: Senkron kapalı. Yedeğin yoksa TÜM şifrelerin kalıcı olarak silinir.';
-    if (!confirm(warn + '\n\nŞirketsel’e yüklediğin Excel dosyaları yalnızca bu cihazdadır; onlar da silinir.\n\nDevam edilsin mi?')) return;
+    if (!confirm(warn + '\n\nŞirketsel’e yüklediğin Excel dosyaları ve Not Defteri’ndeki ses kayıtları yalnızca bu cihazdadır; onlar da silinir.\n\nDevam edilsin mi?')) return;
     if (!confirm('Emin misin? Bu işlem geri alınamaz.')) return;
     const kept = Object.keys(localStorage).filter((k) => k.startsWith(LS_VAULT + '.eski.') || k.startsWith(LS_SYNC + '.eski.'));
     [LS_VAULT, LS_SYNC, LS_PREFS, LS_TRY, LS_PINKB, LS_DEVICE, ...kept].forEach((k) => localStorage.removeItem(k));
-    const reload = () => location.reload();
-    try {
-      const q = indexedDB.deleteDatabase('anahtar-dosya');
-      q.onsuccess = q.onerror = q.onblocked = reload;
-    } catch {
-      reload();
-    }
+    if (window.AnahtarTakvim) window.AnahtarTakvim.cihazdanSil(); // hatırlatma saatleri ve simgedeki sayı
+    const sil = (ad) => new Promise((tamam) => {
+      try { const q = indexedDB.deleteDatabase(ad); q.onsuccess = q.onerror = q.onblocked = tamam; } catch { tamam(); }
+    });
+    Promise.all([sil('anahtar-dosya'), sil('anahtar-ses')]).then(() => location.reload());
   }
 
   // ---------------------------------------------------------------- otomatik kilit

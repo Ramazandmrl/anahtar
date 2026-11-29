@@ -92,6 +92,8 @@ window.AnahtarJournal = (() => {
 
   const CAL = { cursor: null, sel: null, day: null };
   let akis = { name: 'walk', phase: 'walk' };
+  let isaret = null;     // takvim penceresinde: o güne ait hatırlatma sayısı (takvim.js verir)
+  let secimDinle = null; // takvim penceresi seçili günü izler
 
   function renderRoad() {
     const y = CAL.cursor.getFullYear(), m = CAL.cursor.getMonth(), t = dayOnly(new Date());
@@ -160,11 +162,11 @@ window.AnahtarJournal = (() => {
     const cells = Math.ceil((off + new Date(y, m + 1, 0).getDate()) / 7) * 7;
     for (let i = 0; i < cells; i++) {
       const d = new Date(start); d.setDate(start.getDate() + i);
-      const hs = holOn(d), resmi = hs.some((x) => x.type === 'resmi'), season = seasonOf(d);
+      const hs = holOn(d), resmi = hs.some((x) => x.type === 'resmi'), season = seasonOf(d), adet = isaret ? isaret(keyOf(d)) : 0;
       const cls = ['cal-d', d.getMonth() !== m ? 'out' : '', (d.getDay() === 0 || d.getDay() === 6) ? 'we' : '', resmi ? 'hol' : '', d < t ? 'past' : '',
-        keyOf(d) === keyOf(t) ? 'today' : '', CAL.sel && keyOf(d) === keyOf(CAL.sel) ? 'sel' : ''].filter(Boolean).join(' ');
-      const tip = longDate(d) + hs.map((x) => ' · ' + x.name).join('');
-      h += `<button type="button" class="${cls}" data-k="${keyOf(d)}" title="${esc(tip)}">${d.getDate()}${hs.length && !resmi ? `<svg viewBox="0 0 10 10" class="cal-mark ${season}" aria-hidden="true">${GLYPH[season]}</svg>` : ''}</button>`;
+        keyOf(d) === keyOf(t) ? 'today' : '', CAL.sel && keyOf(d) === keyOf(CAL.sel) ? 'sel' : '', adet ? 'var' : ''].filter(Boolean).join(' ');
+      const tip = longDate(d) + hs.map((x) => ' · ' + x.name).join('') + (adet ? ` · ${adet} hatırlatma` : '');
+      h += `<button type="button" class="${cls}" data-k="${keyOf(d)}" title="${esc(tip)}">${d.getDate()}${hs.length && !resmi ? `<svg viewBox="0 0 10 10" class="cal-mark ${season}" aria-hidden="true">${GLYPH[season]}</svg>` : ''}${adet ? '<i class="cal-hat" aria-hidden="true"></i>' : ''}</button>`;
     }
     $('calBody').innerHTML = h;
     const short = (d) => `${d.getDate()} ${d.toLocaleDateString('tr-TR', { month: 'short' })}`;
@@ -181,6 +183,7 @@ window.AnahtarJournal = (() => {
   function select(d, flip) {
     CAL.sel = d; CAL.cursor = new Date(d.getFullYear(), d.getMonth(), 1);
     renderCal(flip);
+    if (secimDinle) secimDinle(d);
   }
   const pick = (e) => {
     const b = e.target.closest('[data-k]');
@@ -290,8 +293,27 @@ window.AnahtarJournal = (() => {
   function stop() {
     SC().mount($('sceneSlotMain'), { compact: true, host: $('banner') });
   }
+  /* Girişten sonra aynı takvim, takvim penceresine taşınır; pencere kapanınca giriş ekranındaki yerine döner */
+  let yer = null;
+  function tak(yuva, ayar) {
+    const c = $('cal');
+    if (!yer) yer = { ana: c.parentNode, sonra: c.nextSibling };
+    yuva.appendChild(c);
+    bindOnce();
+    isaret = ayar.isaret; secimDinle = ayar.secim;
+    select(dayOnly(new Date()), false);
+  }
+  function birak() {
+    isaret = null; secimDinle = null;
+    const c = $('cal');
+    if (yer && c.parentNode !== yer.ana) yer.ana.insertBefore(c, yer.sonra);
+  }
   return {
-    start, stop,
+    start, stop, tak, birak,
+    gunSec: (d) => select(d, true),
+    seciliGun: () => CAL.sel,
+    isaretleriYenile: () => { if (CAL.cursor && isaret) renderGrid(); },
+    tatiller: (d) => holOn(d),
     setCity: (n) => SC().setCity(n),
     clearCity: () => SC().clearCity(),
     getCity: () => SC().getCity(),

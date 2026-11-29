@@ -1046,5 +1046,15 @@
     $('dlg-aktar').addEventListener('close', aktarKapat);
   }
 
-  window.AnahtarHizli = Object.freeze({ baslat, ciz, temizle, ibanGecerli, paylasCubugu: (v, k) => paylasCubugu(v, k), sirketler: sirketListesi, sirketIslemi, alanKopyala });
+  /* Not Defteri için: imza (kartvizitim) ve yazıyı WhatsApp'a / e-postaya aynı kurallarla gönderme */
+  function kartvizitim() {
+    const k = api && api.acik() ? turden('kisi')[0] : null;
+    return k ? { ad: k.alan.ad || '', unvan: k.alan.unvan || '', sirket: k.alan.sirket || '', tel: k.alan.tel || '', eposta: k.alan.eposta || '' } : null;
+  }
+  function metinGonder(yol, konu, metin) {
+    if (yol === 'eposta') eposta(konu, metin);
+    else if (!dokunmatik()) whatsapp(metin);
+    else yaziPaylas(metin);
+  }
+  window.AnahtarHizli = Object.freeze({ baslat, ciz, temizle, ibanGecerli, paylasCubugu: (v, k) => paylasCubugu(v, k), sirketler: sirketListesi, sirketIslemi, alanKopyala, kartvizitim, metinGonder });
 })();

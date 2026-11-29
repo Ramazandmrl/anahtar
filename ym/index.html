@@ -1206,7 +1206,7 @@ async function ymDosyaSec(e) {
   const dosya = e.target.files[0]; e.target.value = '';
   if (!dosya) return;
   const d = ymDepo();
-  if (!d) { toast('Önce Anahtar’a giriş yap.'); return; }
+  if (!d) { toast('Önce RaDe’ye giriş yap.'); return; }
   toast('Dosya okunuyor…');
   try { const m = await d.ekle(ymHedef, dosya); ymDosyaYenile(); toast('Yüklendi: yalnızca bu cihazda'); d.goster(m.id); }
   catch (err) { toast(ymKacis((err && err.message) || 'Dosya yüklenemedi.')); }

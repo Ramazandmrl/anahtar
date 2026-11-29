@@ -1,4 +1,4 @@
-# Anahtar — Şifre Yöneticisi
+# RaDe — Şifre Yöneticisi
 
 Bilgisayarda ve telefonda çalışan, uçtan uca şifreli, cihazlar arası senkron basit bir şifre yöneticisi.
 Tek bir web uygulamasıdır (PWA): tarayıcıdan "uygulama olarak yükle" deyince masaüstüne ve telefonun ana ekranına kendi simgesiyle kurulur, internetsiz de açılır.
@@ -30,7 +30,7 @@ Tüm ekrana yayılan canlı bir sahne; üzerinde giriş alanı ve takvim. Genç,
 
 ## Bölümler
 
-Giriş yaptıktan sonra üstte dört kutu var: **Hızlı Bilgi** (girişte ilk o açılır), **Şifreler**, **Şirketsel** ve **Hikâyeler**. Her kutunun kendi rengi ve harf tarzı vardır: turkuaz eğik hız harfleri, mor-pembe çıkartma harfleri, gök mavisi zıplayan harfler ve Hikâyeler'in kehribar harfleri. Kaç kayıt olduğu yalnızca ilgili bölümün içinde küçük yazar.
+Giriş yaptıktan sonra üstte beş kutu var: **Hızlı Bilgi** (girişte ilk o açılır), **Şifreler**, **Şirketsel**, **Notlar** (Not Defteri) ve **Hikâyeler**. Her kutunun kendi rengi ve harf tarzı vardır: turkuaz eğik hız harfleri, mor-pembe çıkartma harfleri, gök mavisi zıplayan harfler, fosforlu kalem üstünde mercan harfler ve Hikâyeler'in kehribar harfleri. Kaç kayıt olduğu yalnızca ilgili bölümün içinde küçük yazar.
 
 - **Hızlı Bilgi:** Üstte şahsi kartvizit satırı, altında dokununca açılan iki başlık: **Şirket Kartvizitleri** ve **IBAN'lar**. Aynı anda yalnızca **biri** açık kalır: bir başlığı, bir şirket kartvizitini ya da şahsi kartviziti açınca öbür başlıklar kapanır. Açılan listede her satırın solunda başlığın renginde sağa bakan küçük bir ok, sağında da **›** işareti vardır.
   - **IBAN'lar:** Başlığın altında önce **Benim**, sonra her şirket için ayrı bir başlık vardır. Başlığa dokununca o hesaplar açılır: satıra dokununca ayrıntı ve paylaşım, yandaki düğme IBAN'ı kopyalar. **IBAN ekle** sahibi hazır seçili açılır. Şirketi silinen hesaplar **Diğer** başlığında kalır.
@@ -49,9 +49,25 @@ Giriş yaptıktan sonra üstte dört kutu var: **Hızlı Bilgi** (girişte ilk o
 - **Şifreler:** Dokununca üç büyük kutu gelir: **Kişiler**, **Bankalar**, **Diğer Şifreler**. Bir kutuya girince üstteki renkli düğme hangi bölümde olduğunu gösterir; oradan öteki bölümlere geçebilir, **Geri** ile (ya da telefonun geri tuşuyla) üç kutuya dönebilirsin. Üç kutunun üstündeki arama üç bölümde birden arar.
   - **Kişiler:** Her kayıtta **ad soyad**, **TC kimlik numarası**, **doğum tarihi**, **telefon**, **kan grubu** ve not vardır; yalnızca ad soyad zorunludur. İsimler yaşa göre renklenir (doğum tarihi yoksa gri). İsmin altında TC **3-3-2-3** boşluklu; satırın sağında yaş, altında doğum tarihi yazar. **Sıra:** kayıttaki **Listede yeri** alanından 1, 2, 3… verdiklerin en üstte durur; diğerleri yaşa göre büyükten küçüğe, doğum tarihi olmayanlar en sonda sıralanır. Soldaki iki düğme TC numarasını (boşluksuz) ve ismi kopyalar. Arama isim, TC, telefon, kan grubu, doğum tarihi ve notta arar. Doğum tarihi yazılırken noktalar kendiliğinden gelir ve yaş hemen görünür. Uygulama numaranın TC denetim kuralına uyup uymadığını söyler. Bu yalnızca yazım hatasını yakalar, numaranın kime ait olduğunu doğrulamaz. Kurala uymayan ya da zaten kayıtlı bir numara ikinci basışta yine de kaydedilir. Güncellenmemiş bir cihaz bir kişiyi düzenlese de doğum tarihi, telefon ve kan grubu silinmez.
   - **Bankalar** ve **Diğer Şifreler:** Satırda solda büyük kopyalama düğmeleri (🔑 şifre, 👤 kullanıcı adı), sonra harf rozeti ve isim. İsme dokununca kayıt açılır; formun üstündeki seçimle kayıt iki bölüm arasında taşınır. Bankalar'da banka adı listeden seçilebilir. Bölümler gelmeden önce eklenen kayıtlar **Diğer Şifreler**'dedir.
-- **Şirketsel:** Şirket programı (`ym/` klasörü). Ayrıca giriş istemez; Anahtar'a giriş yapmış olmak yeterli. Doğrudan açılmaya çalışılırsa Anahtar'ın giriş ekranına yönlendirir. **Şirketler → Şirketler ve Kimlik Bilgileri** sayfası Hızlı Bilgi'deki şirket satırlarını ve kartlarını aynı mantıkla gösterir (kayıtlar tektir; burada eklenen ya da düzenlenen orada da görünür; sayfa yalnızca giriş açıkken okur). Programın öteki sayfalarındaki veriler örnek veridir. Menüde **sağ oklu** kutuya dokununca alt başlıklar onun sağında hep birlikte açılır. Menünün üstündeki arama, sayfaları ve yüklenen dosyaların içindeki satırları bulur.
+- **Şirketsel:** Şirket programı (`ym/` klasörü). Ayrıca giriş istemez; RaDe'ye giriş yapmış olmak yeterli. Doğrudan açılmaya çalışılırsa RaDe'nin giriş ekranına yönlendirir. **Şirketler → Şirketler ve Kimlik Bilgileri** sayfası Hızlı Bilgi'deki şirket satırlarını ve kartlarını aynı mantıkla gösterir (kayıtlar tektir; burada eklenen ya da düzenlenen orada da görünür; sayfa yalnızca giriş açıkken okur). Programın öteki sayfalarındaki veriler örnek veridir. Menüde **sağ oklu** kutuya dokununca alt başlıklar onun sağında hep birlikte açılır. Menünün üstündeki arama, sayfaları ve yüklenen dosyaların içindeki satırları bulur.
   - **Excel yükle:** Her alt sayfada `.xlsx` ya da `.csv` (en çok 10 MB; eski `.xls` değil) yüklenebilir. Dosya cihazda okunur, cihaza özel bir anahtarla **şifrelenir ve yalnızca o cihazda saklanır**: GitHub'a yüklenmez, başka cihaza gitmez. Açınca satır sayısı ve sayı sütunlarının toplamları (dosyada TOPLAM satırı varsa onunki), arama, satır ayrıntısı ve paylaşma gelir.
   - Uygulama silinir ya da **Bu cihazdaki şifreleri sil** denirse bu dosyalar da silinir; asıllarını sakla. Gerçek şirket verisi yüklemeden önce şirketinin bilgi güvenliği kurallarına bak.
+- **Takvim ve hatırlatmalar:** Giriş yaptıktan sonra üst resmin **sağ köşesinde** küçük bir takvim yaprağı durur; kırmızı sayı bekleyen uyarıları gösterir. Dokununca giriş ekranındaki takvim **tam ekran** açılır.
+  - Bir güne dokunup **Hatırlatma ekle** (tarih, istenirse saat). Yuvarlak ✓ ile “yapıldı” işaretlenir; satıra dokununca düzenlenir ya da silinir. Form açıkken güne dokunmak formdaki tarihi değiştirir.
+  - Not Defteri hatırlatmaları (satırdan notu açılır) ile **resmî tatil ve önemli günler** de takvimde görünür ve uyarır.
+  - **Uyarılar:** girişte bekleyen varsa **Hatırlatman var** penceresi açılır (aynı uyarı girişte günde bir kez); uygulama açıkken saati gelince yeniden açılır. Giriş ve kilit ekranında yalnızca **Hatırlatman var** ve sayısı görünür. Hatırlatma yazıları şifreli kalır; kilitliyken uyarabilmek için cihazda yalnızca tarih ve saatler tutulur.
+  - **Ana ekran simgesinde sayı:** takvimde **Simgede sayı göster** ile izin verilir (iPhone'da uygulama ana ekrandan açılmalı). Sayı, uygulamayı son kullandığın andaki sayıdır.
+  - **Kapalıyken:** uygulama kapalıyken kendiliğinden yeni uyarı gelemez. Saatinde uyarılmak istediğin hatırlatmayı yanındaki takvim düğmesiyle telefon takvimine ekle.
+  - Takvim hatırlatmaları şifrelerle birlikte şifreli saklanır ve eşitlenir. Güncellenmemiş eski bir cihaz bunları göstermez ama silmez.
+- **Not Defteri:** Üstte **Yazı notu**, **Sesli not** ve **Fotoğraftan** düğmeleri, altında arama, sınıflar ve notlar vardır.
+  - **Yazma:** Yazılan not yazmaya ara verince kendiliğinden saklanır. Konuşarak yazmak için telefonda klavyedeki 🎤 simgesine, bilgisayarda **Win+H** tuşlarına basılır; uygulama sesi yazıya çevirmez ve hiçbir yere göndermez.
+  - **Sesli not:** Dokununca kayıt başlar; **Durdur** ile saklanır (tek kayıt en çok 15 dakika). Pencere kapanırsa ya da uygulama arka plana geçerse o ana kadarki ses saklanır. Kayıtlar dinlenir, paylaşılır, silinir. **Ses kayıtları yalnızca kaydedildiği cihazda, şifreli durur;** öbür cihazda notun yazısı ve kaydın nerede olduğu görünür. Şifreli yedekte ses yoktur; önemli kayıtları **Paylaş** ile ayrıca sakla.
+  - **Fotoğraftan yazı:** **Fotoğraftan** düğmesi ya da not penceresindeki **Fotoğraf oku**: telefonda fotoğraf çekilir ya da arşivden seçilir (birden çok olabilir), bilgisayarda resim dosyası seçilir. Not penceresi açıkken ekran alıntısı **Ctrl+V** ile de yapıştırılabilir. Okunan yazı notun sonuna eklenir. **Okuma cihazın içinde yapılır; fotoğraf hiçbir yere gönderilmez ve saklanmaz.** Okuma motoru (açık kaynaklı Tesseract) uygulamanın kendi dosyalarındadır; ilk kullanımda en çok 6 MB iner, sonra yeniden inmez. Rakamları ve isimleri mutlaka kontrol et: eğik, bulanık ya da gölgeli fotoğrafta hata artar, el yazısını iyi okuyamaz.
+  - **Sınıflar:** Hazır **İş, Şirket, Kişisel, Fikir, Yapılacak**; **+ Sınıf** ile yenisi eklenir ya da kaldırılır (notlar silinmez). **Üste sabitle** ile not en üstte durur.
+  - **Yapılacaklar:** **Listeye çevir** notun satırlarını işaretlenebilir maddelere çevirir (**Yazıya çevir** geri döndürür).
+  - **Hatırlatma:** Tarih ve istenirse saat seçip **Takvime ekle** deyince takvim dosyası (.ics) hazırlanır; telefonun ya da bilgisayarın takvimi hatırlatır (takvimde notun yazısı da görünür).
+  - **Üretim kısayolları:** Her not kartında **WhatsApp**, **E-posta**, **PDF**, ses varsa **Sesi gönder** ve **Üret** düğmeleri vardır. **Üret** penceresinde **Düz not, Toplantı tutanağı, Resmî yazı, Bilgi talebi** kalıplarından biri seçilir; **İmzamı ekle** kartvizitindeki adı, unvanı ve numarayı ekler. Yazı gönderilmeden önce düzeltilebilir; WhatsApp, e-posta, antetli ve kopyalanabilir PDF ya da kopyalama ile gider, istenirse yeni not olarak saklanır.
+  - Yazı notları şifrelerle aynı **şifreli** dosyada durur ve eşitlenir. Güncellenmemiş eski bir cihaz notları göstermez ama silmez.
 - **Hikâyeler:** Yılın her gününe bir hikâye (365, artık yılda 366). Üstte seçili günün (açılışta bugünün) hikâyesi, altında on iki ay tek ekranda (her mevsimin kendi simgesiyle) ve ayın takvimi: her günde hikâyenin simgesi, bugün ışıklı, seçili gün büyük. Bir güne dokununca o gün üstteki karta gelir; **karta ya da güne bir kez daha** dokununca büyük oynatıcı açılır: sahne ekranı kaplar, yazı küçük bir panelde durur, **Yazıyı gizle** ile yalnız oynatma düğmeleri kalır. Her gün beş bölümdür; her bölümün kısa anlatımı, sahnedeki insanların konuşmaları ve müziği vardır.
 
 ### Hikâyeler nasıl kuruluyor?
@@ -86,7 +102,7 @@ Telefonun uygulamayı açabilmesi için dosyaların HTTPS ile bir adreste durmas
 ## 2) Senkron için GitHub token oluştur (bir kez)
 
 1. <https://github.com/settings/tokens> → **Generate new token → Generate new token (classic)**.
-2. *Note*: `Anahtar senkron`. *Expiration*: **No expiration** (ya da istediğin süre; dolunca yenisini girersin).
+2. *Note*: `RaDe senkron`. *Expiration*: **No expiration** (ya da istediğin süre; dolunca yenisini girersin).
 3. Yetkilerden **yalnızca `gist`** kutusunu işaretle. **Generate token**.
 4. Çıkan `ghp_…` ile başlayan kodu kopyala (bir daha gösterilmez).
 
@@ -146,6 +162,7 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `muzik.js`, `besteci.js` | Çalgı sesleri, klasik pasajlar ve besteci |
 | `ses.js`, `ses/` | Anlatıcı Ramazan'ın kayıtları ve bölüm zamanları |
 | `journal.js` | Açılış başlığı ve hikâye takvimi |
+| `takvim.js` | Girişten sonraki takvim penceresi, hatırlatmalar, uyarılar ve simgedeki sayı |
 | `hizli.js` | Hızlı Bilgi: kartvizitler, fatura bilgileri, IBAN, seçim ve paylaşım |
 | `post.js` | Kartvizit görselleri (tuvalde, cihazda çizilir) ve e-postaya yapışan renkli kartvizit |
 | `pdf.js` | Görselle aynı görünen, yazısı seçilip kopyalanabilen PDF (dış kütüphane yok) |
@@ -154,7 +171,9 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `doga.js` | Sahneyi izlerken doğa sesleri |
 | `xlsx.js` | Excel ve CSV okuyucu (dış kütüphane yok) |
 | `dosya.js` | Yüklenen Excel'lerin şifreli saklanması, özeti ve araması |
+| `not.js` | Not Defteri: yazı ve ses notları, sınıflar, yapılacaklar, takvim ve nottan üretim |
+| `ocr.js`, `ocr/` | Fotoğraftan yazı: okuma motoru ve Türkçe dil dosyası (Tesseract, Apache 2.0; ayrıntı `ocr/NOTICE.txt`) |
 | `ym/` | Şirketsel programı |
 | `sw.js` | Çevrimdışı çalışma |
 | `manifest.webmanifest`, `icons/` | Uygulama olarak kurulum ve simgeler (`dost-*`, `portre`) |
-| `img/` | RaDe el yazısı imzası, dört bölümün süslü yazıları ve Bayat damgası |
+| `img/` | RaDe el yazısı imzası, beş bölümün süslü yazıları ve Bayat damgası |

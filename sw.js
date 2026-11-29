@@ -1,11 +1,14 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
 // Strateji: önce ağ (güncellemeler hemen gelsin), ağ yoksa önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v25';
+const CACHE = 'anahtar-v26';
+// Okuma motoru (ocr/): ilk kullanımda indirilir, uygulama güncellense de yeniden inmez.
+// ocr/ klasöründeki dosyalar değişirse bu adın sonundaki sayı artırılmalı.
+const OCR_CACHE = 'anahtar-ocr-1';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'tema.js',
-  'karakter.js', 'onyuz.js', 'hayvanlar.js', 'dekor.js', 'esyalar.js', 'sahne.js', 'muzik.js', 'doga.js', 'besteci.js', 'bolumler.js', 'gunluk.js', 'ses.js', 'hikaye.js', 'journal.js', 'xlsx.js', 'aktar.js', 'post.js', 'pdf.js', 'hizli.js', 'dosya.js',
-  'manifest.webmanifest', 'img/rade.svg', 'img/rade-koyu.svg', 'img/sirketsel.svg', 'img/hizli-bilgi.svg', 'img/sifreler.svg', 'img/hikayeler.svg', 'img/damga.svg', 'ym/index.html',
+  'karakter.js', 'onyuz.js', 'hayvanlar.js', 'dekor.js', 'esyalar.js', 'sahne.js', 'muzik.js', 'doga.js', 'besteci.js', 'bolumler.js', 'gunluk.js', 'ses.js', 'hikaye.js', 'journal.js', 'xlsx.js', 'aktar.js', 'post.js', 'pdf.js', 'hizli.js', 'dosya.js', 'ocr.js', 'not.js', 'takvim.js',
+  'manifest.webmanifest', 'img/rade.svg', 'img/rade-koyu.svg', 'img/sirketsel.svg', 'img/hizli-bilgi.svg', 'img/sifreler.svg', 'img/hikayeler.svg', 'img/notlar.svg', 'img/damga.svg', 'ym/index.html',
   'icons/portre.svg', 'icons/dost.svg', 'icons/dost-192.png', 'icons/dost-512.png', 'icons/dost-maskable-512.png', 'icons/dost-apple-180.png',
 ];
 
@@ -16,9 +19,19 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== OCR_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+});
+
+// hatırlatma bildirimine dokununca uygulama öne gelir
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    .then((pencereler) => {
+      const acik = pencereler.find((p) => p.url.startsWith(self.registration.scope));
+      return acik ? acik.focus() : self.clients.openWindow('./');
+    }));
 });
 
 self.addEventListener('fetch', (e) => {
@@ -26,15 +39,21 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   // ses dosyaları parça parça (Range) istenir; iPhone'da doğru çalışması için tarayıcıya bırakılır
   if (req.headers.has('range') || new URL(req.url).pathname.endsWith('.mp3')) return;
+  const motor = new URL(req.url).pathname.includes('/ocr/'); // okuma motoru: önce önbellek
+  const agdan = () => fetch(req).then((res) => {
+    if (res.ok) {
+      const copy = res.clone();
+      caches.open(motor ? OCR_CACHE : CACHE).then((c) => c.put(req, copy));
+    }
+    return res;
+  });
+  if (motor) {
+    e.respondWith(caches.open(OCR_CACHE).then((c) => c.match(req)).then((r) => r || agdan()));
+    return;
+  }
   e.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('index.html')))
+    // internet yoksa: önbellekteki dosya; yalnızca sayfa açılışında index.html (başka dosyanın yerine sayfa verilmez)
+    agdan().catch(() => caches.match(req, { ignoreSearch: true })
+      .then((r) => r || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())))
   );
 });
