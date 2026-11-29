@@ -1,6 +1,8 @@
-/* Hızlı Bilgi: şahsi künye, şirket künyeleri (altında fatura bilgileri) ve IBAN kartları.
+/* Hızlı Bilgi: şahsi künye, “Şirket Künyeleri” başlığı (altında fatura bilgileri) ve “IBAN’lar” başlığı
+   (altında Benim ve her şirket için ayrı başlık).
    Her künye tek satırdır; dokununca olduğu yerde aşağıya açılır (Paylaş, WhatsApp, E-posta, Kopyala), tekrar
-   dokununca ayrıntı iner. Dört düğme de açık renkli hazır görseli gönderir.
+   dokununca ayrıntı iner. Paylaş, WhatsApp ve E-posta, karşı tarafın yazıları kopyalayabileceği hazır künyeyi
+   gönderir (PDF; bilgisayarda e-postaya renkli yazı olarak yapışır). Kopyala görseli kopyalar.
    Şirket paylaşımında kısa künye gider; “Tümü” seçilince bütün bilgiler. Aynı kartlar Şirketsel'de de gösterilir.
    Kayıtlar şifrelerle aynı şifreli dosyada, "hb-" ile başlayan kimliklerle durur; alanlar eski sürümlerin de
    koruduğu "notlar" alanında tutulur. Bu dosyada hiçbir gerçek bilgi yoktur. */
@@ -12,6 +14,8 @@
   let acikSirket = null, sirketDetay = false; // listede kart olarak açılan şirket
   let secimModu = false;
   const secili = new Set(); // toplu paylaşım için seçilen şirketler
+  const acikBolumler = new Set(); // açık başlıklar: 'sirket', 'iban'
+  let acikSahip = null; // IBAN'lar altında açık başlık: 'sahsi', şirket kimliği ya da 'diger'
   const $ = (id) => document.getElementById(id);
   const el = (etiket, sinif, yazi) => { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (yazi != null) e.textContent = yazi; return e; };
   const simge = (ad) => {
@@ -127,59 +131,87 @@
   /* karttaki düğmeler: şahsi künye bütünüyle, şirket kısa künyesiyle gider */
   const kartIletisimi = (r) => (r.tur === 'sirket' ? iletisimBilgisi() : null);
   const kartGorseli = (r) => gorselYap(r, r.tur === 'kisi', kartIletisimi(r), 'kisa');
+  const kartMetni = (r) => duz(metinPaketi([r], r.tur === 'kisi', kartIletisimi(r), 'kisa'));
+  /* karşı tarafta görünen ad: dosya adı ve e-posta konusu */
+  const kunyeAdi = (r) => `${gorunenAd(r)} - Künye`;
+  const kartDosyasi = (r, tuval = kartGorseli(r)) => window.AnahtarPdf.dosya([tuval], kunyeAdi(r));
   /* görseli doğrudan panoya (dokunuşla aynı anda) */
   const gorselKopyala = (r) => api.resimKopyala(kartGorseli(r));
 
-  // ---------------------------------------------------------------- Paylaş, WhatsApp, E-posta: hazır görsel gider
-  /* Bağlantılar (wa.me, mailto) resim taşıyamaz. Telefonda paylaşım menüsü görselle açılır, WhatsApp ya da Mail
-     oradan seçilir. Bilgisayarda görsel panoya kopyalanır; uygulama açılıp Ctrl+V ile yapıştırılır. */
+  // ---------------------------------------------------------------- Paylaş, WhatsApp, E-posta: yazısı kopyalanabilen künye gider
+  /* Fotoğraftan yazı kopyalanamaz; bu yüzden aynı renkli künye PDF olarak gider, karşı taraf açıp istediği satırı
+     seçip kopyalar. Telefonda paylaşım menüsü PDF ile açılır, WhatsApp ya da Mail oradan seçilir. Bilgisayarda
+     bağlantılar dosya taşıyamaz: WhatsApp için PDF indirilip sohbete sürüklenir; e-postaya ise renkli künye
+     gerçek yazı olarak yapıştırılır (Ctrl+V). */
   const dokunmatik = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   const YOLLAR = {
-    whatsapp: { ad: 'WhatsApp’a gönder', ac: 'WhatsApp Web’i aç', adimlar: ['WhatsApp’ta kişiyi ya da grubu aç.', 'Mesaj kutusuna tıkla ve Ctrl+V’ye bas.', 'Gönder’e bas.'] },
-    eposta: { ad: 'E-posta ile gönder', ac: 'E-postayı aç', adimlar: ['Açılan e-postada alıcıyı yaz.', 'Mesaj alanına tıkla ve Ctrl+V’ye bas.', 'Gönder’e bas.'] },
+    whatsapp: {
+      ad: 'WhatsApp’a gönder', ac: 'WhatsApp Web’i aç', indir: 'PDF’i tekrar indir',
+      adimlar: (dosya, yazi) => ['WhatsApp’ta kişiyi ya da grubu aç.', `İndirilenler klasöründeki “${dosya}” dosyasını sohbete sürükle.`, yazi ? 'İstersen açıklama kutusunda Ctrl+V ile yazısını da ekle ve gönder.' : 'Gönder’e bas.'],
+    },
+    eposta: {
+      ad: 'E-posta ile gönder', ac: 'E-postayı aç', indir: 'PDF indir',
+      adimlar: () => ['Açılan e-postada alıcıyı yaz.', 'Mesaj alanına tıkla ve Ctrl+V’ye bas: renkli künye yapışır.', 'Gönder’e bas.'],
+    },
   };
   function gonder(yol, r) {
     const paylasilir = window.AnahtarPost.paylasilabilir();
-    if (paylasilir && (yol === 'paylas' || dokunmatik())) { menuylePaylas(r); return; }
+    if (paylasilir && (yol === 'paylas' || dokunmatik())) { menuylePaylas(yol, r); return; }
     if (yol === 'paylas') { paylasAc([r.id], 'kisa'); return; } // paylaşım menüsü yoksa: önizleme (kopyala / indir)
-    kopyalayipAc(yol, r);
+    gonderPenceresi(yol, r);
   }
-  /* dokunuşla aynı anda (iPhone kuralı): görsel hemen hazırlanır */
-  function menuylePaylas(r) {
-    const dosya = window.AnahtarPost.dosyaHemen(kartGorseli(r), `${r.tur === 'kisi' ? 'kunye' : 'sirket'}-${gorunenAd(r)}`);
-    navigator.share({ files: [dosya], title: gorunenAd(r) }).catch((e) => {
-      if (!e || e.name !== 'AbortError') { api.bildir('Paylaşım açılamadı. Görseli kopyala ya da indir.'); paylasAc([r.id], 'kisa'); }
+  /* dokunuşla aynı anda (iPhone kuralı): dosya hemen hazırlanır. WhatsApp'a yalnızca PDF verilir (yazı da verilirse
+     bazı telefonlarda dosya düşebiliyor); yazı panoya alınır, istenirse açıklama olarak yapıştırılır.
+     E-postada yazı iletinin metnine de girer. */
+  function menuylePaylas(yol, r) {
+    const veri = { files: [kartDosyasi(r)], title: kunyeAdi(r) };
+    if (yol === 'eposta') veri.text = kartMetni(r);
+    if (yol === 'whatsapp') api.paketKopyala(kartMetni(r), 'Künye yazısı da');
+    navigator.share(veri).catch((e) => {
+      if (!e || e.name !== 'AbortError') { api.bildir('Paylaşım açılamadı. PDF’i indirip ekle.'); paylasAc([r.id], 'kisa'); }
     });
   }
-  let gn = null; // { yol, r, tuval }
-  function kopyalayipAc(yol, r) {
-    const tuval = kartGorseli(r);
-    const kopya = api.resimKopyala(tuval);
-    gn = { yol, r, tuval };
+  let gn = null; // { yol, r, dosya }
+  function gonderPenceresi(yol, r) {
+    const tuval = kartGorseli(r), dosya = kartDosyasi(r, tuval);
+    let kopya;
+    if (yol === 'whatsapp') {
+      window.AnahtarPost.indir(dosya);
+      kopya = api.paketKopyala(kartMetni(r), 'Künye yazısı');
+    } else {
+      const html = window.AnahtarPost.htmlKunye({ tur: r.tur, alan: r.alan, ek: r.ek, ibanlar: r.tur === 'kisi' ? ibanVerisi(r) : [], iletisim: kartIletisimi(r) });
+      kopya = api.zenginKopyala(html, kartMetni(r));
+    }
+    gn = { yol, r, dosya };
     const y = YOLLAR[yol], hedef = gn;
+    const adimlar = (yazi) => $('gn-adim').replaceChildren(...y.adimlar(dosya.name, yazi).map((t) => el('li', '', t)));
     $('gn-title').textContent = y.ad;
-    $('gn-durum').textContent = 'Görsel hazırlanıyor…';
+    $('gn-durum').textContent = 'Hazırlanıyor…';
     $('gn-ac').querySelector('span').textContent = y.ac;
-    $('gn-adim').replaceChildren(...y.adimlar.map((t) => el('li', '', t)));
+    $('gn-indir').querySelector('span').textContent = y.indir;
+    adimlar(true);
     tuval.setAttribute('role', 'img');
-    tuval.setAttribute('aria-label', `${gorunenAd(r)} görseli`);
+    tuval.setAttribute('aria-label', `${gorunenAd(r)} künyesi`);
     $('gn-onizleme').replaceChildren(tuval);
     if (!$('dlg-gonder').open) $('dlg-gonder').showModal();
     $('dlg-gonder').scrollTop = 0;
     Promise.resolve(kopya).then((tamam) => {
       if (gn !== hedef) return;
-      $('gn-durum').textContent = tamam ? '✓ Görsel kopyalandı' : 'Görsel kopyalanamadı: “İndir” ile kaydedip ekle';
+      if (yol === 'whatsapp') {
+        $('gn-durum').textContent = tamam ? '✓ PDF indirildi, yazısı da kopyalandı' : '✓ PDF indirildi';
+        adimlar(tamam);
+      } else $('gn-durum').textContent = tamam ? '✓ Renkli künye kopyalandı' : 'Kopyalanamadı: “PDF indir” ile kaydedip ekle';
     });
   }
   function gonderAc() {
     if (!gn) return;
     if (gn.yol === 'whatsapp') baglantiAc('https://web.whatsapp.com/', true);
-    else baglantiAc(`mailto:?subject=${encodeURIComponent(gorunenAd(gn.r))}`, false);
+    else baglantiAc(`mailto:?subject=${encodeURIComponent(kunyeAdi(gn.r))}`, false);
   }
   function gonderIndir() {
     if (!gn) return;
-    window.AnahtarPost.indir(window.AnahtarPost.dosyaHemen(gn.tuval, `${gn.r.tur === 'kisi' ? 'kunye' : 'sirket'}-${gorunenAd(gn.r)}`));
-    api.bildir('Görsel indirildi');
+    window.AnahtarPost.indir(gn.dosya);
+    api.bildir('PDF indirildi');
   }
   function gonderKapat() {
     gn = null;
@@ -234,7 +266,7 @@
     b.append(el('span', '', acik ? 'Gizle' : 'Detay'), simge('chevron'));
     return b;
   }
-  /* kartın dört düğmesi: hepsi aynı hazır görseli gönderir */
+  /* kartın dört düğmesi: ilk üçü yazısı kopyalanabilen künyeyi gönderir, sonuncusu görseli kopyalar */
   function kartDugmeleri(r, kopyaAdi) {
     const e = el('div', 'hb-v-acts');
     e.append(
@@ -444,47 +476,113 @@
     if (!acik) secili.clear();
     ciz();
   }
+  // ---------------------------------------------------------------- başlıklar: dokununca altı açılır
+  function baslikliBolum(anahtar, ikon, ad, ozet, icerik) {
+    const acik = acikBolumler.has(anahtar);
+    const kap = el('section', 'hb-bolum' + (acik ? ' acik' : ''));
+    kap.dataset.bolum = anahtar;
+    const h = el('h3', 'hb-bolum-h');
+    const b = dugme('hb-baslik', null, () => bolumDegistir(anahtar));
+    b.setAttribute('aria-expanded', String(acik));
+    const ic = el('span', 'hb-baslik-ic'); ic.appendChild(simge(ikon));
+    const t = el('span', 'hb-baslik-t'); t.append(el('b', '', ad), el('small', '', ozet));
+    b.append(ic, t, satirOku());
+    h.appendChild(b);
+    kap.appendChild(h);
+    if (acik) {
+      const govde = el('div', 'hb-bolum-ic');
+      govde.append(...icerik());
+      kap.appendChild(govde);
+    }
+    return kap;
+  }
+  function bolumDegistir(anahtar) {
+    if (!acikBolumler.delete(anahtar)) acikBolumler.add(anahtar);
+    else if (anahtar === 'sirket') { acikSirket = null; sirketDetay = false; secimModu = false; secili.clear(); }
+    else acikSahip = null;
+    ciz();
+    kartaGotur($('hb-root').querySelector(`.hb-bolum[data-bolum="${anahtar}"]`), '.hb-baslik');
+  }
   function sirketBolumu() {
     const liste = turden('sirket');
     for (const id of [...secili]) if (!liste.some((r) => r.id === id)) secili.delete(id);
     if (liste.length < 2) { secimModu = false; secili.clear(); }
-    const bolum = el('section', 'hb-co-sec');
-    const bas = el('div', 'hb-co-head');
-    const h = el('h3', 'hb-h', 'Şirket Künyeleri');
-    if (liste.length) h.appendChild(el('small', '', String(liste.length)));
-    const eylem = el('div', 'hb-co-acts');
-    if (liste.length > 1) {
-      const sec = ikonluDugme('hb-mini' + (secimModu ? ' on' : ''), secimModu ? 'x' : 'check', secimModu ? 'Vazgeç' : 'Seç', () => secimModunuAyarla(!secimModu));
-      eylem.append(sec, ikonluDugme('hb-mini', 'share', 'Tümü', () => paylasAc(turden('sirket').map((r) => r.id), 'tam')));
-    }
-    eylem.appendChild(ikonluDugme('hb-mini', 'upload', 'Excel’den', aktarAc));
-    bas.append(h, eylem);
-    bolum.appendChild(bas);
-    if (!liste.length) {
-      eylem.replaceChildren(); // boşken tek düğme yeter
-      const bos = el('div', 'hb-co-bos');
-      bos.append(el('p', '', 'Excel tablonu yapıştır; tüm şirketler tek seferde, şifreli olarak eklensin.'), ikonluDugme('btn primary', 'upload', 'Excel’den ekle', aktarAc));
-      bolum.appendChild(bos);
-    }
-    const izgara = el('div', 'hb-cos'); izgara.id = 'hb-co-list';
-    bolum.appendChild(izgara);
-    if (secimModu) bolum.appendChild(secimCubugu());
-    return bolum;
+    return baslikliBolum('sirket', 'building', 'Şirket Künyeleri', liste.length ? `${liste.length} şirket` : 'Henüz şirket yok', () => {
+      const parcalar = [];
+      if (liste.length) {
+        const eylem = el('div', 'hb-co-acts');
+        if (liste.length > 1) {
+          const sec = ikonluDugme('hb-mini' + (secimModu ? ' on' : ''), secimModu ? 'x' : 'check', secimModu ? 'Vazgeç' : 'Seç', () => secimModunuAyarla(!secimModu));
+          eylem.append(sec, ikonluDugme('hb-mini', 'share', 'Tümü', () => paylasAc(turden('sirket').map((r) => r.id), 'tam')));
+        }
+        eylem.appendChild(ikonluDugme('hb-mini', 'upload', 'Excel’den', aktarAc));
+        parcalar.push(eylem);
+      } else {
+        const bos = el('div', 'hb-co-bos');
+        bos.append(el('p', '', 'Excel tablonu yapıştır; tüm şirketler tek seferde, şifreli olarak eklensin.'), ikonluDugme('btn primary', 'upload', 'Excel’den ekle', aktarAc));
+        parcalar.push(bos);
+      }
+      const izgara = el('div', 'hb-cos'); izgara.id = 'hb-co-list';
+      parcalar.push(izgara);
+      if (secimModu) parcalar.push(secimCubugu());
+      return parcalar;
+    });
   }
 
-  // ---------------------------------------------------------------- IBAN kutuları
-  function ibanKutusu(r) {
-    const b = dugme('hb-tile hb-iban', null, () => ayrintiAc(r.id));
-    const ic = el('span', 'hb-tile-ic'); ic.appendChild(simge('bank'));
-    b.append(ic, el('b', '', gorunenAd(r)), el('small', '', `•••• ${ibanTemiz(r.alan.iban).slice(-4)}${r.alan.doviz ? ' · ' + r.alan.doviz : ''}`));
-    return b;
+  // ---------------------------------------------------------------- IBAN'lar: altında “Benim” ve her şirket için bir başlık
+  const ibanSahibi = (x) => x.alan.ait || 'sahsi';
+  function ibanGruplari() {
+    const ibanlar = turden('iban'), kisi = turden('kisi')[0];
+    const gruplar = [
+      { anahtar: 'sahsi', ad: 'Benim', alt: kisi ? kisi.alan.ad : '', sahipAdi: kisi ? kisi.alan.ad : '', mono: kisi ? basHarfler(kisi.alan.ad) : 'B' },
+      ...turden('sirket').map((r, i) => ({ anahtar: r.id, ad: gorunenAd(r), alt: '', sahipAdi: r.alan.ad, mono: kisaltma(r.alan.kisa || r.alan.ad), renk: String(i % 6) })),
+    ];
+    for (const g of gruplar) g.ibanlar = ibanlar.filter((x) => ibanSahibi(x) === g.anahtar);
+    const bilinen = new Set(gruplar.map((g) => g.anahtar));
+    const sahipsiz = ibanlar.filter((x) => !bilinen.has(ibanSahibi(x)));
+    if (sahipsiz.length) gruplar.push({ anahtar: 'diger', ad: 'Diğer', alt: 'Şirketi silinmiş hesaplar', mono: '?', renk: 'diger', ibanlar: sahipsiz });
+    return gruplar;
   }
-  function ekleKutusu(tur) {
-    const b = dugme('hb-tile hb-add', null, () => formAc(tur, null));
-    const ic = el('span', 'hb-tile-ic'); ic.appendChild(simge('plus'));
-    b.append(ic, el('b', '', TURLER[tur].yeni));
-    return b;
+  /* satıra dokununca IBAN ayrıntısı (paylaşım düğmeleriyle) açılır; yanındaki düğme IBAN'ı hemen kopyalar */
+  function ibanSatiri(r, sahipAdi) {
+    const satir = el('div', 'hb-iban-satir');
+    const ac = dugme('hb-iban-ac', null, () => ayrintiAc(r.id));
+    ac.append(el('small', '', [r.alan.banka, r.alan.sube, r.alan.doviz].filter(Boolean).join(' · ') || 'IBAN'), el('b', '', ibanYaz(r.alan.iban)));
+    if (r.alan.ad && r.alan.ad !== sahipAdi) ac.appendChild(el('small', 'hb-iban-sahip', r.alan.ad));
+    const kopya = dugme('hb-iban-kopya', `${r.alan.banka || 'IBAN'} IBAN kopyala`, () => api.paketKopyala(ibanTemiz(r.alan.iban), 'IBAN'));
+    kopya.appendChild(simge('copy'));
+    satir.append(ac, kopya);
+    return satir;
   }
+  function sahipBasligi(g) {
+    const acik = acikSahip === g.anahtar, benim = g.anahtar === 'sahsi';
+    const kap = el('div', 'hb-sahip' + (acik ? ' acik' : ''));
+    kap.dataset.sahip = g.anahtar;
+    const b = dugme('hb-co hb-sahip-bas' + (benim ? ' benim' : ''), null, () => sahipDegistir(g.anahtar));
+    b.setAttribute('aria-expanded', String(acik));
+    const ic = el('span', 'hb-co-ic' + (benim ? ' ben' : ''), g.mono);
+    if (g.renk) ic.dataset.renk = g.renk;
+    const t = el('span', 'hb-co-t');
+    t.append(el('b', '', g.ad), el('small', '', [g.alt, g.ibanlar.length ? `${g.ibanlar.length} IBAN` : 'IBAN yok'].filter(Boolean).join(' · ')));
+    b.append(ic, t, satirOku());
+    kap.appendChild(b);
+    if (!acik) return kap;
+    const govde = el('div', 'hb-sahip-ic');
+    govde.append(...g.ibanlar.map((x) => ibanSatiri(x, g.sahipAdi)));
+    if (g.anahtar !== 'diger') govde.appendChild(ikonluDugme('hb-iban-ekle', 'plus', 'IBAN ekle', () => formAc('iban', null, { ait: g.anahtar, ad: g.sahipAdi })));
+    kap.appendChild(govde);
+    return kap;
+  }
+  function sahipDegistir(anahtar) {
+    acikSahip = acikSahip === anahtar ? null : anahtar;
+    ciz();
+    kartaGotur([...$('hb-root').querySelectorAll('.hb-sahip')].find((x) => x.dataset.sahip === anahtar), '.hb-sahip-bas');
+  }
+  function ibanBolumu() {
+    const sayi = turden('iban').length;
+    return baslikliBolum('iban', 'bank', 'IBAN’lar', sayi ? `${sayi} hesap` : 'Henüz IBAN yok', () => ibanGruplari().map(sahipBasligi));
+  }
+
   function ciz() {
     const kok = $('hb-root');
     if (!kok || !api || !api.acik()) return;
@@ -498,10 +596,7 @@
       bos.append(el('span', 'hb-co-ic ben', '+'), t, satirOku());
       dugumler.push(bos);
     }
-    dugumler.push(sirketBolumu());
-    const ibanlar = el('div', 'hb-grid');
-    ibanlar.append(...turden('iban').map(ibanKutusu), ekleKutusu('iban'));
-    dugumler.push(el('h3', 'hb-h', 'IBAN'), ibanlar);
+    dugumler.push(sirketBolumu(), ibanBolumu());
     dugumler.push(el('p', 'hb-note', 'Bu bilgiler şifrelerinle birlikte şifreli saklanır. Yalnızca sen paylaşırsan dışarı çıkar.'));
     kok.replaceChildren(...dugumler);
     listeyiCiz();
@@ -542,12 +637,13 @@
   }
 
   // ---------------------------------------------------------------- paylaşım penceresi (görsel)
-  let pt = null; // { idler, tur, bicim: 'kisa' | 'tam', ibanElle, gorseller: [{ tuval, ad }], dosyalar, surum }
+  let pt = null; // { idler, tur, bicim: 'kisa' | 'tam', ibanElle, gorseller: [{ tuval, baslik }], pdf, ad, surum }
+  const paylasimAdi = (kayitlar) => (kayitlar.length > 1 ? `Şirket Künyeleri (${kayitlar.length} şirket)` : kunyeAdi(kayitlar[0]));
   function paylasAc(idler, bicim = 'kisa') {
     const kayitlar = idler.map(bul).filter(Boolean);
     if (!kayitlar.length) return;
     const tur = kayitlar[0].tur;
-    pt = { idler: kayitlar.map((r) => r.id), tur, bicim: tur === 'sirket' ? bicim : 'tam', ibanElle: false, gorseller: [], dosyalar: null, surum: 0 };
+    pt = { idler: kayitlar.map((r) => r.id), tur, bicim: tur === 'sirket' ? bicim : 'tam', ibanElle: false, gorseller: [], pdf: null, ad: '', surum: 0 };
     paylasCiz();
     if (!$('dlg-post').open) $('dlg-post').showModal();
     $('dlg-post').scrollTop = 0;
@@ -582,8 +678,8 @@
     const iletisim = sirket ? iletisimBilgisi(t.beni) : null;
     const tekListe = cok && t.mod === 'tek';
     pt.gorseller = tekListe
-      ? [{ ad: `sirketler-${kayitlar.length}`, tuval: window.AnahtarPost.listePostu({ sirketler: kayitlar.map((r) => ({ alan: r.alan, ibanlar: ibanEkle ? ibanVerisi(r) : [] })), iletisim, kisa: pt.bicim === 'kisa' }) }]
-      : kayitlar.map((r) => ({ ad: `${sirket ? 'sirket' : 'kunye'}-${gorunenAd(r)}`, tuval: gorselYap(r, ibanEkle, iletisim, pt.bicim), baslik: gorunenAd(r) }));
+      ? [{ tuval: window.AnahtarPost.listePostu({ sirketler: kayitlar.map((r) => ({ alan: r.alan, ibanlar: ibanEkle ? ibanVerisi(r) : [] })), iletisim, kisa: pt.bicim === 'kisa' }) }]
+      : kayitlar.map((r) => ({ tuval: gorselYap(r, ibanEkle, iletisim, pt.bicim), baslik: gorunenAd(r) }));
     const coklu = pt.gorseller.length > 1;
     $('pt-onizleme').replaceChildren(...pt.gorseller.map((g, i) => {
       const k = el('figure', 'pt-gorsel');
@@ -593,7 +689,9 @@
       if (coklu) k.appendChild(ikonluDugme('hb-mini pt-tek-kopya', 'copy', `${i + 1}/${pt.gorseller.length} · bunu kopyala`, () => api.resimKopyala(g.tuval)));
       return k;
     }));
-    $('pt-not').textContent = coklu ? '“Paylaş” görsellerin hepsini birlikte gönderir. Tek tek yapıştırmak için görselin altındaki düğmeyi kullan.' : '';
+    $('pt-not').textContent = coklu
+      ? 'Tek PDF gider, her şirket bir sayfada; karşı taraf yazıları kopyalayabilir. Görsel için resmin altındaki düğme.'
+      : 'Giden PDF bu görselle aynıdır; karşı taraf yazıları seçip kopyalayabilir.';
     $('pt-kopyala').hidden = coklu;
     const paylasilir = window.AnahtarPost.paylasilabilir();
     $('pt-paylas').hidden = !paylasilir;
@@ -602,24 +700,25 @@
     $('pt-yazi').replaceChildren(yaziSatiri(
       () => metinPaketi(ptKayitlar(), ibanVar && $('pt-iban').checked, sirket ? iletisimBilgisi() : null, pt ? pt.bicim : 'kisa'),
       () => (cok ? 'Şirket bilgileri' : gorunenAd(kayitlar[0]))));
-    /* dosyalar önceden hazırlanır: paylaşım penceresi dokunuşla aynı anda açılabilsin (iPhone) */
-    pt.dosyalar = null;
+    /* PDF önceden hazırlanır: paylaşım penceresi dokunuşla aynı anda açılabilsin (iPhone). Pencere önce çizilsin diye kısa bir ara verilir. */
+    pt.pdf = null;
+    pt.ad = paylasimAdi(kayitlar);
     const surum = ++pt.surum, hedef = pt;
-    Promise.all(pt.gorseller.map((g) => window.AnahtarPost.dosyaYap(g.tuval, g.ad))).then((dosyalar) => {
+    setTimeout(() => {
       if (pt !== hedef || surum !== hedef.surum) return;
-      pt.dosyalar = dosyalar;
+      try { hedef.pdf = window.AnahtarPdf.dosya(hedef.gorseller.map((g) => g.tuval), hedef.ad); } catch { api.bildir('PDF hazırlanamadı.'); return; }
       $('pt-paylas').disabled = false;
       $('pt-indir').disabled = false;
-    }).catch(() => api.bildir('Görsel hazırlanamadı.'));
+    }, 40);
   }
-  async function gorselPaylas() {
-    if (!pt || !pt.dosyalar) return;
-    try { await navigator.share({ files: pt.dosyalar, title: $('pt-title').textContent }); } catch (e) { if (!e || e.name !== 'AbortError') api.bildir('Paylaşım açılamadı. “Görseli kopyala” ya da “İndir” kullan.'); }
+  async function pdfPaylas() {
+    if (!pt || !pt.pdf) return;
+    try { await navigator.share({ files: [pt.pdf], title: pt.ad }); } catch (e) { if (!e || e.name !== 'AbortError') api.bildir('Paylaşım açılamadı. “PDF indir” ile kaydedip ekle.'); }
   }
-  function gorselIndir() {
-    if (!pt || !pt.dosyalar) return;
-    pt.dosyalar.forEach((d, i) => setTimeout(() => window.AnahtarPost.indir(d), i * 250));
-    api.bildir(pt.dosyalar.length > 1 ? `${pt.dosyalar.length} görsel indiriliyor` : 'Görsel indirildi');
+  function pdfIndir() {
+    if (!pt || !pt.pdf) return;
+    window.AnahtarPost.indir(pt.pdf);
+    api.bildir('PDF indirildi');
   }
   function paylasKapat() {
     pt = null;
@@ -695,6 +794,7 @@
     }));
     if (!liste.length || !api.acik()) return;
     $('dlg-aktar').close();
+    acikBolumler.add('sirket'); // eklenenler hemen görünsün
     await api.topluYaz(liste);
     ciz();
     api.bildir(`${liste.length} şirket kaydedildi`);
@@ -717,7 +817,7 @@
     $('hb-f-ek').appendChild(s);
     return a;
   }
-  function formAc(tur, r) {
+  function formAc(tur, r, hazir = {}) {
     form = { tur, id: r ? r.id : null, onay: '' };
     const t = TURLER[tur];
     $('hb-f-title').textContent = r ? `${t.ad} düzenle` : t.yeni;
@@ -732,7 +832,9 @@
       let g;
       if (o.secim || o.ait) {
         g = el('select');
-        const secenekler = o.ait ? [['sahsi', 'Şahsi'], ...turden('sirket').map((s) => [s.id, gorunenAd(s)])] : o.secim.map((x) => [x, x]);
+        const secenekler = o.ait ? [['sahsi', 'Benim (şahsi)'], ...turden('sirket').map((s) => [s.id, gorunenAd(s)])] : o.secim.map((x) => [x, x]);
+        /* sahibi silinmiş IBAN düzenlenirken kendiliğinden bana geçmesin */
+        if (o.ait && r && r.alan.ait && !secenekler.some(([v]) => v === r.alan.ait)) secenekler.push([r.alan.ait, 'Silinmiş şirket']);
         for (const [v, ad] of secenekler) { const op = el('option', '', ad); op.value = v; g.appendChild(op); }
       } else if (o.cok) { g = el('textarea'); g.rows = 2; }
       else { g = el('input'); g.type = o.tur || 'text'; if (o.liste) g.setAttribute('list', o.liste); }
@@ -741,7 +843,7 @@
       if (o.sayi) g.inputMode = 'numeric';
       if (o.ipucu) g.placeholder = o.ipucu;
       if (o.iban) { g.placeholder = 'TR00 0000 0000 0000 0000 0000 00'; g.spellcheck = false; g.setAttribute('autocapitalize', 'characters'); }
-      const mevcut = r ? r.alan[anahtar] : '';
+      const mevcut = r ? r.alan[anahtar] : hazir[anahtar]; // yeni IBAN'da sahibi hazır seçili gelir
       if (mevcut) g.value = o.iban ? ibanYaz(mevcut) : mevcut;
       lbl.appendChild(g);
       dugumler.push(lbl);
@@ -786,6 +888,13 @@
     const ek = Array.from($('hb-f-ek').children).map((s) => Array.from(s.querySelectorAll('input')).map((i) => i.value.trim())).filter(([k, v]) => k && v);
     const id = form.id || 'hb-' + crypto.randomUUID();
     const baslik = `${t.ad}: ${(form.tur === 'sirket' ? alan.kisa || alan.ad : form.tur === 'iban' ? alan.banka || alan.ad : alan.ad)}`;
+    /* kaydedilen bilginin başlığı açık gelsin */
+    if (form.tur === 'sirket') acikBolumler.add('sirket');
+    if (form.tur === 'iban') {
+      const ait = alan.ait || 'sahsi';
+      acikBolumler.add('iban');
+      acikSahip = ait === 'sahsi' || bul(ait) ? ait : 'diger';
+    }
     $('dlg-hb-form').close();
     await api.yaz({ id, title: baslik, notes: JSON.stringify({ hb: 1, tur: form.tur, alan, ek }) });
     ciz();
@@ -834,6 +943,7 @@
   // ---------------------------------------------------------------- bağlantı
   function temizle() {
     acikId = null; form = null; kisiAcik = false; kisiDetay = false; acikSirket = null; sirketDetay = false; secimModu = false; secili.clear();
+    acikBolumler.clear(); acikSahip = null;
     paylasKapat();
     gonderKapat();
     aktarKapat();
@@ -853,11 +963,11 @@
     $('pt-beni').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b && pt) { tercihYaz({ beni: b.dataset.v }); paylasCiz(); } });
     $('pt-iban').addEventListener('change', () => { if (pt) { pt.ibanElle = true; paylasCiz(); } });
     $('pt-kunyem').addEventListener('click', () => { $('dlg-post').close(); if ($('dlg-hb').open) $('dlg-hb').close(); formAc('kisi', null); });
-    $('pt-paylas').addEventListener('click', gorselPaylas);
+    $('pt-paylas').addEventListener('click', pdfPaylas);
     $('pt-kopyala').addEventListener('click', () => { if (pt && pt.gorseller[0]) api.resimKopyala(pt.gorseller[0].tuval); });
-    $('pt-indir').addEventListener('click', gorselIndir);
+    $('pt-indir').addEventListener('click', pdfIndir);
     $('dlg-post').addEventListener('close', paylasKapat);
-    // bilgisayarda WhatsApp / e-posta: görsel kopyalandıktan sonra
+    // bilgisayarda WhatsApp / e-posta adımları
     $('gn-ac').addEventListener('click', gonderAc);
     $('gn-indir').addEventListener('click', gonderIndir);
     $('dlg-gonder').addEventListener('close', gonderKapat);

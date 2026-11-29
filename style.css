@@ -838,6 +838,7 @@ input.tc-input { font-size: 1.18rem; letter-spacing: .1em; font-variant-numeric:
 /* şahsi künyenin kapalı hâli: şirket satırlarıyla aynı boyda, altın çerçeveli tek satır */
 .hb-co.hb-ben { border: 1.5px solid rgba(242, 175, 68, .8); background: linear-gradient(100deg, rgba(242, 175, 68, .2), var(--card) 62%); }
 .hb-co-ic.ben { border-radius: 50%; color: #232349; background: linear-gradient(145deg, #ffdd93, #f2af44); font: 700 .82rem var(--serif); }
+.hb-sahip-bas.benim .hb-co-t b { font-family: var(--serif); font-size: 1rem; }
 .hb-ben .hb-co-t b { font-family: var(--serif); font-size: 1rem; }
 .hb-co.hb-ben.hb-empty { border-style: dashed; }
 .hb-v-kisi .hb-v-open { flex: 1; }
@@ -850,17 +851,42 @@ input.tc-input { font-size: 1.18rem; letter-spacing: .1em; font-variant-numeric:
 .hb-sbtn.wa { color: #1d7a4c; }
 .hb-sbtn:active { transform: scale(.96); }
 
-.hb-h { margin: 8px 4px -2px; font-size: 1.02rem; color: var(--indigo); }
-.hb-h small { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(242, 175, 68, .22); color: #8a5a0c; font: 700 .72rem system-ui, "Segoe UI", sans-serif; vertical-align: 2px; }
-.hb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 760px) { .hb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .hb-vcard { width: 100%; }
 
-/* şirket listesi: sıkı kutular, arama ve çoklu seçim */
-.hb-co-sec { display: flex; flex-direction: column; gap: 8px; }
-.hb-co-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.hb-co-head .hb-h { margin: 4px 4px 0; }
-.hb-co-acts { display: flex; gap: 5px; margin-left: auto; }
+/* başlıklar (“Şirket Künyeleri”, “IBAN’lar”): dokununca altı açılır; altındakiler ince bir çizgiyle içeride durur */
+.hb-bolum { display: flex; flex-direction: column; gap: 8px; }
+.hb-bolum-h { margin: 0; font: inherit; }
+.hb-baslik { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 4px 14px rgba(35, 35, 73, .08); }
+.hb-baslik:active { transform: scale(.99); }
+.hb-bolum.acik > .hb-bolum-h .hb-baslik { border-color: rgba(242, 175, 68, .85); }
+.hb-baslik-ic { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, #3a3866, #232349); color: var(--amber); }
+.hb-baslik-ic .i { width: 22px; height: 22px; }
+.hb-bolum[data-bolum="iban"] .hb-baslik-ic { background: linear-gradient(135deg, #3f8a80, #1c3f4c); color: #ffe7b0; }
+.hb-baslik-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hb-baslik-t b { font: 700 1.12rem/1.2 var(--serif); color: var(--indigo); }
+.hb-baslik-t small { font-size: .74rem; color: var(--muted); }
+.hb-baslik .hb-co-ok { width: 32px; height: 32px; }
+.hb-baslik[aria-expanded="true"] .hb-co-ok .i, .hb-sahip-bas[aria-expanded="true"] .hb-co-ok .i { transform: rotate(-90deg); }
+.hb-bolum-ic { display: flex; flex-direction: column; gap: 7px; margin-left: 6px; padding-left: 9px; border-left: 2px solid rgba(242, 175, 68, .45); animation: hb-in .22s ease-out; }
+
+/* IBAN'lar altında: “Benim” ve her şirket için bir başlık; açılınca hesaplar */
+.hb-sahip { display: flex; flex-direction: column; gap: 6px; }
+.hb-co.hb-sahip-bas { min-height: 52px; }
+.hb-sahip.acik > .hb-sahip-bas { border-color: var(--amber); }
+.hb-sahip-bas.benim { border: 1.5px solid rgba(242, 175, 68, .8); background: linear-gradient(100deg, rgba(242, 175, 68, .2), var(--card) 62%); }
+.hb-co-ic[data-renk="diger"] { background: #8b879c; }
+.hb-sahip-ic { display: flex; flex-direction: column; gap: 6px; margin-left: 16px; animation: hb-in .22s ease-out; }
+.hb-iban-satir { display: flex; align-items: stretch; gap: 6px; }
+.hb-iban-ac { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-left: 4px solid #3f8a80; border-radius: 12px; background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.hb-iban-ac small { font-size: .7rem; color: var(--muted); overflow-wrap: anywhere; }
+.hb-iban-ac b { font: 700 .82rem/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; }
+.hb-iban-kopya { flex: none; display: grid; place-items: center; width: 46px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--indigo); cursor: pointer; }
+.hb-iban-kopya .i { width: 18px; height: 18px; }
+.hb-iban-ekle { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 13px; border: 1px dashed rgba(63, 138, 128, .7); border-radius: 999px; background: transparent; color: var(--indigo); font: 700 .78rem system-ui, "Segoe UI", sans-serif; cursor: pointer; }
+.hb-iban-ekle .i { width: 15px; height: 15px; }
+
+/* şirket listesi: sıkı kutular ve çoklu seçim */
+.hb-co-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
 .hb-mini.on { background: var(--indigo); border-color: var(--indigo); color: #fff; }
 /* her şirket tek satır; dokunulan satır olduğu yerde aşağıya, kendi künyem gibi bir karta açılır */
 .hb-cos { display: flex; flex-direction: column; gap: 7px; }
@@ -967,15 +993,6 @@ dialog.sheet > #ak-metin { padding-top: 11px; }
 .ak-liste b { font-size: .86rem; }
 .ak-liste small { font-size: .74rem; color: var(--muted); }
 .ak-liste em { flex-basis: 100%; font-style: normal; font-size: .74rem; color: var(--warn); }
-.hb-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-height: 108px; padding: 13px 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 2px 10px rgba(35, 35, 73, .06); }
-.hb-tile:active { transform: scale(.98); }
-.hb-tile-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
-.hb-tile.hb-sirket .hb-tile-ic { background: linear-gradient(135deg, #3a3866, #232349); color: var(--amber); }
-.hb-tile.hb-iban .hb-tile-ic { background: linear-gradient(135deg, #3f8a80, #1c3f4c); color: #ffe7b0; }
-.hb-tile b { font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; }
-.hb-tile small { margin-top: auto; font-size: .78rem; color: var(--muted); }
-.hb-tile.hb-add { border-style: dashed; background: transparent; box-shadow: none; }
-.hb-add .hb-tile-ic { background: rgba(58, 56, 102, .08); color: var(--indigo); }
 .hb-note { margin: 10px 8px 0; text-align: center; font-size: .8rem; color: var(--muted); }
 
 .hb-sec { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
@@ -1132,8 +1149,7 @@ body.stories-open .banner-izle { top: auto; bottom: 8px; }
 :root[data-tema="koyu"] .tc-hint.warn { color: var(--warn); }
 :root[data-tema="koyu"] .sec-seg, :root[data-tema="koyu"] .kind-pick, :root[data-tema="koyu"] .pt-seg, :root[data-tema="koyu"] .hb-sec-h { background: rgba(255, 255, 255, .06); }
 :root[data-tema="koyu"] .kind-pick button.on, :root[data-tema="koyu"] .pt-seg button.on { background: #34345a; }
-:root[data-tema="koyu"] .hb-h small { color: #f3cf86; }
-:root[data-tema="koyu"] .hb-co-add .hb-co-ic, :root[data-tema="koyu"] .hb-add .hb-tile-ic { background: rgba(255, 255, 255, .08); }
+:root[data-tema="koyu"] .hb-co-add .hb-co-ic { background: rgba(255, 255, 255, .08); }
 :root[data-tema="koyu"] .pt-onizleme { background: #2a2a44; }
 :root[data-tema="koyu"] .dx-table th { background: #2a2a48; }
 :root[data-tema="koyu"] .empty-sign, :root[data-tema="koyu"] .rade-imza { content: url("img/rade.svg"); }

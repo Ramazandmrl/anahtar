@@ -1,5 +1,6 @@
-/* Anahtar · Paylaşıma hazır künye görselleri: ekrandaki kartın açık renkli hâli (PNG).
-   Görsel yalnızca bu cihazda, tuvalde çizilir; sen paylaşmadıkça hiçbir yere gönderilmez. Bu dosyada gerçek bilgi yoktur. */
+/* Anahtar · Paylaşıma hazır künye görselleri: ekrandaki kartın açık renkli hâli (PNG) ve e-postaya yapışan renkli
+   yazı hâli. Çizilen yazıların yerleri de saklanır; pdf.js bunlarla yazısı kopyalanabilen PDF üretir.
+   Her şey yalnızca bu cihazda hazırlanır; sen paylaşmadıkça hiçbir yere gönderilmez. Bu dosyada gerçek bilgi yoktur. */
 (() => {
   'use strict';
   const W = 1080;
@@ -22,7 +23,19 @@
   };
   const buyuk = (s) => String(s || '').toLocaleUpperCase('tr');
   const basHarfler = (ad) => String(ad || '').trim().split(/\s+/).filter(Boolean).map((s) => s[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toLocaleUpperCase('tr');
-  const dosyaAdi = (s) => buyuk(s).replace(/[İIıŞĞÜÖÇ]/g, (c) => ({ İ: 'I', I: 'I', ı: 'I', Ş: 'S', Ğ: 'G', Ü: 'U', Ö: 'O', Ç: 'C' }[c])).replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 40) || 'bilgi';
+
+  /* görselde ve e-postaya yapışan künyede aynı satırlar */
+  const kisiSatirlari = (alan, ek, ibanlar) => [
+    ['phone', 'Cep Telefonu', alan.tel, R.cam], ['mail', 'E-posta', alan.eposta, R.mor], ['pin', 'Adres', alan.adres, R.lale], ['globe', 'Web', alan.web, R.zeytin],
+    ...ibanlar.map((x) => ['bank', `IBAN${x.banka ? ' · ' + x.banka : ''}${x.doviz ? ' (' + x.doviz + ')' : ''}`, x.iban, R.indigo, true]),
+    ...ek.map(([k, v]) => ['info', k, v, R.kehribarKoyu]),
+  ].filter((s) => s[2]);
+  const kisaHucreleri = (a) => [
+    { etiket: 'Vergi Dairesi', deger: a.vd }, { etiket: 'Vergi No', deger: a.vno, mono: true, buyuk: true },
+    { etiket: 'Adres', deger: a.adres, tam: true },
+    { etiket: 'Telefon', deger: a.tel }, { etiket: 'Web', deger: a.web },
+  ];
+  const bankaHucreleri = (ibanlar) => ibanlar.map((x) => ({ etiket: [x.banka, x.doviz].filter(Boolean).join(' · ') || 'IBAN', deger: x.iban, mono: true, tam: true }));
 
   /* RaDe imzası önceden yüklenir ki kopyalama dokunuşla aynı anda yapılabilsin */
   const imza = new Image();
@@ -57,6 +70,10 @@
   function yaz(c, metin, x, y, font, renk, hizala = 'left') {
     c.font = font; c.fillStyle = renk; c.textAlign = hizala; c.textBaseline = 'alphabetic';
     c.fillText(metin, x, y);
+    if (c.yazilar) { // PDF'teki kopyalanabilir yazı katmanı için yeri ve boyu saklanır (pdf.js)
+      const w = c.measureText(metin).width;
+      c.yazilar.push({ metin: String(metin), x: hizala === 'center' ? x - w / 2 : hizala === 'right' ? x - w : x, y, boy: parseFloat((font.match(/([\d.]+)px/) || [])[1]) || 24, w });
+    }
   }
   /* satırlara böler; boşluksuz uzun parçalar (e-posta, numara) harflerden kırılır */
   function sar(c, metin, font, genislik) {
@@ -157,7 +174,9 @@
     t.width = W; t.height = boy;
     const c = t.getContext('2d');
     c.fillStyle = R.zemin; c.fillRect(0, 0, W, boy);
+    c.yazilar = [];
     ciz(c, boy);
+    t.yazilar = c.yazilar;
     return t;
   }
   /* dış kart: açık gökyüzü tonlu, kehribar çerçeveli (ekrandaki kartın açık hâli) */
@@ -190,12 +209,7 @@
       y = Math.max(y + 186, ty + unvanSatir.length * 42 - 8);
       c.fillStyle = 'rgba(242,175,68,.55)'; c.fillRect(72, y, W - 144, 3);
       y += 34;
-      const satirlar = [
-        ['phone', 'Cep Telefonu', alan.tel, R.cam], ['mail', 'E-posta', alan.eposta, R.mor], ['pin', 'Adres', alan.adres, R.lale], ['globe', 'Web', alan.web, R.zeytin],
-        ...ibanlar.map((x) => ['bank', `IBAN${x.banka ? ' · ' + x.banka : ''}${x.doviz ? ' (' + x.doviz + ')' : ''}`, x.iban, R.indigo, true]),
-        ...ek.map(([k, v]) => ['info', k, v, R.kehribarKoyu]),
-      ].filter((s) => s[2]);
-      for (const [ikon, etiket, deger, renk, mono] of satirlar) {
+      for (const [ikon, etiket, deger, renk, mono] of kisiSatirlari(alan, ek, ibanlar)) {
         const font = mono ? `700 33px ${MONO}` : `600 35px ${SANS}`;
         const parca = sar(c, deger, font, W - 262);
         const h = Math.max(96, 54 + parca.length * 44);
@@ -246,13 +260,9 @@
     return tuvale((c, boy) => {
       disKart(c, boy);
       let y = sirketBasligi(c, a, '');
-      const h = bolum(c, y, 'Şirket Bilgileri', '#c07c0c', 'building', [
-        { etiket: 'Vergi Dairesi', deger: a.vd }, { etiket: 'Vergi No', deger: a.vno, mono: true, buyuk: true },
-        { etiket: 'Adres', deger: a.adres, tam: true },
-        { etiket: 'Telefon', deger: a.tel }, { etiket: 'Web', deger: a.web },
-      ]);
+      const h = bolum(c, y, 'Şirket Bilgileri', '#c07c0c', 'building', kisaHucreleri(a));
       if (h) y += h + 22;
-      if (ibanlar.length) y += bolum(c, y, 'Banka Hesapları', R.mor, 'bank', ibanlar.map((x) => ({ etiket: [x.banka, x.doviz].filter(Boolean).join(' · ') || 'IBAN', deger: x.iban, mono: true, tam: true }))) + 22;
+      if (ibanlar.length) y += bolum(c, y, 'Banka Hesapları', R.mor, 'bank', bankaHucreleri(ibanlar)) + 22;
       if (iletisim) y += iletisimKarti(c, y, iletisim) + 22;
       return y + 36;
     });
@@ -281,7 +291,7 @@
           { etiket: 'Telefon', deger: a.tel }, { etiket: 'E-posta', deger: a.eposta }, { etiket: 'KEP Adresi', deger: a.kep, tam: true },
           { etiket: 'Web', deger: a.web }, fAdres ? { etiket: 'Merkez Adresi', deger: a.adres, tam: true } : null,
         ]],
-        ibanlar.length ? ['Banka Hesapları', R.mor, 'bank', ibanlar.map((x) => ({ etiket: [x.banka, x.doviz].filter(Boolean).join(' · ') || 'IBAN', deger: x.iban, mono: true, tam: true }))] : null,
+        ibanlar.length ? ['Banka Hesapları', R.mor, 'bank', bankaHucreleri(ibanlar)] : null,
         ek.length ? ['Ek Bilgiler', R.zeytin, 'info', ek.map(([k, v]) => ({ etiket: k, deger: v }))] : null,
       ].filter(Boolean);
       for (const [baslik, renk, ikon, hucreler] of bolumler) {
@@ -314,10 +324,17 @@
         ]).filter(([, v]) => v).map(([k, v]) => {
           c.font = `700 19px ${SANS}`;
           const lw = c.measureText(k).width + 12;
-          const ilk = sar(c, v, `600 22px ${SANS}`, ic - lw);
-          return { k, lw, satirlar: ilk.length === 1 ? ilk : sar(c, v, `600 22px ${SANS}`, ic - lw) };
+          /* yan yana sığmayan parça (e-posta, KEP, IBAN) etiketin altına iner, gerekirse harfleri küçülür: kopyalanınca bölünmesin */
+          let px = 22;
+          const enUzun = () => { c.font = `600 ${px}px ${SANS}`; return Math.max(...String(v).split(/\s+/).map((p) => c.measureText(p).width)); };
+          const alta = enUzun() > ic - lw || (k.startsWith('IBAN') && c.measureText(String(v)).width > ic - lw);
+          const gen = alta ? ic : ic - lw;
+          while (px > 15 && enUzun() > gen) px--;
+          const font = `600 ${px}px ${SANS}`;
+          return { k, lw, alta, font, satirlar: sar(c, v, font, gen) };
         });
-        const boyu = 82 + unvan.length * 34 + 10 + alanlar.reduce((t, s) => t + s.satirlar.length * 30 + 6, 0) + 18;
+        const satirBoyu = (s) => (s.alta ? 28 : 0) + s.satirlar.length * 30 + 6;
+        const boyu = 82 + unvan.length * 34 + 10 + alanlar.reduce((t, s) => t + satirBoyu(s), 0) + 18;
         return {
           boyu,
           ciz(x, yy, i) {
@@ -334,8 +351,8 @@
             let sy = yy + 82 + unvan.length * 34 + 28;
             for (const s of alanlar) {
               yaz(c, s.k, x + 24, sy, `700 19px ${SANS}`, R.soluk);
-              cizSatirlar(c, s.satirlar, x + 24 + s.lw, sy, `600 22px ${SANS}`, R.yazi, 30);
-              sy += s.satirlar.length * 30 + 6;
+              cizSatirlar(c, s.satirlar, x + 24 + (s.alta ? 0 : s.lw), sy + (s.alta ? 28 : 0), s.font, R.yazi, 30);
+              sy += satirBoyu(s);
             }
           },
         };
@@ -363,13 +380,8 @@
     if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem !== 'function') throw new Error('desteklenmiyor');
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobHemen(tuval) })]);
   }
-  const dosyaHemen = (tuval, ad) => new File([blobHemen(tuval)], `${dosyaAdi(ad)}.png`, { type: 'image/png' });
-  /* sırayla ve pencere çizildikten sonra hazırlanır */
-  const dosyaYap = (tuval, ad) => new Promise((ok, hata) => setTimeout(() => {
-    try { ok(dosyaHemen(tuval, ad)); } catch (e) { hata(e); }
-  }, 0));
   function paylasilabilir() {
-    try { return typeof navigator.share === 'function' && !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.png', { type: 'image/png' })] }); } catch { return false; }
+    try { return typeof navigator.share === 'function' && !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] }); } catch { return false; }
   }
   function indir(dosya) {
     const url = URL.createObjectURL(dosya), a = document.createElement('a');
@@ -378,5 +390,38 @@
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
-  window.AnahtarPost = Object.freeze({ kisiPostu, kisaPostu, sirketPostu, listePostu, panoya, dosyaYap, dosyaHemen, paylasilabilir, indir });
+  // ---------------------------------------------------------------- e-postaya yapışan renkli künye (gerçek yazı)
+  /* Kart düğmesinin gönderdiği künyenin e-posta hâli: Outlook ve Gmail'in de gösterdiği tablo ve satır içi renkler.
+     Karşı taraf her yazıyı seçip kopyalayabilir. Yalnızca panoya yazılır, sayfaya eklenmez. */
+  const kacis = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/\r?\n/g, '<br>');
+  const H_YAZI = "font-family:'Segoe UI',Arial,sans-serif";
+  const H_BASLIK = "font-family:'Palatino Linotype',Palatino,Georgia,serif";
+  const H_SAYI = "font-family:Consolas,'Courier New',monospace";
+  const hHucre = (ic, stil, ek = '') => `<td valign="top" bgcolor="#ffffff"${ek} style="background:#ffffff;${stil}">${ic}</td>`;
+  const hSatir = (renk, etiket, deger, sayi) => `<tr>${hHucre(kacis(buyuk(etiket)), `border-left:6px solid ${renk};border-bottom:1px solid ${R.cizgi};padding:7px 8px 6px 14px;${H_YAZI};font-size:11px;font-weight:bold;color:${R.soluk}`, ' width="140"')}${hHucre(kacis(deger), `border-bottom:1px solid ${R.cizgi};padding:5px 14px 6px 0;${sayi ? H_SAYI : H_YAZI};font-size:15px;font-weight:bold;color:${R.yazi}`)}</tr>`;
+  const hBaslik = (renk, metin) => `<tr>${hHucre(kacis(buyuk(metin)), `border-left:6px solid ${renk};padding:10px 14px 3px;${H_YAZI};font-size:12px;font-weight:bold;color:${renk}`, ' colspan="2"')}</tr>`;
+  const hAra = '<tr><td colspan="2" height="8" style="font-size:0;line-height:8px">&nbsp;</td></tr>';
+  function hBolum(baslik, renk, hucreler) {
+    const dolu = hucreler.filter((h) => h && h.deger);
+    return dolu.length ? hAra + hBaslik(renk, baslik) + dolu.map((h) => hSatir(renk, h.etiket, h.deger, h.mono)).join('') : '';
+  }
+  const hIletisim = (k) => `${hAra}<tr><td colspan="2" bgcolor="#fdebc6" style="background:#fdebc6;padding:11px 16px;${H_YAZI};font-size:14px;color:${R.yazi}"><span style="font-size:11px;font-weight:bold;color:${R.kehribarKoyu}">${kacis(buyuk(`${k.etiket} · ${k.unvan}`))}</span><br><span style="${H_BASLIK};font-size:19px;font-weight:bold;color:${R.indigo}">${kacis(k.ad)}</span>${k.tel ? `<br>Cep: <b>${kacis(k.tel)}</b>` : ''}${k.eposta ? `<br>E-posta: <b>${kacis(k.eposta)}</b>` : ''}</td></tr>`;
+  /** { tur: 'kisi' | 'sirket', alan, ek, ibanlar, iletisim } → şahsi künye ya da kısa şirket künyesi */
+  function htmlKunye({ tur, alan: a, ek = [], ibanlar = [], iletisim = null }) {
+    const kisi = tur === 'kisi';
+    const unvan = kisi ? [a.unvan, a.sirket].filter(Boolean).join(' · ') : '';
+    const rozet = kisi ? basHarfler(a.ad) : buyuk(a.kisa || '');
+    const ust = `<tr><td colspan="2" bgcolor="#fff4dd" style="background:#fff4dd;padding:14px 16px 12px;border-bottom:3px solid ${R.kehribar}">`
+      + (rozet ? `<span style="${H_YAZI};font-size:12px;font-weight:bold;background:${kisi ? R.kehribar : R.indigo};color:${kisi ? R.indigo : '#ffe3a6'}">&nbsp;${kacis(rozet)}&nbsp;</span><br>` : '')
+      + `<span style="${H_BASLIK};font-size:21px;font-weight:bold;color:${R.indigo}">${kacis(a.ad)}</span>`
+      + (unvan ? `<br><span style="${H_YAZI};font-size:13px;font-weight:bold;color:${R.kehribarKoyu}">${kacis(unvan)}</span>` : '')
+      + '</td></tr>';
+    const govde = kisi
+      ? hAra + kisiSatirlari(a, ek, ibanlar).map(([, etiket, deger, renk, mono]) => hSatir(renk, etiket, deger, mono)).join('')
+      : hBolum('Şirket Bilgileri', '#c07c0c', kisaHucreleri(a)) + hBolum('Banka Hesapları', R.mor, bankaHucreleri(ibanlar));
+    /* borders "separate": sol renk şeridi dış çerçevenin içinde kalır */
+    return `<meta charset="utf-8"><table cellpadding="0" cellspacing="0" border="0" width="540" bgcolor="#fffaf0" style="width:540px;max-width:100%;border-collapse:separate;border-spacing:0;background:#fffaf0;border:2px solid #efc77c">${ust}${govde}${iletisim ? hIletisim(iletisim) : ''}${hAra}<tr><td colspan="2" height="6" bgcolor="${R.kehribar}" style="background:${R.kehribar};font-size:0;line-height:6px">&nbsp;</td></tr></table><br>`;
+  }
+
+  window.AnahtarPost = Object.freeze({ kisiPostu, kisaPostu, sirketPostu, listePostu, htmlKunye, panoya, paylasilabilir, indir });
 })();

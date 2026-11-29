@@ -550,9 +550,20 @@
       await navigator.clipboard.writeText(text);
     } catch {
       toast('Panoya kopyalanamadı.');
-      return;
+      return false;
     }
     toast(label + ' kopyalandı');
+    return true;
+  }
+  /* E-postaya yapışan renkli künye: biçimli (HTML) ve düz yazı birlikte panoya, dokunuşla aynı anda yazılır */
+  async function copyRichForShare(html, text) {
+    clearTimeout(S.clipTimer);
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]);
+    } catch {
+      return false;
+    }
+    return true;
   }
   /* Künye görseli: dokunuşla aynı anda panoya yazılır; sonra WhatsApp'a ya da e-postaya yapıştırılır */
   async function copyImageForShare(canvas) {
@@ -577,6 +588,7 @@
         sil: removeExtra,
         bildir: toast,
         paketKopyala: copyForShare,
+        zenginKopyala: copyRichForShare,
         resimKopyala: copyImageForShare,
       }));
     }
