@@ -117,20 +117,21 @@
   const mesajBasligi = (r, bicim) => (r.tur === 'kisi' ? '👤 *KARTVİZİT*' : r.tur === 'iban' ? '🏦 *IBAN BİLGİSİ*' : bicim === 'kisa' ? '🔷 *ŞİRKET KARTVİZİTİ*' : '📋 *ŞİRKET BİLGİLERİ*');
   const kayitMesaji = (r, ibanEkle, bicim) => `${UST}\n${mesajBasligi(r, bicim)}\n${ALT}\n` + mesajParcalari(r, ibanEkle, bicim).map(([b, s]) => [...(b ? [`▸ *${b}*`] : []), ...s.map(satirYaz)].join('\n')).join(`\n${ARA}\n`);
 
-  /* Şirket paylaşımında “İletişim / Temsilci · Muhasebe Müdürü” olarak şahsi kartvizitindeki ad ve numara eklenir */
+  /* Şirket paylaşımında “İletişim · Muhasebe Müdürü” olarak şahsi kartvizitindeki ad ve numara eklenir */
   const PAYLAS_KEY = 'anahtar.paylas';
   const tercih = () => {
     let t = {};
     try { t = JSON.parse(localStorage.getItem(PAYLAS_KEY) || '{}') || {}; } catch { /* yok say */ }
-    /* birden çok şirkette yalnızca “Temsilci” eklenir (en altta, bir kez); istenirse eklenmez */
-    return { beni: ['iletisim', 'temsilci', 'yok'].includes(t.beni) ? t.beni : 'iletisim', cokBeni: t.cokBeni === 'yok' ? 'yok' : 'temsilci', mod: t.mod === 'tek' ? 'tek' : 'ayri' };
+    /* birden çok şirkette en altta bir kez eklenir; istenirse eklenmez (eski “temsilci” seçimi de İletişim sayılır) */
+    return { beni: t.beni === 'yok' ? 'yok' : 'iletisim', cokBeni: t.cokBeni === 'yok' ? 'yok' : 'iletisim', mod: t.mod === 'tek' ? 'tek' : 'ayri' };
   };
   const tercihYaz = (o) => { try { localStorage.setItem(PAYLAS_KEY, JSON.stringify({ ...tercih(), ...o })); } catch { /* yok say */ } };
   function iletisimBilgisi(secim = tercih().beni) {
     const k = secim !== 'yok' && turden('kisi')[0];
-    return k ? { etiket: secim === 'temsilci' ? 'Temsilci' : 'İletişim', unvan: k.alan.unvan || 'Muhasebe Müdürü', ad: k.alan.ad, tel: k.alan.tel || '', eposta: k.alan.eposta || '' } : null;
+    return k ? { etiket: 'İletişim', unvan: k.alan.unvan || 'Muhasebe Müdürü', ad: k.alan.ad, tel: k.alan.tel || '', eposta: k.alan.eposta || '' } : null;
   }
-  const iletisimMetni = (k) => [`👤 *${buyuk(`${k.etiket} · ${k.unvan}`)}*`, k.ad, ...(k.tel ? [`📱 ${k.tel}`] : []), ...(k.eposta ? [`✉️ ${k.eposta}`] : [])].join('\n');
+  /* mesajda şirket satırlarıyla aynı biçimde: asıl olan şirket, iletişim kişisi altında sade durur */
+  const iletisimMetni = (k) => [`👤 *${k.etiket}:* ${k.ad} · ${k.unvan}`, ...(k.tel ? [`📱 ${k.tel}`] : []), ...(k.eposta ? [`✉️ ${k.eposta}`] : [])].join('\n');
   /* birden çok kayıt alt alta; iletişim kişisi en altta bir kez, sonunda çerçeveyi kapatan çizgi */
   const metinPaketi = (kayitlar, ibanEkle, iletisim, bicim) => [kayitlar.map((r) => kayitMesaji(r, ibanEkle, bicim)).join('\n\n'), iletisim ? `${ARA}\n${iletisimMetni(iletisim)}` : '', SON].filter(Boolean).join('\n');
 
@@ -303,7 +304,7 @@
     s.append(el('p', 'pt-bolum-ad', 'Mesaj olarak · karşı taraf iletiden kopyalar'), d);
     return s;
   }
-  /* penceredeki seçimler (kısa/tümü, IBAN, temsilci) e-postaya yapışan renkli kartvizitlere de uyar */
+  /* penceredeki seçimler (kısa/tümü, IBAN, iletişim) e-postaya yapışan renkli kartvizitlere de uyar */
   function pencereKaynagi(metinVer) {
     const ibanEkle = !$('pt-iban-wrap').hidden && $('pt-iban').checked;
     const kunyeler = ptKayitlar().map((r) => ({ tur: r.tur, alan: r.alan, ek: r.ek, ibanlar: ibanEkle ? ibanVerisi(r) : [], bicim: pt.bicim }));
@@ -725,11 +726,10 @@
     $('pt-title').textContent = cok ? `${kayitlar.length} şirket` : sirket ? gorunenAd(kayitlar[0]) : 'Kartvizitim';
     $('pt-bicim-wrap').hidden = !sirket;
     isaretle($('pt-bicim'), pt.bicim);
-    $('pt-bicim-not').textContent = pt.bicim === 'kisa' ? `Unvan, vergi dairesi, vergi no, adres, telefon, web ve ${cok ? 'temsilci' : 'iletişim kişisi'}.` : 'Sicil, MERSİS, KEP, SAP ve diğer bütün bilgilerle.';
+    $('pt-bicim-not').textContent = pt.bicim === 'kisa' ? 'Unvan, vergi dairesi, vergi no, adres, telefon, web ve iletişim kişisi.' : 'Sicil, MERSİS, KEP, SAP ve diğer bütün bilgilerle.';
     $('pt-mod-wrap').hidden = !cok;
     isaretle($('pt-mod'), t.mod);
     $('pt-beni-wrap').hidden = !sirket;
-    $('pt-beni').querySelector('[data-v=iletisim]').hidden = cok; // birden çok şirkette yalnızca Temsilci
     isaretle($('pt-beni'), pt.beni);
     const kisiYok = sirket && pt.beni !== 'yok' && !turden('kisi').length;
     $('pt-uyari').hidden = !kisiYok;
@@ -742,7 +742,7 @@
     const tekListe = cok && t.mod === 'tek';
     pt.gorseller = tekListe
       ? [{ tuval: window.AnahtarPost.listePostu({ sirketler: kayitlar.map((r) => ({ alan: r.alan, ibanlar: ibanEkle ? ibanVerisi(r) : [] })), iletisim, kisa: pt.bicim === 'kisa' }) }]
-      /* ayrı görsellerde temsilci yalnızca en sondakinin altında (PDF'in sonunda bir kez) */
+      /* ayrı görsellerde iletişim kişisi yalnızca en sondakinin altında (PDF'in sonunda bir kez) */
       : kayitlar.map((r, i) => ({ tuval: gorselYap(r, ibanEkle, i === kayitlar.length - 1 ? iletisim : null, pt.bicim), baslik: gorunenAd(r) }));
     const coklu = pt.gorseller.length > 1;
     $('pt-onizleme').replaceChildren(...pt.gorseller.map((g, i) => {
@@ -754,7 +754,7 @@
       return k;
     }));
     $('pt-not').textContent = coklu
-      ? `Tek PDF, her şirket bir sayfada${iletisim ? '; temsilci en sonda bir kez' : ''}. Görsel için resmin altındaki düğme.`
+      ? `Tek PDF, her şirket bir sayfada${iletisim ? '; iletişim en sonda bir kez' : ''}. Görsel için resmin altındaki düğme.`
       : 'Giden PDF bu görselle aynıdır; karşı taraf yazıları seçip kopyalayabilir.';
     $('pt-kopyala').hidden = coklu;
     const paylasilir = window.AnahtarPost.paylasilabilir();
@@ -1025,7 +1025,7 @@
     $('pt-beni').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-v]');
       if (!b || !pt) return;
-      tercihYaz(pt.idler.length > 1 ? { cokBeni: b.dataset.v === 'yok' ? 'yok' : 'temsilci' } : { beni: b.dataset.v }); // çoklu seçim tek şirket tercihini değiştirmez
+      tercihYaz(pt.idler.length > 1 ? { cokBeni: b.dataset.v } : { beni: b.dataset.v }); // çoklu seçim tek şirket tercihini değiştirmez
       paylasCiz();
     });
     // “Ne gönderilsin?” seçimi

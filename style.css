@@ -787,25 +787,35 @@ body.story-open { overflow: hidden; }
 .item.kisi { border: 1.5px solid color-mix(in srgb, var(--yas) 45%, var(--line)); background: linear-gradient(95deg, var(--yas-zemin), var(--card) 78%); }
 .item.kisi:hover { border-color: var(--yas); }
 .avatar.kisi-av { position: relative; overflow: visible; border-radius: 50%; color: #fff; font: 800 .95rem system-ui, "Segoe UI", sans-serif; background: var(--yas); box-shadow: 0 0 0 3px color-mix(in srgb, var(--yas) 25%, transparent); }
-.kisi-yas { position: absolute; right: -7px; bottom: -5px; min-width: 20px; padding: 0 4px; border-radius: 999px; background: #fff; color: #2b2440; border: 1.5px solid var(--yas); font: 800 .66rem/16px system-ui, "Segoe UI", sans-serif; text-align: center; }
-.item.kisi .item-title { color: var(--yas-yazi); font-weight: 750; font-size: 1.04rem; }
-.kisi-alt { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 7px; margin-top: 1px; }
-.item-tc { color: var(--text); font: 600 .9rem ui-monospace, "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: .01em; white-space: nowrap; }
-.kisi-dt { color: var(--muted); font-size: .68rem; white-space: nowrap; }
+/* iki sütun: solda isim ve TC, sağda yaş ve altında doğum tarihi */
+.item.kisi .item-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 1px; align-items: baseline; }
+.item.kisi .item-title { grid-column: 1; grid-row: 1; color: var(--yas-yazi); font-weight: 750; font-size: 1.04rem; }
+.kisi-yasi { grid-column: 2; grid-row: 1; justify-self: end; color: var(--yas-yazi); font: 800 .8rem system-ui, "Segoe UI", sans-serif; white-space: nowrap; }
+.item-tc { grid-column: 1; grid-row: 2; color: var(--text); font: 600 .9rem ui-monospace, "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: .01em; white-space: nowrap; }
+.kisi-dt { grid-column: 2; grid-row: 2; justify-self: end; color: var(--muted); font-size: .68rem; white-space: nowrap; }
 @media (max-width: 420px) {
-  .item.kisi { gap: 8px; padding-right: 8px; }
+  .item.kisi { gap: 8px; padding-right: 9px; }
   .item.kisi .item-actions .icon-btn { width: 40px; height: 44px; }
+  .item.kisi .item-text { column-gap: 6px; }
   .avatar.kisi-av { width: 34px; height: 34px; font-size: .82rem; }
   .item-tc { font-size: .82rem; }
+  .kisi-yasi { font-size: .74rem; }
   .kisi-dt { font-size: .63rem; }
-  .kisi-yas { right: -9px; bottom: -9px; min-width: 18px; font-size: .6rem; line-height: 14px; }
 }
-@media (max-width: 380px) { .avatar.kisi-av { display: flex; width: 31px; height: 31px; font-size: .72rem; } }
-.yas-anahtari { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 2px 10px; }
-.yas-cip { padding: 3px 9px; border-radius: 999px; background: var(--yas-zemin); border: 1px solid color-mix(in srgb, var(--yas) 55%, transparent); color: var(--yas-yazi); font: 700 .7rem system-ui, "Segoe UI", sans-serif; }
+@media (max-width: 380px) {
+  .avatar.kisi-av { display: flex; width: 31px; height: 31px; font-size: .72rem; }
+  .item.kisi .item-actions .icon-btn { width: 36px; }
+  .item-tc { font-size: .78rem; }
+}
+@media (max-width: 340px) { /* en küçük telefonlarda kopyalama düğmeleri alt alta: TC ile tarih çakışmasın */
+  .item.kisi .item-actions { flex-direction: column; gap: 3px; }
+  .item.kisi .item-actions .icon-btn { height: 31px; }
+}
 /* kişi formu: doğum tarihi ve kan grubu yan yana */
 .kisi-iki { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; }
 .kisi-iki select { flex: 1; width: 100%; min-width: 0; }
+#tc-sira { flex: 1; width: 100%; min-width: 0; }
+#tc-sira-not { margin-top: -4px; }
 @media (max-width: 380px) { .kisi-iki { grid-template-columns: 1fr; } }
 .tc-yas.yas-cocuk, .tc-yas.yas-genc, .tc-yas.yas-yirmi, .tc-yas.yas-otuz, .tc-yas.yas-orta, .tc-yas.yas-buyuk { color: var(--yas-yazi); font-weight: 700; }
 /* kayıt formunda bölüm seçimi */

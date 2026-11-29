@@ -30,9 +30,10 @@
     takvim: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4',
     kart: 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3 10h18M7 14.5h4',
     bilgi: 'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0zM12 11v6M12 7.500v.1',
+    kisi: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0z',
   };
   /* e-postada simge yerine küçük resim yazıları */
-  const RESIM = { phone: '📞', mail: '✉️', pin: '📍', globe: '🌐', daire: '🏛️', sayi: '🔢', bina: '🏢', belge: '📄', takvim: '📅', kart: '💳', bilgi: '▫️' };
+  const RESIM = { phone: '📞', mail: '✉️', pin: '📍', globe: '🌐', daire: '🏛️', sayi: '🔢', bina: '🏢', belge: '📄', takvim: '📅', kart: '💳', bilgi: '▫️', kisi: '👤' };
   const simgeAdi = (etiket) => {
     const e = String(etiket);
     if (/^IBAN/.test(e)) return 'kart';
@@ -82,7 +83,7 @@
         { etiket: 'Ticaret Odası', deger: a.oda }, { etiket: 'Ticaret Sicil No', deger: a.sicil, mono: true },
         { etiket: 'Kuruluş Tarihi', deger: a.kurulus }, { etiket: 'NACE Kodu', deger: a.nace, mono: true },
       ]],
-      ['İletişim', [
+      ['Şirket İletişimi', [ // alttaki “İletişim” kişisiyle karışmasın
         { etiket: 'Telefon', deger: a.tel }, { etiket: 'E-posta', deger: a.eposta }, { etiket: 'KEP Adresi', deger: a.kep },
         { etiket: 'Web', deger: a.web }, fAdres ? { etiket: 'Merkez Adresi', deger: a.adres } : null,
       ]],
@@ -246,26 +247,37 @@
     if (baslik) y = bolumBasligi(c, y + 10, baslik, renk);
     return satirlarCiz(c, y, satirlar, sayac) + 4;
   }
-  /* paylaşan kişi: “İletişim / Temsilci · Muhasebe Müdürü” — açık mor kutuda, turuncu baş harfli */
-  function iletisimKutusu(c, y, k) {
-    const x = 64, w = W - 128, mx = x + 176, gen = x + w - 36 - mx;
-    const adSatir = sar(c, k.ad, `800 40px ${YUVARLAK}`, gen);
+  /* paylaşan kişi: “İletişim · Muhasebe Müdürü”. Asıl olan şirket olduğu için ayrı bir kutu yok: kartvizitin son
+     satırıdır; ince bir çizgiyle ayrılır, küçük mor başlık, kalın ad, telefon ve e-posta (sığarsa yan yana) */
+  function iletisimSatiri(c, y, k) {
+    const gen = METIN_G;
+    serit(c, SIMGE_X, y, KART_X + KART_G - 48 - SIMGE_X, 3, M.kenar);
+    kutu(c, SIMGE_X, y + 23, SIMGE_B, SIMGE_B, 24, M.lila);
+    simge(c, 'kisi', SIMGE_X + 18, y + 41, 34, M.mor, 2.2);
+    const baslik = buyuk(`${k.etiket} · ${k.unvan}`);
+    let px = 19;
+    const baslikEni = () => { c.font = `800 ${px}px ${YUVARLAK}`; return c.measureText(baslik).width; };
+    while (px > 13 && baslikEni() > gen) px--;
+    yaz(c, baslik, METIN_X, y + 45, `800 ${px}px ${YUVARLAK}`, M.mor);
+    const adFont = sigdir(c, k.ad, 800, YUVARLAK, 30, 22, gen);
+    const adSatir = sar(c, k.ad, adFont, gen);
+    cizSatirlar(c, adSatir, METIN_X, y + 83, adFont, M.yazi, 38);
+    let taban = y + 83 + (adSatir.length - 1) * 38;
     const yollar = [['phone', k.tel], ['mail', k.eposta]].filter(([, v]) => v);
-    const h = Math.max(176, 70 + adSatir.length * 50 + yollar.length * 44 + 22);
-    kutu(c, x, y, w, h, 34, M.lila, M.kenar, 3);
-    daire(c, x + 92, y + h / 2, 58, M.turuncu);
-    daire(c, x + 134, y + h / 2 - 42, 12, M.sari);
-    susYazi(c, basHarfler(k.ad), x + 92, y + h / 2 + 15, `800 40px ${YUVARLAK}`, M.beyaz);
-    const unvan = buyuk(`${k.etiket} · ${k.unvan}`);
-    yaz(c, unvan, mx, y + 54, sigdir(c, unvan.replace(/\s/g, ' '), 800, YUVARLAK, 21, 15, gen), '#c06400');
-    cizSatirlar(c, adSatir, mx, y + 104, `800 40px ${YUVARLAK}`, M.mor, 50);
-    let yy = y + 104 + (adSatir.length - 1) * 50 + 6;
-    for (const [ikon, deger] of yollar) {
-      yy += 44;
-      simge(c, ikon, mx, yy - 26, 28, M.turuncu, 2.3);
-      yaz(c, deger, mx + 42, yy - 3, sigdir(c, deger, 700, YUVARLAK, 29, 20, gen - 42), M.yazi);
-    }
-    return h;
+    const font = `600 27px ${YUVARLAK}`, ara = 34, ik = 36;
+    c.font = font;
+    const toplam = yollar.reduce((t, [, v]) => t + ik + c.measureText(v).width, 0) + ara * Math.max(0, yollar.length - 1);
+    const yanYana = toplam <= gen;
+    let x = METIN_X;
+    yollar.forEach(([ikon, deger], i) => {
+      if (!yanYana || !i) { taban += 42; x = METIN_X; }
+      const f = yanYana ? font : sigdir(c, deger, 600, YUVARLAK, 27, 19, gen - ik);
+      simge(c, ikon, x, taban - 22, 25, M.mor, 2.2);
+      yaz(c, deger, x + ik, taban, f, M.yazi);
+      c.font = f;
+      x += ik + c.measureText(deger).width + ara;
+    });
+    return Math.max(taban + 26 - y, 116);
   }
   /* alt: beş küçük renkli nokta; dönüş görselin yüksekliği */
   function altSus(c, y, boy) {
@@ -294,8 +306,8 @@
       }) + 14;
       const sayac = { n: 0 };
       sirketBolumleri(a, ek, ibanlar, bicim).forEach((b, i) => { y = bolumCiz(c, y, b, sayac, BES[i % BES.length]); });
-      y += 24;
-      if (iletisim) y += iletisimKutusu(c, y, iletisim) + 8;
+      y += 14;
+      if (iletisim) y += iletisimSatiri(c, y, iletisim);
       return altSus(c, y, boy);
     });
   }
@@ -355,7 +367,7 @@
         y += Math.max(...satir.map((k) => k.boyu)) + ara;
       }
       y += 6;
-      if (iletisim) y += iletisimKutusu(c, y, iletisim) + 8;
+      if (iletisim) y += iletisimSatiri(c, y, iletisim);
       return altSus(c, y, boy);
     });
   }
@@ -405,7 +417,12 @@
   const hBolum = ([baslik, satirlar], sayac, renk) => { const d = dolu(satirlar); return d.length ? (baslik ? hBaslik(baslik, renk) : '') + d.map((s) => hSatir(s, sayac)).join('') : ''; };
   /* bağlantılar kartvizit renginde kalsın (posta programı maviye boyamasın) */
   const hBag = (adres, metin) => `<a href="${kacis(adres)}" style="color:${M.yazi};text-decoration:none">${kacis(metin)}</a>`;
-  const hIletisim = (k) => `<tr>${hHucre(`<table cellpadding="0" cellspacing="0" border="0"><tr><td width="52" height="52" align="center" valign="middle" bgcolor="${M.turuncu}" style="background-color:${M.turuncu};border-radius:26px;${H_YAZI};font-size:18px;font-weight:bold;color:${M.beyaz}">${kacis(basHarfler(k.ad))}</td></tr></table>`, M.lila, `padding:14px 0 14px 18px`, ' width="52" valign="middle"')}${hHucre(`${hYazi(buyuk(`${k.etiket} · ${k.unvan}`), `${H_YAZI};font-size:11px;font-weight:bold;color:#c06400`)}<br>${hYazi(k.ad, `${H_YAZI};font-size:18px;font-weight:bold;color:${M.mor}`)}${k.tel ? `<br><span style="${H_YAZI};font-size:14px;color:${M.yazi}">📱 <b>${hBag(`tel:${k.tel.replace(/[^\d+]/g, '')}`, k.tel)}</b></span>` : ''}${k.eposta ? `<br><span style="${H_YAZI};font-size:14px;color:${M.yazi}">✉️ <b>${hBag(`mailto:${k.eposta}`, k.eposta)}</b></span>` : ''}`, M.lila, `padding:13px 18px 14px 14px`, ' valign="middle"')}</tr>`;
+  /* iletişim kişisi: kartvizitin son satırı; ayrı kutu yok, üstünde ince çizgi, küçük mor başlık ve kalın ad */
+  const hIletisim = (k) => {
+    const yollar = [k.tel ? `📱&nbsp;${hBag(`tel:${k.tel.replace(/[^\d+]/g, '')}`, k.tel)}` : '', k.eposta ? `✉️&nbsp;${hBag(`mailto:${k.eposta}`, k.eposta)}` : ''].filter(Boolean).join(' &nbsp;&nbsp; ');
+    const cizgi = `border-top:2px solid ${M.kenar}`;
+    return `<tr>${hHucre(`<table cellpadding="0" cellspacing="0" border="0"><tr><td width="34" height="34" align="center" valign="middle" bgcolor="${M.lila}" style="background-color:${M.lila};border-radius:10px;font-size:16px;line-height:34px">${RESIM.kisi}</td></tr></table>`, M.beyaz, `padding:11px 0 11px 18px;${cizgi}`, ' width="46" valign="middle"')}${hHucre(`${hYazi(buyuk(`${k.etiket} · ${k.unvan}`), `${H_YAZI};font-size:10px;font-weight:bold;color:${M.mor}`)}<br>${hYazi(k.ad, `${H_YAZI};font-size:15px;font-weight:bold;color:${M.yazi}`)}${yollar ? `<br><span style="${H_YAZI};font-size:13px;color:${M.yazi}">${yollar}</span>` : ''}`, M.beyaz, `padding:9px 18px 10px 12px;${cizgi}`, ' valign="middle"')}</tr>`;
+  };
   const hTablo = (govde) => `<table cellpadding="0" cellspacing="0" border="0" width="540" bgcolor="${M.beyaz}" style="width:540px;max-width:100%;border-collapse:separate;border-spacing:0;background-color:${M.beyaz};border:2px solid ${M.kenar};border-radius:18px;overflow:hidden">${govde}</table>`;
   const hAlt = hSerit;
   function hKunye({ tur, alan: a, ek = [], ibanlar = [], bicim = 'kisa' }) {
@@ -417,8 +434,8 @@
   }
   /** Tek kartvizit: { tur, alan, ek, ibanlar, bicim, iletisim } */
   const htmlKunye = ({ iletisim = null, ...kayit }) => `<meta charset="utf-8">${hTablo(hKunye(kayit) + (iletisim ? hIletisim(iletisim) : '') + hAlt)}<br>`;
-  /** Birden çok kartvizit alt alta; iletişim kişisi en altta bir kez */
-  const htmlKunyeler = ({ kayitlar, iletisim = null }) => `<meta charset="utf-8">${kayitlar.map((k) => hTablo(hKunye(k) + hAlt)).join('<br>')}${iletisim ? `<br>${hTablo(hIletisim(iletisim) + hAlt)}` : ''}<br>`;
+  /** Birden çok kartvizit alt alta; iletişim kişisi en alttaki kartvizitin içinde, bir kez */
+  const htmlKunyeler = ({ kayitlar, iletisim = null }) => `<meta charset="utf-8">${kayitlar.map((k, i) => hTablo(hKunye(k) + (iletisim && i === kayitlar.length - 1 ? hIletisim(iletisim) : '') + hAlt)).join('<br>')}<br>`;
 
   window.AnahtarPost = Object.freeze({ kisiPostu, kisaPostu, sirketPostu, listePostu, htmlKunye, htmlKunyeler, panoya, gorselDosyasi, paylasilabilir, indir });
 })();

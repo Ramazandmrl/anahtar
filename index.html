@@ -225,7 +225,6 @@
         </div>
       </div>
       <p id="count" class="panel-count"></p>
-      <div id="yas-anahtari" class="yas-anahtari" aria-label="İsim renkleri: yaş grupları" hidden></div>
       <ul id="list" class="list"></ul>
       <div id="empty" class="empty" hidden>
         <img src="img/rade-koyu.svg" alt="RaDe" class="empty-sign">
@@ -402,6 +401,10 @@
         <button type="button" class="icon-btn" data-copy="tc-tel" title="Kopyala" aria-label="Telefonu kopyala"><svg class="i"><use href="#i-copy"/></svg></button>
       </div>
     </label>
+    <label>Listede yeri
+      <div class="field"><select id="tc-sira" aria-describedby="tc-sira-not"></select></div>
+    </label>
+    <p class="muted small" id="tc-sira-not">Sıra verdiklerin en üstte durur; diğerleri yaşa göre, büyükten küçüğe sıralanır.</p>
     <label>Not (detay)
       <textarea id="tc-notes" rows="4" placeholder="Bu kişiyle ilgili notların"></textarea>
     </label>
@@ -569,7 +572,6 @@
     <div class="pt-beni"><span>Beni de ekle:</span>
       <div class="pt-seg" id="pt-beni" role="radiogroup" aria-label="İletişim kişisi">
         <button type="button" role="radio" data-v="iletisim">İletişim</button>
-        <button type="button" role="radio" data-v="temsilci">Temsilci</button>
         <button type="button" role="radio" data-v="yok">Ekleme</button>
       </div>
     </div>

@@ -114,8 +114,8 @@
   const unlocked = () => !!S.key;
 
   /* Şifreler üç bölümdür: Kişiler (iç adı 'tc'), Bankalar, Diğer. Kişi kaydında TC numarası "username", ad soyad
-     "title" alanındadır; doğum tarihi, telefon ve kan grubu "url" alanında "kisi:{…}" olarak durur. Eski sürümler
-     bu alanları olduğu gibi korur: güncellenmemiş bir cihaz kaydı düzenlese de bilgiler silinmez. */
+     "title" alanındadır; doğum tarihi, telefon, kan grubu ve listedeki sabit yer "url" alanında "kisi:{…}" olarak
+     durur. Eski sürümler bu alanı olduğu gibi korur: güncellenmemiş bir cihaz kaydı düzenlese de bilgiler silinmez. */
   const KINDS = ['tc', 'banka', 'diger'];
   const kindOf = (e) => (e.kind === 'tc' || e.kind === 'banka' ? e.kind : 'diger');
   const KAN_GRUPLARI = ['0 Rh+', '0 Rh−', 'A Rh+', 'A Rh−', 'B Rh+', 'B Rh−', 'AB Rh+', 'AB Rh−'];
@@ -124,15 +124,17 @@
     if (url.startsWith('kisi:')) {
       try {
         const b = JSON.parse(url.slice(5));
-        if (b && typeof b === 'object') return { dt: String(b.dt || ''), tel: String(b.tel || ''), kan: String(b.kan || ''), u: String(b.u || '') };
+        if (b && typeof b === 'object') return { dt: String(b.dt || ''), tel: String(b.tel || ''), kan: String(b.kan || ''), sira: String(b.sira || ''), u: String(b.u || '') };
       } catch { /* bozuk kayıt: düz adres sayılır */ }
     }
-    return { dt: '', tel: '', kan: '', u: url };
+    return { dt: '', tel: '', kan: '', sira: '', u: url };
   }
-  function kisiUrl({ dt, tel, kan, u }) {
-    const b = Object.fromEntries(Object.entries({ dt, tel, kan, u }).filter(([, v]) => v));
+  function kisiUrl({ dt, tel, kan, sira, u }) {
+    const b = Object.fromEntries(Object.entries({ dt, tel, kan, sira, u }).filter(([, v]) => v));
     return Object.keys(b).some((k) => k !== 'u') ? 'kisi:' + JSON.stringify(b) : u || '';
   }
+  /* "Listede yeri" seçenekleri: en üste sabitlenecekler 1, 2, 3… */
+  const KISI_SIRALARI = ['', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
   /* TC numarası 3-3-2-3 boşluklu gösterilir (kopyalanınca boşluksuz gider) */
   const tcYaz = (no) => { const d = String(no || '').replace(/\D/g, ''); return d ? [d.slice(0, 3), d.slice(3, 6), d.slice(6, 8), d.slice(8)].filter(Boolean).join(' ') : ''; };
   /* "gg.aa.yyyy" → tarih; geçersiz, gelecekte ya da 1900'den eski ise null */
@@ -435,9 +437,8 @@
     S.key = null; S.salt = null; S.vault = null; S.token = null; S.editingId = null; S.sec = null;
     if (history.state && history.state.bolum) history.replaceState(null, '');
     $('list').replaceChildren();
-    for (const id of ['search', 'e-title', 'e-user', 'e-pass', 'e-url', 'e-notes', 'tc-no', 'tc-name', 'tc-dt', 'tc-tel', 'tc-kan', 'tc-notes', 's-token', 'unlock-pw']) $(id).value = '';
+    for (const id of ['search', 'e-title', 'e-user', 'e-pass', 'e-url', 'e-notes', 'tc-no', 'tc-name', 'tc-dt', 'tc-tel', 'tc-kan', 'tc-sira', 'tc-notes', 's-token', 'unlock-pw']) $(id).value = '';
     $('tc-yas').textContent = '';
-    $('yas-anahtari').replaceChildren();
     $('tc-hint').textContent = '';
     $('tc-err').textContent = '';
     $('unlock-err').textContent = '';
@@ -483,6 +484,17 @@
   };
   const HOME_SEARCH = 'Bütün şifrelerinde ara…';
   const byTitle = (a, b) => a.title.localeCompare(b.title, 'tr', { sensitivity: 'base' });
+  /* Kişiler: önce "Listede yeri" verilenler (1, 2, 3…), sonra yaşa göre büyükten küçüğe; doğum tarihi olmayanlar
+     en sonda, ada göre */
+  function kisiAnahtari(e) {
+    const b = kisiBilgi(e), t = dogumOku(b.dt);
+    return [Number(b.sira) || 99, t ? t.getTime() : 8.64e15];
+  }
+  function kisiSirasi(a, b) {
+    const x = kisiAnahtari(a), y = kisiAnahtari(b);
+    return x[0] - y[0] || x[1] - y[1] || byTitle(a, b);
+  }
+  const sirala = (liste, kind) => liste.sort(kind === 'tc' ? kisiSirasi : byTitle);
   function matches(e, q) {
     const kisi = kindOf(e) === 'tc';
     const b = kisi ? kisiBilgi(e) : null;
@@ -505,7 +517,7 @@
     const home = !sec && !q;
     const live = S.vault.entries.filter((e) => !e.deleted && !isExtra(e));
     const pool = sec ? live.filter((e) => kindOf(e) === sec) : live;
-    const items = home ? [] : pool.filter((e) => !q || matches(e, q)).sort(byTitle);
+    const items = home ? [] : pool.filter((e) => !q || matches(e, q));
 
     $('sec-home').hidden = !home;
     $('sec-view').hidden = home;
@@ -521,33 +533,21 @@
     });
 
     let nodes;
-    if (sec) nodes = items.map(itemEl);
+    if (sec) nodes = sirala(items, sec).map(itemEl);
     else {
       nodes = [];
       for (const kind of KINDS) {
-        const found = items.filter((e) => kindOf(e) === kind);
+        const found = sirala(items.filter((e) => kindOf(e) === kind), kind);
         if (found.length) nodes.push(groupHead(kind, found.length), ...found.map(itemEl));
       }
     }
     $('list').replaceChildren(...nodes);
-    renkAnahtari(sec === 'tc' && pool.length > 0);
     $('count').textContent = home || !pool.length ? '' : !sec ? `${items.length} sonuç` : q ? `${items.length} / ${pool.length} kayıt` : `${pool.length} kayıt`;
     $('empty').hidden = home || items.length > 0;
     $('empty-title').textContent = pool.length && q ? 'Sonuç bulunamadı.' : sec ? SECTIONS[sec].empty : 'Sonuç bulunamadı.';
     $('empty-hint').hidden = !sec || pool.length > 0;
     if (S.mode === 'hizli' && window.AnahtarHizli) window.AnahtarHizli.ciz();
     if (S.mode === 'sirketler') refreshYmCompanies(); // Şirketsel'deki şirket kartları da güncellenir
-  }
-  /* Kişiler'de isim renklerinin anlamı */
-  function renkAnahtari(goster) {
-    const kap = $('yas-anahtari');
-    kap.hidden = !goster;
-    kap.replaceChildren(...(goster ? YAS_GRUPLARI.map((g) => {
-      const s = document.createElement('span');
-      s.className = 'yas-cip yas-' + g.sinif;
-      s.textContent = `${g.simge} ${g.ad}`;
-      return s;
-    }) : []));
   }
   function refreshYmCompanies() {
     try { const w = $('ym-frame').contentWindow; if (w && typeof w.ymSirketlerCiz === 'function') w.ymSirketlerCiz(); } catch { /* yok say */ }
@@ -701,7 +701,7 @@
     li.append(acts, av, txt);
     return ogeTikla(li, e.id);
   }
-  /* Kişi: yaşa göre renkli rozet ve isim; ismin altında boşluklu TC ve yanında küçük doğum tarihi */
+  /* Kişi: yaşa göre renkli baş harf rozeti ve isim; ismin altında boşluklu TC; sağda yaş, altında doğum tarihi */
   function kisiOgesi(e, li) {
     const b = kisiBilgi(e), t = dogumOku(b.dt), yas = t ? yasHesapla(t) : null, g = yasGrubu(yas);
     li.classList.add('kisi', 'yas-' + (g ? g.sinif : 'yok'));
@@ -711,16 +711,11 @@
       actionBtn('user', 'İsmi kopyala', () => copyText(e.title, 'İsim'), 'copy-user'));
     const parcalar = e.title.trim().split(/\s+/);
     const av = yeniEl('div', 'avatar kisi-av', ((parcalar[0] || '?')[0] + (parcalar.length > 1 ? parcalar[parcalar.length - 1][0] : '')).toLocaleUpperCase('tr'));
-    if (yas != null) {
-      const rozet = yeniEl('span', 'kisi-yas', String(yas));
-      rozet.title = yas + ' yaşında';
-      av.appendChild(rozet);
-    }
     const txt = yeniEl('div', 'item-text');
-    const alt = yeniEl('div', 'kisi-alt');
-    alt.append(yeniEl('span', 'item-tc', e.username ? tcYaz(e.username) : 'TC yok'));
-    if (b.dt) alt.append(yeniEl('span', 'kisi-dt', b.dt));
-    txt.append(yeniEl('div', 'item-title', e.title), alt);
+    txt.append(yeniEl('div', 'item-title', e.title));
+    if (yas != null) txt.append(yeniEl('span', 'kisi-yasi', yas + ' yaş'));
+    txt.append(yeniEl('span', 'item-tc', e.username ? tcYaz(e.username) : 'TC yok'));
+    if (b.dt) txt.append(yeniEl('span', 'kisi-dt', b.dt));
     li.append(acts, av, txt);
     return li;
   }
@@ -836,6 +831,8 @@
     const kan = e ? b.kan : '';
     $('tc-kan').replaceChildren(...['', ...KAN_GRUPLARI, ...(kan && !KAN_GRUPLARI.includes(kan) ? [kan] : [])].map((k) => { const o = yeniEl('option', '', k || 'Seçilmedi'); o.value = k; return o; }));
     $('tc-kan').value = kan;
+    $('tc-sira').replaceChildren(...KISI_SIRALARI.map((s) => { const o = yeniEl('option', '', !s ? 'Yaşa göre' : s === '1' ? '1. sırada (en üstte)' : `${s}. sırada`); o.value = s; return o; }));
+    $('tc-sira').value = e && KISI_SIRALARI.includes(b.sira) ? b.sira : '';
     $('tc-notes').value = e ? e.notes : '';
     $('tc-delete').hidden = !e;
     $('tc-save').textContent = e ? 'Kaydet' : 'Oluştur';
@@ -866,8 +863,8 @@
       $('tc-save').textContent = 'Yine de kaydet';
       return;
     }
-    /* doğum tarihi, telefon, kan grubu "url" alanında; eski adres varsa o da korunur */
-    const url = kisiUrl({ dt, tel: $('tc-tel').value.trim(), kan: $('tc-kan').value, u: kisiBilgi(old).u });
+    /* doğum tarihi, telefon, kan grubu ve listedeki yer "url" alanında; eski adres varsa o da korunur */
+    const url = kisiUrl({ dt, tel: $('tc-tel').value.trim(), kan: $('tc-kan').value, sira: $('tc-sira').value, u: kisiBilgi(old).u });
     await putEntry($('dlg-tc'), { title: name, username: no, password: old ? old.password : '', url, notes: $('tc-notes').value, kind: 'tc' });
   }
 
