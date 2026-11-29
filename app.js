@@ -450,6 +450,7 @@
     if (window.AnahtarDosya) window.AnahtarDosya.temizle();
     if (window.AnahtarNot) window.AnahtarNot.temizle();
     if (window.AnahtarTakvim) window.AnahtarTakvim.kilitlendi();
+    if (window.AnahtarSor) window.AnahtarSor.temizle();
     show('lock');
     $('unlock-pw').focus();
   }
@@ -682,6 +683,8 @@
         notaGit: (id) => { setMode('notlar'); if (window.AnahtarNot) window.AnahtarNot.ac(id); },
       }));
     }
+    /* Claude'a sor: yalnızca kilit açıkken; hiçbir kayda erişmez, yalnızca seçilen yazıyı alır */
+    if (window.AnahtarSor) window.AnahtarSor.baslat(Object.freeze({ acik: unlocked, bildir: toast, dokun: touch }));
   }
   /* telefonun geri tuşu bölümden üç kutuya döner */
   function openSection(sec) {
@@ -1514,6 +1517,7 @@
         for (const evName of ['pointerdown', 'keydown', 'touchstart', 'wheel']) {
           w.addEventListener(evName, touch, { passive: true, capture: true });
         }
+        if (window.AnahtarSor) window.AnahtarSor.cerceve(w); // Şirketsel'de seçilen yazı da Claude'a sorulabilir
       } catch { /* farklı kökenli sayfa: yok say */ }
     });
     $('btn-lock').addEventListener('click', lock);

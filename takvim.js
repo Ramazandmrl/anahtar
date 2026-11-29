@@ -1,6 +1,6 @@
 /* Anahtar · Takvim ve hatırlatmalar
-   - Girişten sonra üst resmin sağ köşesinde küçük bir takvim yaprağı durur; dokununca tam ekran takvim açılır
-     (giriş ekranındaki takvimin kendisi bu pencereye taşınır).
+   - Girişten sonra RaDe yazısının yanında sade bir takvim simgesi durur; dokununca takvim tam ekran açılır
+     (takvim giriş ekranında görünmez; sayfadaki aynı takvim bu pencereye taşınır).
    - Takvime eklenen hatırlatmalar şifrelerle aynı şifreli dosyada durur ve eşitlenir ("hb-tk-…" kayıtları; eski
      sürümler bu kayıtları göstermez). Not Defteri hatırlatmaları ile resmî tatil ve önemli günler de uyarır.
    - Uyarılar uygulama açıkken gelir (giriş ekranında ve kilitliyken de). İzin verilirse bekleyen sayısı ana ekran
@@ -120,16 +120,11 @@
     const s = $('tk-ac-sayi');
     s.hidden = !n;
     s.textContent = n > 9 ? '9+' : String(n);
-    $('tk-ac').classList.toggle('zil', n > 0);
     $('tk-ac').setAttribute('aria-label', n ? `Takvimi aç, ${n} uyarı` : 'Takvimi aç');
     if (n === rozetDegeri) return;
     rozetDegeri = n;
     document.title = n ? `(${n}) ${BASLIK}` : BASLIK;
     if ('setAppBadge' in navigator) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
-  }
-  function simgeTarihi(simdi) {
-    $('tk-ac-ay').textContent = simdi.toLocaleDateString('tr-TR', { month: 'short' }).replace(/\./g, '').toLocaleUpperCase('tr');
-    $('tk-ac-gun').textContent = String(simdi.getDate());
   }
   function kilitUyarisi(d) {
     const b = $('jr-hatirlat');
@@ -156,7 +151,6 @@
   function tik() {
     if (!api) return;
     const simdi = new Date(), d = durum(simdi);
-    simgeTarihi(simdi);
     kilitUyarisi(d);
     sistemBildirimi(d);
     if (api.acik() && girildiMi) {

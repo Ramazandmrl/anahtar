@@ -1,5 +1,5 @@
-/* Anahtar · Not Defteri: yazı ve ses notları, sınıflar, yapılacak listesi, takvim hatırlatması ve nottan üretim
-   (WhatsApp, e-posta, PDF; toplantı tutanağı, resmî yazı, bilgi talebi). Yazı notları şifrelerle aynı şifreli
+/* Anahtar · Not Defteri: yazı, ses ve fotoğraftan yazı aynı alana eklenir; yapılacak listesi, takvim hatırlatması
+   ve nottan üretim (WhatsApp, e-posta, PDF; toplantı tutanağı, resmî yazı, bilgi talebi). Yazı notları şifrelerle aynı şifreli
    dosyada "hb-nt-…" kaydı olarak durur ve eşitlenir (eski sürümler bu kayıtları göstermez). Ses kayıtları yalnızca
    kaydedildiği cihazda, cihaz anahtarıyla şifreli saklanır; hiçbir yere gönderilmez. Konuşarak yazdırmak için
    telefon klavyesinin mikrofonu ya da bilgisayarda Win+H kullanılır; uygulama sesi yazıya çevirmez. Fotoğraftaki
@@ -9,25 +9,23 @@
   const ON = 'hb-nt-', AYAR = 'hb-nt-ayar';
   const VT = 'anahtar-ses';
   const EN_UZUN = 15 * 60; // tek ses kaydı en çok 15 dakika
-  const HAZIR_SINIFLAR = [
-    { id: 'is', ad: 'İş', renk: 'mavi' }, { id: 'sirket', ad: 'Şirket', renk: 'mor' }, { id: 'kisisel', ad: 'Kişisel', renk: 'pembe' },
-    { id: 'fikir', ad: 'Fikir', renk: 'sari' }, { id: 'yapilacak', ad: 'Yapılacak', renk: 'yesil' },
-  ];
-  const EK_RENKLER = ['turuncu', 'turkuaz', 'kirmizi', 'gri', 'mavi', 'pembe'];
   const SABLONLAR = [['duz', 'Düz not'], ['tutanak', 'Toplantı tutanağı'], ['resmi', 'Resmî yazı'], ['talep', 'Bilgi talebi']];
   const MADDE_ISARETI = /^\s*(?:[-*•·]\s+|\d{1,2}[.)]\s+|[☐☑]\s*|\[[ xX]?\]\s*)/;
   const CIHAZ_EKI = { iPhone: 'iPhone’da', iPad: 'iPad’de', 'Android telefon': 'Android telefonda', 'Windows bilgisayar': 'Windows bilgisayarda', Mac: 'Mac’te' };
 
   let api = null;
-  let filtre = '';               // seçili sınıf ('' = tümü)
   let acik = null;               // düzenlenen notun çalışma kopyası
   let kirli = false, bekleyen = 0;
+  let taslak = null;             // yazı alanındaki yeni not (yazdıkça saklanır; Kaydet ile listeye geçer)
+  let taslakKirli = false, taslakBekleyen = 0;
+  let acikSatir = null;          // listede ayrıntısı açık not
+  let yeniKaydedilen = null;     // az önce kaydedilen not: paylaşım simgesi vurgulanır
   let sira = Promise.resolve();  // kayıtlar sırayla yazılır
   let kayit = null;              // süren ses kaydı
   let izinBekleniyor = false;
   let uret = null;               // üretim penceresi: { not, sablon }
   let okuma = null;              // süren fotoğraf okuma
-  let fotoHedefi = 'acik';       // seçilen fotoğraf: yeni nota mı, açık nota mı
+  let fotoHedefi = 'hizli';      // seçilen fotoğraf yazı alanına mı, açık nota mı eklenecek
   const sesBloblari = new Map(); // kayıt kimliği → çözülmüş ses (yalnız kilit açıkken, bellekte)
   const adresler = new Set();    // oynatıcılara verilen geçici adresler
 
@@ -70,6 +68,7 @@
         liste: Array.isArray(d.l) ? d.l.map((x) => ({ t: String(x.t || ''), ok: !!x.ok })) : [],
         sesler: Array.isArray(d.v) ? d.v.filter((x) => x && x.id) : [], sabit: !!d.p,
         hatirlat: d.h && d.h.t ? { t: String(d.h.t), s: String(d.h.s || ''), ...(d.h.ok ? { ok: true } : {}) } : null,
+        foto: !!d.f, elle: !!d.e, // yazının fotoğraftan okunduğu ve elle yazıldığı (listedeki simgeler)
         degisme: e.updatedAt || 0,
       };
     } catch { return null; }
@@ -78,20 +77,11 @@
   const bul = (id) => notlar().find((n) => n.id === id) || null;
   const maddeler = (n) => n.liste.filter((m) => m.t.trim());
   const bosMu = (n) => !n.baslik.trim() && !n.metin.trim() && !maddeler(n).length && !n.sesler.length && !n.hatirlat;
+  /* sınıf bilgisi (s) artık ekranda yoktur ama eski notlarda aynen korunur */
   const alanlar = (n) => ({
     id: n.id, title: n.baslik.trim(), username: '', password: '', url: '',
-    notes: JSON.stringify({ nt: 1, s: n.sinif, m: n.metin, l: maddeler(n), v: n.sesler, p: n.sabit || undefined, h: n.hatirlat || undefined }),
+    notes: JSON.stringify({ nt: 1, s: n.sinif || '', m: n.metin, l: maddeler(n), v: n.sesler, p: n.sabit || undefined, h: n.hatirlat || undefined, f: n.foto || undefined, e: n.elle || undefined }),
   });
-
-  function ekSiniflar() {
-    try {
-      const d = JSON.parse(api.kayitlar().find((x) => x.id === AYAR).notes);
-      return Array.isArray(d.ek) ? d.ek.filter((s) => s && s.id && s.ad) : [];
-    } catch { return []; }
-  }
-  const siniflar = () => [...HAZIR_SINIFLAR, ...ekSiniflar()];
-  const sinifBul = (id) => siniflar().find((s) => s.id === id) || null;
-  const sinifYaz = (ek) => api.yaz({ id: AYAR, title: 'Not sınıfları', notes: JSON.stringify({ nta: 1, ek }) });
 
   const govde = (n) => [n.metin.trim(), maddeler(n).map((m) => `${m.ok ? '☑' : '☐'} ${m.t.trim()}`).join('\n')].filter(Boolean).join('\n\n');
   function gorunenBaslik(n) {
@@ -136,67 +126,207 @@
     ].map(katla).join('\r\n') + '\r\n';
   }
 
-  // ---------------------------------------------------------------- liste ekranı
+  // ---------------------------------------------------------------- liste: küçük satırlar, dokununca ayrıntı
   function rozet(ikon, yazi) { const r = el('span', 'nt-rozet'); r.append(simge(ikon), el('span', '', yazi)); return r; }
-  function kartYap(n) {
-    const s = sinifBul(n.sinif);
-    const li = el('li', `nt-kart nt-renk-${s ? s.renk : 'yok'}`);
-    const ac = dugme('nt-kart-ac', null, null, () => notAc(n.id));
-    const ust = el('span', 'nt-kart-ust');
-    ust.appendChild(el('b', '', gorunenBaslik(n)));
-    if (n.sabit) ust.appendChild(simge('sabit'));
-    ac.appendChild(ust);
-    const oz = (n.baslik.trim() ? govde(n) : govde(n).split('\n').slice(1).join('\n')).trim();
-    if (oz) ac.appendChild(el('span', 'nt-kart-oz', oz.slice(0, 220)));
-    const alt = el('span', 'nt-kart-alt');
-    if (s) alt.appendChild(el('span', 'nt-etiket', s.ad));
-    if (n.sesler.length) alt.appendChild(rozet('mic', `${n.sesler.length} ses · ${sureYaz(n.sesler.reduce((t, v) => t + (v.sure || 0), 0))}`));
+  /* satırdaki simgeler notta neler olduğunu gösterir: yazı, ses, fotoğraftan okunan yazı */
+  function turleri(n) {
+    const t = [];
+    if (govde(n) && (!n.foto || n.elle)) t.push(['yazi', 'not', 'Yazı']);
+    if (n.sesler.length) t.push(['ses', 'mic', 'Ses kaydı']);
+    if (n.foto) t.push(['foto', 'kamera', 'Fotoğraftan yazı']);
+    return t.length ? t : [['yazi', 'not', 'Not']];
+  }
+  function satirAltYazi(n) {
+    const alt = el('small', 'nt-satir-alt');
+    if (n.sabit) alt.appendChild(simge('sabit'));
+    alt.appendChild(el('span', '', kisaTarih(n.degisme)));
+    if (n.sesler.length) alt.appendChild(el('span', '', sureYaz(n.sesler.reduce((t, v) => t + (v.sure || 0), 0))));
     if (maddeler(n).length) alt.appendChild(rozet('liste', `${maddeler(n).filter((m) => m.ok).length}/${maddeler(n).length}`));
     if (n.hatirlat) { const r = rozet('saat', hatirlatYaz(n.hatirlat)); if (n.hatirlat.ok) r.classList.add('tamam'); else if (gectiMi(n.hatirlat)) r.classList.add('gecti'); alt.appendChild(r); }
-    alt.appendChild(el('span', 'nt-kart-tarih', kisaTarih(n.degisme)));
-    ac.appendChild(alt);
-    li.appendChild(ac);
-    /* üretim kısayolları: yazı varsa doğrudan gönderilir; ses ve şablonlar “Üret” penceresinde */
-    const kisa = el('div', 'nt-kisayol');
-    if (govde(n) || n.baslik.trim()) {
-      kisa.append(dugme('nt-k wa', 'chat', 'WhatsApp', () => hizliGonder('whatsapp', n.id)),
-        dugme('nt-k', 'mail', 'E-posta', () => hizliGonder('eposta', n.id)),
-        dugme('nt-k', 'file', 'PDF', () => hizliGonder('pdf', n.id)));
+    return alt;
+  }
+  function satirYap(n) {
+    const acikMi = acikSatir === n.id;
+    const li = el('li', `nt-satir${acikMi ? ' acik' : ''}${yeniKaydedilen === n.id ? ' yeni' : ''}`);
+    li.dataset.id = n.id;
+    const bas = dugme('nt-satir-bas', null, null, () => { acikSatir = acikSatir === n.id ? null : n.id; ciz(); if (acikSatir) satiraGit(n.id); });
+    bas.setAttribute('aria-expanded', String(acikMi));
+    const turler = el('span', 'nt-turler');
+    for (const [sinif, ikon, ad] of turleri(n)) {
+      const s = el('span', `nt-tur ${sinif}`);
+      s.title = ad;
+      s.append(simge(ikon), el('span', 'sr-only', ad));
+      turler.appendChild(s);
     }
-    if (n.sesler.length) kisa.appendChild(dugme('nt-k ses', 'mic', 'Sesi gönder', () => uretAc(n.id, true)));
-    kisa.appendChild(dugme('nt-k ana', 'uret', 'Üret', () => uretAc(n.id)));
-    li.appendChild(kisa);
+    const yazi = el('span', 'nt-satir-yazi');
+    yazi.append(el('b', '', gorunenBaslik(n)), satirAltYazi(n));
+    bas.append(turler, yazi);
+    /* kaydedilen not, yanındaki simgeyle paylaşıma hazırdır */
+    const paylas = dugme('nt-satir-paylas', 'share', null, () => uretAc(n.id, !govde(n) && !n.baslik.trim() && n.sesler.length > 0));
+    paylas.setAttribute('aria-label', `Paylaş: ${gorunenBaslik(n)}`);
+    paylas.title = 'Paylaş';
+    const ust = el('div', 'nt-satir-ust');
+    ust.append(bas, paylas);
+    li.appendChild(ust);
+    if (acikMi) li.appendChild(detayYap(n));
     return li;
+  }
+  function detayYap(n) {
+    const d = el('div', 'nt-detay');
+    if (n.metin.trim()) d.appendChild(el('div', 'nt-d-metin', n.metin.trim()));
+    if (maddeler(n).length) {
+      const ul = el('ul', 'nt-d-maddeler');
+      for (const [i, m] of n.liste.entries()) {
+        if (!m.t.trim()) continue;
+        const li = el('li', m.ok ? 'ok' : '');
+        const etiket = el('label');
+        const k = el('input');
+        k.type = 'checkbox';
+        k.checked = m.ok;
+        k.addEventListener('change', () => maddeIsaretle(n.id, i, k.checked));
+        etiket.append(k, el('span', '', m.t.trim()));
+        li.appendChild(etiket);
+        ul.appendChild(li);
+      }
+      d.appendChild(ul);
+    }
+    if (n.sesler.length) {
+      const ul = el('ul', 'nt-sesler');
+      ul.append(...n.sesler.map((s, i) => sesSatiri(s, i, n, null)));
+      d.appendChild(ul);
+    }
+    const dugmeler = el('div', 'nt-detay-dugmeler');
+    if (govde(n) || n.baslik.trim()) {
+      dugmeler.append(dugme('nt-k wa', 'chat', 'WhatsApp', () => hizliGonder('whatsapp', n.id)),
+        dugme('nt-k', 'mail', 'E-posta', () => hizliGonder('eposta', n.id)),
+        dugme('nt-k', 'file', 'PDF', () => hizliGonder('pdf', n.id)),
+        dugme('nt-k', 'copy', 'Kopyala', () => api.paketKopyala(yildizsiz(sablonMetni('duz', n, false)), 'Not')),
+        dugme('nt-k sor', 'sor', 'Claude’a sor', () => claudeSor(govde(n) || n.baslik.trim(), d)));
+    }
+    dugmeler.append(dugme('nt-k', 'edit', 'Düzenle', () => notAc(n.id)), dugme('nt-k sil', 'x', 'Sil', () => notSil(n)));
+    d.appendChild(dugmeler);
+    return d;
+  }
+  function maddeIsaretle(id, i, ok) {
+    const n = bul(id);
+    if (!n || !n.liste[i]) return;
+    n.liste[i].ok = ok;
+    const veri = alanlar(n);
+    sira = sira.then(() => api.yaz(veri)).catch(() => api.bildir('Not kaydedilemedi.'));
+  }
+  /* seçili bir parça varsa o, yoksa notun tamamı sorulur */
+  function claudeSor(tum, kutu) {
+    const secim = window.getSelection();
+    const parca = secim && !secim.isCollapsed && kutu && kutu.contains(secim.anchorNode) ? secim.toString().trim() : '';
+    if (window.AnahtarSor) window.AnahtarSor.ac(parca || tum);
   }
   function ciz() {
     if (!api || !api.acik() || !$('nt-liste')) return;
-    const hepsi = notlar();
-    if (filtre && !sinifBul(filtre)) filtre = '';
-    const cip = (id, ad, renk, adet) => {
-      const b = dugme(`nt-cip${renk ? ' nt-renk-' + renk : ''}${filtre === id ? ' on' : ''}`, null, adet ? `${ad} ${adet}` : ad, () => { filtre = id; ciz(); });
-      b.setAttribute('aria-pressed', String(filtre === id));
-      return b;
-    };
-    $('nt-siniflar').replaceChildren(cip('', 'Tümü', '', 0),
-      ...siniflar().map((s) => cip(s.id, s.ad, s.renk, hepsi.filter((n) => n.sinif === s.id).length)),
-      dugme('nt-cip nt-cip-ekle', 'plus', 'Sınıf', sinifPenceresi));
+    const hepsi = notlar().filter((n) => !(taslak && n.id === taslak.id)); // yazılmakta olan not listede ayrıca görünmez
     const q = kucuk($('nt-ara').value.trim());
-    const liste = hepsi.filter((n) => (!filtre || n.sinif === filtre) && (!q || kucuk([n.baslik, n.metin, ...n.liste.map((m) => m.t), (sinifBul(n.sinif) || {}).ad || ''].join('\n')).includes(q)))
+    const liste = hepsi.filter((n) => !q || kucuk([n.baslik, n.metin, ...n.liste.map((m) => m.t)].join('\n')).includes(q))
       .sort((a, b) => Number(b.sabit) - Number(a.sabit) || b.degisme - a.degisme);
-    $('nt-ara-kutu').hidden = !hepsi.length;
-    $('nt-sayac').textContent = !hepsi.length ? '' : liste.length === hepsi.length ? `${hepsi.length} not` : `${liste.length} / ${hepsi.length} not`;
-    $('nt-liste').replaceChildren(...liste.map(kartYap));
+    $('nt-ara-kutu').hidden = hepsi.length < 5 && !q;
+    if (acikSatir && !liste.some((n) => n.id === acikSatir)) acikSatir = null;
+    const ul = $('nt-liste');
+    const eskiler = new Map([...ul.children].map((li) => [li.dataset.id, li]));
+    /* değişmeyen satır yeniden kurulmaz: dinlenen ses kaydı kesilmez */
+    const yeniler = liste.map((n) => {
+      const imza = JSON.stringify([n, acikSatir === n.id, yeniKaydedilen === n.id, !!n.hatirlat && gectiMi(n.hatirlat)]);
+      const eski = eskiler.get(n.id);
+      if (eski && eski.dataset.imza === imza) { eskiler.delete(n.id); return eski; }
+      const li = satirYap(n);
+      li.dataset.imza = imza;
+      return li;
+    });
+    for (const li of eskiler.values()) sesleriBirak(li);
+    ul.replaceChildren(...yeniler);
     $('nt-bos').hidden = liste.length > 0;
-    $('nt-bos-yazi').textContent = hepsi.length ? 'Bu seçimde not yok.' : 'Henüz not yok. İlk notunu yazarak, sesle ya da fotoğraftan ekle.';
+    $('nt-bos-yazi').textContent = hepsi.length ? 'Aramayla eşleşen not yok.' : 'Henüz not yok. Yukarıya yaz, ses kaydet ya da foto çek.';
+  }
+  const satirBul = (id) => [...$('nt-liste').children].find((li) => li.dataset.id === id) || null;
+  function satiraGit(id) { const li = satirBul(id); if (li) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+
+  // ---------------------------------------------------------------- yazı alanı: yazı, ses ve fotoğraf yazısı aynı nota eklenir
+  function taslakAl() {
+    if (!taslak) taslak = { id: ON + crypto.randomUUID(), baslik: '', sinif: '', metin: '', liste: [], sesler: [], sabit: false, hatirlat: null, foto: false, elle: false, degisme: Date.now(), yeni: true };
+    return taslak;
+  }
+  function kaydetDurumu() {
+    $('ny-kaydet').disabled = !(taslak && !bosMu(taslak)) && !(kayit && kayit.hedef === 'hizli');
+  }
+  function alanBoyu() {
+    const a = $('ny-metin');
+    a.style.height = 'auto';
+    if (a.value) a.style.height = `${Math.min(a.scrollHeight + 2, Math.round(window.innerHeight * 0.45))}px`;
+  }
+  function taslakSesleriCiz() {
+    sesleriBirak($('ny-sesler'));
+    const n = taslak;
+    $('ny-sesler').replaceChildren(...(n ? n.sesler.map((s, i) => sesSatiri(s, i, n, () => taslakSesSil(s))) : []));
+  }
+  function taslakCiz() {
+    $('ny-metin').value = taslak ? taslak.metin : '';
+    alanBoyu();
+    taslakSesleriCiz();
+    kaydetDurumu();
+  }
+  function taslakDegisti() {
+    if (!taslak) return;
+    taslakKirli = true;
+    clearTimeout(taslakBekleyen);
+    taslakBekleyen = setTimeout(taslakKaydet, 1500); // yazarken ara verince kaybolmasın diye saklanır
+    kaydetDurumu();
+  }
+  function taslakKaydet() {
+    clearTimeout(taslakBekleyen);
+    if (!taslak || !taslakKirli || !api.acik()) return sira;
+    taslakKirli = false;
+    if (bosMu(taslak)) { // yazılanın tamamı silindiyse saklanan taslak da kalkar
+      if (!taslak.yeni) { const id = taslak.id; taslak.yeni = true; sira = sira.then(() => api.sil(id)).catch(() => {}); }
+      return sira;
+    }
+    const veri = alanlar(taslak);
+    taslak.yeni = false;
+    sira = sira.then(() => api.yaz(veri)).catch(() => api.bildir('Not kaydedilemedi.'));
+    return sira;
+  }
+  async function taslakSesSil(s) {
+    if (!taslak || !confirm('Bu ses kaydı silinsin mi?')) return;
+    taslak.sesler = taslak.sesler.filter((x) => x.id !== s.id);
+    taslakKirli = true;
+    taslakSesleriCiz();
+    await taslakKaydet();
+    kaydetDurumu();
+    if (s.cihaz === cihazim()) await sesSil(s.id);
+  }
+  /* Kaydet: not listeye küçük bir satır olarak geçer ve paylaşıma hazır olur */
+  async function taslakBitir() {
+    if (okuma && okuma.hedef === 'hizli') { api.bildir('Fotoğraf okunuyor; bitince tekrar dokun.'); return; }
+    if (kayit && kayit.hedef === 'hizli') { const bitis = kayit.bitis; kayitDurdur(); await bitis; }
+    if (!taslak || bosMu(taslak)) return;
+    const id = taslak.id;
+    taslakKirli = true;
+    await taslakKaydet();
+    taslak = null;
+    yeniKaydedilen = id;
+    acikSatir = null;
+    taslakCiz();
+    ciz();
+    $('ny-metin').blur();
+    satiraGit(id);
+    if (!okuma) window.AnahtarOcr.kapat(); // okuma motoru bellekten çıkar
+    api.bildir('Kaydedildi: yanındaki simgeyle paylaşabilirsin.', 4500);
+    setTimeout(() => { if (yeniKaydedilen === id) { yeniKaydedilen = null; ciz(); } }, 6000);
   }
 
+
   // ---------------------------------------------------------------- not penceresi
-  function notAc(id, secenek = {}) {
+  function notAc(id) {
     if (!api.acik()) return;
     const n = id ? bul(id) : null;
     if (id && !n) return;
-    acik = n ? JSON.parse(JSON.stringify(n)) : { id: ON + crypto.randomUUID(), baslik: '', sinif: filtre, metin: '', liste: [], sesler: [], sabit: false, hatirlat: null, degisme: Date.now(), yeni: true };
-    if (acik.sinif && !sinifBul(acik.sinif)) acik.sinif = ''; // sınıfı sonradan kaldırılan not “Sınıfsız” görünür
+    acik = n ? JSON.parse(JSON.stringify(n)) : { id: ON + crypto.randomUUID(), baslik: '', sinif: '', metin: '', liste: [], sesler: [], sabit: false, hatirlat: null, foto: false, elle: false, degisme: Date.now(), yeni: true };
     kirli = false;
     $('nt-ust').textContent = 'Not Defteri';
     $('nt-d-baslik').textContent = n ? 'Notu düzenle' : 'Yeni not';
@@ -207,11 +337,10 @@
     $('nt-hatirlat').hidden = !acik.hatirlat;
     $('nt-sil').hidden = !n;
     $('nt-meta').textContent = n ? 'Son değişiklik: ' + new Date(n.degisme).toLocaleString('tr-TR') : '';
-    sinifSecCiz(); maddeleriCiz(); sabitCiz(); sesleriCiz(); kayitDurumuCiz(); okumaCiz(null);
+    maddeleriCiz(); sabitCiz(); sesleriCiz(); kayitDurumuCiz(); okumaCiz('pencere', null);
     $('dlg-not').showModal();
     $('dlg-not').scrollTop = 0;
-    if (secenek.ses) kayitBaslat();
-    else if (!n) $('nt-metin').focus();
+    if (!n) $('nt-metin').focus();
   }
   function degisti() {
     if (!acik) return;
@@ -230,38 +359,33 @@
     return sira;
   }
   function pencereKapandi() {
-    if (kayit) kayitDurdur(); // süren kayıt kaybolmaz, saklanır
-    if (okuma) { okuma = null; api.bildir('Fotoğraf okuma iptal edildi.'); }
-    window.AnahtarOcr.kapat(); // okuma motoru bellekten çıkar
-    okumaCiz(null);
+    if (kayit && kayit.hedef === 'pencere') kayitDurdur(); // süren kayıt kaybolmaz, saklanır
+    if (okuma && okuma.hedef === 'pencere') { okuma = null; api.bildir('Fotoğraf okuma iptal edildi.'); window.AnahtarOcr.kapat(); }
+    else if (!okuma) window.AnahtarOcr.kapat(); // okuma motoru bellekten çıkar (yazı alanında okuma sürmüyorsa)
+    okumaCiz('pencere', null);
     kaydet();
     acik = null;
-    sesAdresleriniBirak();
-    for (const id of ['nt-sesler', 'nt-maddeler', 'nt-sinif-sec']) $(id).replaceChildren();
+    sesleriBirak($('nt-sesler'));
+    for (const id of ['nt-sesler', 'nt-maddeler']) $(id).replaceChildren();
     for (const id of ['nt-metin', 'nt-baslik', 'nt-tarih', 'nt-saat']) $(id).value = '';
   }
-  async function notSil() {
-    if (!acik) return;
-    if (!confirm(`“${gorunenBaslik(acik)}” silinsin mi?${acik.sesler.length ? ' Bu cihazdaki ses kayıtları da silinir.' : ''}`)) return;
-    if (kayit) { kayit.iptal = true; kayitDurdur(); }
-    const n = acik;
-    clearTimeout(bekleyen);
-    kirli = false;
-    acik = null;
-    $('dlg-not').close();
+  /* listeden (hedef verilir) ya da açık düzenleyiciden siler */
+  async function notSil(hedef) {
+    const n = hedef || acik;
+    if (!n) return;
+    if (!confirm(`“${gorunenBaslik(n)}” silinsin mi?${n.sesler.length ? ' Bu cihazdaki ses kayıtları da silinir.' : ''}`)) return;
+    if (!hedef) {
+      if (kayit && kayit.hedef === 'pencere') { kayit.iptal = true; kayitDurdur(); }
+      clearTimeout(bekleyen);
+      kirli = false;
+      acik = null;
+      $('dlg-not').close();
+    }
+    if (acikSatir === n.id) acikSatir = null;
     await sira;
     await api.sil(n.id);
     for (const s of n.sesler) if (s.cihaz === cihazim()) await sesSil(s.id);
     api.bildir('Not silindi');
-  }
-  function sinifSecCiz() {
-    const sec = (id, ad, renk) => {
-      const b = dugme(`nt-cip${renk ? ' nt-renk-' + renk : ''}${acik.sinif === id ? ' on' : ''}`, null, ad, () => { acik.sinif = id; sinifSecCiz(); degisti(); });
-      b.setAttribute('role', 'radio');
-      b.setAttribute('aria-checked', String(acik.sinif === id));
-      return b;
-    };
-    $('nt-sinif-sec').replaceChildren(sec('', 'Sınıfsız', ''), ...siniflar().map((s) => sec(s.id, s.ad, s.renk)));
   }
   function sabitCiz() {
     const b = $('nt-sabitle');
@@ -383,6 +507,10 @@
     return sesBloblari.get(s.id) || null;
   }
   function sesAdresleriniBirak() { for (const a of adresler) URL.revokeObjectURL(a); adresler.clear(); }
+  /* yalnızca bir bölümdeki oynatıcıların adreslerini bırakır; ötekiler çalmaya devam eder */
+  function sesleriBirak(kutu) {
+    for (const a of kutu.querySelectorAll('audio[src^="blob:"]')) { const adres = a.getAttribute('src'); URL.revokeObjectURL(adres); adresler.delete(adres); }
+  }
   const cihazim = () => api.cihazKimligi() || '';
   function cihazAdi() {
     const u = navigator.userAgent;
@@ -404,13 +532,17 @@
     await kaydet();
     if (s.cihaz === cihazim()) await sesSil(s.id);
   }
-  function sesSatiri(s, i, n) {
+  function sesSatiri(s, i, n, silFn) {
     const li = el('li', 'nt-ses-satir');
     const bilgi = el('div', 'nt-ses-bilgi');
     bilgi.append(el('b', '', `Kayıt ${i + 1} · ${sureYaz(s.sure || 0)}`), el('small', '', `${kisaTarih(s.tarih)} · ${boyutYaz(s.boyut || 0)}`));
-    const sil = dugme('nt-madde-sil', 'x', null, () => sesKaydiSil(s));
-    sil.setAttribute('aria-label', `Kayıt ${i + 1} sil`);
-    li.append(bilgi, sil);
+    li.appendChild(bilgi);
+    let sil = null;
+    if (silFn) {
+      sil = dugme('nt-madde-sil', 'x', null, silFn);
+      sil.setAttribute('aria-label', `Kayıt ${i + 1} sil`);
+      li.appendChild(sil);
+    }
     if (s.cihaz !== cihazim()) {
       bilgi.appendChild(el('small', 'nt-baska', `Bu kayıt ${CIHAZ_EKI[s.cihazAdi] || 'başka bir cihazda'} duruyor; dinlemek ya da göndermek için o cihazı kullan.`));
       return li;
@@ -433,19 +565,29 @@
     return li;
   }
   function sesleriCiz() {
-    sesAdresleriniBirak();
+    sesleriBirak($('nt-sesler'));
     const n = acik;
-    $('nt-sesler').replaceChildren(...n.sesler.map((s, i) => sesSatiri(s, i, n)));
+    $('nt-sesler').replaceChildren(...n.sesler.map((s, i) => sesSatiri(s, i, n, () => sesKaydiSil(s))));
   }
+  /* kayıt ya yazı alanında ('hizli') ya da düzenleme penceresinde ('pencere') sürer */
   function kayitDurumuCiz() {
-    const suruyor = !!kayit;
-    $('nt-kayit-durum').hidden = !suruyor;
-    $('nt-ses-kaydet').hidden = suruyor;
+    const hedef = kayit ? kayit.hedef : null;
+    $('nt-kayit-durum').hidden = hedef !== 'pencere';
+    $('nt-ses-kaydet').hidden = hedef === 'pencere';
+    $('ny-kayit-durum').hidden = hedef !== 'hizli';
+    const b = $('nt-ses-btn');
+    b.classList.toggle('kaydediyor', hedef === 'hizli');
+    b.setAttribute('aria-pressed', String(hedef === 'hizli'));
+    b.querySelector('span').textContent = hedef === 'hizli' ? 'Durdur' : 'Ses';
+    kaydetDurumu();
   }
-  async function kayitBaslat() {
-    if (kayit || izinBekleniyor || !acik) return;
+  async function kayitBaslat(hedef) {
+    if (izinBekleniyor) return;
+    if (kayit) { if (kayit.hedef !== hedef) api.bildir('Önce süren ses kaydını durdur.'); return; }
+    if (hedef === 'pencere' && !acik) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder !== 'function') { api.bildir('Bu cihazda ses kaydı desteklenmiyor.', 5000); return; }
-    const n = acik;
+    const n = hedef === 'hizli' ? taslakAl() : acik;
+    const hala = () => (hedef === 'hizli' ? taslak === n : acik === n);
     let akis;
     izinBekleniyor = true;
     $('nt-ses-kaydet').disabled = true;
@@ -459,15 +601,16 @@
       $('nt-ses-kaydet').disabled = false;
     }
     const birak = () => akis.getTracks().forEach((t) => t.stop());
-    if (acik !== n || !api.acik()) { birak(); return; }
+    if (!hala() || !api.acik()) { birak(); return; }
     /* iPhone ile de paylaşılabilsin diye önce MP4 denenir */
     const tur = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
     let r;
     try { r = new MediaRecorder(akis, tur ? { mimeType: tur, audioBitsPerSecond: 48000 } : { audioBitsPerSecond: 48000 }); }
     catch { birak(); api.bildir('Ses kaydı başlatılamadı.'); return; }
-    const k = { r, akis, not: n, parcalar: [], baslangic: Date.now(), zaman: 0, iptal: false };
+    const k = { r, akis, not: n, hedef, parcalar: [], baslangic: Date.now(), zaman: 0, iptal: false };
+    k.bitis = new Promise((coz) => { k.coz = coz; }); // ses saklanınca tamamlanır (Kaydet bunu bekler)
     r.addEventListener('dataavailable', (ev) => { if (ev.data && ev.data.size) k.parcalar.push(ev.data); });
-    r.addEventListener('stop', () => kayitBitti(k));
+    r.addEventListener('stop', () => { kayitBitti(k).finally(() => k.coz()); });
     r.addEventListener('error', () => api.bildir('Ses kaydında hata oldu.'));
     kayit = k;
     r.start(1000); // parça parça alınır: kesilirse o ana kadarki ses kalır
@@ -477,7 +620,7 @@
   }
   function kayitSuresi(k) {
     const s = Math.floor((Date.now() - k.baslangic) / 1000);
-    $('nt-sure').textContent = sureYaz(s);
+    $(k.hedef === 'hizli' ? 'ny-sure' : 'nt-sure').textContent = sureYaz(s);
     api.dokun(); // kayıt sürerken uygulama kendiliğinden kilitlenmez
     if (s >= EN_UZUN) kayitDurdur();
   }
@@ -497,8 +640,15 @@
     meta.cihazAdi = cihazAdi();
     sesBloblari.set(meta.id, blob);
     k.not.sesler = [...k.not.sesler, meta];
-    if (acik === k.not) { kirli = true; sesleriCiz(); await kaydet(); }
-    else { const veri = alanlar(k.not); sira = sira.then(() => api.yaz(veri)).catch(() => {}); await sira; }
+    if (k.hedef === 'pencere' && acik === k.not) { kirli = true; sesleriCiz(); await kaydet(); }
+    else if (k.hedef === 'hizli' && taslak === k.not) {
+      taslakKirli = true;
+      taslakSesleriCiz();
+      await taslakKaydet();
+      kaydetDurumu();
+      api.bildir('Ses eklendi. Kaydet deyince listeye geçer.');
+      return;
+    } else { const veri = alanlar(k.not); sira = sira.then(() => api.yaz(veri)).catch(() => {}); await sira; }
     api.bildir('Ses kaydı saklandı');
   }
 
@@ -508,52 +658,71 @@
     motor: 'Okuma motoru yüklenemedi. İnternet açıkken tekrar dene.',
     sure: 'Okuma çok uzun sürdü. Daha net ya da daha küçük bir fotoğraf dene.',
   };
-  function okumaCiz(yazi, yuzde) {
-    $('nt-okuma').hidden = !yazi;
-    $('nt-foto-ekle').disabled = !!yazi;
+  /* okuma ya yazı alanında ('hizli') ya da düzenleme penceresinde ('pencere') gösterilir */
+  const OKUMA_YUZU = {
+    pencere: { kutu: 'nt-okuma', yazi: 'nt-okuma-yazi', cubuk: 'nt-okuma-cubuk', dugme: 'nt-foto-ekle' },
+    hizli: { kutu: 'ny-okuma', yazi: 'ny-okuma-yazi', cubuk: 'ny-okuma-cubuk', dugme: 'nt-foto-btn' },
+  };
+  function okumaCiz(hedef, yazi, yuzde) {
+    const y = OKUMA_YUZU[hedef];
+    $(y.kutu).hidden = !yazi;
+    $(y.dugme).disabled = !!yazi;
     if (!yazi) return;
-    $('nt-okuma-yazi').textContent = yuzde == null ? yazi : `${yazi} %${yuzde}`;
-    const cubuk = $('nt-okuma-cubuk');
+    $(y.yazi).textContent = yuzde == null ? yazi : `${yazi} %${yuzde}`;
+    const cubuk = $(y.cubuk);
     if (yuzde == null) cubuk.removeAttribute('value'); else cubuk.value = yuzde;
   }
-  function fotoSec(hedef) {
-    fotoHedefi = hedef;
-    $('nt-foto').value = '';
-    $('nt-foto').click(); // dokunuşla aynı anda: telefonda “Fotoğraf Çek / Arşiv” seçimi açılır
-  }
-  async function fotoOku(dosyalar) {
-    const resimler = dosyalar.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i.test(f.name));
-    if (!resimler.length || !acik) return;
+  /* telefonda Foto kamerayı doğrudan açar ("Galeriden foto" ile arşivden de seçilir); bilgisayarda dosya seçilir */
+  function fotoSec(hedef, galeri) {
     if (okuma) { api.bildir('Önceki fotoğraf hâlâ okunuyor.'); return; }
-    const n = acik, bu = {};
+    fotoHedefi = hedef;
+    const secici = $(!galeri && dokunmatik() ? 'nt-kamera' : 'nt-foto');
+    secici.value = '';
+    secici.click(); // dokunuşla aynı anda açılmalı (iPhone)
+  }
+  async function fotoOku(dosyalar, hedef) {
+    const resimler = dosyalar.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i.test(f.name));
+    if (!resimler.length || (hedef === 'pencere' && !acik)) return;
+    if (okuma) { api.bildir('Önceki fotoğraf hâlâ okunuyor.'); return; }
+    const n = hedef === 'hizli' ? taslakAl() : acik;
+    const hala = () => (hedef === 'hizli' ? taslak === n : acik === n);
+    const bu = { hedef };
     okuma = bu;
     const metinler = [];
     try {
       for (let i = 0; i < resimler.length; i++) {
         const on = resimler.length > 1 ? `${i + 1}/${resimler.length} · ` : '';
-        okumaCiz(`${on}Okuma hazırlanıyor… (ilk seferde biraz sürer)`);
+        okumaCiz(hedef, `${on}Okuma hazırlanıyor… (ilk seferde biraz sürer)`);
         const metin = await window.AnahtarOcr.oku(resimler[i], (m) => {
           if (okuma !== bu) return;
           api.dokun(); // okuma sürerken uygulama kendiliğinden kilitlenmez
-          if (m.status === 'recognizing text') okumaCiz(`${on}Yazı okunuyor…`, Math.round(m.progress * 100));
+          if (m.status === 'recognizing text') okumaCiz(hedef, `${on}Yazı okunuyor…`, Math.round(m.progress * 100));
         });
-        if (okuma !== bu || acik !== n) return;
+        if (okuma !== bu || !hala()) return;
         if (metin) metinler.push(metin);
       }
     } catch (e) {
       if (okuma === bu && e.message !== 'iptal') api.bildir(OKUMA_HATALARI[e.message] || 'Yazı okunamadı. Tekrar dene.', 7000);
       return;
     } finally {
-      if (okuma === bu) { okuma = null; okumaCiz(null); }
+      if (okuma === bu) { okuma = null; okumaCiz(hedef, null); }
     }
-    if (acik !== n) return;
+    if (!hala()) return;
     if (!metinler.length) { api.bildir('Fotoğrafta okunabilir yazı bulunamadı. Düz, net ve aydınlık çekmeyi dene.', 7000); return; }
     n.metin = [n.metin.trim(), ...metinler].filter(Boolean).join('\n\n');
-    $('nt-metin').value = n.metin;
-    degisti();
-    await kaydet();
+    n.foto = true;
+    if (hedef === 'hizli') {
+      $('ny-metin').value = n.metin;
+      alanBoyu();
+      taslakDegisti();
+      await taslakKaydet();
+    } else {
+      $('nt-metin').value = n.metin;
+      degisti();
+      await kaydet();
+    }
     api.bildir('Yazı eklendi: rakamları ve isimleri kontrol et.', 6000);
-    $('nt-metin').scrollIntoView({ block: 'nearest' });
+    $(hedef === 'hizli' ? 'ny-kutu' : 'nt-metin').scrollIntoView({ block: 'nearest' });
   }
 
   // ---------------------------------------------------------------- üretim: şablonlar, mesaj, e-posta, PDF
@@ -721,44 +890,10 @@
     const metin = $('ur-metin').value.trim();
     if (!metin) return;
     const ad = SABLONLAR.find(([v]) => v === uret.sablon)[1];
-    const yeni = { id: ON + crypto.randomUUID(), baslik: `${gorunenBaslik(uret.not)} · ${ad}`.slice(0, 80), sinif: sinifBul(uret.not.sinif) ? uret.not.sinif : '', metin: yildizsiz(metin), liste: [], sesler: [], sabit: false, hatirlat: null };
+    const yeni = { id: ON + crypto.randomUUID(), baslik: `${gorunenBaslik(uret.not)} · ${ad}`.slice(0, 80), sinif: uret.not.sinif || '', metin: yildizsiz(metin), liste: [], sesler: [], sabit: false, hatirlat: null, foto: false, elle: true };
     await api.yaz(alanlar(yeni));
     $('dlg-uret').close();
     api.bildir('Yeni not olarak saklandı');
-  }
-
-  // ---------------------------------------------------------------- sınıflar
-  function sinifListeCiz() {
-    const ek = ekSiniflar();
-    $('sn-liste').replaceChildren(...ek.map((s) => {
-      const li = el('li', `nt-sn nt-renk-${s.renk}`);
-      const x = dugme('nt-madde-sil', 'x', null, async () => {
-        if (!confirm(`“${s.ad}” sınıfı kaldırılsın mı? Notlar silinmez, sınıfsız kalır.`)) return;
-        await sinifYaz(ekSiniflar().filter((a) => a.id !== s.id));
-        sinifListeCiz();
-      });
-      x.setAttribute('aria-label', `${s.ad} sınıfını kaldır`);
-      li.append(el('span', '', s.ad), x);
-      return li;
-    }));
-  }
-  function sinifPenceresi() {
-    $('sn-ad').value = '';
-    $('sn-hata').textContent = '';
-    sinifListeCiz();
-    $('dlg-sinif').showModal();
-  }
-  async function sinifEkle(ev) {
-    ev.preventDefault();
-    const ad = $('sn-ad').value.trim();
-    if (!ad) return;
-    if (siniflar().some((s) => kucuk(s.ad) === kucuk(ad))) { $('sn-hata').textContent = 'Bu sınıf zaten var.'; return; }
-    const ek = ekSiniflar();
-    const id = 'ek-' + crypto.randomUUID().slice(0, 8);
-    await sinifYaz([...ek, { id, ad: ad.slice(0, 24), renk: EK_RENKLER[ek.length % EK_RENKLER.length] }]);
-    $('sn-ad').value = '';
-    $('sn-hata').textContent = '';
-    sinifListeCiz();
   }
 
   // ---------------------------------------------------------------- bağlantı
@@ -766,44 +901,72 @@
     if (kayit) { kayit.iptal = true; clearInterval(kayit.zaman); kayitDurdur(); kayit = null; }
     okuma = null;
     window.AnahtarOcr.kapat();
-    okumaCiz(null);
+    okumaCiz('pencere', null);
+    okumaCiz('hizli', null);
     clearTimeout(bekleyen);
-    acik = null; uret = null; kirli = false; filtre = '';
+    clearTimeout(taslakBekleyen);
+    acik = null; uret = null; kirli = false;
+    taslak = null; taslakKirli = false; acikSatir = null; yeniKaydedilen = null;
     sesBloblari.clear();
     sesAdresleriniBirak();
-    for (const id of ['nt-liste', 'nt-siniflar', 'nt-sinif-sec', 'nt-maddeler', 'nt-sesler', 'ur-sesler', 'ur-sablon', 'sn-liste']) $(id).replaceChildren();
-    for (const id of ['nt-ara', 'nt-baslik', 'nt-metin', 'nt-tarih', 'nt-saat', 'ur-metin', 'sn-ad']) $(id).value = '';
-    $('nt-sayac').textContent = '';
+    for (const id of ['nt-liste', 'nt-maddeler', 'nt-sesler', 'ny-sesler', 'ur-sesler', 'ur-sablon']) $(id).replaceChildren();
+    for (const id of ['nt-ara', 'nt-baslik', 'nt-metin', 'ny-metin', 'nt-tarih', 'nt-saat', 'ur-metin']) $(id).value = '';
+    $('ny-metin').style.height = '';
+    kayitDurumuCiz();
+  }
+  /* bilgisayarda ekran alıntısı Ctrl+V ile: yalnızca resim yapıştırılınca okunur (Excel gibi yazıyla birlikte gelen resim okunmaz) */
+  function yapistirilan(ev, hedef) {
+    const pano = ev.clipboardData;
+    if (!pano || pano.getData('text/plain')) return;
+    const resimler = [...pano.files].filter((f) => f.type.startsWith('image/'));
+    if (!resimler.length) return;
+    ev.preventDefault();
+    fotoOku(resimler, hedef);
   }
   function baslat(verilen) {
     if (api) return; // yalnızca uygulama bir kez bağlar
     api = verilen;
-    $('nt-yazi-btn').addEventListener('click', () => notAc(null));
-    $('nt-ses-btn').addEventListener('click', () => notAc(null, { ses: true }));
-    $('nt-foto-btn').addEventListener('click', () => fotoSec('yeni'));
-    $('nt-foto-ekle').addEventListener('click', () => fotoSec('acik'));
-    $('nt-foto').addEventListener('change', () => {
-      const dosyalar = [...$('nt-foto').files];
-      $('nt-foto').value = '';
-      if (!dosyalar.length || !api.acik()) return;
-      if (fotoHedefi === 'yeni') notAc(null);
-      fotoOku(dosyalar);
+    /* üstteki üç düğme: hepsi hemen alttaki yazı alanına ekler */
+    $('nt-yazi-btn').addEventListener('click', () => { $('ny-metin').focus(); $('ny-kutu').scrollIntoView({ block: 'nearest' }); });
+    $('nt-ses-btn').addEventListener('click', () => { if (kayit && kayit.hedef === 'hizli') kayitDurdur(); else kayitBaslat('hizli'); });
+    $('nt-foto-btn').addEventListener('click', () => fotoSec('hizli'));
+    $('ny-galeri').addEventListener('click', () => fotoSec('hizli', true));
+    $('nt-foto-ekle').addEventListener('click', () => fotoSec('pencere'));
+    for (const id of ['nt-foto', 'nt-kamera']) {
+      $(id).addEventListener('change', () => {
+        const dosyalar = [...$(id).files];
+        $(id).value = '';
+        if (!dosyalar.length || !api.acik()) return;
+        fotoOku(dosyalar, fotoHedefi);
+      });
+    }
+    $('ny-metin').addEventListener('input', () => {
+      const v = $('ny-metin').value;
+      if (!taslak && !v) return;
+      const t = taslakAl();
+      t.metin = v;
+      if (v.trim() && !t.foto) t.elle = true;
+      alanBoyu();
+      taslakDegisti();
     });
-    $('nt-okuma-iptal').addEventListener('click', () => window.AnahtarOcr.kapat());
-    /* bilgisayarda ekran alıntısı Ctrl+V ile: yalnızca resim yapıştırılınca okunur (Excel gibi yazıyla birlikte gelen resim okunmaz) */
-    $('dlg-not').addEventListener('paste', (ev) => {
-      const pano = ev.clipboardData;
-      if (!pano || pano.getData('text/plain')) return;
-      const resimler = [...pano.files].filter((f) => f.type.startsWith('image/'));
-      if (!resimler.length) return;
-      ev.preventDefault();
-      fotoOku(resimler);
-    });
+    $('ny-kaydet').addEventListener('click', taslakBitir);
+    $('ny-durdur').addEventListener('click', kayitDurdur);
+    for (const id of ['ny-okuma-iptal', 'nt-okuma-iptal']) $(id).addEventListener('click', () => window.AnahtarOcr.kapat());
+    $('ny-kutu').addEventListener('paste', (ev) => yapistirilan(ev, 'hizli'));
+    $('dlg-not').addEventListener('paste', (ev) => yapistirilan(ev, 'pencere'));
     $('nt-ara').addEventListener('input', ciz);
     $('nt-baslik').addEventListener('input', () => { if (acik) { acik.baslik = $('nt-baslik').value; degisti(); } });
-    $('nt-metin').addEventListener('input', () => { if (acik) { acik.metin = $('nt-metin').value; degisti(); } });
-    $('nt-ses-kaydet').addEventListener('click', kayitBaslat);
+    $('nt-metin').addEventListener('input', () => { if (acik) { acik.metin = $('nt-metin').value; if (acik.metin.trim() && !acik.foto) acik.elle = true; degisti(); } });
+    $('nt-ses-kaydet').addEventListener('click', () => kayitBaslat('pencere'));
     $('nt-durdur').addEventListener('click', kayitDurdur);
+    $('nt-sor').addEventListener('click', () => {
+      if (!acik || !window.AnahtarSor) return;
+      const a = $('nt-metin');
+      const parca = a.selectionEnd > a.selectionStart ? a.value.slice(a.selectionStart, a.selectionEnd).trim() : '';
+      const metin = parca || govde(acik) || acik.baslik.trim();
+      if (!metin) { api.bildir('Önce bir şeyler yaz.'); return; }
+      window.AnahtarSor.ac(metin);
+    });
     $('nt-listeye').addEventListener('click', listeCevir);
     $('nt-madde-ekle').addEventListener('click', () => { if (!acik) return; acik.liste.push({ t: '', ok: false }); maddeleriCiz(acik.liste.length - 1); degisti(); });
     $('nt-takvim-ac').addEventListener('click', () => { $('nt-hatirlat').hidden = !$('nt-hatirlat').hidden; if (!$('nt-hatirlat').hidden) $('nt-tarih').focus(); });
@@ -811,12 +974,12 @@
     $('nt-takvime').addEventListener('click', takvimeEkle);
     $('nt-hatirlat-sil').addEventListener('click', () => { if (!acik) return; $('nt-tarih').value = ''; $('nt-saat').value = ''; acik.hatirlat = null; $('nt-hatirlat').hidden = true; degisti(); });
     $('nt-sabitle').addEventListener('click', () => { if (!acik) return; acik.sabit = !acik.sabit; sabitCiz(); degisti(); });
-    $('nt-sil').addEventListener('click', notSil);
+    $('nt-sil').addEventListener('click', () => notSil());
     $('nt-tamam').addEventListener('click', () => $('dlg-not').close());
     $('nt-uret').addEventListener('click', async () => {
       if (!acik) return;
-      if (kayit) { api.bildir('Önce ses kaydını durdur.'); return; }
-      if (okuma) { api.bildir('Fotoğraf okunuyor; bitince tekrar dokun.'); return; }
+      if (kayit && kayit.hedef === 'pencere') { api.bildir('Önce ses kaydını durdur.'); return; }
+      if (okuma && okuma.hedef === 'pencere') { api.bildir('Fotoğraf okunuyor; bitince tekrar dokun.'); return; }
       if (bosMu(acik)) { api.bildir('Önce bir şeyler yaz ya da ses kaydet.'); return; }
       const id = acik.id;
       kirli = true;
@@ -829,12 +992,12 @@
     for (const b of document.querySelectorAll('#dlg-uret [data-gonder]')) b.addEventListener('click', () => { if (uret) gonder(b.dataset.gonder, konuAl(uret.not), $('ur-metin').value); });
     $('ur-sakla').addEventListener('click', sakla);
     $('dlg-uret').addEventListener('close', () => { uret = null; $('ur-metin').value = ''; $('ur-sesler').replaceChildren(); });
-    $('form-sinif').addEventListener('submit', sinifEkle);
     /* uygulama arka plana geçince telefon kaydı kesebilir: o ana kadarki ses saklanır */
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'hidden') return;
       if (kayit) { kayitDurdur(); api.bildir('Uygulama arka plana geçince kayıt durduruldu ve saklandı.', 6000); }
       kaydet();
+      taslakKaydet();
     });
   }
 

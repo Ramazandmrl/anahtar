@@ -62,7 +62,46 @@
     c.imageSmoothingQuality = 'high';
     c.drawImage(resim, 0, 0, t.width, t.height);
     if (resim.close) resim.close();
+    isigiDengele(t);
     return t;
+  }
+  /* telefon fotoğrafındaki gölge ve tek taraftan gelen ışık dengelenir: küçültülmüş görüntüden her bölgenin kâğıt
+     parlaklığı kestirilir ve her nokta ona oranlanır. Koyu zeminli görüntüye (ör. gece ekran alıntısı) dokunulmaz. */
+  const parlaklik = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  function isigiDengele(t) {
+    const kg = Math.max(8, Math.round(t.width / 24)), ky = Math.max(8, Math.round(t.height / 24));
+    const k = document.createElement('canvas');
+    k.width = kg; k.height = ky;
+    const kc = k.getContext('2d');
+    kc.imageSmoothingQuality = 'high';
+    kc.drawImage(t, 0, 0, kg, ky);
+    const v = kc.getImageData(0, 0, kg, ky), gri = new Float32Array(kg * ky);
+    for (let i = 0; i < gri.length; i++) gri[i] = parlaklik(v.data, i * 4);
+    if (Float32Array.from(gri).sort()[gri.length >> 1] < 90) return;
+    for (let y = 0; y < ky; y++) {
+      for (let x = 0; x < kg; x++) {
+        let enAcik = 0; // yazı çizgileri kâğıt sanılmasın: komşuların en açığı
+        for (let yy = Math.max(0, y - 1); yy <= Math.min(ky - 1, y + 1); yy++) {
+          for (let xx = Math.max(0, x - 1); xx <= Math.min(kg - 1, x + 1); xx++) enAcik = Math.max(enAcik, gri[yy * kg + xx]);
+        }
+        const i = (y * kg + x) * 4;
+        v.data[i] = v.data[i + 1] = v.data[i + 2] = enAcik;
+        v.data[i + 3] = 255;
+      }
+    }
+    kc.putImageData(v, 0, 0);
+    const zemin = document.createElement('canvas');
+    zemin.width = t.width; zemin.height = t.height;
+    const zc = zemin.getContext('2d');
+    zc.imageSmoothingQuality = 'high';
+    zc.drawImage(k, 0, 0, t.width, t.height);
+    const c = t.getContext('2d');
+    const a = c.getImageData(0, 0, t.width, t.height), kagit = zc.getImageData(0, 0, t.width, t.height).data;
+    for (let i = 0; i < a.data.length; i += 4) {
+      const o = Math.min(255, (parlaklik(a.data, i) * 245) / Math.max(40, kagit[i]));
+      a.data[i] = a.data[i + 1] = a.data[i + 2] = o;
+    }
+    c.putImageData(a, 0, 0);
   }
   /* motora tuval değil hazır bayt verilir: tuvali motor kendisi çevirseydi, o sırada iptal edilince
      kapanmış işçiye mesaj göndermeye çalışırdı */
