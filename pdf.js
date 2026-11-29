@@ -1,4 +1,4 @@
-/* Anahtar · Kopyalanabilir künye (PDF). Görünen sayfa, paylaşılan renkli görselin aynısıdır; üstündeki görünmez
+/* Anahtar · Kopyalanabilir kartvizit (PDF). Görünen sayfa, paylaşılan renkli görselin aynısıdır; üstündeki görünmez
    yazı katmanı sayesinde karşı taraf istediği bilgiyi seçip kopyalayabilir. Dış kütüphane yoktur; dosya yalnızca
    bu cihazda üretilir. Bu dosyada gerçek bilgi yoktur. */
 (() => {
@@ -80,7 +80,7 @@
     const enc = new TextEncoder();
     const akis = (sozluk, veri) => [`<< ${sozluk} /Length ${veri.length} >>\nstream\n`, veri, '\nendstream'];
     nesneler[4] = akis('', enc.encode(cmap));
-    nesneler[5] = [`<< /Title <FEFF${utf16(String(baslik || 'Künye'))}> /Producer (Anahtar) >>`];
+    nesneler[5] = [`<< /Title <FEFF${utf16(String(baslik || 'Kartvizit'))}> /Producer (Anahtar) >>`];
     sayfalar.forEach((s, i) => {
       const n = sayfaNo(i);
       nesneler[n] = [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${sayi(s.W)} ${sayi(s.H)}] /Resources << /XObject << /Gorsel ${n + 1} 0 R >> /Font << /F1 3 0 R >> >> /Contents ${n + 2} 0 R >>`];
@@ -110,7 +110,7 @@
   }
 
   /* dosya adı karşı tarafta görünür: Türkçe harfler kalır, dosya adında olmayan işaretler çıkar */
-  const dosyaAdi = (s) => String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Künye';
+  const dosyaAdi = (s) => String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Kartvizit';
   const dosya = (tuvaller, ad, baslik) => new File([pdfBaytlari(tuvaller, baslik || ad)], `${dosyaAdi(ad)}.pdf`, { type: 'application/pdf' });
 
   window.AnahtarPdf = Object.freeze({ dosya });

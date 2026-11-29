@@ -113,10 +113,46 @@
   const savePrefs = () => localStorage.setItem(LS_PREFS, JSON.stringify(S.prefs));
   const unlocked = () => !!S.key;
 
-  /* Şifreler üç bölümdür. TC kaydında numara "username", isim "title" alanındadır: bölümleri
-     tanımayan eski bir sürüm de bu alanları korur. */
+  /* Şifreler üç bölümdür: Kişiler (iç adı 'tc'), Bankalar, Diğer. Kişi kaydında TC numarası "username", ad soyad
+     "title" alanındadır; doğum tarihi, telefon ve kan grubu "url" alanında "kisi:{…}" olarak durur. Eski sürümler
+     bu alanları olduğu gibi korur: güncellenmemiş bir cihaz kaydı düzenlese de bilgiler silinmez. */
   const KINDS = ['tc', 'banka', 'diger'];
   const kindOf = (e) => (e.kind === 'tc' || e.kind === 'banka' ? e.kind : 'diger');
+  const KAN_GRUPLARI = ['0 Rh+', '0 Rh−', 'A Rh+', 'A Rh−', 'B Rh+', 'B Rh−', 'AB Rh+', 'AB Rh−'];
+  function kisiBilgi(e) {
+    const url = String((e && e.url) || '');
+    if (url.startsWith('kisi:')) {
+      try {
+        const b = JSON.parse(url.slice(5));
+        if (b && typeof b === 'object') return { dt: String(b.dt || ''), tel: String(b.tel || ''), kan: String(b.kan || ''), u: String(b.u || '') };
+      } catch { /* bozuk kayıt: düz adres sayılır */ }
+    }
+    return { dt: '', tel: '', kan: '', u: url };
+  }
+  function kisiUrl({ dt, tel, kan, u }) {
+    const b = Object.fromEntries(Object.entries({ dt, tel, kan, u }).filter(([, v]) => v));
+    return Object.keys(b).some((k) => k !== 'u') ? 'kisi:' + JSON.stringify(b) : u || '';
+  }
+  /* TC numarası 3-3-2-3 boşluklu gösterilir (kopyalanınca boşluksuz gider) */
+  const tcYaz = (no) => { const d = String(no || '').replace(/\D/g, ''); return d ? [d.slice(0, 3), d.slice(3, 6), d.slice(6, 8), d.slice(8)].filter(Boolean).join(' ') : ''; };
+  /* "gg.aa.yyyy" → tarih; geçersiz, gelecekte ya da 1900'den eski ise null */
+  function dogumOku(s) {
+    const m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(String(s || '').trim());
+    if (!m) return null;
+    const g = +m[1], a = +m[2], y = +m[3], t = new Date(y, a - 1, g);
+    return y >= 1900 && t.getFullYear() === y && t.getMonth() === a - 1 && t.getDate() === g && t <= new Date() ? t : null;
+  }
+  function yasHesapla(t) {
+    const b = new Date();
+    return b.getFullYear() - t.getFullYear() - (b.getMonth() < t.getMonth() || (b.getMonth() === t.getMonth() && b.getDate() < t.getDate()) ? 1 : 0);
+  }
+  /* yaşa göre renk grubu: listede isim, rozet ve çerçeve bu renge boyanır */
+  const YAS_GRUPLARI = [
+    { sinif: 'cocuk', ust: 12, ad: '0–12', simge: '🧒' }, { sinif: 'genc', ust: 17, ad: '13–17', simge: '🎒' },
+    { sinif: 'yirmi', ust: 29, ad: '18–29', simge: '🌱' }, { sinif: 'otuz', ust: 44, ad: '30–44', simge: '💼' },
+    { sinif: 'orta', ust: 59, ad: '45–59', simge: '⭐' }, { sinif: 'buyuk', ust: 200, ad: '60+', simge: '🌳' },
+  ];
+  const yasGrubu = (yas) => (yas == null ? null : YAS_GRUPLARI.find((g) => yas <= g.ust));
   /* "hb-" Hızlı Bilgi kartları, "dek-" cihaz dosya anahtarlarıdır; şifre listelerinde görünmez. */
   const isExtra = (e) => e.id.startsWith('hb-') || e.id.startsWith('dek-');
 
@@ -399,7 +435,9 @@
     S.key = null; S.salt = null; S.vault = null; S.token = null; S.editingId = null; S.sec = null;
     if (history.state && history.state.bolum) history.replaceState(null, '');
     $('list').replaceChildren();
-    for (const id of ['search', 'e-title', 'e-user', 'e-pass', 'e-url', 'e-notes', 'tc-no', 'tc-name', 'tc-notes', 's-token', 'unlock-pw']) $(id).value = '';
+    for (const id of ['search', 'e-title', 'e-user', 'e-pass', 'e-url', 'e-notes', 'tc-no', 'tc-name', 'tc-dt', 'tc-tel', 'tc-kan', 'tc-notes', 's-token', 'unlock-pw']) $(id).value = '';
+    $('tc-yas').textContent = '';
+    $('yas-anahtari').replaceChildren();
     $('tc-hint').textContent = '';
     $('tc-err').textContent = '';
     $('unlock-err').textContent = '';
@@ -437,18 +475,21 @@
   function hostOf(url) {
     try { return new URL(/^[a-z]+:\/\//i.test(url) ? url : 'https://' + url).host; } catch { return url; }
   }
-  // ---------------------------------------------------------------- üç bölüm: TC'ler, Bankalar, Diğer Şifreler
+  // ---------------------------------------------------------------- üç bölüm: Kişiler, Bankalar, Diğer Şifreler
   const SECTIONS = {
-    tc: { name: 'TC’ler', search: 'TC’lerde ara: isim ya da numara…', empty: 'Henüz TC kaydı yok.', add: 'Yeni TC kaydı' },
+    tc: { name: 'Kişiler', search: 'Kişilerde ara: isim, TC, telefon, kan grubu…', empty: 'Henüz kişi yok.', add: 'Yeni kişi' },
     banka: { name: 'Bankalar', search: 'Bankalarda ara…', empty: 'Henüz banka kaydı yok.', add: 'Yeni banka kaydı' },
     diger: { name: 'Diğer Şifreler', search: 'Diğer şifrelerde ara…', empty: 'Henüz kayıt yok.', add: 'Yeni kayıt' },
   };
   const HOME_SEARCH = 'Bütün şifrelerinde ara…';
   const byTitle = (a, b) => a.title.localeCompare(b.title, 'tr', { sensitivity: 'base' });
   function matches(e, q) {
-    if ([e.title, e.username, e.url, e.notes].some((f) => f.toLocaleLowerCase('tr').includes(q))) return true;
+    const kisi = kindOf(e) === 'tc';
+    const b = kisi ? kisiBilgi(e) : null;
+    const alanlar = kisi ? [e.title, e.username, e.notes, b.dt, b.tel, b.kan, b.u] : [e.title, e.username, e.url, e.notes];
+    if (alanlar.some((f) => f.toLocaleLowerCase('tr').includes(q))) return true;
     const digits = q.replace(/\s/g, '');
-    return kindOf(e) === 'tc' && /^\d+$/.test(digits) && e.username.includes(digits);
+    return kisi && /^\d+$/.test(digits) && (e.username.includes(digits) || b.tel.replace(/\D/g, '').includes(digits));
   }
   function groupHead(kind, n) {
     const li = document.createElement('li');
@@ -489,12 +530,24 @@
       }
     }
     $('list').replaceChildren(...nodes);
+    renkAnahtari(sec === 'tc' && pool.length > 0);
     $('count').textContent = home || !pool.length ? '' : !sec ? `${items.length} sonuç` : q ? `${items.length} / ${pool.length} kayıt` : `${pool.length} kayıt`;
     $('empty').hidden = home || items.length > 0;
     $('empty-title').textContent = pool.length && q ? 'Sonuç bulunamadı.' : sec ? SECTIONS[sec].empty : 'Sonuç bulunamadı.';
     $('empty-hint').hidden = !sec || pool.length > 0;
     if (S.mode === 'hizli' && window.AnahtarHizli) window.AnahtarHizli.ciz();
     if (S.mode === 'sirketler') refreshYmCompanies(); // Şirketsel'deki şirket kartları da güncellenir
+  }
+  /* Kişiler'de isim renklerinin anlamı */
+  function renkAnahtari(goster) {
+    const kap = $('yas-anahtari');
+    kap.hidden = !goster;
+    kap.replaceChildren(...(goster ? YAS_GRUPLARI.map((g) => {
+      const s = document.createElement('span');
+      s.className = 'yas-cip yas-' + g.sinif;
+      s.textContent = `${g.simge} ${g.ad}`;
+      return s;
+    }) : []));
   }
   function refreshYmCompanies() {
     try { const w = $('ym-frame').contentWindow; if (w && typeof w.ymSirketlerCiz === 'function') w.ymSirketlerCiz(); } catch { /* yok say */ }
@@ -555,7 +608,7 @@
     toast(label + ' kopyalandı');
     return true;
   }
-  /* E-postaya yapışan renkli künye: biçimli (HTML) ve düz yazı birlikte panoya, dokunuşla aynı anda yazılır */
+  /* E-postaya yapışan renkli kartvizit: biçimli (HTML) ve düz yazı birlikte panoya, dokunuşla aynı anda yazılır */
   async function copyRichForShare(html, text) {
     clearTimeout(S.clipTimer);
     try {
@@ -565,7 +618,7 @@
     }
     return true;
   }
-  /* Künye görseli: dokunuşla aynı anda panoya yazılır; sonra WhatsApp'a ya da e-postaya yapıştırılır */
+  /* Kartvizit görseli: dokunuşla aynı anda panoya yazılır; sonra WhatsApp'a ya da e-postaya yapıştırılır */
   async function copyImageForShare(canvas) {
     clearTimeout(S.clipTimer);
     try {
@@ -627,40 +680,48 @@
     return svg;
   }
   /* Kart düzeni: solda büyük kopyala düğmeleri (şifre, kullanıcı adı) · harf rozeti · isim ve kullanıcı adı */
+  function ogeTikla(li, id) {
+    li.addEventListener('click', () => openEntry(id));
+    li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target === li) openEntry(id); });
+    return li;
+  }
+  const yeniEl = (etiket, sinif, yazi) => { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (yazi != null) e.textContent = yazi; return e; };
   function itemEl(e) {
-    const tc = kindOf(e) === 'tc';
-    const li = document.createElement('li');
-    li.className = 'item sec-' + kindOf(e);
+    const li = yeniEl('li', 'item sec-' + kindOf(e));
     li.tabIndex = 0;
-    const acts = document.createElement('div');
-    acts.className = 'item-actions';
-    acts.append(...(tc ? [
-      actionBtn('id', 'TC numarasını kopyala', () => copyText(e.username, 'TC numarası'), 'copy-pw'),
-      actionBtn('user', 'İsmi kopyala', () => copyText(e.title, 'İsim'), 'copy-user'),
-    ] : [
+    if (kindOf(e) === 'tc') return ogeTikla(kisiOgesi(e, li), e.id);
+    const acts = yeniEl('div', 'item-actions');
+    acts.append(
       actionBtn('key', 'Şifreyi kopyala', () => copyText(e.password, 'Şifre'), 'copy-pw'),
-      actionBtn('user', 'Kullanıcı adını kopyala', () => copyText(e.username, 'Kullanıcı adı'), 'copy-user'),
-    ]));
-    const av = document.createElement('div');
-    av.className = 'avatar';
-    av.textContent = (e.title.trim()[0] || '?').toLocaleUpperCase('tr');
+      actionBtn('user', 'Kullanıcı adını kopyala', () => copyText(e.username, 'Kullanıcı adı'), 'copy-user'));
+    const av = yeniEl('div', 'avatar', (e.title.trim()[0] || '?').toLocaleUpperCase('tr'));
     av.style.background = AVATAR_COLORS[hue(e.title.toLocaleLowerCase('tr')) % AVATAR_COLORS.length];
-    const txt = document.createElement('div');
-    txt.className = 'item-text';
-    const t = document.createElement('div');
-    t.className = 'item-title';
-    t.textContent = e.title;
-    txt.append(t); // şifre kayıtlarında isim altında ek bilgi gösterilmez
-    if (tc) {
-      // TC kaydında numara da görünür
-      const n = document.createElement('div');
-      n.className = 'item-tc';
-      n.textContent = e.username;
-      txt.append(n);
-    }
+    const txt = yeniEl('div', 'item-text');
+    txt.append(yeniEl('div', 'item-title', e.title)); // şifre kayıtlarında isim altında ek bilgi gösterilmez
     li.append(acts, av, txt);
-    li.addEventListener('click', () => openEntry(e.id));
-    li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target === li) openEntry(e.id); });
+    return ogeTikla(li, e.id);
+  }
+  /* Kişi: yaşa göre renkli rozet ve isim; ismin altında boşluklu TC ve yanında küçük doğum tarihi */
+  function kisiOgesi(e, li) {
+    const b = kisiBilgi(e), t = dogumOku(b.dt), yas = t ? yasHesapla(t) : null, g = yasGrubu(yas);
+    li.classList.add('kisi', 'yas-' + (g ? g.sinif : 'yok'));
+    const acts = yeniEl('div', 'item-actions');
+    acts.append(
+      actionBtn('id', 'TC numarasını kopyala', () => copyText(e.username, 'TC numarası'), 'copy-pw'),
+      actionBtn('user', 'İsmi kopyala', () => copyText(e.title, 'İsim'), 'copy-user'));
+    const parcalar = e.title.trim().split(/\s+/);
+    const av = yeniEl('div', 'avatar kisi-av', ((parcalar[0] || '?')[0] + (parcalar.length > 1 ? parcalar[parcalar.length - 1][0] : '')).toLocaleUpperCase('tr'));
+    if (yas != null) {
+      const rozet = yeniEl('span', 'kisi-yas', String(yas));
+      rozet.title = yas + ' yaşında';
+      av.appendChild(rozet);
+    }
+    const txt = yeniEl('div', 'item-text');
+    const alt = yeniEl('div', 'kisi-alt');
+    alt.append(yeniEl('span', 'item-tc', e.username ? tcYaz(e.username) : 'TC yok'));
+    if (b.dt) alt.append(yeniEl('span', 'kisi-dt', b.dt));
+    txt.append(yeniEl('div', 'item-title', e.title), alt);
+    li.append(acts, av, txt);
     return li;
   }
   function actionBtn(icon, title, fn, extraClass) {
@@ -687,14 +748,14 @@
     clearTimeout(S.clipTimer);
     S.clipTimer = setTimeout(() => navigator.clipboard.writeText('').catch(() => {}), CLIP_CLEAR_MS);
   }
-  function toast(msg) {
+  function toast(msg, sure = 2800) {
     const t = $('toast');
     const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body; // üst üste iki pencerede bildirim üsttekinde
     if (t.parentNode !== host) host.appendChild(t);
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(S.toastTimer);
-    S.toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+    S.toastTimer = setTimeout(() => t.classList.remove('show'), sure);
   }
 
   // ---------------------------------------------------------------- kayıt düzenleme
@@ -725,8 +786,9 @@
   }
   window.AnahtarTc = { gecerli: tcValid };
   const tcSameAs = (no) => (no ? S.vault.entries.find((x) => !x.deleted && x.id !== S.editingId && kindOf(x) === 'tc' && x.username === no) : null);
+  const tcRakam = () => $('tc-no').value.replace(/\D/g, '');
   function updateTcHint() {
-    const no = $('tc-no').value, hint = $('tc-hint'), same = tcSameAs(no);
+    const no = tcRakam(), hint = $('tc-hint'), same = tcSameAs(no);
     let text = '11 rakam', state = '';
     if (same) { text = `Bu numara zaten kayıtlı: ${same.title}`; state = 'warn'; }
     else if (no.length === 11) {
@@ -736,38 +798,77 @@
     hint.textContent = text;
     hint.className = 'tc-hint ' + state;
   }
+  function updateYasHint() {
+    const s = $('tc-dt').value.trim(), t = dogumOku(s), g = t ? yasGrubu(yasHesapla(t)) : null;
+    $('tc-yas').textContent = t ? `${g.simge} ${yasHesapla(t)} yaşında` : s.length >= 10 ? 'Tarihi gg.aa.yyyy olarak kontrol et.' : '';
+    $('tc-yas').className = 'tc-hint tc-yas' + (t ? ' yas-' + g.sinif : s.length >= 10 ? ' warn' : '');
+  }
+  /* yazarken biçimlenir (TC: 3-3-2-3, tarih: gg.aa.yyyy); imleç yazılan yerde kalır */
+  function bicimle(i, ayir) {
+    const sonda = i.selectionStart == null || i.selectionStart >= i.value.length;
+    const once = i.value.slice(0, i.selectionStart || 0).replace(/\D/g, '').length;
+    const yeni = ayir(i.value);
+    if (yeni === i.value) return;
+    i.value = yeni;
+    let k = sonda ? yeni.length : 0, sayac = 0;
+    while (!sonda && k < yeni.length && sayac < once) { if (/\d/.test(yeni[k])) sayac++; k++; }
+    i.setSelectionRange(k, k);
+  }
+  const tcBicim = (v) => tcYaz(v.replace(/\D/g, '').slice(0, 11));
+  /* rakamlar yazıldıkça noktalar kendiliğinden gelir; elle "1.1.1990" yazılırsa gün ve ay iki rakama tamamlanır */
+  const tarihBicim = (v) => {
+    const parcalar = v.replace(/[^\d./-]/g, '').split(/[./-]+/);
+    let d = '';
+    parcalar.forEach((p, i) => { d += i < 2 && i < parcalar.length - 1 && p.length === 1 && d.length % 2 === 0 ? '0' + p : p; });
+    d = d.slice(0, 8);
+    const ayracKalsin = /\d[./-]$/.test(v) && (d.length === 2 || d.length === 4);
+    return [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('.') + (ayracKalsin ? '.' : '');
+  };
   function openTc(e) {
     S.editingId = e ? e.id : null;
     S.tcConfirm = '';
-    $('tc-title-h').textContent = e ? 'TC kaydını düzenle' : 'Yeni TC kaydı';
-    $('tc-no').value = e ? e.username : '';
+    const b = kisiBilgi(e);
+    $('tc-title-h').textContent = e ? 'Kişiyi düzenle' : 'Yeni kişi';
+    $('tc-no').value = e ? tcYaz(e.username) : '';
     $('tc-name').value = e ? e.title : '';
+    $('tc-dt').value = e ? b.dt : '';
+    $('tc-tel').value = e ? b.tel : '';
+    const kan = e ? b.kan : '';
+    $('tc-kan').replaceChildren(...['', ...KAN_GRUPLARI, ...(kan && !KAN_GRUPLARI.includes(kan) ? [kan] : [])].map((k) => { const o = yeniEl('option', '', k || 'Seçilmedi'); o.value = k; return o; }));
+    $('tc-kan').value = kan;
     $('tc-notes').value = e ? e.notes : '';
     $('tc-delete').hidden = !e;
     $('tc-save').textContent = e ? 'Kaydet' : 'Oluştur';
     $('tc-err').textContent = '';
     $('tc-meta').textContent = e && e.updatedAt ? 'Son değişiklik: ' + new Date(e.updatedAt).toLocaleString('tr-TR') : '';
     updateTcHint();
+    updateYasHint();
     $('dlg-tc').showModal();
-    if (!e) $('tc-no').focus();
+    if (!e) $('tc-name').focus();
   }
   async function saveTc(ev) {
     ev.preventDefault();
-    const no = $('tc-no').value.replace(/\D/g, ''), name = $('tc-name').value.trim();
-    if (!no) { $('tc-err').textContent = 'TC numarasını yaz.'; $('tc-no').focus(); return; }
-    if (!name) { $('tc-err').textContent = 'İsmi yaz.'; $('tc-name').focus(); return; }
+    const no = tcRakam(), name = $('tc-name').value.trim();
+    if (!name) { $('tc-err').textContent = 'Ad soyadı yaz.'; $('tc-name').focus(); return; }
+    let dt = $('tc-dt').value.trim();
+    if (dt) {
+      const t = dogumOku(dt);
+      if (!t) { $('tc-err').textContent = 'Doğum tarihini gg.aa.yyyy olarak yaz (ör. 05.03.1990).'; $('tc-dt').focus(); return; }
+      dt = [t.getDate(), t.getMonth() + 1].map((n) => String(n).padStart(2, '0')).join('.') + '.' + t.getFullYear();
+    }
     // kurala uymayan ya da tekrar eden numara, ikinci "Kaydet" ile yine de saklanabilir;
-    // numarası değişmeyen kayıtta (yalnızca isim ya da not düzenleniyorsa) yeniden sorulmaz
+    // numarası değişmeyen kayıtta (yalnızca öbür bilgiler düzenleniyorsa) yeniden sorulmaz
     const old = S.editingId ? S.vault.entries.find((x) => x.id === S.editingId) : null;
-    const problem = old && old.username === no ? '' : tcSameAs(no) ? 'Bu numara başka bir kayıtta da var.' : !tcValid(no) ? 'Numara TC kuralına uymuyor.' : '';
+    const problem = !no || (old && old.username === no) ? '' : tcSameAs(no) ? 'Bu numara başka bir kayıtta da var.' : !tcValid(no) ? 'Numara TC kuralına uymuyor.' : '';
     if (problem && S.tcConfirm !== no) {
       S.tcConfirm = no;
       $('tc-err').textContent = problem + ' Doğruysa yine de kaydetmek için bir kez daha bas.';
       $('tc-save').textContent = 'Yine de kaydet';
       return;
     }
-    // TC formunda görünmeyen alanlar (bölümleri tanımayan bir sürümde yazılmış olabilir) silinmez
-    await putEntry($('dlg-tc'), { title: name, username: no, password: old ? old.password : '', url: old ? old.url : '', notes: $('tc-notes').value, kind: 'tc' });
+    /* doğum tarihi, telefon, kan grubu "url" alanında; eski adres varsa o da korunur */
+    const url = kisiUrl({ dt, tel: $('tc-tel').value.trim(), kan: $('tc-kan').value, u: kisiBilgi(old).u });
+    await putEntry($('dlg-tc'), { title: name, username: no, password: old ? old.password : '', url, notes: $('tc-notes').value, kind: 'tc' });
   }
 
   function openEntry(id) {
@@ -1358,8 +1459,7 @@
     $('form-tc').addEventListener('submit', saveTc);
     $('tc-delete').addEventListener('click', deleteEntry);
     $('tc-no').addEventListener('input', () => {
-      const clean = $('tc-no').value.replace(/\D/g, '').slice(0, 11);
-      if (clean !== $('tc-no').value) $('tc-no').value = clean;
+      bicimle($('tc-no'), tcBicim);
       $('tc-err').textContent = '';
       $('tc-save').textContent = S.editingId ? 'Kaydet' : 'Oluştur';
       S.tcConfirm = '';
@@ -1370,9 +1470,10 @@
       const text = ev.clipboardData && ev.clipboardData.getData('text');
       if (!text) return;
       ev.preventDefault();
-      $('tc-no').value = text.replace(/\D/g, '').slice(0, 11);
+      $('tc-no').value = tcBicim(text);
       $('tc-no').dispatchEvent(new Event('input'));
     });
+    $('tc-dt').addEventListener('input', () => { bicimle($('tc-dt'), tarihBicim); $('tc-err').textContent = ''; updateYasHint(); });
 
     // kayıt bölümü seçimi (Bankalar / Diğer)
     document.querySelectorAll('#e-kind [data-kind]').forEach((b) => b.addEventListener('click', () => setEntryKind(b.dataset.kind)));
@@ -1432,7 +1533,9 @@
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
     document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', (ev) => {
       ev.preventDefault();
-      copyText($(b.dataset.copy).value, { 'e-pass': 'Şifre', 'tc-no': 'TC numarası', 'tc-name': 'İsim' }[b.dataset.copy] || 'Metin');
+      const id = b.dataset.copy;
+      const deger = id === 'tc-no' ? $(id).value.replace(/\D/g, '') : $(id).value; // TC boşluksuz kopyalanır
+      copyText(deger, { 'e-pass': 'Şifre', 'tc-no': 'TC numarası', 'tc-name': 'İsim', 'tc-dt': 'Doğum tarihi', 'tc-tel': 'Telefon', 'tc-kan': 'Kan grubu' }[id] || 'Metin');
     }));
 
     // ayarlar
