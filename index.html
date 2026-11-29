@@ -49,6 +49,7 @@
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M8.500 13h7M8.500 17h5"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
@@ -557,12 +558,27 @@
   <label class="row hb-check" id="pt-iban-wrap" hidden><input type="checkbox" id="pt-iban" checked><span>IBAN’ları da ekle</span></label>
   <div id="pt-onizleme" class="pt-onizleme"></div>
   <p id="pt-not" class="muted small pt-not"></p>
-  <div class="pt-dugmeler">
-    <button type="button" class="btn accent" id="pt-paylas"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Paylaş</span></button>
-    <button type="button" class="btn primary" id="pt-kopyala"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Görseli kopyala</span></button>
-    <button type="button" class="btn" id="pt-indir"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>PDF indir</span></button>
-  </div>
   <div id="pt-yazi"></div>
+  <div class="pt-dosya">
+    <p class="pt-bolum-ad">Dosya olarak · PDF ya da görsel</p>
+    <div class="pt-dugmeler">
+      <button type="button" class="btn accent" id="pt-paylas"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>PDF paylaş</span></button>
+      <button type="button" class="btn" id="pt-indir"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>PDF indir</span></button>
+      <button type="button" class="btn" id="pt-kopyala"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Görsel kopyala</span></button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ============ NASIL GÖNDERİLSİN: iletinin içinde yazı ya da PDF ============ -->
+<dialog id="dlg-yol" class="sheet yol-sheet">
+  <div class="sheet-head">
+    <div><p class="pt-ust" id="yl-ust">Gönder</p><h2>Nasıl gönderilsin?</h2></div>
+    <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="yl-secenekler">
+    <button type="button" class="yl-sec ana" id="yl-mesaj"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span><b>Mesaj olarak</b><small></small></span></button>
+    <button type="button" class="yl-sec" id="yl-pdf"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span><b>PDF olarak</b><small></small></span></button>
+  </div>
 </dialog>
 
 <!-- ============ BİLGİSAYARDA WHATSAPP / E-POSTA: gönderme adımları ============ -->

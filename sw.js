@@ -1,7 +1,7 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
 // Strateji: önce ağ (güncellemeler hemen gelsin), ağ yoksa önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v22';
+const CACHE = 'anahtar-v23';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'tema.js',
   'karakter.js', 'onyuz.js', 'hayvanlar.js', 'dekor.js', 'esyalar.js', 'sahne.js', 'muzik.js', 'doga.js', 'besteci.js', 'bolumler.js', 'gunluk.js', 'ses.js', 'hikaye.js', 'journal.js', 'xlsx.js', 'aktar.js', 'post.js', 'pdf.js', 'hizli.js', 'dosya.js',

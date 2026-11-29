@@ -853,8 +853,11 @@ input.tc-input { font-size: 1.18rem; letter-spacing: .1em; font-variant-numeric:
 
 .hb-vcard { width: 100%; }
 
-/* başlıklar (“Şirket Künyeleri”, “IBAN’lar”): dokununca altı açılır; altındakiler ince bir çizgiyle içeride durur */
-.hb-bolum { display: flex; flex-direction: column; gap: 8px; }
+/* başlıklar (“Şirket Künyeleri”, “IBAN’lar”): dokununca altı açılır; altındakiler içeride, küçük ve başlığın renginde */
+.hb-bolum { display: flex; flex-direction: column; gap: 4px; --b-renk: #4a4788; --b-zemin: rgba(74, 71, 136, .075); }
+.hb-bolum[data-bolum="iban"] { --b-renk: #2f7d73; --b-zemin: rgba(47, 125, 115, .085); }
+:root[data-tema="koyu"] .hb-bolum { --b-renk: #8d88cc; --b-zemin: rgba(141, 136, 204, .1); }
+:root[data-tema="koyu"] .hb-bolum[data-bolum="iban"] { --b-renk: #4fae9f; --b-zemin: rgba(79, 174, 159, .1); }
 .hb-bolum-h { margin: 0; font: inherit; }
 .hb-baslik { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 4px 14px rgba(35, 35, 73, .08); }
 .hb-baslik:active { transform: scale(.99); }
@@ -867,20 +870,35 @@ input.tc-input { font-size: 1.18rem; letter-spacing: .1em; font-variant-numeric:
 .hb-baslik-t small { font-size: .74rem; color: var(--muted); }
 .hb-baslik .hb-co-ok { width: 32px; height: 32px; }
 .hb-baslik[aria-expanded="true"] .hb-co-ok .i, .hb-sahip-bas[aria-expanded="true"] .hb-co-ok .i { transform: rotate(-90deg); }
-.hb-bolum-ic { display: flex; flex-direction: column; gap: 7px; margin-left: 6px; padding-left: 9px; border-left: 2px solid rgba(242, 175, 68, .45); animation: hb-in .22s ease-out; }
+.hb-bolum-ic { display: flex; flex-direction: column; gap: 6px; margin-left: 22px; padding: 8px 8px 10px 14px; border-left: 3px solid var(--b-renk); border-radius: 0 16px 16px 0; background: var(--b-zemin); animation: hb-in .22s ease-out; }
+.hb-bolum-ic .hb-cos { gap: 6px; }
+/* dal çizgisi: her satır başlığın çizgisine bağlı */
+.hb-bolum-ic .hb-cos > .hb-co::before, .hb-bolum-ic > .hb-sahip > .hb-sahip-bas::before { content: ""; position: absolute; left: -15px; top: 50%; width: 14px; height: 2px; background: var(--b-renk); opacity: .6; }
+.hb-bolum-ic .hb-co { min-height: 46px; gap: 8px; padding: 6px 8px; border-radius: 11px; }
+.hb-bolum-ic .hb-co-ic { width: 28px; height: 28px; border-radius: 9px; font-size: .62rem; }
+.hb-bolum-ic .hb-co-t b { font-size: .8rem; }
+.hb-bolum-ic .hb-co-t small { font-size: .62rem; }
+.hb-bolum-ic .hb-co .hb-co-ok { width: 23px; height: 23px; }
+.hb-bolum-ic .hb-co .hb-co-ok .i { width: 12px; height: 12px; }
+.hb-bolum-ic .hb-mini { padding: 5px 10px; font-size: .72rem; }
+.hb-bolum-ic .hb-vcard { padding: 9px 10px 10px; border-radius: 15px; }
+.hb-bolum-ic .hb-cocard .hb-v-name { font-size: 1.05rem; }
+.hb-bolum-ic .hb-cocard .hb-v-mono { width: 38px; height: 38px; border-radius: 12px; font-size: .74rem; }
+.hb-bolum-ic .hb-v-btn { min-height: 44px; font-size: .66rem; }
+.hb-bolum-ic .hb-v-btn .i { width: 17px; height: 17px; }
 
 /* IBAN'lar altında: “Benim” ve her şirket için bir başlık; açılınca hesaplar */
 .hb-sahip { display: flex; flex-direction: column; gap: 6px; }
-.hb-co.hb-sahip-bas { min-height: 52px; }
 .hb-sahip.acik > .hb-sahip-bas { border-color: var(--amber); }
 .hb-sahip-bas.benim { border: 1.5px solid rgba(242, 175, 68, .8); background: linear-gradient(100deg, rgba(242, 175, 68, .2), var(--card) 62%); }
 .hb-co-ic[data-renk="diger"] { background: #8b879c; }
-.hb-sahip-ic { display: flex; flex-direction: column; gap: 6px; margin-left: 16px; animation: hb-in .22s ease-out; }
+.hb-sahip-ic { display: flex; flex-direction: column; gap: 6px; margin-left: 6px; animation: hb-in .22s ease-out; }
 .hb-iban-satir { display: flex; align-items: stretch; gap: 6px; }
-.hb-iban-ac { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-left: 4px solid #3f8a80; border-radius: 12px; background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.hb-iban-ac { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 7px; border: 1px solid var(--line); border-left: 4px solid #3f8a80; border-radius: 12px; background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .hb-iban-ac small { font-size: .7rem; color: var(--muted); overflow-wrap: anywhere; }
-.hb-iban-ac b { font: 700 .82rem/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; }
-.hb-iban-kopya { flex: none; display: grid; place-items: center; width: 46px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--indigo); cursor: pointer; }
+/* IBAN tek satırda kalsın: dar ekranda harfler biraz küçülür */
+.hb-iban-ac b { font: 700 .76rem/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: clamp(.63rem, 2.75vw, .78rem); overflow-wrap: anywhere; }
+.hb-iban-kopya { flex: none; display: grid; place-items: center; width: 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--indigo); cursor: pointer; }
 .hb-iban-kopya .i { width: 18px; height: 18px; }
 .hb-iban-ekle { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 13px; border: 1px dashed rgba(63, 138, 128, .7); border-radius: 999px; background: transparent; color: var(--indigo); font: 700 .78rem system-ui, "Segoe UI", sans-serif; cursor: pointer; }
 .hb-iban-ekle .i { width: 15px; height: 15px; }
@@ -940,7 +958,6 @@ dialog.sheet .hb-d-who { padding-top: 0; }
 .hb-paylas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .hb-paylas .btn { padding: 11px 8px; }
 .hb-paylas .btn.accent { font-size: .98rem; padding: 11px 8px; }
-.hb-yazi { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; font-size: .8rem; color: var(--muted); }
 
 /* bilgisayarda WhatsApp / e-posta: kopyalanan görsel ve üç adım */
 @media (min-width: 601px) { dialog.sheet.gn-sheet { width: min(470px, calc(100vw - 24px)); } }
@@ -970,12 +987,25 @@ dialog.sheet > .pt-onizleme { padding: 8px; }
 dialog.sheet > .pt-not { margin: 0; padding-top: 6px; }
 .pt-not:empty { display: none; }
 .pt-dugmeler { display: flex; gap: 6px; }
-.pt-dugmeler .btn { flex: 1 1 0; min-width: 0; padding: 11px 6px; gap: 6px; font-size: .86rem; white-space: nowrap; }
-.pt-dugmeler .btn.accent { flex-grow: 1.2; font-size: .94rem; padding: 11px 6px; }
-.pt-dugmeler .btn#pt-kopyala { flex-grow: 1.5; }
+.pt-dugmeler .btn { flex: 1 1 0; min-width: 0; padding: 11px 6px; gap: 6px; font-size: .84rem; white-space: nowrap; }
+.pt-dugmeler .btn.accent { flex-grow: 1.15; padding: 11px 6px; }
+.pt-dugmeler .btn#pt-kopyala { flex-grow: 1.3; }
 .pt-dugmeler .btn:disabled { opacity: .55; }
 .pt-dugmeler .i { width: 17px; height: 17px; }
-#pt-yazi .hb-yazi { margin-top: 0; }
+.pt-bolum-ad { margin: 0 0 7px; font: 700 .7rem system-ui, "Segoe UI", sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.pt-mesaj .pt-dugmeler .btn { border-color: rgba(242, 175, 68, .85); background: color-mix(in srgb, var(--amber) 16%, var(--card)); }
+.pt-seg button[hidden] { display: none; }
+
+/* “Nasıl gönderilsin?”: mesajın içinde yazı ya da PDF */
+@media (min-width: 601px) { dialog.sheet.yol-sheet { width: min(440px, calc(100vw - 24px)); } }
+.yl-secenekler { display: flex; flex-direction: column; gap: 10px; }
+.yl-sec { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 78px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.yl-sec:active { transform: scale(.98); }
+.yl-sec .i { flex: none; width: 28px; height: 28px; color: var(--indigo); }
+.yl-sec span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.yl-sec b { font-size: 1.02rem; }
+.yl-sec small { font-size: .78rem; line-height: 1.35; color: var(--muted); }
+.yl-sec.ana { border: 1.5px solid var(--amber); background: color-mix(in srgb, var(--amber) 17%, var(--card)); }
 
 /* Excel'den ekleme */
 .ak-adim { margin: 0; padding-left: 20px; font-size: .86rem; line-height: 1.5; }

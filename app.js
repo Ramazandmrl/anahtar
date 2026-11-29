@@ -689,7 +689,7 @@
   }
   function toast(msg) {
     const t = $('toast');
-    const host = document.querySelector('dialog[open]') || document.body;
+    const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body; // üst üste iki pencerede bildirim üsttekinde
     if (t.parentNode !== host) host.appendChild(t);
     t.textContent = msg;
     t.classList.add('show');
