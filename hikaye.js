@@ -148,19 +148,19 @@ window.AnahtarHikaye = (() => {
     if (!speech) {
       speech = new Audio();
       speech.preload = 'auto';
-      speech.addEventListener('ended', () => { if (state) MU().duck(AFTER_VOICE); }); // son sahnede de müzik yükselir
+      speech.addEventListener('ended', () => { if (state) kisik(AFTER_VOICE); }); // son sahnede de müzik yükselir
       // ses yüklenemezse (ör. internet yok) hikâye sessizce eski akışıyla sürer
-      speech.addEventListener('error', () => { if (state && state.rec) { state.rec = null; state.length = CHAPTER_SECONDS; showNarrator(); MU().duck(1); updateButtons(); } });
+      speech.addEventListener('error', () => { if (state && state.rec) { state.rec = null; state.length = CHAPTER_SECONDS; showNarrator(); kisik(1); updateButtons(); } });
     }
     return speech;
   }
   const voiceDone = () => !state || !state.rec || speech.ended || speech.currentTime >= state.rec.son[state.i] - 0.03;
   function resumeVoice() {
     if (!state || !state.rec) return;
-    if (voiceDone()) { MU().duck(AFTER_VOICE); return; }
-    MU().duck(voiceOn() ? DUCK : AFTER_VOICE);
+    if (voiceDone()) { kisik(AFTER_VOICE); return; }
+    kisik(voiceOn() ? DUCK : AFTER_VOICE);
     const started = speech.play();
-    if (started) started.catch((err) => { if (state && err && err.name === 'NotAllowedError') { state.playing = false; MU().duck(AFTER_VOICE); updateButtons(); } });
+    if (started) started.catch((err) => { if (state && err && err.name === 'NotAllowedError') { state.playing = false; kisik(AFTER_VOICE); updateButtons(); } });
   }
   /* bölümün sesini başlatır (iPhone için dokunuşla aynı anda çağrılır). Sırayla akarken ses zaten bu
      bölümün başında beklediği için ileri sarılmaz; yalnızca bölüm atlanınca sarılır. */
@@ -170,16 +170,16 @@ window.AnahtarHikaye = (() => {
     const from = state.rec.bas[state.i], at = speech.currentTime;
     const ready = state.i > 0 ? at > state.rec.son[state.i - 1] - 0.5 && at < from + 0.3 : at < 0.3;
     if (!ready) speech.currentTime = from;
-    if (state.playing) resumeVoice(); else { speech.pause(); MU().duck(AFTER_VOICE); }
+    if (state.playing) resumeVoice(); else { speech.pause(); kisik(AFTER_VOICE); }
   }
   function stopVoice() {
     if (speech) { speech.pause(); speech.removeAttribute('src'); speech.load(); }
-    MU().duck(1);
+    kisik(1);
   }
   /* bölümün sözü bitince ses durur; sıradaki bölümün sözü kendi sahnesinde başlar */
   function watchVoice() {
     if (!state || !state.rec || !speech || speech.paused || speech.seeking) return;
-    if (speech.currentTime >= state.rec.son[state.i]) { speech.pause(); MU().duck(AFTER_VOICE); return; }
+    if (speech.currentTime >= state.rec.son[state.i]) { speech.pause(); kisik(AFTER_VOICE); return; }
     // ileri sarılamadıysa (ses baştan çalıyorsa) yanlış bölüm okunmasın diye anlatım kapatılır
     if (speech.currentTime < state.rec.bas[state.i] - 3) { state.rec = null; stopVoice(); state.length = CHAPTER_SECONDS; showNarrator(); updateButtons(); }
   }
@@ -191,7 +191,7 @@ window.AnahtarHikaye = (() => {
   function toggleVoice() {
     if (!state || !state.rec) return;
     try { localStorage.setItem(VOICE_KEY, voiceOn() ? '0' : '1'); } catch { /* yok say */ }
-    if (speech) { speech.muted = !voiceOn(); if (!speech.paused) MU().duck(voiceOn() ? DUCK : AFTER_VOICE); }
+    if (speech) { speech.muted = !voiceOn(); if (!speech.paused) kisik(voiceOn() ? DUCK : AFTER_VOICE); }
     showNarrator();
     updateButtons();
   }
@@ -208,22 +208,34 @@ window.AnahtarHikaye = (() => {
   };
   const ayMevsimi = (m) => seasonOf(new Date(2000, m, 15));
   const sec = (cls, html) => { const s = el('span', cls); s.innerHTML = html; return s; };
+  /* seçili günün afişi: gün batımı zemini, bölümler ve "Oynat" ile "Tam ekran"; afişin her yeri hikâyeyi açar */
   function dayCard(gun, today) {
-    const b = button('day-today');
-    b.dataset.day = gun.key;
-    b.dataset.card = '1';
+    const kart = el('div', `day-today ${gun.season}`);
+    kart.dataset.day = gun.key;
+    kart.dataset.card = '1';
     const t = el('span', 'day-today-t');
-    t.append(el('small', 'day-today-k', gun.key === today ? `Bugünün hikâyesi · ${longDay(gun)}` : `${longDay(gun)} · ${gun.ozel || gun.turAdi}`), el('b', 'day-today-b', gun.baslik), el('span', 'day-today-s', gun.bolumler.map((c) => c.baslik).join(' · ')));
+    t.append(el('small', 'day-today-k', gun.key === today ? `Bugünün hikâyesi · ${longDay(gun)}` : `${longDay(gun)} · ${gun.ozel || gun.turAdi}`), el('b', 'day-today-b', gun.baslik));
+    const ust = el('div', 'day-today-ust');
+    ust.append(iconEl(gun, 'day-today-ic'), t);
+    const serit = el('ol', 'day-today-s');
+    gun.bolumler.forEach((c) => serit.appendChild(el('li', '', c.baslik)));
+    const alt = el('div', 'day-today-alt');
+    const oynat = button('day-today-play');
+    oynat.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span>Oynat</span>';
+    oynat.setAttribute('aria-label', `${longDay(gun)} hikâyesini aç: ${gun.baslik}`);
+    const tam = button('day-today-tam');
+    tam.dataset.tam = '1';
+    tam.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Tam ekran</span>';
+    tam.setAttribute('aria-label', `${gun.baslik}: tam ekran oynat`);
+    alt.append(oynat, tam);
     if (recordingFor(gun)) {
       const v = el('span', 'day-today-v');
       v.innerHTML = MIC;
       v.appendChild(el('span', '', `${narrator()} anlatıyor`));
-      t.appendChild(v);
+      alt.appendChild(v);
     }
-    const play = sec('day-today-play', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>');
-    b.append(iconEl(gun, 'day-today-ic'), t, play);
-    b.setAttribute('aria-label', `${longDay(gun)} hikâyesini aç: ${gun.baslik}`);
-    return b;
+    kart.append(ust, serit, alt);
+    return kart;
   }
   function monthPicker(m, now) {
     const bar = el('div', 'ay-sec');
@@ -304,6 +316,9 @@ window.AnahtarHikaye = (() => {
     $('stPlay').setAttribute('aria-label', state.playing ? 'Hikâyeyi duraklat' : 'Hikâyeyi oynat');
     $('stMute').setAttribute('aria-pressed', String(!soundOn()));
     $('stMute').setAttribute('aria-label', soundOn() ? 'Müziği kapat' : 'Müziği aç');
+    $('stOrtam').setAttribute('aria-pressed', String(!ortamAcik()));
+    $('stOrtam').setAttribute('aria-label', ortamAcik() ? 'Ortam sesini kapat' : 'Ortam sesini aç');
+    $('stOrtam').title = $('stOrtam').getAttribute('aria-label');
     const mic = $('stVoiceBtn');
     mic.hidden = !state.rec;
     mic.setAttribute('aria-pressed', String(!voiceOn()));
@@ -336,9 +351,60 @@ window.AnahtarHikaye = (() => {
     $('stChPrev').disabled = state.i === 0;
     $('stChNext').disabled = state.i === last;
     SC().story(ch.sahne);
+    ortamiUydur();
     playMusic();
     startVoice();
     progress();
+  }
+
+  /* ---------------------------------------------------------------- ortam sesi (doga.js): sahnenin yerine göre */
+  const ORTAM_KEY = 'anahtar.ortam', ORTAM_DUZEYI = 0.85;
+  const ortamAcik = () => { try { return localStorage.getItem(ORTAM_KEY) !== '0'; } catch { return true; } };
+  const D = () => window.AnahtarDoga;
+  /* müzik ve ortam sesi birlikte geri çekilir (anlatıcı konuşurken) */
+  function kisik(x) {
+    MU().duck(x);
+    if (D()) D().kis(x === DUCK ? 0.35 : x === AFTER_VOICE ? 0.85 : 1);
+  }
+  function ortamiUydur() { if (D() && D().acikMi()) D().ayarla(SC().ortam()); }
+  function ortamiAc() { if (D() && ortamAcik()) D().ac({ ...SC().ortam(), taban: ORTAM_DUZEYI }); } // dokunuşla aynı anda
+  /* iPhone sessiz moddayken de sesler duyulsun (destekleyen tarayıcıda); kapanınca eski hâline döner */
+  const sesOturumu = (calar) => { try { if (navigator.audioSession) navigator.audioSession.type = calar ? 'playback' : 'auto'; } catch { /* desteklenmiyor */ } };
+  function toggleOrtam() {
+    if (!state || !D()) return;
+    try { localStorage.setItem(ORTAM_KEY, ortamAcik() ? '0' : '1'); } catch { /* yok say */ }
+    if (ortamAcik()) { ortamiAc(); if (state.rec && speech && !speech.paused) D().kis(voiceOn() ? 0.35 : 0.85); } else D().kapat();
+    updateButtons();
+  }
+
+  /* ---------------------------------------------------------------- tam ekran: sahne bütün ekranı kaplar, yazı altyazı olur;
+     düğmeler birkaç saniye dokunulmayınca gizlenir, dokununca geri gelir */
+  let sadeZaman = 0, tarayiciTam = false;
+  const tamMi = () => $('story-view').classList.contains('tam');
+  function sadeZamanla() {
+    const view = $('story-view');
+    clearTimeout(sadeZaman);
+    view.classList.remove('sade');
+    if (tamMi()) sadeZaman = setTimeout(() => { if (tamMi() && state && state.playing) view.classList.add('sade'); }, 4000);
+  }
+  function tamEkran(ac) {
+    const view = $('story-view');
+    if (ac === tamMi()) return;
+    view.classList.toggle('tam', ac);
+    $('stTam').setAttribute('aria-pressed', String(ac));
+    $('stTam').querySelector('span').textContent = ac ? 'Küçült' : 'Tam ekran';
+    sadeZamanla();
+    const iste = view.requestFullscreen || view.webkitRequestFullscreen;
+    const suan = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (ac && iste && !suan) { const s = iste.call(view); if (s && s.catch) s.catch(() => {}); }
+      else if (!ac && suan === view) { const s = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (s && s.catch) s.catch(() => {}); }
+    } catch { /* tarayıcı izin vermezse sayfa içinde tam ekran sürer */ }
+  }
+  function tarayiciTamDegisti() {
+    const suan = (document.fullscreenElement || document.webkitFullscreenElement) === $('story-view');
+    if (tarayiciTam && !suan && tamMi()) tamEkran(false); // tarayıcının tam ekranından çıkıldı (ör. Esc)
+    tarayiciTam = suan;
   }
   /* akış açıkken bölümler sırayla ilerler */
   function tick() {
@@ -351,14 +417,16 @@ window.AnahtarHikaye = (() => {
     else { state.playing = false; updateButtons(); }
   }
 
-  /** Bir günün hikâyesini açar: sahne o günün ilk bölümünde kurulur, müziği başlar. */
-  function open(key) {
+  /** Bir günün hikâyesini açar: sahne o günün ilk bölümünde kurulur, ortam sesi ve müziği başlar. */
+  function open(key, secenek = {}) {
     const gun = G().yil(Number(String(key).slice(0, 4))).find((d) => d.key === key);
     if (!gun) return;
     const view = $('story-view'), first = view.hidden;
     view.hidden = false;
     view.scrollTop = 0;
     document.body.classList.add('story-open');
+    sesOturumu(true);
+    if (secenek.tam) tamEkran(true); // tarayıcı tam ekranı yalnızca dokunuşla aynı anda açılır
     $('stTitle').textContent = gun.baslik;
     $('stDay').textContent = `${longDay(gun)} · ${gun.ozel || gun.turAdi}`;
     $('stIcon').innerHTML = G().ikon(gun);
@@ -378,6 +446,7 @@ window.AnahtarHikaye = (() => {
     showNarrator();
     showText();
     SC().mount($('sceneSlotStory'), { stage: $('stStage'), host: view });
+    ortamiAc();
     show(0);
     clearInterval(timer);
     timer = setInterval(tick, 250);
@@ -399,6 +468,10 @@ window.AnahtarHikaye = (() => {
     clearInterval(speechWatch);
     speechWatch = null;
     stopVoice();
+    tamEkran(false);
+    clearTimeout(sadeZaman);
+    if (D()) D().kapat();
+    sesOturumu(false);
     document.body.classList.remove('story-open');
     MU().stop();
     SC().mount($('sceneSlotMain'), { compact: true, host: $('banner') });
@@ -418,8 +491,9 @@ window.AnahtarHikaye = (() => {
     const finished = state.i === state.gun.bolumler.length - 1 && state.elapsed >= state.length && voiceDone();
     state.playing = !state.playing;
     if (finished && state.playing) { show(0); return; }
-    if (state.rec) { if (state.playing) resumeVoice(); else { speech.pause(); MU().duck(AFTER_VOICE); } }
+    if (state.rec) { if (state.playing) resumeVoice(); else { speech.pause(); kisik(AFTER_VOICE); } }
     updateButtons();
+    sadeZamanla();
   }
   function toggleSound() {
     if (!state) return;
@@ -446,7 +520,7 @@ window.AnahtarHikaye = (() => {
       const day = e.target.closest('[data-day]');
       if (day) {
         /* ortadaki karta ya da seçili güne ikinci dokunuşta oynatıcı açılır; başka güne ilk dokunuş onu seçer */
-        if (day.dataset.card || day.dataset.day === shown.sel) { open(day.dataset.day); return; }
+        if (day.dataset.card || day.dataset.day === shown.sel) { open(day.dataset.day, { tam: !!e.target.closest('[data-tam]') }); return; }
         render($('story-grid'), shown.month, day.dataset.day);
         const kart = $('story-grid').querySelector('.day-today');
         if (kart && kart.getBoundingClientRect().bottom < 90) kart.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -467,6 +541,10 @@ window.AnahtarHikaye = (() => {
     $('stPlay').addEventListener('click', togglePlay);
     $('stMute').addEventListener('click', toggleSound);
     $('stVoiceBtn').addEventListener('click', toggleVoice);
+    $('stOrtam').addEventListener('click', toggleOrtam);
+    $('stTam').addEventListener('click', () => tamEkran(!tamMi()));
+    for (const olay of ['pointerdown', 'keydown']) $('story-view').addEventListener(olay, () => { if (tamMi()) sadeZamanla(); }, { passive: true });
+    for (const olay of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(olay, tarayiciTamDegisti);
     window.addEventListener('popstate', () => close());
     document.addEventListener('visibilitychange', () => {
       if (!state || !state.rec || !speech) return;
@@ -475,7 +553,7 @@ window.AnahtarHikaye = (() => {
     });
     document.addEventListener('keydown', (e) => {
       if ($('story-view').hidden || !state) return;
-      if (e.key === 'Escape') userClose();
+      if (e.key === 'Escape') { if (tamMi()) tamEkran(false); else userClose(); }
       else if (e.key === 'ArrowRight') show(state.i + 1);
       else if (e.key === 'ArrowLeft') show(state.i - 1);
     });

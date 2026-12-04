@@ -1,0 +1,35 @@
+Ses kaydını yazıya çevirme için açık kaynaklı dosyalar
+======================================================
+
+Aşağıdaki dosyalar içerikleri değiştirilmeden 29.11.2026 tarihinde indirildi; SHA-256 (ya da git) özetleri kaynağın
+verdiği değerlerle doğrulandı. Yalnızca büyük çözücü dosyası, GitHub'ın dosya başına 25 MB sınırı için üç parçaya
+bölündü (p1 + p2 + p3 sırayla birleşince asıl dosya oluşur).
+
+Whisper base konuşma tanıma modeli (OpenAI), ONNX biçimi: https://huggingface.co/onnx-community/whisper-base
+Lisans: Apache License, Version 2.0
+  modeller/whisper-base/config.json                                  f4d0608f7d918166da7edb3e188de5ef1bfe70d9802e785d271fd88111e9cf4b
+  modeller/whisper-base/generation_config.json                       61070cf8de25b1e9256e8e102ded49d8d24a8369ed36ef84fdf21549e68125a0
+  modeller/whisper-base/preprocessor_config.json                     a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d
+  modeller/whisper-base/tokenizer.json                               27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566
+  modeller/whisper-base/tokenizer_config.json                        2e036e4dbacfdeb7242c7d4ec4149f4a16e86026048f94d1637e3a8ee9c6a573
+  modeller/whisper-base/onnx/encoder_model_quantized.onnx            5862993336bf33acd23736071aae2b32261d3b1b2f37780194460d4ef974dd46
+  modeller/whisper-base/onnx/decoder_model_merged_quantized.onnx.p1  f767ad13e21fac20c15295e2125447d6ed22545586a16733e26fe3e2881fdcb1
+  modeller/whisper-base/onnx/decoder_model_merged_quantized.onnx.p2  e89ab32e409b9aa483da6e85e8c5f33f348603eee0361f808200f6853c2ae2c0
+  modeller/whisper-base/onnx/decoder_model_merged_quantized.onnx.p3  5740bf1780f82e5585e959e0b524e65f8ac1c22d5fafccd5aa8a562ba913ed62
+  birleşik çözücü (decoder_model_merged_quantized.onnx)              fa3ef9902734ce5ae6f9ef2bdb2ba9a6c4b5785b09f4f420ce036573dc9d090b
+
+transformers.js 4.3.2 (https://github.com/huggingface/transformers.js), cdn.jsdelivr.net üzerinden
+Lisans: Apache License, Version 2.0
+  transformers.min.js                                                8b5a3171f8876bab2b1820a7d65eb87628e3d30bb5ea85b9dd398e76eb34decb
+
+ONNX Runtime Web 1.31.0-dev.20260914-8d85527a0 (https://github.com/microsoft/onnxruntime), cdn.jsdelivr.net üzerinden
+Lisans: MIT (Copyright (c) Microsoft Corporation)
+  ort-wasm-simd-threaded.mjs                                         c57ca56328877353a575e51bbca6f18450027d6c9bf2307a2cb2c41363b4de9f
+  ort-wasm-simd-threaded.wasm                                        06ba057753da3847e4c24f02d91ab133455b0817c69a44993a9a53a2146df9e3
+
+Apache License 2.0 metni: http://www.apache.org/licenses/LICENSE-2.0
+MIT lisansı metni: https://opensource.org/license/mit
+Haklar ilgili projelerin sahiplerine aittir. Yazılım "olduğu gibi", herhangi bir garanti verilmeden sunulur.
+
+Bu klasördeki dosyalar değiştirilirse yazi-isci.js içindeki dosya boyutları ile KUTU adının sonundaki sayı ve
+sw.js içindeki YAZI_CACHE adı birlikte güncellenmelidir; yoksa cihazlar eski dosyaları kullanmaya devam eder.

@@ -148,7 +148,8 @@ window.AnahtarJournal = (() => {
       <strong class="leaf-day">${d.getDate()}</strong>
       <span class="leaf-wd">${cap(d.toLocaleDateString('tr-TR', { weekday: 'long' }))}</span>
       <span class="leaf-art">${art.html}</span>
-      <span class="leaf-verse">${esc(H().gunTarihi(d))}</span>`;
+      <span class="leaf-verse">${esc(H().gunTarihi(d))}</span>
+      <button type="button" class="leaf-oynat" data-hikaye="${keyOf(d)}" aria-label="${esc(longDate(d))} hikâyesini tam ekran aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Hikâye</button>`;
     leaf.title = `${longDate(d)} · ${art.tip}`;
     if (flip) { leaf.classList.remove('flip'); void leaf.offsetWidth; leaf.classList.add('flip'); }
   }
@@ -205,6 +206,7 @@ window.AnahtarJournal = (() => {
     if (bound) return; bound = true;
     $('calBody').addEventListener('click', pick);
     $('calRoad').addEventListener('click', pick);
+    $('calLeaf').addEventListener('click', (e) => { const b = e.target.closest('[data-hikaye]'); if (b) hikayeyiAc(b.dataset.hikaye); });
     const month = (step) => { CAL.cursor = new Date(CAL.cursor.getFullYear(), CAL.cursor.getMonth() + step, 1); renderRoad(); renderGrid(); };
     $('calPrev').addEventListener('click', () => month(-1));
     $('calNext').addEventListener('click', () => month(1));
@@ -229,7 +231,7 @@ window.AnahtarJournal = (() => {
     const d = window.AnahtarDoga;
     if (!d) return;
     const acilacak = !d.acikMi();
-    if (acilacak) d.ac(SC().ortam()); else d.kapat();
+    if (acilacak) { sesOturumu(true); d.ac(SC().ortam()); } else { d.kapat(); sesOturumu(false); }
     try { localStorage.setItem(SES_KEY, acilacak ? '1' : '0'); } catch { /* yok say */ }
     sesDugmesi();
   }
@@ -240,7 +242,7 @@ window.AnahtarJournal = (() => {
     v.hidden = false;
     document.body.classList.add('story-open');
     SC().mount($('sceneSlotView'), { stage: $('svStage'), host: v });
-    if (sesIstenen() && window.AnahtarDoga) window.AnahtarDoga.ac(SC().ortam()); // dokunuşla aynı anda
+    if (sesIstenen() && window.AnahtarDoga) { sesOturumu(true); window.AnahtarDoga.ac(SC().ortam()); } // dokunuşla aynı anda
     sesDugmesi();
     izlemeYazisi();
     try { history.pushState({ izle: true }, ''); } catch { /* yok say */ }
@@ -252,11 +254,22 @@ window.AnahtarJournal = (() => {
     $('scene-view').hidden = true;
     document.body.classList.remove('story-open');
     if (window.AnahtarDoga) window.AnahtarDoga.kapat();
+    sesOturumu(false);
     if (!$('screen-auth').hidden) SC().mount($('sceneSlotAuth'), { stage: $('jrStage'), host: $('screen-auth') });
     else SC().mount($('sceneSlotMain'), { compact: true, host: $('banner') });
   }
   /* telefonun geri tuşu da kapatır */
   const izlemedenCik = () => { if (history.state && history.state.izle) history.back(); else izlemeyiKapat(); };
+  /* iPhone sessiz moddayken de ses duyulsun (destekleyen tarayıcıda) */
+  function sesOturumu(calar) { try { if (navigator.audioSession) navigator.audioSession.type = calar ? 'playback' : 'auto'; } catch { /* desteklenmiyor */ } }
+  /* bir günün hikâyesi her yerden tam ekran açılabilir (izleme penceresi ve takvim yaprağı) */
+  function hikayeyiAc(anahtar) {
+    if (!H() || !H().open) return;
+    if (izliyor) { izlemeyiKapat(); try { history.replaceState(null, ''); } catch { /* yok say */ } }
+    const takvim = document.getElementById('dlg-takvim');
+    if (takvim && takvim.open) takvim.close();
+    H().open(anahtar, { tam: true });
+  }
 
   /* Sahnede hikâye ilerledikçe başlıktaki benzetme ve takvim yaprağı da değişir */
   window.addEventListener('sahne:akis', (e) => {
@@ -275,6 +288,7 @@ window.AnahtarJournal = (() => {
     $('sv-kapat').addEventListener('click', izlemedenCik);
     $('sv-ses').addEventListener('click', sesDegistir);
     $('sv-ileri').addEventListener('click', () => SC().ileri());
+    $('sv-hikaye').addEventListener('click', () => hikayeyiAc(keyOf(new Date())));
     window.addEventListener('popstate', izlemeyiKapat);
     document.addEventListener('keydown', (e) => { if (izliyor && e.key === 'Escape') izlemedenCik(); });
   }

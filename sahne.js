@@ -1222,7 +1222,11 @@ window.AnahtarSahne = (() => {
   const palette = (season, part) => ({ ...LAND[season], sky: part === 'gun' ? SKY.gun[season] : SKY[part], coat: DRESS[season].coat, scarf: DRESS[season].scarf || '#a8322d' });
   const parcalar = { cast: Object.keys(CAST), props: Object.keys(PROPS), held: Object.keys(HELD), seats: Object.keys(SEATS), sitting: SITTING, animals: Object.keys(K.LOOKS).concat(window.AnahtarHayvan.KINDS) };
   /* doğa sesi için sahnenin ortamı; "ileri" ile sıradaki ana geçilir */
-  const ortam = () => ({ season: S.season, part: S.part, wx: S.wx, indoor: !!S.indoor });
+  const ortam = () => {
+    const c = S.forced || {};
+    return { season: S.season, part: S.part, wx: S.wx, indoor: !!S.indoor, set: S.set || 'park',
+      hayvanlar: (c.animals || []).map((a) => a.k), esyalar: (c.props || []).map((p) => (Array.isArray(p) ? p[0] : p)) };
+  };
   const ileri = () => { if (S.running && !S.forced) cycle(); };
   return { mount, story, endStory, palette, partOf, pause, setCity, clearCity, getCity, ortam, ileri, SCEN, ACTS: Object.keys(ACTS).concat('companions', 'walk'), parcalar, debug };
 })();

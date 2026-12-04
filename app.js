@@ -113,10 +113,11 @@
   const savePrefs = () => localStorage.setItem(LS_PREFS, JSON.stringify(S.prefs));
   const unlocked = () => !!S.key;
 
-  /* Şifreler üç bölümdür: Kişiler (iç adı 'tc'), Bankalar, Diğer. Kişi kaydında TC numarası "username", ad soyad
-     "title" alanındadır; doğum tarihi, telefon, kan grubu ve listedeki sabit yer "url" alanında "kisi:{…}" olarak
-     durur. Eski sürümler bu alanı olduğu gibi korur: güncellenmemiş bir cihaz kaydı düzenlese de bilgiler silinmez. */
-  const KINDS = ['tc', 'banka', 'diger'];
+  /* Şifreler üç bölümdür: Şifreler (iç adı 'diger'), Bankalar, Kişiler (iç adı 'tc'). Kişi kaydında TC numarası
+     "username", ad soyad "title" alanındadır; doğum tarihi, telefon, kan grubu ve listedeki sabit yer "url" alanında
+     "kisi:{…}" olarak durur. Eski sürümler bu alanı olduğu gibi korur: güncellenmemiş bir cihaz kaydı düzenlese de
+     bilgiler silinmez. KINDS sırası ekrandaki sıradır. */
+  const KINDS = ['diger', 'banka', 'tc'];
   const kindOf = (e) => (e.kind === 'tc' || e.kind === 'banka' ? e.kind : 'diger');
   const KAN_GRUPLARI = ['0 Rh+', '0 Rh−', 'A Rh+', 'A Rh−', 'B Rh+', 'B Rh−', 'AB Rh+', 'AB Rh−'];
   function kisiBilgi(e) {
@@ -403,6 +404,7 @@
     if (!list && history.state && history.state.bolum) history.back(); // bölümden çıkılır
     document.body.classList.toggle('ym-open', ym);
     document.body.classList.toggle('stories-open', stories); // takvim ekrana sığsın diye üst şerit kısalır
+    document.body.dataset.mod = S.mode; // bölümün zemin rengi
     render();
     if (stories && window.AnahtarHikaye) window.AnahtarHikaye.render($('story-grid'));
     if (ym) {
@@ -446,6 +448,7 @@
     $('unlock-err').textContent = '';
     $('unlock-pw').type = 'password';
     $('toast').classList.remove('show');
+    delete document.body.dataset.mod;
     if (window.AnahtarHizli) window.AnahtarHizli.temizle();
     if (window.AnahtarDosya) window.AnahtarDosya.temizle();
     if (window.AnahtarNot) window.AnahtarNot.temizle();
@@ -482,11 +485,11 @@
   function hostOf(url) {
     try { return new URL(/^[a-z]+:\/\//i.test(url) ? url : 'https://' + url).host; } catch { return url; }
   }
-  // ---------------------------------------------------------------- üç bölüm: Kişiler, Bankalar, Diğer Şifreler
+  // ---------------------------------------------------------------- üç bölüm: Şifreler, Bankalar, Kişiler
   const SECTIONS = {
-    tc: { name: 'Kişiler', search: 'Kişilerde ara: isim, TC, telefon, kan grubu…', empty: 'Henüz kişi yok.', add: 'Yeni kişi' },
+    diger: { name: 'Şifreler', search: 'Şifrelerde ara…', empty: 'Henüz kayıt yok.', add: 'Yeni kayıt' },
     banka: { name: 'Bankalar', search: 'Bankalarda ara…', empty: 'Henüz banka kaydı yok.', add: 'Yeni banka kaydı' },
-    diger: { name: 'Diğer Şifreler', search: 'Diğer şifrelerde ara…', empty: 'Henüz kayıt yok.', add: 'Yeni kayıt' },
+    tc: { name: 'Kişiler', search: 'Kişilerde ara: isim, TC, telefon, kan grubu…', empty: 'Henüz kişi yok.', add: 'Yeni kişi' },
   };
   const HOME_SEARCH = 'Bütün şifrelerinde ara…';
   const byTitle = (a, b) => a.title.localeCompare(b.title, 'tr', { sensitivity: 'base' });
@@ -1439,6 +1442,7 @@
     const kept = Object.keys(localStorage).filter((k) => k.startsWith(LS_VAULT + '.eski.') || k.startsWith(LS_SYNC + '.eski.'));
     [LS_VAULT, LS_SYNC, LS_PREFS, LS_TRY, LS_PINKB, LS_DEVICE, ...kept].forEach((k) => localStorage.removeItem(k));
     if (window.AnahtarTakvim) window.AnahtarTakvim.cihazdanSil(); // hatırlatma saatleri ve simgedeki sayı
+    if (window.AnahtarNot) window.AnahtarNot.cihazdanSil(); // yazılmakta olan not taslağı
     const sil = (ad) => new Promise((tamam) => {
       try { const q = indexedDB.deleteDatabase(ad); q.onsuccess = q.onerror = q.onblocked = tamam; } catch { tamam(); }
     });

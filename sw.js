@@ -1,14 +1,17 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
 // Strateji: önce ağ (güncellemeler hemen gelsin), ağ yoksa önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v27';
+const CACHE = 'anahtar-v28';
 // Okuma motoru (ocr/): ilk kullanımda indirilir, uygulama güncellense de yeniden inmez.
 // ocr/ klasöründeki dosyalar değişirse bu adın sonundaki sayı artırılmalı.
 const OCR_CACHE = 'anahtar-ocr-1';
+// Ses çevirme motoru (yazi/): yazi-isci.js kendi önbelleğinde tutar; servis çalışanı bu klasöre karışmaz ve
+// güncellemede silmez. (yazi/transformers.min.js uygulama dosyası gibi önbelleğe alınır.)
+const YAZI_CACHE = 'anahtar-yazi-1';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'tema.js',
-  'karakter.js', 'onyuz.js', 'hayvanlar.js', 'dekor.js', 'esyalar.js', 'sahne.js', 'muzik.js', 'doga.js', 'besteci.js', 'bolumler.js', 'gunluk.js', 'ses.js', 'hikaye.js', 'journal.js', 'xlsx.js', 'aktar.js', 'post.js', 'pdf.js', 'hizli.js', 'dosya.js', 'ocr.js', 'not.js', 'takvim.js', 'sor.js',
-  'manifest.webmanifest', 'img/rade.svg', 'img/rade-koyu.svg', 'img/sirketsel.svg', 'img/hizli-bilgi.svg', 'img/sifreler.svg', 'img/hikayeler.svg', 'img/notlar.svg', 'img/damga.svg', 'ym/index.html',
+  'karakter.js', 'onyuz.js', 'hayvanlar.js', 'dekor.js', 'esyalar.js', 'sahne.js', 'muzik.js', 'doga.js', 'besteci.js', 'bolumler.js', 'gunluk.js', 'ses.js', 'hikaye.js', 'journal.js', 'xlsx.js', 'aktar.js', 'post.js', 'pdf.js', 'hizli.js', 'dosya.js', 'ocr.js', 'not.js', 'takvim.js', 'sor.js', 'yazi.js', 'yazi-isci.js', 'yazi/transformers.min.js',
+  'manifest.webmanifest', 'img/rade.svg', 'img/rade-koyu.svg', 'img/sirketsel.svg', 'img/hizli-bilgi.svg', 'img/sifreler.svg', 'img/hikayeler.svg', 'img/notlar.svg', 'img/damga.svg', 'img/gunbatimi.svg', 'ym/index.html',
   'icons/portre.svg', 'icons/dost.svg', 'icons/dost-192.png', 'icons/dost-512.png', 'icons/dost-maskable-512.png', 'icons/dost-apple-180.png',
 ];
 
@@ -19,7 +22,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== OCR_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== OCR_CACHE && k !== YAZI_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -39,6 +42,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   // ses dosyaları parça parça (Range) istenir; iPhone'da doğru çalışması için tarayıcıya bırakılır
   if (req.headers.has('range') || new URL(req.url).pathname.endsWith('.mp3')) return;
+  const yol = new URL(req.url).pathname;
+  if (yol.includes('/yazi/') && !yol.endsWith('/yazi/transformers.min.js')) return;
   const motor = new URL(req.url).pathname.includes('/ocr/'); // okuma motoru: önce önbellek
   const agdan = () => fetch(req).then((res) => {
     if (res.ok) {

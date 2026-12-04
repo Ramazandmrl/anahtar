@@ -1,9 +1,10 @@
 /* Anahtar · Not Defteri: yazı, ses ve fotoğraftan yazı aynı alana eklenir; yapılacak listesi, takvim hatırlatması
    ve nottan üretim (WhatsApp, e-posta, PDF; toplantı tutanağı, resmî yazı, bilgi talebi). Yazı notları şifrelerle aynı şifreli
-   dosyada "hb-nt-…" kaydı olarak durur ve eşitlenir (eski sürümler bu kayıtları göstermez). Ses kayıtları yalnızca
-   kaydedildiği cihazda, cihaz anahtarıyla şifreli saklanır; hiçbir yere gönderilmez. Konuşarak yazdırmak için
-   telefon klavyesinin mikrofonu ya da bilgisayarda Win+H kullanılır; uygulama sesi yazıya çevirmez. Fotoğraftaki
-   yazı ocr.js ile cihazda okunur; fotoğraf saklanmaz. Bu dosyada gerçek bilgi yoktur. */
+   dosyada "hb-nt-…" kaydı olarak durur ve eşitlenir (eski sürümler bu kayıtları göstermez). Yazılmakta olan yeni not
+   Kaydet'e basılana kadar yalnızca bu cihazda, cihaz anahtarıyla şifreli durur; eşitlenmez. Ses kayıtları yalnızca
+   kaydedildiği cihazda, cihaz anahtarıyla şifreli saklanır; hiçbir yere gönderilmez. Ses kaydı istenirse yazi.js ile
+   cihazda yazıya çevrilir. Fotoğraftaki yazı ocr.js ile cihazda okunur; fotoğraf saklanmaz. Bu dosyada gerçek bilgi
+   yoktur. */
 (() => {
   'use strict';
   const ON = 'hb-nt-', AYAR = 'hb-nt-ayar';
@@ -16,8 +17,13 @@
   let api = null;
   let acik = null;               // düzenlenen notun çalışma kopyası
   let kirli = false, bekleyen = 0;
-  let taslak = null;             // yazı alanındaki yeni not (yazdıkça saklanır; Kaydet ile listeye geçer)
+  let taslak = null;             // yazı alanındaki yeni not (Kaydet'e kadar yalnızca bu cihazda durur)
   let taslakKirli = false, taslakBekleyen = 0;
+  const LS_TASLAK = 'anahtar.nottaslak'; // yazılmakta olan not: cihaz anahtarıyla şifreli, eşitlenmez
+  let taslakAnahtari = null;     // cihaz anahtarı (yalnız kilit açıkken bellekte)
+  let taslakYuklendi = false;    // kilit açıldıktan sonra saklanan taslak bir kez geri getirilir
+  let taslakNesli = 0;           // silinen taslağın bekleyen yazmaları geçersiz olur
+  let taslakSira = Promise.resolve();
   let acikSatir = null;          // listede ayrıntısı açık not
   let yeniKaydedilen = null;     // az önce kaydedilen not: paylaşım simgesi vurgulanır
   let sira = Promise.resolve();  // kayıtlar sırayla yazılır
@@ -192,18 +198,19 @@
     }
     if (n.sesler.length) {
       const ul = el('ul', 'nt-sesler');
-      ul.append(...n.sesler.map((s, i) => sesSatiri(s, i, n, null)));
+      /* listeden çevirme: not düzenleme penceresi açılır, ilerleme orada görünür */
+      ul.append(...n.sesler.map((s, i) => sesSatiri(s, i, n, null, () => { notAc(n.id); sesiCevir('pencere', s.id); })));
       d.appendChild(ul);
     }
     const dugmeler = el('div', 'nt-detay-dugmeler');
     if (govde(n) || n.baslik.trim()) {
       dugmeler.append(dugme('nt-k wa', 'chat', 'WhatsApp', () => hizliGonder('whatsapp', n.id)),
-        dugme('nt-k', 'mail', 'E-posta', () => hizliGonder('eposta', n.id)),
-        dugme('nt-k', 'file', 'PDF', () => hizliGonder('pdf', n.id)),
-        dugme('nt-k', 'copy', 'Kopyala', () => api.paketKopyala(yildizsiz(sablonMetni('duz', n, false)), 'Not')),
+        dugme('nt-k ep', 'mail', 'E-posta', () => hizliGonder('eposta', n.id)),
+        dugme('nt-k pdf', 'file', 'PDF', () => hizliGonder('pdf', n.id)),
+        dugme('nt-k kop', 'copy', 'Kopyala', () => api.paketKopyala(yildizsiz(sablonMetni('duz', n, false)), 'Not')),
         dugme('nt-k sor', 'sor', 'Claude’a sor', () => claudeSor(govde(n) || n.baslik.trim(), d)));
     }
-    dugmeler.append(dugme('nt-k', 'edit', 'Düzenle', () => notAc(n.id)), dugme('nt-k sil', 'x', 'Sil', () => notSil(n)));
+    dugmeler.append(dugme('nt-k duz', 'edit', 'Düzenle', () => notAc(n.id)), dugme('nt-k sil', 'x', 'Sil', () => notSil(n)));
     d.appendChild(dugmeler);
     return d;
   }
@@ -222,6 +229,7 @@
   }
   function ciz() {
     if (!api || !api.acik() || !$('nt-liste')) return;
+    taslakGeriGetir();
     const hepsi = notlar().filter((n) => !(taslak && n.id === taslak.id)); // yazılmakta olan not listede ayrıca görünmez
     const q = kucuk($('nt-ara').value.trim());
     const liste = hepsi.filter((n) => !q || kucuk([n.baslik, n.metin, ...n.liste.map((m) => m.t)].join('\n')).includes(q))
@@ -247,13 +255,67 @@
   const satirBul = (id) => [...$('nt-liste').children].find((li) => li.dataset.id === id) || null;
   function satiraGit(id) { const li = satirBul(id); if (li) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 
+  // ---------------------------------------------------------------- taslağın cihazdaki şifreli kopyası
+  const b64Yap = (u) => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const b64Coz = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function anahtarAl(olustur) {
+    if (!taslakAnahtari && api.acik()) taslakAnahtari = await api.cihazAnahtari(olustur);
+    return taslakAnahtari;
+  }
+  function yerelYaz(kopya) {
+    const nesil = taslakNesli, hazirAnahtar = taslakAnahtari; // kilitlenirken de yazılabilsin diye önceden alınır
+    taslakSira = taslakSira.then(async () => {
+      const anahtar = hazirAnahtar || await anahtarAl(true);
+      if (!anahtar || nesil !== taslakNesli) return;
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, anahtar, new TextEncoder().encode(JSON.stringify(kopya))));
+      if (nesil === taslakNesli) localStorage.setItem(LS_TASLAK, JSON.stringify({ v: 1, iv: b64Yap(iv), ct: b64Yap(ct) }));
+    }).catch(() => {});
+    return taslakSira;
+  }
+  function yerelSil() {
+    taslakNesli++;
+    try { localStorage.removeItem(LS_TASLAK); } catch { /* yok say */ }
+  }
+  async function yerelOku() {
+    try {
+      const k = JSON.parse(localStorage.getItem(LS_TASLAK) || 'null');
+      const anahtar = k && k.v === 1 ? await anahtarAl(false) : null;
+      if (!anahtar) return null;
+      const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Coz(k.iv) }, anahtar, b64Coz(k.ct))));
+      return d && String(d.id || '').startsWith(ON) && Array.isArray(d.sesler) && Array.isArray(d.liste) ? d : null;
+    } catch { return null; } // başka bir kurulumun taslağı açılamaz; dosyaya dokunulmaz
+  }
+  /* kilit açılınca (Notlar ilk çizildiğinde) saklanan taslak yazı alanına geri gelir */
+  async function taslakGeriGetir() {
+    if (taslakYuklendi || !api.acik()) return;
+    taslakYuklendi = true;
+    const d = await yerelOku();
+    if (!d || !api.acik()) return;
+    if (bul(d.id)) { yerelSil(); return; } // bu taslak daha önce kaydedilmiş
+    if (taslak) { // geri getirilirken yazılan varsa ikisi birleşir
+      taslak.metin = [d.metin, taslak.metin].filter(Boolean).join('\n\n');
+      taslak.sesler = [...d.sesler, ...taslak.sesler];
+      taslak.foto = taslak.foto || !!d.foto;
+      taslak.elle = taslak.elle || !!d.elle;
+      taslakKirli = true;
+      taslakKaydet();
+    } else taslak = d;
+    taslakCiz();
+  }
+
   // ---------------------------------------------------------------- yazı alanı: yazı, ses ve fotoğraf yazısı aynı nota eklenir
   function taslakAl() {
-    if (!taslak) taslak = { id: ON + crypto.randomUUID(), baslik: '', sinif: '', metin: '', liste: [], sesler: [], sabit: false, hatirlat: null, foto: false, elle: false, degisme: Date.now(), yeni: true };
+    if (!taslak) {
+      taslak = { id: ON + crypto.randomUUID(), baslik: '', sinif: '', metin: '', liste: [], sesler: [], sabit: false, hatirlat: null, foto: false, elle: false, degisme: Date.now() };
+      anahtarAl(true).catch(() => {});
+    }
     return taslak;
   }
   function kaydetDurumu() {
-    $('ny-kaydet').disabled = !(taslak && !bosMu(taslak)) && !(kayit && kayit.hedef === 'hizli');
+    const dolu = !!(taslak && !bosMu(taslak)) || !!(kayit && kayit.hedef === 'hizli');
+    $('ny-kaydet').disabled = !dolu;
+    $('ny-sil').disabled = !dolu && !(okuma && okuma.hedef === 'hizli');
   }
   function alanBoyu() {
     const a = $('ny-metin');
@@ -263,7 +325,7 @@
   function taslakSesleriCiz() {
     sesleriBirak($('ny-sesler'));
     const n = taslak;
-    $('ny-sesler').replaceChildren(...(n ? n.sesler.map((s, i) => sesSatiri(s, i, n, () => taslakSesSil(s))) : []));
+    $('ny-sesler').replaceChildren(...(n ? n.sesler.map((s, i) => sesSatiri(s, i, n, () => taslakSesSil(s), () => sesiCevir('hizli', s.id))) : []));
   }
   function taslakCiz() {
     $('ny-metin').value = taslak ? taslak.metin : '';
@@ -275,21 +337,30 @@
     if (!taslak) return;
     taslakKirli = true;
     clearTimeout(taslakBekleyen);
-    taslakBekleyen = setTimeout(taslakKaydet, 1500); // yazarken ara verince kaybolmasın diye saklanır
+    taslakBekleyen = setTimeout(taslakKaydet, 400); // yazarken kapanırsa kaybolmasın diye cihazda saklanır
     kaydetDurumu();
   }
   function taslakKaydet() {
     clearTimeout(taslakBekleyen);
-    if (!taslak || !taslakKirli || !api.acik()) return sira;
+    if (!taslak || !taslakKirli) return taslakSira;
     taslakKirli = false;
-    if (bosMu(taslak)) { // yazılanın tamamı silindiyse saklanan taslak da kalkar
-      if (!taslak.yeni) { const id = taslak.id; taslak.yeni = true; sira = sira.then(() => api.sil(id)).catch(() => {}); }
-      return sira;
-    }
-    const veri = alanlar(taslak);
-    taslak.yeni = false;
-    sira = sira.then(() => api.yaz(veri)).catch(() => api.bildir('Not kaydedilemedi.'));
-    return sira;
+    if (bosMu(taslak)) { yerelSil(); return taslakSira; } // yazılanın tamamı silindiyse saklanan taslak da kalkar
+    return yerelYaz(JSON.parse(JSON.stringify(taslak)));
+  }
+  /* Tamamını sil: yazılan, kayıtlar ve fotoğraf yazısı hiç kaydedilmeden silinir */
+  async function taslakTumunuSil() {
+    const kaydediyor = !!(kayit && kayit.hedef === 'hizli'), okuyor = !!(okuma && okuma.hedef === 'hizli');
+    if (!kaydediyor && !okuyor && !(taslak && !bosMu(taslak))) return;
+    if (!confirm('Yazı alanındakilerin tamamı kaydedilmeden silinsin mi?')) return;
+    if (kayit && kayit.hedef === 'hizli') { kayit.iptal = true; kayitDurdur(); }
+    if (okuma && okuma.hedef === 'hizli') { okuma = null; motorlariDurdur(); okumaCiz('hizli', null); }
+    const sesler = taslak ? taslak.sesler : [];
+    clearTimeout(taslakBekleyen);
+    taslak = null; taslakKirli = false;
+    yerelSil();
+    taslakCiz();
+    api.bildir('Silindi: hiçbir şey kaydedilmedi.');
+    for (const s of sesler) if (s.cihaz === cihazim()) await sesSil(s.id);
   }
   async function taslakSesSil(s) {
     if (!taslak || !confirm('Bu ses kaydı silinsin mi?')) return;
@@ -300,22 +371,26 @@
     kaydetDurumu();
     if (s.cihaz === cihazim()) await sesSil(s.id);
   }
-  /* Kaydet: not listeye küçük bir satır olarak geçer ve paylaşıma hazır olur */
+  /* Kaydet: not ancak şimdi eşitlenen dosyaya yazılır; listeye küçük bir satır olarak geçer ve paylaşıma hazır olur */
   async function taslakBitir() {
-    if (okuma && okuma.hedef === 'hizli') { api.bildir('Fotoğraf okunuyor; bitince tekrar dokun.'); return; }
+    if (okuma && okuma.hedef === 'hizli') { api.bildir(okuma.tur === 'ses' ? 'Ses yazıya çevriliyor; bitince tekrar dokun.' : 'Fotoğraf okunuyor; bitince tekrar dokun.'); return; }
     if (kayit && kayit.hedef === 'hizli') { const bitis = kayit.bitis; kayitDurdur(); await bitis; }
-    if (!taslak || bosMu(taslak)) return;
-    const id = taslak.id;
-    taslakKirli = true;
-    await taslakKaydet();
-    taslak = null;
+    if (!taslak || bosMu(taslak) || !api.acik()) return;
+    const id = taslak.id, veri = alanlar(taslak);
+    const yazma = sira.then(() => api.yaz(veri));
+    sira = yazma.catch(() => {});
+    try { await yazma; } catch { /* aşağıda denetlenir */ }
+    if (!api.acik() || !bul(id)) { api.bildir('Not kaydedilemedi; yazdıkların yazı alanında duruyor.', 6000); return; }
+    clearTimeout(taslakBekleyen);
+    taslak = null; taslakKirli = false;
+    yerelSil();
     yeniKaydedilen = id;
     acikSatir = null;
     taslakCiz();
     ciz();
     $('ny-metin').blur();
     satiraGit(id);
-    if (!okuma) window.AnahtarOcr.kapat(); // okuma motoru bellekten çıkar
+    motorBirak();
     api.bildir('Kaydedildi: yanındaki simgeyle paylaşabilirsin.', 4500);
     setTimeout(() => { if (yeniKaydedilen === id) { yeniKaydedilen = null; ciz(); } }, 6000);
   }
@@ -358,10 +433,16 @@
     sira = sira.then(() => api.yaz(veri)).catch(() => api.bildir('Not kaydedilemedi.'));
     return sira;
   }
+  /* süren fotoğraf okuma ya da ses çevirme durdurulur; motor bellekten çıkar */
+  function motorlariDurdur() {
+    window.AnahtarOcr.kapat();
+    if (window.AnahtarYazi) window.AnahtarYazi.iptal();
+  }
+  const motorBirak = () => { if (!okuma) window.AnahtarOcr.kapat(); };
   function pencereKapandi() {
     if (kayit && kayit.hedef === 'pencere') kayitDurdur(); // süren kayıt kaybolmaz, saklanır
-    if (okuma && okuma.hedef === 'pencere') { okuma = null; api.bildir('Fotoğraf okuma iptal edildi.'); window.AnahtarOcr.kapat(); }
-    else if (!okuma) window.AnahtarOcr.kapat(); // okuma motoru bellekten çıkar (yazı alanında okuma sürmüyorsa)
+    if (okuma && okuma.hedef === 'pencere') { const ses = okuma.tur === 'ses'; okuma = null; api.bildir(ses ? 'Yazıya çevirme iptal edildi.' : 'Fotoğraf okuma iptal edildi.'); motorlariDurdur(); }
+    else motorBirak(); // okuma motoru bellekten çıkar (yazı alanında okuma sürmüyorsa)
     okumaCiz('pencere', null);
     kaydet();
     acik = null;
@@ -532,7 +613,7 @@
     await kaydet();
     if (s.cihaz === cihazim()) await sesSil(s.id);
   }
-  function sesSatiri(s, i, n, silFn) {
+  function sesSatiri(s, i, n, silFn, cevirFn) {
     const li = el('li', 'nt-ses-satir');
     const bilgi = el('div', 'nt-ses-bilgi');
     bilgi.append(el('b', '', `Kayıt ${i + 1} · ${sureYaz(s.sure || 0)}`), el('small', '', `${kisaTarih(s.tarih)} · ${boyutYaz(s.boyut || 0)}`));
@@ -554,20 +635,86 @@
     paylas.disabled = true;
     li.insertBefore(paylas, sil);
     li.appendChild(oynat);
+    let cevir = null;
+    if (cevirFn && window.AnahtarYazi) {
+      cevir = dugme('nt-k nt-yaziya', 'yaziya', s.yazildi ? 'Tekrar yazıya çevir' : 'Yazıya çevir', cevirFn);
+      cevir.disabled = true;
+      li.appendChild(cevir);
+    }
     sesHazirla(s).then((blob) => {
       if (!li.isConnected) return;
-      if (!blob) { oynat.remove(); paylas.remove(); bilgi.appendChild(el('small', 'nt-baska', 'Kayıt bu cihazda bulunamadı.')); return; }
+      if (!blob) { oynat.remove(); paylas.remove(); if (cevir) cevir.remove(); bilgi.appendChild(el('small', 'nt-baska', 'Kayıt bu cihazda bulunamadı.')); return; }
       const adres = URL.createObjectURL(blob);
       adresler.add(adres);
       oynat.src = adres;
       paylas.disabled = false;
+      if (cevir) cevir.disabled = false;
     });
     return li;
   }
   function sesleriCiz() {
     sesleriBirak($('nt-sesler'));
     const n = acik;
-    $('nt-sesler').replaceChildren(...n.sesler.map((s, i) => sesSatiri(s, i, n, () => sesKaydiSil(s))));
+    $('nt-sesler').replaceChildren(...n.sesler.map((s, i) => sesSatiri(s, i, n, () => sesKaydiSil(s), () => sesiCevir('pencere', s.id))));
+  }
+
+  // ---------------------------------------------------------------- ses kaydını yazıya çevirme (cihazda; yazi.js)
+  const CEVIRME_HATALARI = {
+    ses: 'Bu ses kaydı açılamadı.',
+    indirme: 'Çevirme motoru indirilemedi. İnternet açıkken tekrar dene.',
+    motor: 'Çevirme motoru bu cihazda çalışmadı.',
+    sure: 'Çevirme çok uzun sürdü. Daha kısa bir kayıtla dene.',
+    mesgul: 'Önce süren çevirmenin bitmesini bekle.',
+  };
+  const ASAMALAR = { indirme: 'Çevirme motoru indiriliyor (yalnız ilk sefer)…', hazirlik: 'Hazırlanıyor… (ilk seferde biraz sürer)', cevirme: 'Ses yazıya çevriliyor…' };
+  async function sesiCevir(hedef, sesId) {
+    if (okuma) { api.bildir('Önce süren işin bitmesini bekle.'); return; }
+    if (kayit && kayit.hedef === hedef) { api.bildir('Önce ses kaydını durdur.'); return; }
+    const n = hedef === 'hizli' ? taslak : acik;
+    const s = n && n.sesler.find((x) => x.id === sesId);
+    if (!s) return;
+    if (s.yazildi && !confirm('Bu kayıt daha önce yazıya çevrildi. Yazısı nota tekrar eklensin mi?')) return;
+    if (!(await window.AnahtarYazi.indirildiMi()) && !confirm('Yazıya çevirme için bir kez yaklaşık 90 MB indirilecek (Wi-Fi’deyken yapmanız iyi olur). Ses kaydınız cihazdan çıkmaz. Devam edilsin mi?')) return;
+    const blob = await sesHazirla(s);
+    const hala = () => (hedef === 'hizli' ? taslak === n : acik === n);
+    if (!hala()) return;
+    if (!blob) { api.bildir('Kayıt bu cihazda bulunamadı.'); return; }
+    if (okuma) { api.bildir('Önce süren işin bitmesini bekle.'); return; }
+    const bu = { hedef, tur: 'ses' };
+    okuma = bu;
+    okumaCiz(hedef, ASAMALAR.hazirlik);
+    kaydetDurumu();
+    let metin = '';
+    try {
+      metin = await window.AnahtarYazi.cevir(blob, (asama, yuzde) => {
+        if (okuma !== bu) return;
+        api.dokun(); // çevirme sürerken uygulama kendiliğinden kilitlenmez
+        okumaCiz(hedef, ASAMALAR[asama] || ASAMALAR.hazirlik, yuzde);
+      });
+      if (okuma !== bu || !hala()) return;
+    } catch (e) {
+      if (okuma === bu && e.message !== 'iptal') api.bildir(CEVIRME_HATALARI[e.message] || 'Ses yazıya çevrilemedi.', 8000);
+      return;
+    } finally {
+      if (okuma === bu) { okuma = null; okumaCiz(hedef, null); kaydetDurumu(); }
+    }
+    if (!metin) { api.bildir('Kayıtta anlaşılır bir konuşma bulunamadı.', 7000); return; }
+    n.metin = [n.metin.trim(), metin].filter(Boolean).join('\n\n');
+    n.elle = true;
+    n.sesler = n.sesler.map((x) => (x.id === sesId ? { ...x, yazildi: true } : x));
+    if (hedef === 'hizli') {
+      $('ny-metin').value = n.metin;
+      alanBoyu();
+      taslakSesleriCiz();
+      taslakDegisti();
+    } else {
+      $('nt-metin').value = n.metin;
+      sesleriCiz();
+      degisti();
+      await kaydet();
+    }
+    api.bildir('Yazı nota eklendi: isimleri ve rakamları kontrol et.', 7000);
+    $(hedef === 'hizli' ? 'ny-kutu' : 'nt-metin').scrollIntoView({ block: 'nearest' });
   }
   /* kayıt ya yazı alanında ('hizli') ya da düzenleme penceresinde ('pencere') sürer */
   function kayitDurumuCiz() {
@@ -646,7 +793,7 @@
       taslakSesleriCiz();
       await taslakKaydet();
       kaydetDurumu();
-      api.bildir('Ses eklendi. Kaydet deyince listeye geçer.');
+      api.bildir('Ses eklendi. İstersen “Yazıya çevir”e dokun; Kaydet deyince listeye geçer.', 5000);
       return;
     } else { const veri = alanlar(k.not); sira = sira.then(() => api.yaz(veri)).catch(() => {}); await sira; }
     api.bildir('Ses kaydı saklandı');
@@ -674,7 +821,7 @@
   }
   /* telefonda Foto kamerayı doğrudan açar ("Galeriden foto" ile arşivden de seçilir); bilgisayarda dosya seçilir */
   function fotoSec(hedef, galeri) {
-    if (okuma) { api.bildir('Önceki fotoğraf hâlâ okunuyor.'); return; }
+    if (okuma) { api.bildir('Önce süren işin bitmesini bekle.'); return; }
     fotoHedefi = hedef;
     const secici = $(!galeri && dokunmatik() ? 'nt-kamera' : 'nt-foto');
     secici.value = '';
@@ -683,11 +830,12 @@
   async function fotoOku(dosyalar, hedef) {
     const resimler = dosyalar.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i.test(f.name));
     if (!resimler.length || (hedef === 'pencere' && !acik)) return;
-    if (okuma) { api.bildir('Önceki fotoğraf hâlâ okunuyor.'); return; }
+    if (okuma) { api.bildir('Önce süren işin bitmesini bekle.'); return; }
     const n = hedef === 'hizli' ? taslakAl() : acik;
     const hala = () => (hedef === 'hizli' ? taslak === n : acik === n);
-    const bu = { hedef };
+    const bu = { hedef, tur: 'foto' };
     okuma = bu;
+    kaydetDurumu();
     const metinler = [];
     try {
       for (let i = 0; i < resimler.length; i++) {
@@ -705,7 +853,7 @@
       if (okuma === bu && e.message !== 'iptal') api.bildir(OKUMA_HATALARI[e.message] || 'Yazı okunamadı. Tekrar dene.', 7000);
       return;
     } finally {
-      if (okuma === bu) { okuma = null; okumaCiz(hedef, null); }
+      if (okuma === bu) { okuma = null; okumaCiz(hedef, null); kaydetDurumu(); }
     }
     if (!hala()) return;
     if (!metinler.length) { api.bildir('Fotoğrafta okunabilir yazı bulunamadı. Düz, net ve aydınlık çekmeyi dene.', 7000); return; }
@@ -898,15 +1046,18 @@
 
   // ---------------------------------------------------------------- bağlantı
   function temizle() {
+    if (taslak && taslakKirli) taslakKaydet(); // son yazılanlar da cihazda saklanır
     if (kayit) { kayit.iptal = true; clearInterval(kayit.zaman); kayitDurdur(); kayit = null; }
     okuma = null;
     window.AnahtarOcr.kapat();
+    if (window.AnahtarYazi) window.AnahtarYazi.kapat();
     okumaCiz('pencere', null);
     okumaCiz('hizli', null);
     clearTimeout(bekleyen);
     clearTimeout(taslakBekleyen);
     acik = null; uret = null; kirli = false;
     taslak = null; taslakKirli = false; acikSatir = null; yeniKaydedilen = null;
+    taslakAnahtari = null; taslakYuklendi = false;
     sesBloblari.clear();
     sesAdresleriniBirak();
     for (const id of ['nt-liste', 'nt-maddeler', 'nt-sesler', 'ny-sesler', 'ur-sesler', 'ur-sablon']) $(id).replaceChildren();
@@ -950,8 +1101,9 @@
       taslakDegisti();
     });
     $('ny-kaydet').addEventListener('click', taslakBitir);
+    $('ny-sil').addEventListener('click', taslakTumunuSil);
     $('ny-durdur').addEventListener('click', kayitDurdur);
-    for (const id of ['ny-okuma-iptal', 'nt-okuma-iptal']) $(id).addEventListener('click', () => window.AnahtarOcr.kapat());
+    for (const id of ['ny-okuma-iptal', 'nt-okuma-iptal']) $(id).addEventListener('click', motorlariDurdur);
     $('ny-kutu').addEventListener('paste', (ev) => yapistirilan(ev, 'hizli'));
     $('dlg-not').addEventListener('paste', (ev) => yapistirilan(ev, 'pencere'));
     $('nt-ara').addEventListener('input', ciz);
@@ -979,7 +1131,7 @@
     $('nt-uret').addEventListener('click', async () => {
       if (!acik) return;
       if (kayit && kayit.hedef === 'pencere') { api.bildir('Önce ses kaydını durdur.'); return; }
-      if (okuma && okuma.hedef === 'pencere') { api.bildir('Fotoğraf okunuyor; bitince tekrar dokun.'); return; }
+      if (okuma && okuma.hedef === 'pencere') { api.bildir(okuma.tur === 'ses' ? 'Ses yazıya çevriliyor; bitince tekrar dokun.' : 'Fotoğraf okunuyor; bitince tekrar dokun.'); return; }
       if (bosMu(acik)) { api.bildir('Önce bir şeyler yaz ya da ses kaydet.'); return; }
       const id = acik.id;
       kirli = true;
@@ -999,7 +1151,8 @@
       kaydet();
       taslakKaydet();
     });
+    window.addEventListener('pagehide', () => { taslakKaydet(); });
   }
 
-  window.AnahtarNot = Object.freeze({ baslat, ciz, temizle, hatirlatmalar, hatirlatBitir, takvimeVer, ac: (id) => notAc(id) });
+  window.AnahtarNot = Object.freeze({ baslat, ciz, temizle, hatirlatmalar, hatirlatBitir, takvimeVer, ac: (id) => notAc(id), cihazdanSil: yerelSil });
 })();

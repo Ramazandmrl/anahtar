@@ -200,7 +200,8 @@ window.AnahtarGunluk = (() => {
     elma: `<path d="M12 8.6c3-2 7 0 7 4.5S15.5 20 14 20c-.8 0-1.2-.4-2-.4s-1.2.4-2 .4c-1.5 0-5-2.4-5-6.9s4-6.5 7-4.5Z" fill="#ff7a6a"/><path d="M12 8.6c0-2 1-3.5 3-4" stroke="${W_}" stroke-width="1.3" fill="none"/><path d="M11.6 6c-1.5-1.5-3.5-1.5-4.5-.5 1 1.5 3 1.8 4.5.5Z" fill="#cfe8a8"/>`,
   };
   const SET_ICON = { park: 'park', sahil: 'sahil', vapur: 'vapur', ev: 'ev', mutfak: 'mutfak', ofis: 'canta', toplanti: 'canta', orman: 'orman', koy: 'koy', dag: 'dag', carsi: 'carsi', meydan: 'bayrak', tren: 'tren', plaj: 'plaj', gol: 'gol', antik: 'antik', kapadokya: 'balon', kutuphane: 'kitap', bahce: 'lale' };
-  const RENK = { is: '#3a5674', ev: '#8a5a3a', gezi: '#4f7a48', toren: '#8e2a26', anma: '#41465a', bayram: '#6a4fb0', arife: '#8a4f7a', seyahat: '#2f7a8c', ozel: '#b5761c' };
+  /* gün simgelerinin zemini: gün batımı renkleri; tören ve anma günleri ağırbaşlı kalır */
+  const RENK = { is: '#6a35ab', ev: '#c2453a', gezi: '#0b7a85', toren: '#a0202c', anma: '#3a3f58', bayram: '#b52a6c', arife: '#8a2b7e', seyahat: '#2262a8', ozel: '#bd5a12' };
   const ikon = (gun) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="${RENK[gun.tur]}"/>${ART[gun.simge] || ART.park}</svg>`;
 
   /* ====================================================================== PLANLAMA */
