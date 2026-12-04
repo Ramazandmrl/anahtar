@@ -372,6 +372,69 @@
     });
   }
 
+  // ---------------------------------------------------------------- IBAN listesi: sade, kare bir kart
+  /* gruplar: [{ ad: Ad Soyad ya da Ünvan, kisa, sirket, ibanlar: [{ banka, sube, doviz, iban, sahip }] }] */
+  const DOVIZ_RENK = { TL: M.mor, USD: '#2f7d4f', EUR: '#1f6fb2', GBP: '#8f6f00' };
+  const KUTU_X = 66, KUTU_G = W - 2 * KUTU_X, KUTU_IC = KUTU_G - 62;
+  /* bir hesap: üstte para birimi rozeti ve banka · şube, altında tek satırda büyük IBAN */
+  function hesapKutusu(c, y, x) {
+    const renk = DOVIZ_RENK[x.doviz] || M.turuncu;
+    const rozet = x.doviz || 'IBAN';
+    c.font = `800 22px ${YUVARLAK}`;
+    const rg = c.measureText(rozet).width + 34;
+    const bankaFont = `800 28px ${YUVARLAK}`, sahipFont = `600 23px ${YUVARLAK}`;
+    const bankaSatir = sar(c, [x.banka, x.sube].filter(Boolean).join(' · ') || 'Banka', bankaFont, KUTU_IC - rg - 16);
+    const sahipSatir = x.sahip ? sar(c, x.sahip, sahipFont, KUTU_IC) : [];
+    const ust = Math.max(bankaSatir.length * 36, 42), sahipBoyu = sahipSatir.length * 32;
+    const h = ust + sahipBoyu + 108;
+    kutu(c, KUTU_X, y, KUTU_G, h, 28, '#fbf8fd', M.kenar, 3);
+    c.save(); yol(c, KUTU_X, y, KUTU_G, h, 28); c.clip(); serit(c, KUTU_X, y, 12, h, renk); c.restore();
+    const ic = KUTU_X + 36;
+    kutu(c, ic, y + 25, rg, 40, 20, renk);
+    yaz(c, rozet, ic + rg / 2, y + 53, `800 22px ${YUVARLAK}`, M.beyaz, 'center');
+    cizSatirlar(c, bankaSatir, ic + rg + 16, y + 55, bankaFont, M.yazi, 36);
+    cizSatirlar(c, sahipSatir, ic, y + 26 + ust + 26, sahipFont, M.soluk, 32);
+    let px = 40;
+    const eni = () => { c.font = `800 ${px}px ${MONO}`; return c.measureText(x.iban).width; };
+    while (px > 22 && eni() > KUTU_IC) px--;
+    yaz(c, x.iban, ic, y + ust + sahipBoyu + 80, `800 ${px}px ${MONO}`, M.yazi);
+    return y + h;
+  }
+  function ibanPostu(gruplar) {
+    const tek = gruplar.length === 1, g0 = gruplar[0];
+    const sayi = gruplar.reduce((t, g) => t + g.ibanlar.length, 0);
+    let dogal = 0; // ölçme geçişindeki yükseklik
+    return tuvale((c, boy) => {
+      const bant = ustBant(c, boy, {
+        etiket: tek ? 'IBAN BİLGİLERİ' : 'IBAN LİSTESİ', ad: tek ? g0.ad : 'Şirket Hesapları',
+        alt: tek ? '' : `${gruplar.length} şirket · ${sayi} hesap`,
+        rozet: tek ? (g0.sirket ? kisaltma(g0.kisa || g0.ad) : basHarfler(g0.ad)) : '',
+      });
+      let y = bant + 40 + (boy > dogal ? Math.round((boy - dogal) / 2) : 0); // az hesapta kare kartın ortasında durur
+      gruplar.forEach((g, i) => {
+        if (!tek) {
+          const font = `800 31px ${YUVARLAK}`, satir = sar(c, g.ad, font, KUTU_G - 44);
+          if (i) y += 14;
+          daire(c, KUTU_X + 12, y + 24, 11, BES[i % BES.length]);
+          cizSatirlar(c, satir, KUTU_X + 36, y + 35, font, M.mor, 40);
+          y += 56 + (satir.length - 1) * 40;
+        }
+        for (const x of g.ibanlar) y = hesapKutusu(c, y, x) + 18;
+      });
+      const son = altSus(c, y + 6, boy);
+      if (!boy) dogal = son;
+      return Math.max(son, W);
+    });
+  }
+  /* aynı listenin e-postaya yapışan yazı hâli */
+  function htmlIban(gruplar) {
+    const tek = gruplar.length === 1, sayac = { n: 0 };
+    const satirlar = (g) => g.ibanlar.map((x) => ({ etiket: [x.doviz, x.banka, x.sube, x.sahip].filter(Boolean).join(' · ') || 'IBAN', deger: x.iban, mono: true, simge: 'kart' }));
+    const govde = hBant({ etiket: tek ? 'IBAN BİLGİLERİ' : 'IBAN LİSTESİ', ad: tek ? gruplar[0].ad : 'Şirket Hesapları', alt: '' })
+      + gruplar.map((g, i) => hBolum([tek ? '' : g.ad, satirlar(g)], sayac, BES[i % BES.length])).join('');
+    return `<meta charset="utf-8">${hTablo(govde + hAlt)}<br>`;
+  }
+
   // ---------------------------------------------------------------- panoya, dosyaya
   /* Panoya yazma dokunuşla aynı anda yapılmalı (iPhone kuralı). Görsel de o anda hazırlanır: tuvalin arka planda
      kodlaması (toBlob), dokunuş Şirketsel çerçevesinin içindeyken sonuçlanmayabiliyor. */
@@ -437,5 +500,5 @@
   /** Birden çok kartvizit alt alta; iletişim kişisi en alttaki kartvizitin içinde, bir kez */
   const htmlKunyeler = ({ kayitlar, iletisim = null }) => `<meta charset="utf-8">${kayitlar.map((k, i) => hTablo(hKunye(k) + (iletisim && i === kayitlar.length - 1 ? hIletisim(iletisim) : '') + hAlt)).join('<br>')}<br>`;
 
-  window.AnahtarPost = Object.freeze({ kisiPostu, kisaPostu, sirketPostu, listePostu, htmlKunye, htmlKunyeler, panoya, gorselDosyasi, paylasilabilir, indir });
+  window.AnahtarPost = Object.freeze({ kisiPostu, kisaPostu, sirketPostu, listePostu, ibanPostu, htmlKunye, htmlKunyeler, htmlIban, panoya, gorselDosyasi, paylasilabilir, indir });
 })();

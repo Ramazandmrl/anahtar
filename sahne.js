@@ -1181,6 +1181,13 @@ window.AnahtarSahne = (() => {
     localStorage.removeItem(LS_CITY); localStorage.removeItem(LS_WX); S.weather = null;
     if (S.running && !S.forced) { buildWorld(); S.queue = []; S.nextCycle = S.time + 2; }
   }
+  /* üst şerit için: seçili şehrin son havası (30 dakikadan eskiyse yenilenir; internet yoksa eldeki) */
+  async function hava() {
+    const city = getCity();
+    if (!city) return null;
+    if (await loadWeather()) return S.weather;
+    try { const c = JSON.parse(localStorage.getItem(LS_WX) || 'null'); return c && c.city === city.name ? c : null; } catch { return null; }
+  }
 
   /* ======================================================================
      DIŞ ARAYÜZ
@@ -1228,5 +1235,5 @@ window.AnahtarSahne = (() => {
       hayvanlar: (c.animals || []).map((a) => a.k), esyalar: (c.props || []).map((p) => (Array.isArray(p) ? p[0] : p)) };
   };
   const ileri = () => { if (S.running && !S.forced) cycle(); };
-  return { mount, story, endStory, palette, partOf, pause, setCity, clearCity, getCity, ortam, ileri, SCEN, ACTS: Object.keys(ACTS).concat('companions', 'walk'), parcalar, debug };
+  return { mount, story, endStory, palette, partOf, pause, setCity, clearCity, getCity, hava, ortam, ileri, SCEN, ACTS: Object.keys(ACTS).concat('companions', 'walk'), parcalar, debug };
 })();

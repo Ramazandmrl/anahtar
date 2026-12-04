@@ -767,6 +767,62 @@ body.gercek-veri .xfiles{margin:16px 0 0}
 .sr-sec-tum{border:1px solid rgba(246,241,227,.35);background:transparent;color:#f6f1e3}
 .sr-sec-paylas{border:1px solid #ffcc00;background:#ffcc00;color:#4a2d5e}
 .sr-sec-paylas:disabled{opacity:.45;cursor:default}
+/* IBAN'lar: kartta toplu paylaşım düğmesi ve “IBAN Listesi” sayfası */
+.sr-iban-paylas{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:7px;min-height:44px;border:0;border-radius:14px;background:linear-gradient(135deg,#0d8a94,#0a5c7c);color:#fff;font:800 12.5px Inter,sans-serif;cursor:pointer}
+.ib-row{padding:8px 4px}
+.sr-row .ib-ust{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.ib-ust span{font-size:11px;color:var(--kv-soluk)}
+.sr-row .ib-doviz{flex:none;min-width:34px;padding:2px 6px;border-radius:7px;background:#66427e;color:#fff;font:800 10px/1.4 Inter,sans-serif;font-style:normal;text-align:center}
+.sr-row .ib-doviz[data-d="USD"]{background:#2f7d4f}.sr-row .ib-doviz[data-d="EUR"]{background:#1f6fb2}.sr-row .ib-doviz[data-d="GBP"]{background:#8f6f00}.sr-row .ib-doviz[data-d=""]{background:#d86f00}
+.sr-row .ib-no{font:700 clamp(11.5px,3.5vw,13.5px) ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:0}
+.ib-hepsi{display:flex;flex-direction:column;gap:2px;padding:13px 12px 12px;border-radius:18px;background:linear-gradient(135deg,#4a2d5e,#66427e);color:#fff;box-shadow:0 12px 28px rgba(74,45,94,.25)}
+.ib-hepsi b{font:800 15px Poppins,Inter,sans-serif}.ib-hepsi small{font-size:11.5px;color:#efe3f8}
+.ib-hepsi .sr-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
+.ib-hepsi .sr-acts .sr-btn:nth-child(n){background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
+.ib-hepsi .sr-acts .sr-btn.ana{background:#ffcc00;border-color:#ffcc00;color:#4a2d5e}
+.ib-kart{padding:10px 12px 12px;border-radius:18px;border:1.5px solid var(--kv-kenar);background:var(--kv-kart);color:var(--kv-yazi);box-shadow:0 8px 20px rgba(74,45,94,.12)}
+.ib-bas{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.ib-bas .sr-mini{flex:none}
+.ib-kim{flex:1;min-width:0;display:flex;flex-direction:column}
+.ib-kim b{font:800 14px/1.25 Inter,sans-serif;overflow-wrap:anywhere}
+.ib-kim small{font-size:11px;line-height:1.3;color:var(--kv-soluk);overflow-wrap:anywhere}
+.ib-yok{margin:6px 2px 0;font-size:12px;color:var(--kv-soluk)}
+
+/* ===== Personel Listesi ===== */
+.pr-ara{height:42px;border-radius:12px}
+.pr-cipler{display:flex;flex-wrap:wrap;gap:6px}
+.pr-cipler[hidden]{display:none}
+.pr-cip{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:700 12px Inter,sans-serif;cursor:pointer}
+.pr-cip[aria-pressed="true"]{border-color:transparent;background:#66427e;color:#fff}
+.pr-liste{display:flex;flex-direction:column;gap:7px}
+.pr-satir{display:flex;align-items:center;gap:6px;padding:8px 7px 8px 9px;border-radius:15px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--sh-1)}
+.pr-satir.bugun{border-color:#ffcc00;box-shadow:0 0 0 2px #ffcc00}
+.pr-ac{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pr-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.pr-t b{font:700 14px/1.3 Inter,sans-serif;overflow-wrap:anywhere}
+.pr-t small{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.pr-t .pr-dg{color:var(--kv-bolum);font-weight:700}
+.pr-yildiz{flex:none;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:21px;cursor:pointer}
+.pr-yildiz[aria-pressed="true"]{color:#b98f00;background:color-mix(in srgb,#ffcc00 22%,transparent)}
+
+/* ===== Yasal Rakamlar ===== */
+.ys-govde{display:flex;flex-direction:column;gap:10px}
+.ys-kart{padding:11px 9px 10px;overflow:hidden}
+.ys-kart h3{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;margin:0 3px 7px;font:700 14.5px/1.3 Poppins,Inter,sans-serif}
+.ys-kart h3 small{font:600 11px Inter,sans-serif;color:var(--muted)}
+.ys-kart .seg{margin:0 3px 7px}
+.ys-tablo th,.ys-tablo td{padding:7px 4px;font-size:12.5px}
+.ys-tablo th{position:static;font-size:10px;letter-spacing:.02em;white-space:normal}
+.ys-tablo th.num,.ys-tablo td.num{text-align:right}
+.ys-tablo td.num{white-space:nowrap}
+.ys-tablo tr.simdi td{background:color-mix(in srgb,#ffcc00 24%,var(--surface));font-weight:700}
+.ys-not{margin:7px 3px 0;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.ys-uyari{margin:0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,#f07e00 16%,var(--surface));font-weight:700}
+.ys .sr-acts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ys-kaynak{margin:6px 3px 0;font-size:12px}
+.ys-kaynak summary{cursor:pointer;font-weight:700;padding:4px 0}
+.ys-kaynak ul{margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.ys-kaynak a{color:var(--primary-ink);overflow-wrap:anywhere}
 
 /* ===== Telefon: sol menü gizlenir, yerine kutucuk menüsü ===== */
 @media (max-width:760px){
@@ -917,7 +973,8 @@ const NAV = [
   {id:'gorevler', name:'Onay Kutusu', icon:'inbox', count:12},
   {label:'Modüller'},
   {id:'sirketler', name:'Şirketler', icon:'building', items:[
-    ['kimlik','Şirketler ve Kimlik Bilgileri'],['sermaye','Sermaye'],['sermaye-degisim','Sermaye Değişim Tablosu'],['ortaklik','Ortaklık Yapısı'],['personel','Personel Bilgileri']]},
+    ['kimlik','Şirketler ve Kimlik Bilgileri'],['iban','IBAN Listesi'],['personel','Personel Listesi'],['sermaye','Sermaye'],['sermaye-degisim','Sermaye Değişim Tablosu'],['ortaklik','Ortaklık Yapısı']]},
+  {id:'yasal', name:'Yasal Rakamlar', icon:'report', anahtar:'kıdem tazminatı sgk tavanı tabanı asgari ücret gelir vergisi dilimleri'},
   {id:'maliyet', name:'Maliyet', icon:'cost', items:[
     ['birim','Birim Fiyatlar (Tüm Yıllar)'],['skb','SKB Birim Fiyatlar (Tüm Yıllar)'],['tufe','TÜFE – ÜFE'],['tedarikci','Tedarikçiler'],['lng','LNG – CNG Lokasyonlar'],['gaz','Gaz Karşılık'],['hesap','Maliyet Hesabı ve Kayıt']]},
   {id:'finansal', name:'Finansal Tablolar', icon:'fin', items:[
@@ -1053,7 +1110,7 @@ function render(){
   buildNav($('#navFilter').value); crumbs(); closeAll();
   $('#mBack').classList.toggle('here', isMenu(route));
   document.body.classList.toggle('on-menu', isMenu(route)); // menüde üst çubuk incelir
-  const gercek = route === 'sirketler/kimlik'; // bu sayfada örnek değil, Hızlı Bilgi'deki şirketler görünür
+  const gercek = ['sirketler/kimlik', 'sirketler/iban', 'sirketler/personel', 'yasal'].includes(route); // bu sayfalarda örnek değil, gerçek bilgi görünür
   document.body.classList.toggle('gercek-veri', gercek);
   const govde = () => (SCREENS[route] || genericScreen)(route);
   $('#view').innerHTML = isMenu(route) ? SCREENS['menu'](route) : mStrip(route) + (gercek ? govde() + ymSerit(route) : ymSerit(route) + govde());
@@ -1179,7 +1236,7 @@ async function ymAra(metin) {
   const sayfalar = [];
   NAV.forEach(n => {
     if (!n.id) return;
-    if (!n.items) { if (ymKucuk(n.name).includes(q)) sayfalar.push([n.id, n.name, '', n.icon]); }
+    if (!n.items) { if (ymKucuk(n.name + ' ' + (n.anahtar || '')).includes(q)) sayfalar.push([n.id, n.name, '', n.icon]); }
     else n.items.forEach(([k, t]) => { if (ymKucuk(t + ' ' + n.name).includes(q)) sayfalar.push([n.id + '/' + k, t, n.name, n.icon]); });
   });
   const goster = (satirlar, adaUyan = []) => {
@@ -1316,7 +1373,7 @@ function companiesScreen(tab){
     <div class="card-f">6 şirket · toplam ödenmiş sermaye <b style="color:var(--ink-2)" class="tnum">${nf.format(CO.reduce((a,c)=>a+c.sermaye,0))} ₺</b><div class="pager"><button class="on">1</button></div></div>
   </div>`;
 }
-['sermaye','sermaye-degisim','ortaklik','personel'].forEach(k=>{ SCREENS['sirketler/'+k] = () => companiesScreen(k==='sermaye-degisim'?'sermaye':k); AFTER['sirketler/'+k] = () => openCompany(0, k==='sermaye-degisim'?'sermaye':k); });
+['sermaye','sermaye-degisim','ortaklik'].forEach(k=>{ SCREENS['sirketler/'+k] = () => companiesScreen(k==='sermaye-degisim'?'sermaye':k); AFTER['sirketler/'+k] = () => openCompany(0, k==='sermaye-degisim'?'sermaye':k); });
 
 /* ---------- Şirketler ve Kimlik Bilgileri: Hızlı Bilgi'deki şirket kartları, aynı mantıkla ----------
    Bu dosyada şirket bilgisi yoktur. Kartlar Anahtar'ın şifreli kayıtlarından yalnızca giriş açıkken okunur ve burada
@@ -1363,9 +1420,9 @@ function ymSirketKarti(s, i) {
     const satir = (k, v, kopya) => { const b = ymDugme('sr-row', '', null, () => ymAlan(kopya || v, k), k + ' kopyala'); const t = ymEl('span', 'sr-row-t'); t.append(ymEl('small', '', k), ymEl('span', '', v)); b.appendChild(t); b.insertAdjacentHTML('beforeend', ic('copy', 14)); return b; };
     s.satirlar.forEach(([k, v]) => det.appendChild(satir(k, v)));
     if (s.fatura.length) { det.appendChild(ymEl('p', 'sr-bolum', 'Fatura Bilgileri')); s.fatura.forEach(([k, v]) => det.appendChild(satir(k, v))); }
-    s.ibanlar.forEach(x => det.appendChild(satir('IBAN' + (x.doviz ? ' (' + x.doviz + ')' : ''), x.iban, x.iban.replace(/\s/g, ''))));
+    if (s.ibanlar.length) { det.appendChild(ymEl('p', 'sr-bolum', 'Banka Hesapları')); s.ibanlar.forEach(x => det.appendChild(ymIbanSatiri(x))); }
     const alt = ymEl('div', 'sr-alt');
-    alt.append(ymDugme('sr-mini', 'copy', 'Fatura bilgilerini kopyala', () => ymIslem('fatura', s.id)), ymDugme('sr-mini', 'eye', 'Önizle', () => ymIslem('onizle', s.id)), ymDugme('sr-mini', 'edit', 'Düzenle', () => ymIslem('duzenle', s.id)));
+    alt.append(ymDugme('sr-mini', 'plus', 'IBAN ekle', () => ymIslem('iban-ekle', s.id)), ymDugme('sr-mini', 'copy', 'Fatura bilgilerini kopyala', () => ymIslem('fatura', s.id)), ymDugme('sr-mini', 'eye', 'Önizle', () => ymIslem('onizle', s.id)), ymDugme('sr-mini', 'edit', 'Düzenle', () => ymIslem('duzenle', s.id)));
     det.appendChild(alt);
     kart.appendChild(det);
   }
@@ -1376,7 +1433,233 @@ function ymSirketKarti(s, i) {
     ymDugme('sr-btn', 'mail', 'E-posta', () => ymIslem('eposta', s.id)),
     ymDugme('sr-btn', 'copy', 'Görsel kopyala', () => ymIslem('gorsel', s.id)));
   kart.appendChild(eylem);
+  if (s.ibanlar.length) kart.appendChild(ymDugme('sr-iban-paylas', 'share', s.ibanlar.length > 1 ? `Tüm IBAN’ları paylaş (${s.ibanlar.length})` : 'IBAN’ı paylaş', () => ymIslem('iban-paylas', s.id)));
   return kart;
+}
+/* ---------- IBAN Listesi: Hızlı Bilgi'deki şirket hesapları, tek listede ve tek seferde paylaşılır ---------- */
+function ymIbanSatiri(x) {
+  const k = [x.banka, x.sube].filter(Boolean).join(' · ') || 'Banka';
+  const b = ymDugme('sr-row ib-row', '', null, () => ymAlan(x.iban.replace(/\s/g, ''), 'IBAN'), `${k} ${x.doviz} IBAN kopyala`);
+  const d = ymEl('em', 'ib-doviz', x.doviz || 'IBAN'); d.dataset.d = x.doviz || '';
+  const ust = ymEl('small', 'ib-ust'); ust.append(d, ymEl('span', '', k));
+  const t = ymEl('span', 'sr-row-t'); t.append(ust, ymEl('span', 'ib-no', x.iban));
+  b.append(t);
+  b.insertAdjacentHTML('beforeend', ic('copy', 14));
+  return b;
+}
+function ymIbanEylem(idler) {
+  const e = ymEl('div', 'sr-acts');
+  e.append(
+    ymDugme('sr-btn ana', 'share', 'Paylaş', () => ymIslem('iban-paylas', idler)),
+    ymDugme('sr-btn wa', 'msg', 'WhatsApp', () => ymIslem('iban-whatsapp', idler)),
+    ymDugme('sr-btn', 'mail', 'E-posta', () => ymIslem('iban-eposta', idler)),
+    ymDugme('sr-btn', 'copy', 'Listeyi kopyala', () => ymIslem('iban-kopyala', idler)));
+  return e;
+}
+function ymIbanCiz() {
+  const kok = document.getElementById('ibKok');
+  if (!kok) return;
+  const api = ymHizliApi(), liste = api ? api.sirketler() : [];
+  const dolu = liste.filter(s => s.ibanlar.length);
+  const dugumler = [];
+  if (!liste.length) {
+    const bos = ymEl('div', 'sr-bar');
+    bos.append(ymEl('p', 'sr-bos', 'Önce şirket ekle; IBAN’ları burada tek listede görünür.'), ymDugme('sr-mini koyu', 'plus', 'Şirket ekle', () => ymIslem('ekle')));
+    dugumler.push(bos);
+  }
+  if (dolu.length > 1) {
+    const ozet = ymEl('div', 'ib-hepsi');
+    ozet.append(ymEl('b', '', 'Tüm şirketlerin IBAN listesi'), ymEl('small', '', `${dolu.length} şirket · ${dolu.reduce((t, s) => t + s.ibanlar.length, 0)} hesap, tek seferde paylaşılır`), ymIbanEylem(dolu.map(s => s.id)));
+    dugumler.push(ozet);
+  }
+  liste.forEach((s, i) => {
+    const kart = ymEl('section', 'ib-kart');
+    const bas = ymEl('div', 'ib-bas');
+    const kim = ymEl('span', 'ib-kim'); kim.appendChild(ymEl('b', '', s.kisa)); if (s.ad !== s.kisa) kim.appendChild(ymEl('small', '', s.ad));
+    bas.append(ymMono(s, i, 'kucuk'), kim, ymDugme('sr-mini koyu', 'plus', 'IBAN ekle', () => ymIslem('iban-ekle', s.id)));
+    kart.appendChild(bas);
+    if (s.ibanlar.length) { s.ibanlar.forEach(x => kart.appendChild(ymIbanSatiri(x))); kart.appendChild(ymIbanEylem([s.id])); }
+    else kart.appendChild(ymEl('p', 'ib-yok', 'Bu şirkette henüz IBAN yok.'));
+    dugumler.push(kart);
+  });
+  kok.replaceChildren(...dugumler);
+}
+SCREENS['sirketler/iban'] = () => `${head('IBAN Listesi','Bütün şirketlerin banka hesapları. Satıra dokun: IBAN kopyalanır.')}<div id="ibKok" class="srk"></div>`;
+AFTER['sirketler/iban'] = () => ymIbanCiz();
+
+/* ---------- Personel Listesi: Anahtar'ın şifreli personel kayıtları (window.parent.AnahtarPersonel) ----------
+   Bu dosyada kişi bilgisi yoktur. Telefon, e-posta ve özel not bu sayfaya hiç verilmez; kişi kartı, ekleme, düzenleme
+   ve Excel'den aktarma Anahtar'ın kendi pencerelerinde açılır. */
+const ymPrApi = () => { try { return window.parent.AnahtarPersonel || null; } catch (e) { return null; } };
+const ymPrIslem = (ne, id) => { const a = ymPrApi(); if (a) a.islem(ne, id); };
+const YM_PR = { ara:'', suz:'tumu' };
+const YM_PR_EN_COK = 300;
+function ymCip(yazi, secili, fn) { const b = ymDugme('pr-cip', '', yazi, fn); b.setAttribute('aria-pressed', String(secili)); return b; }
+SCREENS['sirketler/personel'] = () => `${head('Personel Listesi','Kişiye dokun: kartı açılır. ★ işaretlediklerinin doğum günü sana hatırlatılır.')}<div id="prKok" class="srk"></div>`;
+AFTER['sirketler/personel'] = () => ymPersonelCiz();
+function ymPersonelCiz() {
+  const kok = document.getElementById('prKok');
+  if (!kok) return;
+  if (!document.getElementById('prListe')) { // arama kutusu yerinde kalsın diye iskelet bir kez kurulur
+    const ust = ymEl('div', 'sr-bar');
+    const say = ymEl('b', 'sr-say'); say.id = 'prSay';
+    ust.append(say, ymDugme('sr-mini koyu', 'upload', 'Excel’den aktar', () => ymPrIslem('aktar')), ymDugme('sr-mini koyu', 'plus', 'Kişi ekle', () => ymPrIslem('ekle')));
+    const kutu = ymEl('label', 'mq-box pr-ara'); kutu.innerHTML = ic('search', 17);
+    const girdi = ymEl('input'); girdi.type = 'search'; girdi.placeholder = 'Ad, şirket, birim, görev ara…'; girdi.autocomplete = 'off';
+    girdi.setAttribute('aria-label', 'Personel ara'); girdi.value = YM_PR.ara;
+    girdi.addEventListener('input', () => { YM_PR.ara = girdi.value; ymPrListe(); });
+    kutu.appendChild(girdi);
+    const cipler = ymEl('div', 'pr-cipler'); cipler.id = 'prCipler';
+    const liste = ymEl('div', 'pr-liste'); liste.id = 'prListe';
+    kok.replaceChildren(ust, kutu, cipler, liste);
+  }
+  ymPrListe();
+}
+function ymPrSatir(p) {
+  const satir = ymEl('div', 'pr-satir' + (p.kalan === 0 ? ' bugun' : ''));
+  const ac = ymDugme('pr-ac', '', null, () => ymPrIslem('kart', p.id));
+  const renk = [...p.id].reduce((t, c) => t + c.charCodeAt(0), 0); // süzünce rengi değişmesin
+  const t = ymEl('span', 'pr-t'); t.appendChild(ymEl('b', '', p.ad));
+  if (p.kim) t.appendChild(ymEl('small', '', p.kim));
+  if (p.dogum) t.appendChild(ymEl('small', 'pr-dg', `🎂 ${p.dogum}${p.kalan === 0 ? ' · bugün 🎉' : p.kalan === 1 ? ' · yarın' : p.kalan <= 30 ? ` · ${p.kalan} gün kaldı` : ''}`));
+  ac.append(ymMono({ kisaltma: p.harf }, renk, 'kucuk'), t);
+  const y = ymDugme('pr-yildiz', '', p.y ? '★' : '☆', () => ymPrIslem('yildiz', p.id), p.y ? `${p.ad}: işareti kaldır` : `${p.ad}: doğum günü hatırlatılsın`);
+  y.setAttribute('aria-pressed', String(p.y));
+  satir.append(ac, y);
+  return satir;
+}
+function ymPrListe() {
+  const kutu = document.getElementById('prListe'), cipler = document.getElementById('prCipler');
+  if (!kutu || !cipler) return;
+  const a = ymPrApi(), hepsi = a ? a.veri() : [];
+  const isaretli = hepsi.filter(p => p.y);
+  const yakin = hepsi.filter(p => p.kalan !== null && p.kalan <= 30).sort((x, z) => x.kalan - z.kalan);
+  document.getElementById('prSay').textContent = hepsi.length ? `${hepsi.length} kişi` : 'Henüz kişi yok';
+  cipler.hidden = !hepsi.length;
+  cipler.replaceChildren(...[['tumu', 'Tümü', hepsi.length], ['yildiz', '★ İşaretli', isaretli.length], ['yakin', '🎂 30 gün', yakin.length]]
+    .map(([k, ad, n]) => ymCip(`${ad} · ${n}`, YM_PR.suz === k, () => { YM_PR.suz = k; ymPrListe(); })));
+  const kaynak = YM_PR.suz === 'yildiz' ? isaretli : YM_PR.suz === 'yakin' ? yakin : hepsi;
+  const q = a ? a.sade(YM_PR.ara) : '';
+  const goster = q ? kaynak.filter(p => p.ara.includes(q)) : kaynak;
+  const dugumler = goster.slice(0, YM_PR_EN_COK).map(ymPrSatir);
+  if (goster.length > YM_PR_EN_COK) dugumler.push(ymEl('p', 'sr-bos', `… ve ${goster.length - YM_PR_EN_COK} kişi daha. Aramayla daralt.`));
+  if (!goster.length) dugumler.push(ymEl('p', 'sr-bos', !hepsi.length ? 'Excel tablonu aktar ya da kişileri tek tek ekle. Ad soyad, şirket, birim, görev, doğum ve işe giriş tarihi, telefon, e-posta ve not sütunları alınır; TC kimlik numarası gibi sütunlar alınmaz.'
+    : q ? 'Aramaya uyan kişi yok.' : YM_PR.suz === 'yildiz' ? 'Henüz işaretli kişi yok. Listede ☆ simgesine dokun.' : 'Önümüzdeki 30 günde doğum günü olan yok.'));
+  kutu.replaceChildren(...dugumler);
+}
+
+/* ---------- Yasal Rakamlar: asgari ücret, SGK taban ve tavanı, kıdem tavanı, gelir vergisi dilimleri ----------
+   Herkese açık mevzuat rakamlarıdır (TL). Güncellerken yeni yılı ekle ve YS_GUNCEL tarihini değiştir.
+   ucret: [dönem, brüt, net] · sgk: [dönem, taban, tavan] · kidem: [ocak–haziran, temmuz–aralık]
+   gv: dilim sınırları [1, 2, 3 (ücret dışı), 3 (ücret), 4] */
+const YS_GUNCEL = '4 Aralık 2026';
+const YS = {
+  2026: { ucret:[['Ocak–Aralık',33030,28075.5]], sgk:[['Ocak–Aralık',33030,297270]], kat:'9', kidem:[64948.77,73729.87], gv:[190000,400000,1000000,1500000,5300000] },
+  2025: { ucret:[['Ocak–Aralık',26005.5,22104.67]], sgk:[['Ocak–Aralık',26005.5,195041.4]], kat:'7,5', kidem:[46655.43,53919.68], gv:[158000,330000,800000,1200000,4300000] },
+  2024: { ucret:[['Ocak–Aralık',20002.5,17002.12]], sgk:[['Ocak–Aralık',20002.5,150018.9]], kat:'7,5', kidem:[35058.58,41828.42], gv:[110000,230000,580000,870000,3000000] },
+  2023: { ucret:[['Ocak–Haziran',10008,8506.8],['Temmuz–Aralık',13414.5,11402.32]], sgk:[['Ocak–Haziran',10008,75060],['Temmuz–Aralık',13414.5,100608.9]], kat:'7,5', kidem:[19982.83,23489.83], gv:[70000,150000,370000,550000,1900000] },
+  2022: { ucret:[['Ocak–Haziran',5004,4253.4],['Temmuz–Aralık',6471,5500.35]], sgk:[['Ocak–Haziran',5004,37530],['Temmuz–Aralık',6471,48532.5]], kat:'7,5', kidem:[10848.59,15371.4], gv:[32000,70000,170000,250000,880000] },
+  2021: { ucret:[['Ocak–Aralık',3577.5,2825.9]], sgk:[['Ocak–Aralık',3577.5,26831.4]], kat:'7,5', kidem:[7638.96,8284.51], gv:[24000,53000,130000,190000,650000], agi:true },
+  2020: { ucret:[['Ocak–Aralık',2943,2324.71]], sgk:[['Ocak–Aralık',2943,22072.5]], kat:'7,5', kidem:[6730.15,7117.17], gv:[22000,49000,120000,180000,600000], agi:true }
+};
+const YS_YILLAR = [2026, 2025, 2024, 2023, 2022, 2021, 2020];
+const YS_YARI = ['Ocak–Haziran', 'Temmuz–Aralık'];
+const YS_KAYNAK = [
+  ['alomaliye.com · asgari ücret', 'https://www.alomaliye.com/asgari-ucret/'],
+  ['alomaliye.com · SGK taban ve tavan', 'https://www.alomaliye.com/sgk-taban-tavan-matrahi/'],
+  ['kpmgvergi.com · pratik bilgiler', 'https://kpmgvergi.com/pratik-bilgiler/4/1'],
+  ['alomaliye.com · kıdem tazminatı tavanı', 'https://www.alomaliye.com/kidem-tazminati-tavani/'],
+  ['isletmerotasi.com.tr · kıdem tazminatı tavanı', 'https://isletmerotasi.com.tr/blog/kidem-tazminati-tavani/'],
+  ['tekmetalis.org · kıdem tazminatı tavanı', 'https://tekmetalis.org/kidem-tazminati-tavani/'],
+  ['praxio.tax · gelir vergisi dilimleri', 'https://praxio.tax/oranlar/gelir-vergisi-dilimleri'],
+  ['alomaliye.com · 2020 vergi dilimleri', 'https://alomaliye.com/2019/12/27/2020-vergi-dilimleri/'],
+  ['grantthornton.com.tr · 2021 tebliği', 'https://www.grantthornton.com.tr/vergi-sirkuleri/2021-vergi-sirkuleri/2021-yili-gelir-vergisi-genel-tebligi/'],
+  ['alomaliye.com · 2022 tebliği (seri no 317)', 'https://www.alomaliye.com/2021/12/21/gelir-vergisi-genel-tebligi-seri-no-317/']
+];
+const ysPara = n => new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+const ysTam = n => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(n);
+const ysBin = n => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(n / 1000);
+const ysSimdi = () => { const d = new Date(); return { y: d.getFullYear(), h: d.getMonth() < 6 ? 0 : 1 }; };
+const YM_YS = { yil: YS[new Date().getFullYear()] ? new Date().getFullYear() : YS_YILLAR[0], gorunum: 'yil', ucret: true };
+function ysDilimler(y, ucret) {
+  const [a, b, disi, uc, d] = YS[y].gv, sinir = [0, a, b, ucret ? uc : disi, d];
+  let once = 0;
+  return [15, 20, 27, 35, 40].map((oran, i) => {
+    const alt = sinir[i], ust = sinir[i + 1] || 0, satir = { alt, ust, oran, once };
+    if (ust) once += (ust - alt) * oran / 100;
+    return satir;
+  });
+}
+const ysAralik = d => d.ust ? `${ysTam(d.alt)} – ${ysTam(d.ust)}` : `${ysTam(d.alt)} üstü`;
+/* satır: { h: [hücreler], simdi: şu an geçerli dönem mi } */
+const ysTablo = (basliklar, satirlar) => `<div class="tbl-wrap"><table class="ys-tablo"><thead><tr>${basliklar.map((b, i) => `<th${i ? ' class="num"' : ''}>${b}</th>`).join('')}</tr></thead><tbody>${satirlar.map(s => `<tr${s.simdi ? ' class="simdi"' : ''}>${s.h.map((v, i) => `<td${i ? ' class="num tnum"' : ''}>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const ysKart = (baslik, alt, icerik, not) => `<section class="card ys-kart"><h3>${baslik}<small>${alt}</small></h3>${icerik}${not ? `<p class="ys-not">${not}</p>` : ''}</section>`;
+const ysSecim = () => `<div class="seg" role="group" aria-label="Gelir türü"><button type="button" data-ys-ucret="1" aria-pressed="${YM_YS.ucret}" class="${YM_YS.ucret ? 'on' : ''}">Ücret</button><button type="button" data-ys-ucret="0" aria-pressed="${!YM_YS.ucret}" class="${YM_YS.ucret ? '' : 'on'}">Ücret dışı</button></div>`;
+function ysYilHtml(y) {
+  const v = YS[y], s = ysSimdi(), gecerli = (i, adet) => y === s.y && (adet === 1 || i === s.h);
+  return ysKart('Asgari ücret', 'aylık, TL', ysTablo(['Dönem', 'Brüt', 'Net'], v.ucret.map(([d, b, n], i) => ({ h: [d, ysPara(b), ysPara(n)], simdi: gecerli(i, v.ucret.length) }))),
+      v.agi ? 'Net: bekâr ve çocuksuz çalışan için, asgari geçim indirimi dahil.' : 'Asgari ücretten gelir ve damga vergisi kesilmez.')
+    + ysKart('SGK prime esas kazanç', 'aylık, TL', ysTablo(['Dönem', 'Taban', 'Tavan'], v.sgk.map(([d, a, u], i) => ({ h: [d, ysPara(a), ysPara(u)], simdi: gecerli(i, v.sgk.length) }))),
+      `Tavan, tabanın ${v.kat} katıdır${v.kat === '9' ? ' (7566 sayılı Kanun)' : ''}.`)
+    + ysKart('Kıdem tazminatı tavanı', 'brüt, TL', ysTablo(['Dönem', 'Tavan'], v.kidem.map((t, i) => ({ h: [YS_YARI[i], ysPara(t)], simdi: gecerli(i, 2) }))),
+      'Her tam hizmet yılı için ödenecek kıdem tazminatının üst sınırı.')
+    + ysKart('Gelir vergisi dilimleri', 'yıllık matrah, TL', ysSecim() + ysTablo(['Dilim', 'Oran', 'Alt dilimlerin vergisi'], ysDilimler(y, YM_YS.ucret).map(d => ({ h: [ysAralik(d), '%' + d.oran, d.once ? ysTam(d.once) : '—'] }))),
+      'Her oran yalnızca kendi dilimine giren tutara uygulanır.');
+}
+function ysKarsHtml() {
+  const s = ysSimdi();
+  /* dönemler eskiden yeniye sıralanır (artış bir önceki döneme göre), en yeni üstte gösterilir */
+  const donemler = alan => [...YS_YILLAR].reverse().flatMap(y => YS[y][alan].map((x, i) => {
+    const adet = YS[y][alan].length;
+    return { ad: adet > 1 ? `${y} · ${i + 1}. yarı` : String(y), x, simdi: y === s.y && (adet === 1 || i === s.h) };
+  }));
+  const artisli = (alan, al, hucreler) => donemler(alan).map((d, i, l) => ({ h: [d.ad, ...hucreler(d.x), i ? `%${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 }).format((al(d.x) / al(l[i - 1].x) - 1) * 100)}` : '—'], simdi: d.simdi })).reverse();
+  return ysKart('Asgari ücret', 'aylık, TL', ysTablo(['Dönem', 'Brüt', 'Net', 'Artış'], artisli('ucret', x => x[1], x => [ysPara(x[1]), ysPara(x[2])])), '2020–2021 neti: bekâr, asgari geçim indirimi dahil. Artış brüt tutar içindir.')
+    + ysKart('SGK tavanı', 'aylık, TL', ysTablo(['Dönem', 'Tavan', 'Artış'], artisli('sgk', x => x[2], x => [ysPara(x[2])])))
+    + ysKart('Kıdem tazminatı tavanı', 'brüt, TL', ysTablo(['Dönem', 'Tavan', 'Artış'], artisli('kidem', x => x, x => [ysPara(x)])))
+    + ysKart('Gelir vergisi dilimleri', 'üst sınırlar, bin TL', ysSecim() + ysTablo(['Yıl', '%15', '%20', '%27', '%35'], YS_YILLAR.map(y => ({ h: [y, ...ysDilimler(y, YM_YS.ucret).slice(0, 4).map(d => ysBin(d.ust))], simdi: y === s.y }))), 'Son sınırın üstü %40.');
+}
+function ysMetin(y) {
+  const v = YS[y], m = [`${y} yasal rakamları (TL)`, '', 'Asgari ücret (aylık)'];
+  v.ucret.forEach(([d, b, n]) => m.push(`• ${d}: brüt ${ysPara(b)} · net ${ysPara(n)}`));
+  m.push('', 'SGK prime esas kazanç (aylık)');
+  v.sgk.forEach(([d, a, u]) => m.push(`• ${d}: taban ${ysPara(a)} · tavan ${ysPara(u)}`));
+  m.push('', 'Kıdem tazminatı tavanı');
+  v.kidem.forEach((t, i) => m.push(`• ${YS_YARI[i]}: ${ysPara(t)}`));
+  m.push('', `Gelir vergisi dilimleri (${YM_YS.ucret ? 'ücret' : 'ücret dışı'} gelirler)`);
+  ysDilimler(y, YM_YS.ucret).forEach(d => m.push(`• ${ysAralik(d)}: %${d.oran}`));
+  return m.join('\n');
+}
+SCREENS['yasal'] = () => `${head('Yasal Rakamlar','Asgari ücret, SGK taban ve tavanı, kıdem tavanı ve gelir vergisi dilimleri; yıl yıl.')}<div id="ysKok" class="srk ys"></div>`;
+AFTER['yasal'] = () => ymYasalCiz();
+function ymYasalCiz() {
+  const kok = document.getElementById('ysKok');
+  if (!kok) return;
+  const y = YM_YS.yil, yilda = YM_YS.gorunum === 'yil', buYil = ysSimdi().y;
+  const sec = ymEl('div', 'pr-cipler');
+  sec.append(...YS_YILLAR.map(n => ymCip(String(n), yilda && y === n, () => { YM_YS.gorunum = 'yil'; YM_YS.yil = n; ymYasalCiz(); })),
+    ymCip('Karşılaştır', !yilda, () => { YM_YS.gorunum = 'kars'; ymYasalCiz(); }));
+  const dugumler = [sec];
+  if (!YS[buYil]) dugumler.push(ymEl('p', 'ys-uyari', `${buYil} rakamları bu sayfada henüz yok.`));
+  const govde = ymEl('div', 'ys-govde');
+  govde.innerHTML = yilda ? ysYilHtml(y) : ysKarsHtml();
+  govde.querySelectorAll('[data-ys-ucret]').forEach(b => { b.onclick = () => { YM_YS.ucret = b.dataset.ysUcret === '1'; ymYasalCiz(); }; });
+  dugumler.push(govde);
+  if (yilda) {
+    const gonder = yol => { const a = ymHizliApi(); if (a) a.metinGonder(yol, `${y} yasal rakamları`, ysMetin(y)); };
+    const eylem = ymEl('div', 'sr-acts');
+    eylem.append(ymDugme('sr-btn ana', 'copy', 'Kopyala', () => ymAlan(ysMetin(y), `${y} yasal rakamları`)),
+      ymDugme('sr-btn wa', 'msg', 'WhatsApp', () => gonder('whatsapp')),
+      ymDugme('sr-btn', 'mail', 'E-posta', () => gonder('eposta')));
+    dugumler.push(eylem);
+  }
+  const alt = ymEl('div', 'ys-alt');
+  alt.innerHTML = `<p class="ys-not">Sarı satır şu an geçerli dönemdir. Son güncelleme ${YS_GUNCEL}; o tarihte 2027 rakamları açıklanmamıştı. Rakamlar çoğunlukla ikincil kaynaklardan derlendi: resmî işlemde Resmî Gazete, SGK ve Gelir İdaresi duyurularını esas al.</p>
+    <details class="ys-kaynak"><summary>Kaynaklar</summary><ul>${YS_KAYNAK.map(([ad, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${ad}</a></li>`).join('')}</ul></details>`;
+  dugumler.push(alt);
+  const acik = kok.querySelector('.ys-kaynak');
+  if (acik && acik.open) alt.querySelector('details').open = true;
+  kok.replaceChildren(...dugumler);
 }
 function ymSirketKutusu(s, i) {
   const b = ymDugme('sr-co' + (YM_SR.secili.has(s.id) ? ' secili' : ''), '', null, () => {
@@ -1392,6 +1675,7 @@ function ymSirketKutusu(s, i) {
   return b;
 }
 function ymSirketlerCiz() {
+  ymIbanCiz(); // IBAN Listesi sayfası açıksa o da güncellenir
   const kok = document.getElementById('srKok');
   if (!kok) return;
   const api = ymHizliApi(), liste = api ? api.sirketler() : [];

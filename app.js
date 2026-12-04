@@ -158,6 +158,22 @@
   const yasGrubu = (yas) => (yas == null ? null : YAS_GRUPLARI.find((g) => yas <= g.ust));
   /* "hb-" Hızlı Bilgi kartları, "dek-" cihaz dosya anahtarlarıdır; şifre listelerinde görünmez. */
   const isExtra = (e) => e.id.startsWith('hb-') || e.id.startsWith('dek-');
+  /* Aile: Şifreler bölümü "Aile" ve "Diğer" diye ikiye ayrılır. Aileye alınan kayıt "hb-ai-<kayıt kimliği>"
+     işaretiyle belirtilir; kaydın kendisi değişmez, eski sürümler de işareti gizli tutar ve korur. */
+  const AILE_ON = 'hb-ai-';
+  const aileKumesi = () => new Set(unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith(AILE_ON)).map((e) => e.id.slice(AILE_ON.length)) : []);
+  /* yalnızca bellekteki listeyi değiştirir; kaydetmek çağırana aittir */
+  function aileIsaretle(id, durum) {
+    const aid = AILE_ON + id;
+    const old = S.vault.entries.find((x) => x.id === aid);
+    if (!!(old && !old.deleted) === !!durum) return false;
+    const now = Math.max(Date.now(), old ? old.updatedAt + 1 : 0);
+    const yeni = durum ? normEntry({ id: aid, title: 'Aile işareti', notes: '{"ai":1}', createdAt: now, updatedAt: now }) : { id: aid, deleted: true, updatedAt: now };
+    S.vault.entries = S.vault.entries.filter((x) => x.id !== aid).concat(yeni);
+    return true;
+  }
+  /* seçilen grup; henüz seçilmediyse aile kaydı varsa Aile açılır */
+  const aileGrubu = (aile) => (S.prefs.alt === 'aile' || S.prefs.alt === 'diger' ? S.prefs.alt : aile.size ? 'aile' : 'diger');
 
   function normEntry(e) {
     if (e.deleted) return { id: e.id, deleted: true, updatedAt: Number(e.updatedAt) || 0 };
@@ -289,13 +305,14 @@
     const chip = $('sync-status');
     chip.className = 'chip';
     if (kind === 'off') { chip.textContent = 'Senkron kapalı'; chip.title = 'Ayarlardan aç'; }
-    if (kind === 'busy') { chip.textContent = 'Senkronize ediliyor…'; chip.classList.add('busy'); }
+    if (kind === 'busy') { chip.textContent = 'Eşitleniyor…'; chip.classList.add('busy'); }
     if (kind === 'ok') {
       chip.textContent = '✓ Senkron';
       chip.classList.add('ok');
       chip.title = 'Son senkron: ' + new Date(S.sync.lastSync).toLocaleString('tr-TR');
     }
     if (kind === 'err') { chip.textContent = '⚠ Senkron hatası'; chip.classList.add('err'); chip.title = detail || ''; }
+    if (window.AnahtarTakvim) window.AnahtarTakvim.esitlemeCiz(); // takvimdeki eşitleme satırı da güncellenir
   }
   function refreshSyncChip() {
     if (!syncConfigured()) setSyncStatus('off');
@@ -304,12 +321,13 @@
   }
 
   /** Uzak kasayla birleştirir ve gerekirse yükler. Hata mesajı ya da null döner.
-      Giriş şifresi değiştirilirken diğer senkronlar bekletilir; yalnızca değiştiren (owner) çağırabilir. */
-  async function syncNow({ silent = false, owner = false } = {}) {
+      Giriş şifresi değiştirilirken diğer senkronlar bekletilir; yalnızca değiştiren (owner) çağırabilir.
+      arka: dakikada bir yapılan sessiz denetim; üstteki rozet yanıp sönmez. */
+  async function syncNow({ silent = false, owner = false, arka = false } = {}) {
     if (!unlocked() || !syncConfigured() || (S.syncHold && !owner)) return null;
     if (S.syncing) { S.syncAgain = true; return null; }
     S.syncing = true;
-    setSyncStatus('busy');
+    if (!arka) setSyncStatus('busy');
     const gistId = S.sync.gistId;
     const token = S.token;
     try {
@@ -342,18 +360,21 @@
         const remoteEntries = normalizeVault(data).entries;
         const merged = mergeEntries(S.vault.entries, remoteEntries);
         needPush = needPush || canon(merged) !== canon(remoteEntries);
+        const degisti = canon(merged) !== canon(S.vault.entries);
         S.vault.entries = merged;
-        render();
+        if (degisti) render(); // uzaktan yeni bir şey gelmediyse ekran yerinden oynamaz
       }
       const env = await saveLocal();
       if (newSyncToken) { S.sync.token = newSyncToken; saveSyncCfg(); } // dosya ve token birlikte yeni şifreye geçer
       if (needPush) await remoteWrite(gistId, env, token);
       S.sync.lastSync = Date.now();
       saveSyncCfg();
+      S.esitHata = '';
       setSyncStatus('ok');
       return null;
     } catch (err) {
       if (unlocked()) {
+        S.esitHata = err.message;
         setSyncStatus('err', err.message);
         if (!silent) toast(err.message);
       }
@@ -366,6 +387,19 @@
   function scheduleSync() {
     clearTimeout(S.syncTimer);
     if (syncConfigured()) S.syncTimer = setTimeout(() => syncNow({ silent: true }), SYNC_DEBOUNCE_MS);
+  }
+  /* Öteki cihazda yazılan kısa sürede gelsin: uygulama açıkken dakikada bir (ve pencereye dönünce) yalnızca
+     gist'in son sürüm numarasına bakılır; değişmişse eşitlenir. Otomatik kilit sayacını etkilemez. */
+  async function uzakDegisimi() {
+    if (!unlocked() || !syncConfigured() || S.syncing || S.syncHold || document.visibilityState !== 'visible' || navigator.onLine === false) return;
+    if (Date.now() - (S.sonBakis || 0) < 15000) return;
+    S.sonBakis = Date.now();
+    try {
+      const gecmis = await gh(`/gists/${S.sync.gistId}/commits?per_page=1`, S.token);
+      const surum = Array.isArray(gecmis) && gecmis[0] ? gecmis[0].version : '';
+      if (!surum || surum === S.surum || !unlocked()) return;
+      if (!(await syncNow({ silent: true, arka: true }))) S.surum = surum;
+    } catch { /* bir sonraki turda yine denenir */ }
   }
 
   // ---------------------------------------------------------------- ekranlar
@@ -437,6 +471,9 @@
     closeDialogs();
     clearTimeout(S.syncTimer);
     if (window.AnahtarHikaye) window.AnahtarHikaye.close(); // açık hikâye ve müziği kapanır
+    if (window.AnahtarKibrit) window.AnahtarKibrit.kapat();
+    if (window.AnahtarOyun) window.AnahtarOyun.kapat();
+    if (window.AnahtarSeslendir) window.AnahtarSeslendir.dur();
     unloadFrame();
     S.key = null; S.salt = null; S.vault = null; S.token = null; S.editingId = null; S.sec = null;
     if (history.state && history.state.bolum) history.replaceState(null, '');
@@ -454,6 +491,10 @@
     if (window.AnahtarNot) window.AnahtarNot.temizle();
     if (window.AnahtarTakvim) window.AnahtarTakvim.kilitlendi();
     if (window.AnahtarSor) window.AnahtarSor.temizle();
+    if (window.AnahtarFoto) window.AnahtarFoto.temizle();
+    if (window.AnahtarSerit) window.AnahtarSerit.temizle();
+    if (window.AnahtarSpotify) window.AnahtarSpotify.temizle(); // çalan müzik de durur
+    if (window.AnahtarPersonel) window.AnahtarPersonel.temizle();
     show('lock');
     $('unlock-pw').focus();
   }
@@ -467,6 +508,7 @@
     show('main');
     setMode(MODES[0]); // girişte her zaman Hızlı Bilgi
     if (window.AnahtarTakvim) window.AnahtarTakvim.girildi(); // bekleyen hatırlatma varsa uyarır
+    if (window.AnahtarSerit) window.AnahtarSerit.girildi();
     refreshSyncChip();
     syncNow({ silent: true });
   }
@@ -504,11 +546,18 @@
     return x[0] - y[0] || x[1] - y[1] || byTitle(a, b);
   }
   const sirala = (liste, kind) => liste.sort(kind === 'tc' ? kisiSirasi : byTitle);
+  /* Aramada büyük/küçük ve Türkçe harf farkı gözetilmez: "GMAIL" = "gmail" (Türkçe kuralda büyük I küçülünce "ı"
+     olur; yalnız küçültmek yetmez), "sifre" = "şifre". Boşluk, nokta ve tire de sayılmaz: "g mail" = "gmail". */
+  const sade = (s) => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
+  const bitisik = (s) => s.replace(/[\s._-]+/g, '');
+  /** q: sade() ile hazırlanmış arama. Her kelime bir alanda geçmelidir. */
   function matches(e, q) {
     const kisi = kindOf(e) === 'tc';
     const b = kisi ? kisiBilgi(e) : null;
-    const alanlar = kisi ? [e.title, e.username, e.notes, b.dt, b.tel, b.kan, b.u] : [e.title, e.username, e.url, e.notes];
-    if (alanlar.some((f) => f.toLocaleLowerCase('tr').includes(q))) return true;
+    const alanlar = (kisi ? [e.title, e.username, e.notes, b.dt, b.tel, b.kan, b.u] : [e.title, e.username, e.url, e.notes]).map(sade);
+    const bitisikler = alanlar.map(bitisik);
+    const gecer = (k) => alanlar.some((f) => f.includes(k)) || (!!bitisik(k) && bitisikler.some((f) => f.includes(bitisik(k))));
+    if (gecer(q) || q.split(/\s+/).filter(Boolean).every(gecer)) return true;
     const digits = q.replace(/\s/g, '');
     return kisi && /^\d+$/.test(digits) && (e.username.includes(digits) || b.tel.replace(/\D/g, '').includes(digits));
   }
@@ -522,43 +571,76 @@
   function render() {
     if (!unlocked()) return;
     const sec = S.sec || null;
-    const q = $('search').value.trim().toLocaleLowerCase('tr');
+    const q = sade($('search').value.trim());
     const home = !sec && !q;
     const live = S.vault.entries.filter((e) => !e.deleted && !isExtra(e));
     const pool = sec ? live.filter((e) => kindOf(e) === sec) : live;
-    const items = home ? [] : pool.filter((e) => !q || matches(e, q));
+    /* Şifreler bölümünde arama yokken yalnızca seçili grup (Aile ya da Diğer) görünür; ararken ikisi birden */
+    const aile = aileKumesi();
+    const ikili = sec === 'diger' && !q;
+    const alt = aileGrubu(aile);
+    const items = home ? [] : pool.filter((e) => (!q || matches(e, q)) && (!ikili || aile.has(e.id) === (alt === 'aile')));
+    /* bir bölümün içinde aranırken öteki bölümlerdeki bulgular da altta gösterilir */
+    const diger = sec && q ? live.filter((e) => kindOf(e) !== sec && matches(e, q)) : [];
+    aramaGorunumu();
 
     $('sec-home').hidden = !home;
     $('sec-view').hidden = home;
     $('sec-bar').hidden = !sec;
     $('panel-sifreler').dataset.sec = sec || '';
     $('btn-add').hidden = S.mode !== 'sifreler' || !sec;
-    $('btn-add').setAttribute('aria-label', sec ? SECTIONS[sec].add : 'Yeni kayıt');
+    $('btn-add').setAttribute('aria-label', ikili && alt === 'aile' ? 'Yeni aile kaydı' : sec ? SECTIONS[sec].add : 'Yeni kayıt');
     $('search').placeholder = sec ? SECTIONS[sec].search : HOME_SEARCH;
     document.querySelectorAll('[data-seg]').forEach((b) => {
       const on = b.dataset.seg === sec;
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', String(on));
     });
-
-    let nodes;
-    if (sec) nodes = sirala(items, sec).map(itemEl);
-    else {
-      nodes = [];
-      for (const kind of KINDS) {
-        const found = sirala(items.filter((e) => kindOf(e) === kind), kind);
-        if (found.length) nodes.push(groupHead(kind, found.length), ...found.map(itemEl));
-      }
+    $('aile-bar').hidden = !ikili;
+    if (ikili) {
+      const aileSayisi = pool.filter((e) => aile.has(e.id)).length;
+      $('aile-n').textContent = String(aileSayisi);
+      $('diger-n').textContent = String(pool.length - aileSayisi);
+      $('aile-sec-btn').hidden = !pool.length;
+      document.querySelectorAll('[data-alt]').forEach((b) => {
+        const on = b.dataset.alt === alt;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', String(on));
+      });
     }
+
+    const gruplu = (liste) => {
+      const dugumler = [];
+      for (const kind of KINDS) {
+        const found = sirala(liste.filter((e) => kindOf(e) === kind), kind);
+        if (found.length) dugumler.push(groupHead(kind, found.length), ...found.map(itemEl));
+      }
+      return dugumler;
+    };
+    /* Şifreler bölümünde aranırken bulunanlar Aile ve Diğer başlıklarıyla */
+    const ikiGrup = (liste) => [['aile', 'Aile'], ['diger', 'Diğer']].flatMap(([g, ad]) => {
+      const bulunan = sirala(liste.filter((e) => aile.has(e.id) === (g === 'aile')), 'diger');
+      return bulunan.length ? [yeniEl('li', 'group-head alt-' + g, `${ad} · ${bulunan.length}`), ...bulunan.map(itemEl)] : [];
+    });
+    const nodes = !sec ? gruplu(items) : sec === 'diger' && q ? ikiGrup(items) : sirala(items, sec).map(itemEl);
+    if (diger.length) nodes.push(yeniEl('li', 'diger-bolum-bas', 'Diğer bölümlerde bulunanlar'), ...gruplu(diger));
     $('list').replaceChildren(...nodes);
-    $('count').textContent = home || !pool.length ? '' : !sec ? `${items.length} sonuç` : q ? `${items.length} / ${pool.length} kayıt` : `${pool.length} kayıt`;
-    $('empty').hidden = home || items.length > 0;
-    $('empty-title').textContent = pool.length && q ? 'Sonuç bulunamadı.' : sec ? SECTIONS[sec].empty : 'Sonuç bulunamadı.';
-    $('empty-hint').hidden = !sec || pool.length > 0;
+    $('count').textContent = home || !pool.length ? '' : !sec ? `${items.length} sonuç` : q ? `${items.length} / ${pool.length} kayıt` : `${items.length} kayıt`;
+    $('empty').hidden = home || items.length > 0 || diger.length > 0;
+    const aileBos = ikili && pool.length > 0; // grup boş ama bölümde kayıt var
+    $('empty-title').textContent = q ? 'Sonuç bulunamadı.' : aileBos ? (alt === 'aile' ? 'Aile bölümünde henüz kayıt yok.' : 'Bütün kayıtların Aile bölümünde.') : sec ? SECTIONS[sec].empty : 'Sonuç bulunamadı.';
+    $('empty-hint').hidden = !sec || pool.length > 0 || !!q;
+    $('empty-aile').hidden = !(aileBos && alt === 'aile');
     if (S.mode === 'hizli' && window.AnahtarHizli) window.AnahtarHizli.ciz();
     if (S.mode === 'notlar' && window.AnahtarNot) window.AnahtarNot.ciz();
     if (window.AnahtarTakvim) window.AnahtarTakvim.ciz();
+    if (window.AnahtarPersonel) window.AnahtarPersonel.ciz();
     if (S.mode === 'sirketler') refreshYmCompanies(); // Şirketsel'deki şirket kartları da güncellenir
+  }
+  /* Telefonda arama yazarken üstteki sahne gizlenir ki sonuçlar klavyenin üstünde görünsün */
+  function aramaGorunumu() {
+    const i = $('search');
+    document.body.classList.toggle('ara-acik', S.mode === 'sifreler' && (document.activeElement === i || !!i.value.trim()));
   }
   function refreshYmCompanies() {
     try { const w = $('ym-frame').contentWindow; if (w && typeof w.ymSirketlerCiz === 'function') w.ymSirketlerCiz(); } catch { /* yok say */ }
@@ -646,7 +728,7 @@
     if (window.AnahtarHizli) {
       window.AnahtarHizli.baslat(Object.freeze({
         acik: unlocked,
-        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-') && !e.id.startsWith('hb-nt-') && !e.id.startsWith('hb-tk-')) : []),
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-') && !e.id.startsWith('hb-nt-') && !e.id.startsWith('hb-tk-') && !e.id.startsWith('hb-pr-')) : []),
         yaz: upsertExtra,
         topluYaz: upsertMany,
         sil: removeExtra,
@@ -671,7 +753,6 @@
         cihazAnahtari: deviceKey,
         cihazKimligi: () => localStorage.getItem(LS_DEVICE),
         dokun: touch,
-        kartvizitim: () => (window.AnahtarHizli ? window.AnahtarHizli.kartvizitim() : null),
       }));
     }
     /* Takvim: hatırlatmalar "hb-tk-…" kayıtlarıdır (eski sürümler gizli tutar) */
@@ -684,10 +765,62 @@
         bildir: toast,
         dokun: touch,
         notaGit: (id) => { setMode('notlar'); if (window.AnahtarNot) window.AnahtarNot.ac(id); },
+        kopyala: copyForShare,
+        esitleme: () => ({ acik: syncConfigured(), son: S.sync.lastSync, hata: S.esitHata || '' }),
+        esitle: async () => { const hata = await syncNow(); if (!hata) toast('Eşitlendi'); },
+        ayarlar: openSettings,
+      }));
+    }
+    /* Öğle yemeği günlüğü: "hb-tk-ogle-…" kayıtları; büyük fotoğraf cihaz anahtarıyla şifrelenir */
+    if (window.AnahtarOgle) {
+      window.AnahtarOgle.baslat(Object.freeze({
+        acik: unlocked,
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-tk-ogle-')) : []),
+        yaz: upsertExtra,
+        sil: removeExtra,
+        bildir: toast,
+        dokun: touch,
+        cihazAnahtari: deviceKey,
+        cihazKimligi: () => localStorage.getItem(LS_DEVICE),
       }));
     }
     /* Claude'a sor: yalnızca kilit açıkken; hiçbir kayda erişmez, yalnızca seçilen yazıyı alır */
-    if (window.AnahtarSor) window.AnahtarSor.baslat(Object.freeze({ acik: unlocked, bildir: toast, dokun: touch }));
+    if (window.AnahtarSor) window.AnahtarSor.baslat(Object.freeze({ acik: unlocked, bildir: toast, dokun: touch, kopyala: copyForShare }));
+    /* Spotify: kayıtlı listeler "hb-sp-…" kayıtlarıdır */
+    if (window.AnahtarSpotify) {
+      window.AnahtarSpotify.baslat(Object.freeze({
+        acik: unlocked,
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-sp-')) : []),
+        yaz: upsertExtra,
+        sil: removeExtra,
+        bildir: toast,
+      }));
+    }
+    /* Personel listesi ve doğum günleri: "hb-pr-…" kayıtlarıdır */
+    if (window.AnahtarPersonel) {
+      window.AnahtarPersonel.baslat(Object.freeze({
+        acik: unlocked,
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-pr-')) : []),
+        yaz: upsertExtra,
+        topluYaz: upsertMany,
+        sil: removeExtra,
+        bildir: toast,
+        kopyala: copyForShare,
+        dokun: touch,
+        notEkle: async (n) => { if (window.AnahtarNot) await window.AnahtarNot.ekle(n); },
+      }));
+    }
+    /* Özdeyişler: yalnızca kopyalama ve bildirim */
+    if (window.AnahtarOzdeyis) window.AnahtarOzdeyis.baslat(Object.freeze({ bildir: toast, kopyala: copyForShare }));
+    /* üst şerit: hava, saat, tarih ve kapasite pili */
+    if (window.AnahtarSerit) {
+      window.AnahtarSerit.baslat(Object.freeze({
+        acik: unlocked,
+        bildir: toast,
+        kayitlar: () => (unlocked() ? S.vault.entries : []),
+        ayarHava: () => { openSettings(); $('s-wx-city').scrollIntoView({ block: 'center' }); $('s-wx-city').focus(); },
+      }));
+    }
   }
   /* telefonun geri tuşu bölümden üç kutuya döner */
   function openSection(sec) {
@@ -808,6 +941,60 @@
     if (bank) $('e-title').setAttribute('list', 'banka-listesi'); else $('e-title').removeAttribute('list');
     $('e-user-label').textContent = bank ? 'Müşteri no / kullanıcı adı' : 'Kullanıcı adı / e-posta';
     $('dlg-entry').dataset.sec = S.editingKind;
+    $('e-aile').hidden = bank; // Aile / Diğer yalnızca Şifreler bölümünde
+  }
+  function setEntryAile(durum) {
+    S.editingAile = !!durum;
+    document.querySelectorAll('#e-aile [data-aile]').forEach((b) => {
+      const on = (b.dataset.aile === '1') === S.editingAile;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', String(on));
+    });
+  }
+
+  // ---------------------------------------------------------------- aile kayıtlarını toplu seçme
+  let aileSecim = null; // seçim penceresindeki işaretler
+  const sifreKayitlari = () => sirala(S.vault.entries.filter((e) => !e.deleted && !isExtra(e) && kindOf(e) === 'diger'), 'diger');
+  function aileAc() {
+    if (!unlocked()) return;
+    aileSecim = aileKumesi();
+    $('aile-ara').value = '';
+    aileListele();
+    $('dlg-aile').showModal();
+    $('dlg-aile').scrollTop = 0;
+  }
+  function aileListele() {
+    if (!aileSecim || !unlocked()) return;
+    const q = sade($('aile-ara').value.trim());
+    const liste = sifreKayitlari().filter((e) => !q || matches(e, q));
+    $('aile-liste').replaceChildren(...(liste.length ? liste.map((e) => {
+      const li = yeniEl('li'), satir = yeniEl('label', 'aile-satir'), c = document.createElement('input');
+      c.type = 'checkbox';
+      c.checked = aileSecim.has(e.id);
+      c.addEventListener('change', () => { if (c.checked) aileSecim.add(e.id); else aileSecim.delete(e.id); aileSay(); });
+      const t = yeniEl('span', 'aile-satir-t');
+      t.append(yeniEl('b', '', e.title));
+      if (e.username) t.appendChild(yeniEl('small', '', e.username)); // aynı adlı kayıtlar ayırt edilsin
+      satir.append(c, t);
+      li.appendChild(satir);
+      return li;
+    }) : [yeniEl('li', 'aile-yok', q ? 'Sonuç bulunamadı.' : 'Henüz şifre kaydı yok.')]));
+    aileSay();
+  }
+  function aileSay() {
+    const n = sifreKayitlari().filter((e) => aileSecim.has(e.id)).length;
+    $('aile-say').textContent = `${n} kayıt Aile’de`;
+  }
+  async function aileKaydet() {
+    if (!aileSecim || !unlocked()) return;
+    let n = 0;
+    for (const e of sifreKayitlari()) if (aileIsaretle(e.id, aileSecim.has(e.id))) n++;
+    $('dlg-aile').close();
+    if (!n) return;
+    S.prefs.alt = 'aile';
+    savePrefs();
+    await commit();
+    toast(`${n} kayıt güncellendi`);
   }
 
   // ---------------------------------------------------------------- TC kayıtları
@@ -913,6 +1100,8 @@
     if (e ? kindOf(e) === 'tc' : S.sec === 'tc') { openTc(e); return; }
     S.editingId = e ? e.id : null;
     setEntryKind(e ? kindOf(e) : S.sec);
+    const aile = aileKumesi();
+    setEntryAile(e ? aile.has(e.id) : S.sec === 'diger' && aileGrubu(aile) === 'aile');
     $('entry-title-h').textContent = e ? 'Kaydı düzenle' : 'Yeni kayıt';
     $('e-title').value = e ? e.title : '';
     $('e-user').value = e ? e.username : '';
@@ -958,26 +1147,34 @@
       url: $('e-url').value.trim(),
       notes: $('e-notes').value,
       kind: S.editingKind,
-    });
+    }, S.editingKind === 'diger' ? S.editingAile : undefined);
   }
-  /** Formdaki kaydı yazar; kayıt başka bölüme gittiyse o bölüm açılır. */
-  async function putEntry(dlg, fields) {
+  /** Formdaki kaydı yazar; kayıt başka bölüme gittiyse o bölüm açılır. aile: Şifreler kaydında Aile işareti. */
+  async function putEntry(dlg, fields, aile) {
     const old = S.editingId ? S.vault.entries.find((x) => x.id === S.editingId) : null;
-    if (old && Object.keys(fields).every((k) => (k === 'kind' ? kindOf(old) : old[k]) === fields[k])) { dlg.close(); return; }
-    const now = Math.max(Date.now(), old ? old.updatedAt + 1 : 0);
-    const entry = normEntry({ id: old ? old.id : crypto.randomUUID(), ...fields, createdAt: old ? old.createdAt : now, updatedAt: now });
-    S.vault.entries = S.vault.entries.filter((x) => x.id !== entry.id).concat(entry);
+    const ayni = !!old && Object.keys(fields).every((k) => (k === 'kind' ? kindOf(old) : old[k]) === fields[k]);
+    const aileDegisti = aile !== undefined && !!old && aileKumesi().has(old.id) !== aile;
+    if (ayni && !aileDegisti) { dlg.close(); return; }
+    let entry = old;
+    if (!ayni) {
+      const now = Math.max(Date.now(), old ? old.updatedAt + 1 : 0);
+      entry = normEntry({ id: old ? old.id : crypto.randomUUID(), ...fields, createdAt: old ? old.createdAt : now, updatedAt: now });
+      S.vault.entries = S.vault.entries.filter((x) => x.id !== entry.id).concat(entry);
+    }
+    if (aile !== undefined) aileIsaretle(entry.id, aile);
     dlg.close();
     const moved = old && kindOf(old) !== kindOf(entry);
+    if (aile !== undefined && (!old || aileDegisti)) { S.prefs.alt = aile ? 'aile' : 'diger'; savePrefs(); } // kayıt görünen grupta kalsın
     await commit();
     if (moved && S.sec && S.sec !== kindOf(entry)) openSection(kindOf(entry));
-    toast(moved ? `${SECTIONS[kindOf(entry)].name} bölümüne taşındı` : 'Kaydedildi');
+    toast(moved ? `${SECTIONS[kindOf(entry)].name} bölümüne taşındı` : aileDegisti ? (aile ? 'Aile bölümüne alındı' : 'Diğer bölümüne alındı') : 'Kaydedildi');
   }
   async function deleteEntry() {
     const old = S.vault.entries.find((x) => x.id === S.editingId);
     if (!old || !confirm(`"${old.title}" silinsin mi?`)) return;
     const tomb = { id: old.id, deleted: true, updatedAt: Math.max(Date.now(), old.updatedAt + 1) };
     S.vault.entries = S.vault.entries.filter((x) => x.id !== old.id).concat(tomb);
+    aileIsaretle(old.id, false);
     closeDialogs();
     await commit();
     toast('Silindi');
@@ -1284,6 +1481,7 @@
       const c = await withBusy($('s-wx-save'), () => window.AnahtarJournal.setCity($('s-wx-city').value));
       toast(`${c.name} kaydedildi`);
       updateWxInfo();
+      if (window.AnahtarSerit) window.AnahtarSerit.sehirDegisti();
     } catch (e) {
       $('s-wx-err').textContent = e.message || 'Şehir kaydedilemedi.';
     }
@@ -1446,7 +1644,7 @@
     const sil = (ad) => new Promise((tamam) => {
       try { const q = indexedDB.deleteDatabase(ad); q.onsuccess = q.onerror = q.onblocked = tamam; } catch { tamam(); }
     });
-    Promise.all([sil('anahtar-dosya'), sil('anahtar-ses')]).then(() => location.reload());
+    Promise.all([sil('anahtar-dosya'), sil('anahtar-ses'), sil('anahtar-ogle')]).then(() => location.reload());
   }
 
   // ---------------------------------------------------------------- otomatik kilit
@@ -1473,6 +1671,11 @@
 
     // ana ekran
     $('search').addEventListener('input', render);
+    $('search').addEventListener('focus', () => { aramaGorunumu(); if (isPhone()) window.scrollTo(0, 0); });
+    $('search').addEventListener('blur', () => setTimeout(aramaGorunumu, 150));
+    /* klavyedeki büyüteç / "Ara" tuşu: klavye kapanır, sonuçlar görünür */
+    $('search').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); render(); $('search').blur(); } });
+    $('searchbar').querySelector('.search-i').addEventListener('click', () => $('search').focus());
     $('btn-add').addEventListener('click', () => openEntry(null));
 
     // üç bölüm
@@ -1511,8 +1714,14 @@
     });
     $('tc-dt').addEventListener('input', () => { bicimle($('tc-dt'), tarihBicim); $('tc-err').textContent = ''; updateYasHint(); });
 
-    // kayıt bölümü seçimi (Bankalar / Diğer)
+    // kayıt bölümü seçimi (Şifreler / Bankalar) ve Aile / Diğer
     document.querySelectorAll('#e-kind [data-kind]').forEach((b) => b.addEventListener('click', () => setEntryKind(b.dataset.kind)));
+    document.querySelectorAll('#e-aile [data-aile]').forEach((b) => b.addEventListener('click', () => setEntryAile(b.dataset.aile === '1')));
+    document.querySelectorAll('[data-alt]').forEach((b) => b.addEventListener('click', () => { S.prefs.alt = b.dataset.alt; savePrefs(); render(); }));
+    $('aile-sec-btn').addEventListener('click', aileAc);
+    $('aile-ara').addEventListener('input', aileListele);
+    $('aile-kaydet').addEventListener('click', aileKaydet);
+    $('dlg-aile').addEventListener('close', () => { aileSecim = null; $('aile-liste').replaceChildren(); $('aile-ara').value = ''; });
     addEventListener('resize', sizeFrame);
     // YM programı içindeki hareketler de otomatik kilit sayacını sıfırlasın
     $('ym-frame').addEventListener('load', () => {
@@ -1590,7 +1799,7 @@
     $('s-import').addEventListener('change', importBackup);
     $('s-wipe').addEventListener('click', wipeDevice);
     $('s-wx-save').addEventListener('click', saveWxCity);
-    $('s-wx-off').addEventListener('click', () => { window.AnahtarJournal.clearCity(); updateWxInfo(); toast('Hava durumu kapatıldı'); });
+    $('s-wx-off').addEventListener('click', () => { window.AnahtarJournal.clearCity(); updateWxInfo(); if (window.AnahtarSerit) window.AnahtarSerit.sehirDegisti(); toast('Hava durumu kapatıldı'); });
 
     // otomatik kilit ve arka plan senkronu
     for (const evName of ['pointerdown', 'keydown', 'touchstart', 'wheel']) {
@@ -1602,6 +1811,8 @@
       if (document.visibilityState === 'visible' && unlocked()) syncNow({ silent: true });
     });
     addEventListener('online', () => { if (unlocked()) syncNow({ silent: true }); });
+    setInterval(uzakDegisimi, 60000);
+    addEventListener('focus', uzakDegisimi);
   }
 
   function init() {

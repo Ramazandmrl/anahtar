@@ -75,7 +75,11 @@
     return dolu.length ? [`*${baslik}*`, ...dolu.map(([k, v]) => (k ? `${k}: ${v}` : v))].join('\n') : '';
   };
   const ibanSatirlari = (r) => [['Hesap Sahibi', r.alan.ad], ['Banka', [r.alan.banka, r.alan.sube].filter(Boolean).join(' / ')], ['IBAN', ibanYaz(r.alan.iban)], ['Para Birimi', r.alan.doviz], ['Açıklama', r.alan.aciklama], ...r.ek];
-  const bagliIbanlar = (r) => turden('iban').filter((x) => (x.alan.ait || 'sahsi') === (r.tur === 'kisi' ? 'sahsi' : r.id));
+  const DOVIZ_SIRA = ['TL', 'USD', 'EUR', 'GBP'];
+  const dovizSirasi = (x) => DOVIZ_SIRA.indexOf(x.alan.doviz) + 1 || DOVIZ_SIRA.length + 1;
+  /* önce TL, sonra döviz hesapları; aynı birimde eklenme sırası */
+  const dovizeGore = (liste) => [...liste].sort((a, b) => dovizSirasi(a) - dovizSirasi(b) || a.sira - b.sira);
+  const bagliIbanlar = (r) => dovizeGore(turden('iban').filter((x) => (x.alan.ait || 'sahsi') === (r.tur === 'kisi' ? 'sahsi' : r.id)));
   /* fatura bilgisi kartvizitten farklı mı? farklı değilse paylaşılan pakette tekrar edilmez */
   const faturaFarki = (a) => !!((a.f_unvan && a.f_unvan !== a.ad) || (a.f_adres && a.f_adres !== a.adres) || a.f_eposta || a.f_not);
   function bolumler(r) {
@@ -136,7 +140,7 @@
   const metinPaketi = (kayitlar, ibanEkle, iletisim, bicim) => [kayitlar.map((r) => kayitMesaji(r, ibanEkle, bicim)).join('\n\n'), iletisim ? `${ARA}\n${iletisimMetni(iletisim)}` : '', SON].filter(Boolean).join('\n');
 
   /* görsel (post.js) */
-  const ibanVerisi = (r) => bagliIbanlar(r).map((x) => ({ banka: x.alan.banka || '', doviz: x.alan.doviz || '', iban: ibanYaz(x.alan.iban) }));
+  const ibanVerisi = (r) => bagliIbanlar(r).map((x) => ({ banka: x.alan.banka || '', sube: x.alan.sube || '', doviz: x.alan.doviz || '', iban: ibanYaz(x.alan.iban) }));
   function gorselYap(r, ibanEkle, iletisim, bicim) {
     const veri = { alan: r.alan, ek: r.ek, ibanlar: ibanEkle ? ibanVerisi(r) : [] };
     if (r.tur === 'kisi') return window.AnahtarPost.kisiPostu(veri);
@@ -164,43 +168,45 @@
      WhatsApp'a dosyayla yazı birlikte verilmez: bazı telefonlar ikisinden birini düşürüyor. */
   const dokunmatik = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   const YOL_ADI = { paylas: 'Paylaş', whatsapp: 'WhatsApp', eposta: 'E-posta' };
-  function yolNotlari(yol) {
-    if (yol === 'paylas') return ['Bilgiler seçtiğin uygulamanın mesajına düzenli yazı olarak girer.', 'Kartvizit resim olarak gider.', 'PDF dosyası gider; yazısı seçilip kopyalanır.'];
+  /* nesne: gönderilen şey ('Kartvizit' ya da 'Liste') */
+  function yolNotlari(yol, nesne) {
+    if (yol === 'paylas') return ['Bilgiler seçtiğin uygulamanın mesajına düzenli yazı olarak girer.', `${nesne} resim olarak gider.`, 'PDF dosyası gider; yazısı seçilip kopyalanır.'];
     if (yol === 'whatsapp') {
       return dokunmatik()
-        ? ['Çerçeveli, düzenli mesaj; karşı taraf basılı tutup kopyalar.', 'Kartvizit fotoğraf olarak gider.', 'PDF gider; açılınca yazısı seçilip kopyalanır.']
+        ? ['Çerçeveli, düzenli mesaj; karşı taraf basılı tutup kopyalar.', `${nesne} fotoğraf olarak gider.`, 'PDF gider; açılınca yazısı seçilip kopyalanır.']
         : ['WhatsApp açılır, mesaj hazır gelir: sohbeti seçip gönder.', 'Görsel kopyalanır, WhatsApp açılır: sohbette Ctrl+V.', 'PDF indirilir, WhatsApp açılır: dosyayı sohbete sürükle.'];
     }
     return dokunmatik()
-      ? ['Posta uygulaması konu ve düzenli yazıyla açılır.', 'Kartvizit resim olarak eklenir (menüden Mail’i seç).', 'PDF eklenir (menüden Mail’i seç).']
-      : ['Renkli, çerçeveli kartvizit kopyalanır, e-posta açılır: içine Ctrl+V.', 'Görsel kopyalanır, e-posta açılır: içine Ctrl+V.', 'PDF indirilir, e-posta açılır: dosyayı ekle.'];
+      ? ['Posta uygulaması konu ve düzenli yazıyla açılır.', `${nesne} resim olarak eklenir (menüden Mail’i seç).`, 'PDF eklenir (menüden Mail’i seç).']
+      : [`Renkli, çerçeveli ${nesne.toLocaleLowerCase('tr')} kopyalanır, e-posta açılır: içine Ctrl+V.`, 'Görsel kopyalanır, e-posta açılır: içine Ctrl+V.', 'PDF indirilir, e-posta açılır: dosyayı ekle.'];
   }
   function gonder(yol, r) {
     if (yol === 'paylas' && !window.AnahtarPost.paylasilabilir()) { paylasAc([r.id], 'kisa'); return; } // paylaşım menüsü yoksa: önizleme
-    yolSor(yol, r);
+    yolSor(yol, gorunenAd(r), () => kartKaynagi(r));
   }
-  let yl = null; // { yol, r }: “Ne gönderilsin?” penceresi
-  function yolSor(yol, r) {
-    yl = { yol, r };
-    $('yl-ust').textContent = `${YOL_ADI[yol]} · ${gorunenAd(r)}`;
-    const notlar = yolNotlari(yol);
+  let yl = null; // { yol, kaynak }: “Ne gönderilsin?” penceresi
+  function yolSor(yol, baslik, kaynak, nesne = 'Kartvizit') {
+    yl = { yol, kaynak };
+    $('yl-ust').textContent = `${YOL_ADI[yol]} · ${baslik}`;
+    const notlar = yolNotlari(yol, nesne);
     ['yl-mesaj', 'yl-gorsel', 'yl-pdf'].forEach((id, i) => { $(id).querySelector('small').textContent = notlar[i]; });
+    $('yl-gorsel').querySelector('b').textContent = `${nesne} görseli`;
     if (!$('dlg-yol').open) $('dlg-yol').showModal();
   }
   /* seçim düğmesinin kendi dokunuşuyla gönderilir (iPhone kuralı) */
   function yolSecildi(bicim) {
     if (!yl) return;
-    const { yol, r } = yl;
+    const { yol, kaynak } = yl;
     yl = null;
     $('dlg-yol').close();
-    ilet(yol, bicim, kartKaynagi(r));
+    ilet(yol, bicim, kaynak());
   }
   /* kartın düğmeleri de paylaşım penceresi de buradan gönderir */
   function ilet(yol, bicim, k) {
     const masaustu = !dokunmatik();
     if (bicim === 'mesaj') {
       if (yol === 'eposta') {
-        if (masaustu) kopyalayipAc('eposta', k, api.zenginKopyala(k.html(), duz(k.yazi())), 'Renkli kartvizit kopyalandı: e-postanın içine tıklayıp Ctrl+V');
+        if (masaustu) kopyalayipAc('eposta', k, api.zenginKopyala(k.html(), duz(k.yazi())), `${k.renkli || 'Renkli kartvizit'} kopyalandı: e-postanın içine tıklayıp Ctrl+V`);
         else eposta(k.ad, k.yazi());
         return;
       }
@@ -217,7 +223,7 @@
     const dosya = window.AnahtarPdf.dosya(k.tuvaller(), k.ad);
     if (masaustu && yol !== 'paylas') {
       window.AnahtarPost.indir(dosya);
-      const kopya = yol === 'whatsapp' ? api.paketKopyala(duz(k.yazi()), 'Kartvizit yazısı') : Promise.resolve(false);
+      const kopya = yol === 'whatsapp' ? api.paketKopyala(duz(k.yazi()), k.yaziAdi || 'Kartvizit yazısı') : Promise.resolve(false);
       Promise.resolve(kopya).then((tamam) => setTimeout(() => {
         uygulamaAc(yol, k.ad);
         api.bildir(yol === 'whatsapp' ? `PDF İndirilenler’de: sohbete sürükle${tamam ? ' (yazısı da kopyalandı)' : ''}` : 'PDF İndirilenler’de: e-postaya ekle', 7000);
@@ -243,7 +249,7 @@
     const pdf = dosya.type === 'application/pdf';
     const veri = pdf ? { files: [dosya], title: k.ad } : { files: [dosya] };
     if (pdf && yol === 'eposta') veri.text = duz(k.yazi());
-    if (pdf && yol === 'whatsapp') api.paketKopyala(duz(k.yazi()), 'Kartvizit yazısı da');
+    if (pdf && yol === 'whatsapp') api.paketKopyala(duz(k.yazi()), `${k.yaziAdi || 'Kartvizit yazısı'} da`);
     navigator.share(veri).catch((e) => { if (!e || e.name !== 'AbortError') api.bildir('Paylaşım açılamadı.'); });
   }
   function yaziPaylas(metin) {
@@ -599,11 +605,53 @@
       { anahtar: 'sahsi', ad: 'Benim', alt: kisi ? kisi.alan.ad : '', sahipAdi: kisi ? kisi.alan.ad : '', mono: kisi ? basHarfler(kisi.alan.ad) : 'B' },
       ...turden('sirket').map((r, i) => ({ anahtar: r.id, ad: gorunenAd(r), alt: '', sahipAdi: r.alan.ad, mono: kisaltma(r.alan.kisa || r.alan.ad), renk: String(i % 6) })),
     ];
-    for (const g of gruplar) g.ibanlar = ibanlar.filter((x) => ibanSahibi(x) === g.anahtar);
+    for (const g of gruplar) g.ibanlar = dovizeGore(ibanlar.filter((x) => ibanSahibi(x) === g.anahtar));
     const bilinen = new Set(gruplar.map((g) => g.anahtar));
     const sahipsiz = ibanlar.filter((x) => !bilinen.has(ibanSahibi(x)));
-    if (sahipsiz.length) gruplar.push({ anahtar: 'diger', ad: 'Diğer', alt: 'Şirketi silinmiş hesaplar', mono: '?', renk: 'diger', ibanlar: sahipsiz });
+    if (sahipsiz.length) gruplar.push({ anahtar: 'diger', ad: 'Diğer', alt: 'Şirketi silinmiş hesaplar', mono: '?', renk: 'diger', ibanlar: dovizeGore(sahipsiz) });
     return gruplar;
+  }
+
+  // ---------------------------------------------------------------- IBAN listesi: bir sahibin ya da bütün şirketlerin hesapları tek özette
+  /* paylaşılan sade veri: Ad Soyad ya da Ünvan; her hesapta banka, şube, para birimi ve IBAN */
+  function ibanGrubu(g) {
+    const ad = g.sahipAdi || (g.ibanlar[0] && g.ibanlar[0].alan.ad) || g.ad;
+    const farkli = (s) => s && buyuk(s).trim() !== buyuk(ad).trim();
+    return {
+      ad, kisa: g.ad, sirket: g.anahtar !== 'sahsi' && g.anahtar !== 'diger',
+      ibanlar: g.ibanlar.map((x) => ({ banka: x.alan.banka || '', sube: x.alan.sube || '', doviz: x.alan.doviz || '', iban: ibanYaz(x.alan.iban), sahip: farkli(x.alan.ad) ? x.alan.ad : '' })),
+    };
+  }
+  const ibanliSirketler = (idler) => ibanGruplari().filter((g) => g.anahtar !== 'sahsi' && g.anahtar !== 'diger' && g.ibanlar.length && (!idler || idler.includes(g.anahtar)));
+  const DOVIZ_SIMGE = { TL: '🏦', USD: '💵', EUR: '💶', GBP: '💷' };
+  const hesapMetni = (x) => [`${DOVIZ_SIMGE[x.doviz] || '🏦'} *${[x.banka, x.sube].filter(Boolean).join(' / ') || 'Banka'}*${x.doviz ? ` · ${x.doviz}` : ''}`, ...(x.sahip ? [`👤 ${x.sahip}`] : []), x.iban].join('\n');
+  function ibanListeMetni(gruplar) {
+    const govde = gruplar.map((g) => [`${g.sirket ? '🏢' : '👤'} *${g.ad}*`, ...g.ibanlar.map(hesapMetni)].join('\n\n')).join(`\n${ARA}\n`);
+    return `${UST}\n🏦 *${gruplar.length > 1 ? 'IBAN LİSTESİ' : 'IBAN BİLGİLERİ'}*\n${ALT}\n${govde}\n${SON}`;
+  }
+  const ibanKaynagi = (gruplar) => ({
+    ad: gruplar.length > 1 ? 'Şirket IBAN Listesi' : `${gruplar[0].ad} - IBAN`,
+    yaziAdi: 'Liste yazısı', renkli: 'Renkli IBAN listesi',
+    yazi: () => ibanListeMetni(gruplar), tuvaller: () => [window.AnahtarPost.ibanPostu(gruplar)], html: () => window.AnahtarPost.htmlIban(gruplar),
+  });
+  /* 'paylas' | 'whatsapp' | 'eposta' | 'kopyala' */
+  function ibanIslemi(islem, gruplar) {
+    if (!gruplar.length) { api.bildir('Paylaşılacak IBAN yok.'); return; }
+    if (islem === 'kopyala') { api.paketKopyala(duz(ibanListeMetni(gruplar)), 'IBAN listesi'); return; }
+    yolSor(islem, gruplar.length > 1 ? 'Şirket IBAN listesi' : gruplar[0].kisa, () => ibanKaynagi(gruplar), 'Liste');
+  }
+  /* tek dokunuşla toplu paylaşım; veriler düğmeye basıldığı anda okunur */
+  function ibanCubugu(gruplarVer, baslik, sinif) {
+    const kap = el('div', 'hb-iban-hepsi' + (sinif ? ' ' + sinif : ''));
+    const d = el('div', 'hb-v-acts');
+    const yap = (islem) => () => ibanIslemi(islem, gruplarVer().map(ibanGrubu));
+    d.append(
+      ikonluDugme('hb-v-btn ana', 'share', 'Paylaş', yap('paylas')),
+      ikonluDugme('hb-v-btn wa', 'chat', 'WhatsApp', yap('whatsapp')),
+      ikonluDugme('hb-v-btn', 'mail', 'E-posta', yap('eposta')),
+      ikonluDugme('hb-v-btn', 'copy', 'Kopyala', yap('kopyala')));
+    kap.append(el('p', 'hb-iban-hepsi-ad', baslik), d);
+    return kap;
   }
   /* satıra dokununca IBAN ayrıntısı (paylaşım düğmeleriyle) açılır; yanındaki düğme IBAN'ı hemen kopyalar */
   function ibanSatiri(r, sahipAdi) {
@@ -630,6 +678,7 @@
     kap.appendChild(b);
     if (!acik) return kap;
     const govde = el('div', 'hb-sahip-ic');
+    if (g.ibanlar.length) govde.appendChild(ibanCubugu(() => ibanGruplari().filter((x) => x.anahtar === g.anahtar && x.ibanlar.length), g.ibanlar.length > 1 ? `Tüm IBAN’ları paylaş · ${g.ibanlar.length} hesap` : 'IBAN’ı paylaş'));
     govde.append(...g.ibanlar.map((x) => ibanSatiri(x, g.sahipAdi)));
     if (g.anahtar !== 'diger') govde.appendChild(ikonluDugme('hb-iban-ekle', 'plus', 'IBAN ekle', () => formAc('iban', null, { ait: g.anahtar, ad: g.sahipAdi })));
     kap.appendChild(govde);
@@ -642,7 +691,12 @@
   }
   function ibanBolumu() {
     const sayi = turden('iban').length;
-    return baslikliBolum('iban', 'bank', 'IBAN’lar', sayi ? `${sayi} hesap` : 'Henüz IBAN yok', () => ibanGruplari().map(sahipBasligi));
+    return baslikliBolum('iban', 'bank', 'IBAN’lar', sayi ? `${sayi} hesap` : 'Henüz IBAN yok', () => {
+      const sirketli = ibanliSirketler();
+      const hesap = sirketli.reduce((t, g) => t + g.ibanlar.length, 0);
+      const hepsi = sirketli.length > 1 ? [ibanCubugu(() => ibanliSirketler(), `Tüm şirketlerin IBAN listesi · ${sirketli.length} şirket, ${hesap} hesap`, 'tum')] : [];
+      return [...hepsi, ...ibanGruplari().map(sahipBasligi)];
+    });
   }
 
   function ciz() {
@@ -990,6 +1044,8 @@
     if (!api || !api.acik()) return;
     if (islem === 'excel') { aktarAc(); return; }
     if (islem === 'ekle') { formAc('sirket', null); return; }
+    if (islem === 'iban-ekle') { const s = bul([].concat(idler)[0]); if (s && s.tur === 'sirket') formAc('iban', null, { ait: s.id, ad: s.alan.ad }); return; }
+    if (islem.startsWith('iban-')) { ibanIslemi(islem.slice(5), ibanliSirketler([].concat(idler || [])).map(ibanGrubu)); return; }
     const liste = [].concat(idler || []).map(bul).filter((r) => r && r.tur === 'sirket');
     const r = liste[0];
     if (!r) return;
@@ -1046,15 +1102,11 @@
     $('dlg-aktar').addEventListener('close', aktarKapat);
   }
 
-  /* Not Defteri için: imza (kartvizitim) ve yazıyı WhatsApp'a / e-postaya aynı kurallarla gönderme */
-  function kartvizitim() {
-    const k = api && api.acik() ? turden('kisi')[0] : null;
-    return k ? { ad: k.alan.ad || '', unvan: k.alan.unvan || '', sirket: k.alan.sirket || '', tel: k.alan.tel || '', eposta: k.alan.eposta || '' } : null;
-  }
+  /* Not Defteri için: yazıyı WhatsApp'a / e-postaya aynı kurallarla gönderme */
   function metinGonder(yol, konu, metin) {
     if (yol === 'eposta') eposta(konu, metin);
     else if (!dokunmatik()) whatsapp(metin);
     else yaziPaylas(metin);
   }
-  window.AnahtarHizli = Object.freeze({ baslat, ciz, temizle, ibanGecerli, paylasCubugu: (v, k) => paylasCubugu(v, k), sirketler: sirketListesi, sirketIslemi, alanKopyala, kartvizitim, metinGonder });
+  window.AnahtarHizli = Object.freeze({ baslat, ciz, temizle, ibanGecerli, paylasCubugu: (v, k) => paylasCubugu(v, k), sirketler: sirketListesi, sirketIslemi, alanKopyala, metinGonder });
 })();

@@ -110,11 +110,54 @@
     if (!parca) throw new Error('resim');
     return new Uint8Array(await parca.arrayBuffer());
   }
-  /* harf ya da rakam içermeyen satırlar (çizgi, leke) atılır; boşluklar sadeleşir */
-  const temizle = (metin) => String(metin || '').split('\n').map((s) => s.replace(/\s+/g, ' ').trim())
-    .filter((s) => !s || /[\p{L}\p{N}]/u.test(s)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  /* Yalnızca net okunan yazı alınır: motorun güveni düşük sözcükler atılır (yerine “…”), çoğu belirsiz satırlar hiç
+     alınmaz. Görüntüde net yazı yoksa sonuç boş döner; anlamsız harf yığını yazılmaz. */
+  const SOZCUK_ESIGI = 62; // bir sözcüğün alınması için en düşük güven (0–100)
+  const SATIR_PAYI = 0.6;  // satırın harflerinin en az bu kadarı net olmalı
+  const GENEL_ESIK = 68;   // alınanların ağırlıklı ortalama güveni
+  const harfSayisi = (s) => (s.match(/[\p{L}\p{N}]/gu) || []).length;
+  function anlamli(s, g) {
+    const harf = harfSayisi(s);
+    if (!harf || harf / s.length < 0.5) return false;            // çoğu işaret: leke ya da çizgi
+    if (s.length === 1 && !/\p{N}/u.test(s) && !/^[oO]$/.test(s) && g < 85) return false;
+    return !/(\p{L})\1{3,}/iu.test(s);                           // "llll", "eeee" gibi
+  }
+  function netMetin(data) {
+    const satirlar = [];
+    let netBoy = 0, tumBoy = 0, guven = 0, eksik = false;
+    for (const blok of data.blocks || []) {
+      for (const par of blok.paragraphs || []) {
+        for (const satir of par.lines || []) {
+          const sozcukler = (satir.words || []).map((w) => ({ s: String(w.text || '').trim(), g: Number(w.confidence) || 0 })).filter((w) => w.s);
+          if (!sozcukler.length) continue;
+          const parca = [];
+          let boy = 0, iyiBoy = 0, iyiGuven = 0, saglam = false;
+          for (const w of sozcukler) {
+            boy += w.s.length;
+            if (w.g >= SOZCUK_ESIGI && anlamli(w.s, w.g)) {
+              parca.push(w.s);
+              iyiBoy += w.s.length; iyiGuven += w.g * w.s.length;
+              if (w.g >= 72 && harfSayisi(w.s) >= 2) saglam = true;
+            } else if (harfSayisi(w.s)) {
+              eksik = true;
+              if (parca[parca.length - 1] !== '…') parca.push('…');
+            }
+          }
+          tumBoy += boy;
+          if (!saglam || iyiBoy / boy < SATIR_PAYI) { eksik = eksik || sozcukler.some((w) => harfSayisi(w.s) > 1); continue; }
+          netBoy += iyiBoy; guven += iyiGuven;
+          satirlar.push(parca.join(' '));
+        }
+        satirlar.push(''); // paragraf arası
+      }
+    }
+    const metin = satirlar.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    /* tek tük “net” görünen parça gürültüdür: bütünü güven vermiyorsa hiçbir şey alınmaz */
+    if (netBoy < 3 || guven / netBoy < GENEL_ESIK || (netBoy < 40 && netBoy / tumBoy < 0.35)) return { metin: '', eksik: tumBoy > 0 };
+    return { metin, eksik };
+  }
 
-  /** Bir fotoğraftaki yazıyı okur. bildir({ status, progress }) ilerlemeyi verir. Hatalar: 'resim', 'motor', 'iptal', 'sure'. */
+  /** Bir fotoğraftaki yazıyı okur: { metin, eksik }. bildir({ status, progress }) ilerlemeyi verir. Hatalar: 'resim', 'motor', 'iptal', 'sure'. */
   async function oku(dosya, bildir) {
     let sayac = 0;
     let vazgecildi = false;
@@ -131,8 +174,8 @@
       let isci;
       try { isci = await h; } catch { throw new Error('motor'); }
       if (vazgecildi || hazirlik !== h) throw new Error('iptal');
-      const { data } = await isci.recognize(veri); // denetim ile gönderim arasına iptal giremez
-      return temizle(data.text);
+      const { data } = await isci.recognize(veri, {}, { text: true, blocks: true }); // denetim ile gönderim arasına iptal giremez
+      return netMetin(data);
     })();
     try {
       return await Promise.race([is, iptal]);
