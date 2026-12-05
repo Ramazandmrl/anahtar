@@ -93,11 +93,11 @@ window.AnahtarSamuray = (() => {
   ];
 
   let sonHikaye = '';
-  /* yeni hikâye: bir hedef, ona uyan bir karşılaşma ve bir zor an; zor anın sonucu seçime göre eklenir */
-  function uret() {
+  /* yeni hikâye: bir hedef (istenirse listeden seçilen), ona uyan bir karşılaşma ve bir zor an; zor anın sonucu seçime göre eklenir */
+  function uret(secilen) {
     let h, k, z, kimlik;
     do {
-      h = birini(HEDEFLER);
+      h = secilen || birini(HEDEFLER);
       k = birini(KARSILASMALAR.filter((x) => x.d !== h.varis.d));
       z = birini(ZORLUKLAR.filter((x) => x.d !== k.d && x.s !== k.s));
       kimlik = `${h.ad}|${z.ad}`;
@@ -1037,7 +1037,25 @@ window.AnahtarSamuray = (() => {
     c.setTransform(tuval.width / W, 0, 0, tuval.height / H, 0, 0);
     kare(c, W, H, { bitti: true, sonSure: 9, t: 2.1, hava: 'yaprak', tane: [], taneHava: null }, 0);
   }
-  /** Oyunlar sekmesindeki kapak: yeni hikâye düğmesi ve defter */
+  /* yolculuk listesi: her biri kendi açılışı ve varışıyla; karşılaşma ve zor an her seferinde değişir */
+  const ilkCumle = (m) => (m.match(/^.*?[.!?]”?(?=\s|$)/) || [m])[0];
+  function yolListesi() {
+    const bas = el('div', 'hk-alt-bas');
+    bas.append(el('h4', '', `${HEDEFLER.length} yolculuk`), el('small', '', `${KARSILASMALAR.length} karşılaşma · ${ZORLUKLAR.length} zor an`));
+    const ol = el('ol', 'sm-yollar');
+    HEDEFLER.forEach((h, i) => {
+      const d = dugme('sm-yol', undefined, () => { api.dokun(); ac(uret(h)); });
+      const m = el('span', 'sm-yol-m');
+      m.append(el('b', '', h.ad), el('small', '', ilkCumle(h.cikis.a)));
+      d.append(el('span', 'sm-yol-no', String(i + 1)), m);
+      const li = el('li');
+      li.appendChild(d);
+      ol.appendChild(li);
+    });
+    return [bas, ol];
+  }
+  const ozet = () => ({ yolculuk: HEDEFLER.length, karsilasma: KARSILASMALAR.length, zor: ZORLUKLAR.length });
+  /** Samuray sekmesi: kapak, yeni hikâye düğmesi, yolculuklar ve defter */
   function vitrin() {
     const kok = el('section', 'sm-vitrin');
     const kapak = dugme('sm-kapak', undefined, () => { api.dokun(); ac(uret()); });
@@ -1052,7 +1070,7 @@ window.AnahtarSamuray = (() => {
     const ilham = el('a', 'sm-ilham', 'İlham: HAKUBA（白馬）· Aether Journey ↗');
     ilham.href = ILHAM; ilham.target = '_blank'; ilham.rel = 'noopener noreferrer';
     defterKutusu = el('div', 'sm-defter-kutu');
-    kok.append(kapak, basla, defterKutusu, ilham);
+    kok.append(kapak, basla, ...yolListesi(), defterKutusu, ilham);
     queueMicrotask(yenile);
     return kok;
   }
@@ -1077,5 +1095,5 @@ window.AnahtarSamuray = (() => {
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); if (!R.devam.hidden) ileri(); else if (D.kuyruk) tamamla(); }
   });
 
-  return Object.freeze({ baslat, vitrin, yenile, temizle, kapat, uret });
+  return Object.freeze({ baslat, vitrin, yenile, temizle, kapat, uret, ozet });
 })();

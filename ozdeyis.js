@@ -158,7 +158,9 @@ window.AnahtarOzdeyis = (() => {
       ul.append(duzen && duzen.id === r.id ? duzenSatiri(r) : satir(r));
     }
     arsiv.replaceChildren(...parcalar);
+    if (window.AnahtarHikaye) window.AnahtarHikaye.sayilar(); // başlık kutucuğundaki söz sayısı
   }
+  const sayi = () => tumu().length;
 
   // ---------------------------------------------------------------- bağlantı
   function kur() {
@@ -191,5 +193,5 @@ window.AnahtarOzdeyis = (() => {
   }
   function baslat(verilen) { api = verilen; }
 
-  return Object.freeze({ baslat, ciz, yenile, temizle });
+  return Object.freeze({ baslat, ciz, yenile, temizle, sayi });
 })();

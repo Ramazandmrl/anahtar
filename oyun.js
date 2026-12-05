@@ -1462,6 +1462,10 @@ window.AnahtarOyun = (() => {
       return;
     }
     O.napiyor = () => NAPIYOR[hedef];
+    if (O.sahne !== 'yol') { // bu bölüm vitrinden açıldıysa yolun sonu kurulur
+      const yol = rotaKur('gidis');
+      await gecis(`${HEDEF[hedef].git} geldik`, () => { disKur(yol, 'gunduz'); Object.assign(O.adam, { x: yol.bitis + 24, canta: false }); O.kam = O.adam.x - O.W * 0.34; });
+    }
     const { rota } = O, merkez = O.adam.x;
     if (hedef === 'park') O.aile.filter((k) => k.tur !== 'anne').forEach((k, i) => Object.assign(k, { gizli: false, x: merkez + 66 + i * 50, y: O.yer + 12, yon: -1, poz: 'sevin', kiyafet: aileKiyafeti(k.tur, O.mevsim) }));
     if (hedef === 'pazar') await soyle('baba', 'Pazara geldik! Kızlar elma istedi; düşenleri sepetle yakalayalım.', { sure: 1.8 });
@@ -1518,20 +1522,56 @@ window.AnahtarOyun = (() => {
     EFEKT.horla();
     await bekle(1.4);
   }
-  async function akis() {
-    await karanlikAcilis();
+  /** Günleri sırayla oynatır; ilk: başlanacak bölümün sırası (0 = karanlık oda) */
+  async function akis(ilk = 0) {
+    if (ilk > 0) { odaKur('gece', { isik: false }); ustYazi(); } // bölümden başlanırken sahne hazır olsun
+    let i = ilk;
     for (;;) {
-      await sabah();
-      await yolaCik();
-      await yolculuk('gidis');
-      await hedefte();
-      await yolculuk('donus');
-      await aksamEvde();
-      await yatis();
+      for (; i < SIRA.length; i++) await SIRA[i]();
+      i = 1; // karanlık oda yalnız oyunun başında
       O.gun++;
       O.mevsim = gununMevsimi(O.gun);
       kayitYaz({ gun: O.gun, yildiz: O.yildiz });
     }
+  }
+
+  /* ====================================================================== BÖLÜMLER ve MİNİ OYUNLAR (vitrinden doğrudan açılır) */
+  const SIRA = [karanlikAcilis, sabah, yolaCik, () => yolculuk('gidis'), hedefte, () => yolculuk('donus'), aksamEvde, yatis];
+  const YERDE = { is: { ik: '🏢', ad: 'İşte' }, pazar: { ik: '🧺', ad: 'Pazarda' }, park: { ik: '🌳', ad: 'Parkta' } };
+  /* SIRA ile aynı sırada; yol ve gidilen yer güne göre değişir (iş, pazar, park) */
+  function bolumAdlari(gun) {
+    const h = gununHedefi(gun);
+    return [['💡', 'Karanlık oda'], ['⏰', 'Sabah'], ['👋', 'Evden çıkış'], ['🚶', HEDEF[h].yol], [YERDE[h].ik, YERDE[h].ad], ['🏠', 'Eve dönüş'], ['🎲', 'Akşam evde'], ['🌙', 'Yatma vakti']];
+  }
+  const salonOyunu = (kizPozu) => () => {
+    salonKur('aksam', KIYAFET.ev);
+    if (kizPozu) O.aile.forEach((k) => { if (k.tur === 'anne') k.gizli = true; else k.poz = kizPozu; });
+  };
+  const basla = (soru, ik) => secim(soru, [{ ik, ad: 'Başla' }]);
+  /* mini oyunlar tek başına oynanır: kayıtlı gün ve yıldızlar değişmez */
+  const MINILER = [
+    { id: 'saklambac', ik: '🙈', ad: 'Saklambaç', kur: salonOyunu(''), async oyna() { await saklambac(); return 'Beni her seferinde buldun!'; } },
+    { id: 'balon', ik: '🎈', ad: 'Balon patlatma', kur: salonOyunu('sevin'), async oyna() { await basla('Balonlara dokunup patlat!', '🎈'); return `${await balonOyunu()} balon patladı!`; } },
+    { id: 'top', ik: '⚽', ad: 'Top yakalama', kur: salonOyunu('tut'), async oyna() { await basla('Beni sağa sola sürükle, topları yakala!', '⚽'); return `${await yakalaOyunu('top')} top yakaladım!`; } },
+    {
+      id: 'elma', ik: '🍎', ad: 'Elma toplama', nap: 'pazar',
+      kur: () => { disKur({ yon: 'gidis', engeller: [], basla: -700, bitis: 96, cikis: 'ev', bina: 'pazar' }, 'gunduz'); Object.assign(O.adam, { x: 96, canta: false }); O.kam = O.adam.x - O.W * 0.34; },
+      async oyna() { await basla('Beni sağa sola sürükle, elmaları yakala!', '🍎'); O.kam = O.adam.x - O.W / 2; return `${await yakalaOyunu('elma')} elma topladık!`; },
+    },
+    { id: 'damga', ik: '🖋️', ad: 'Evrak damgalama', nap: 'is', kur: buroKur, async oyna() { await basla('Uçuşan evraklara dokunup damgala!', '🖋️'); const n = await damgaOyunu(); return n >= 8 ? 'Hepsi damgalandı!' : `${n} evrak damgalandı.`; } },
+  ];
+  async function miniAkis(m) {
+    odaKur('gece', { isik: false });
+    O.napiyor = () => NAPIYOR[m.nap || 'oyun'];
+    for (;;) {
+      await gecis(m.ad, m.kur);
+      R.gun.textContent = `Mini oyun · ${m.ad}`;
+      const sonuc = await m.oyna();
+      O.adam.poz = 'sevin'; EFEKT.basari();
+      const tekrar = await secim(`${sonuc} Bir daha oynayalım mı?`, [{ ik: '🔁', ad: 'Bir daha oyna' }, { ik: '🏠', ad: 'Oyun bölümüne dön' }]);
+      if (tekrar !== 0) break;
+    }
+    geriDon();
   }
 
   /* ====================================================================== DÖNGÜ ve GİRİŞ */
@@ -1735,16 +1775,38 @@ window.AnahtarOyun = (() => {
     const alt = el('div', 'oy-vitrin-d');
     alt.appendChild(dugme('oy-basla', k.gun > 1 ? `▶ Devam et · ${k.gun}. gün` : '▶ Oyna', () => ac(false)));
     if (k.gun > 1) alt.appendChild(dugme('oy-bastan', 'Baştan başla', () => ac(true)));
+    const baslik = (ad, not) => { const d = el('div', 'hk-alt-bas'); d.append(el('h4', '', ad), el('small', '', not)); return d; };
+    const bolumler = el('ol', 'oy-bolumler');
+    bolumAdlari(k.gun).forEach(([ik, ad], i) => {
+      const d = dugme('oy-bolum', undefined, () => ac(false, { bolum: i }));
+      d.setAttribute('aria-label', `${i + 1}. bölüm: ${ad}`);
+      d.append(el('span', 'oy-bolum-no', String(i + 1)), el('span', 'oy-bolum-ik', ik), el('b', '', ad));
+      const li = el('li');
+      li.appendChild(d);
+      bolumler.appendChild(li);
+    });
+    const miniler = el('div', 'oy-miniler');
+    for (const m of MINILER) {
+      const d = dugme('oy-mini', undefined, () => ac(false, { mini: m.id }));
+      d.append(el('span', '', m.ik), el('b', '', m.ad));
+      miniler.appendChild(d);
+    }
     const nasil = el('ul', 'oy-nasil');
     for (const [ik, m] of [['💡', 'Karanlıkta lamba ipini aşağı çek'], ['🛏️', 'Sabah yorganı üstünden çek'], ['🤔', 'Zor yerlerde Çöp Adam’a yol göster'], ['🙋', '“Napıyorsun?” diye sor; anlamazsan yazıyla söyletir'], ['🎈', 'Evde ve işte küçük oyunları oyna']]) {
       const li = el('li');
       li.append(el('span', '', ik), el('b', '', m));
       nasil.appendChild(li);
     }
-    kok.append(kapak, alt, nasil);
+    const yardim = el('details', 'oy-nasil-d');
+    yardim.append(el('summary', '', 'Nasıl oynanır?'), nasil);
+    const yan = el('div', 'oy-yan');
+    yan.append(alt, baslik(`${k.gun}. günün ${SIRA.length} bölümü`, 'dokun, oradan sürsün'), bolumler, baslik(`${MINILER.length} mini oyun`, 'günün değişmez'), miniler, yardim);
+    kok.append(kapak, yan);
     return kok;
   }
-  function ac(bastan) {
+  const ozet = () => ({ gun: kayitOku().gun, bolum: SIRA.length, mini: MINILER.length });
+  /** oyunu açar; nereden: { bolum: sıra } o bölümden, { mini: kimlik } mini oyundan başlatır */
+  function ac(bastan, nereden = {}) {
     if (O) return;
     if (window.AnahtarHikaye) window.AnahtarHikaye.close();
     if (!R) kur();
@@ -1764,7 +1826,8 @@ window.AnahtarOyun = (() => {
     try { history.pushState({ oyun: true }, ''); } catch { /* yok say */ }
     O.raf = requestAnimationFrame(dongu);
     R.sahne.focus({ preventScroll: true });
-    akis().catch((e) => { if (e !== IPTAL) console.error(e); });
+    const mini = MINILER.find((m) => m.id === nereden.mini);
+    (mini ? miniAkis(mini) : akis(nereden.bolum || 0)).catch((e) => { if (e !== IPTAL) console.error(e); });
   }
   function kapat() {
     if (!O) return;
@@ -1782,6 +1845,7 @@ window.AnahtarOyun = (() => {
     sesOturumu(false);
     const eski = document.querySelector('#story-grid .oy-vitrin');
     if (eski) eski.replaceWith(vitrin());
+    if (window.AnahtarHikaye) window.AnahtarHikaye.sayilar();
   }
   function geriDon() { if (history.state && history.state.oyun) history.back(); else kapat(); }
 
@@ -1804,5 +1868,5 @@ window.AnahtarOyun = (() => {
     else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (O.nap) napBitir(); else O.atla = true; }
   });
 
-  return Object.freeze({ vitrin, ac, kapat });
+  return Object.freeze({ vitrin, ac, kapat, ozet });
 })();

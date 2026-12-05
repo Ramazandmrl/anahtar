@@ -71,7 +71,9 @@
     if ((y > 0 && y < 1) || (y > 99 && y < 100)) return (Math.max(1, Math.floor(y * 10)) / 10).toFixed(1).replace('.', ',');
     return String(Math.round(y));
   };
-  const boyut = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+  /* ekrandaki iki oran birlikte 100 eder: boş oran, gösterilen dolu orandan hesaplanır */
+  const bosYuzde = (dolu) => String(Math.round((100 - Number(yuzde(dolu).replace(',', '.'))) * 10) / 10).replace('.', ',');
+  const boyut =(b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
   function pilBoya(kutu, bos) {
     kutu.style.width = `${Math.max(4, Math.round(bos * 100))}%`;
     kutu.dataset.durum = bos > 0.35 ? 'iyi' : bos > 0.15 ? 'orta' : 'az';
@@ -79,7 +81,7 @@
   function pilCiz() {
     const { oran } = olcum();
     pilBoya($('ds-pil-dolu'), 1 - oran);
-    $('ds-pil').title = `Kapasite: %${yuzde(1 - oran)} boş (dokununca ayrıntı)`;
+    $('ds-pil').title = `Kapasite: %${bosYuzde(oran)} boş (dokununca ayrıntı)`;
     $('ds-pil').setAttribute('aria-label', $('ds-pil').title);
   }
   const TURLER = [
@@ -87,13 +89,14 @@
     ['Notlar', (e) => e.id.startsWith('hb-nt-')],
     ['Takvim ve yemek günlüğü', (e) => e.id.startsWith('hb-tk-')],
     ['Özdeyiş ve hikâye arşivi', (e) => e.id.startsWith('hb-oz-') || e.id.startsWith('hb-hk-')],
+    ['Kısa Hikâyeler stüdyosu', (e) => e.id.startsWith('hb-kh-')],
     ['Hızlı Bilgi ve şirket kayıtları', (e) => e.id.startsWith('hb-')],
   ];
-  function pilAc() {
+  function pilDoldur() {
     const { toplam, oran } = olcum();
-    $('pil-yuzde').textContent = `%${yuzde(1 - oran)}`;
+    $('pil-yuzde').textContent = `%${bosYuzde(oran)}`;
     pilBoya($('pil-dolu'), 1 - oran);
-    $('pil-ozet').textContent = `Kapasitenin %${yuzde(oran)} kadarı dolu, %${yuzde(1 - oran)} boş (${boyut(toplam)} / yaklaşık ${boyut(SINIR)}).`;
+    $('pil-ozet').textContent = `Kapasitenin %${yuzde(oran)} kadarı dolu, %${bosYuzde(oran)} boş (${boyut(toplam)} / yaklaşık ${boyut(SINIR)}).`;
     const kayitlar = api.kayitlar().filter((e) => !e.deleted);
     const kalan = [...kayitlar];
     const satirlar = [];
@@ -113,7 +116,33 @@
         if (s && s.usage > 0) $('pil-diger').textContent = `Ses kayıtları, fotoğraflar ve çevrimdışı dosyalar ayrı, geniş bir alanda yalnızca bu cihazda durur: ${boyut(s.usage)}.`;
       }).catch(() => {});
     }
+  }
+  const saatSn = (t) => { const d = new Date(t); return `${iki(d.getHours())}:${iki(d.getMinutes())}:${iki(d.getSeconds())}`; };
+  const gunSaat = (t) => { const d = new Date(t), bugun = new Date().toDateString() === d.toDateString(); return `${bugun ? 'bugün' : `${d.getDate()} ${AYLAR[d.getMonth()]}`} ${iki(d.getHours())}:${iki(d.getMinutes())}`; };
+  /* ölçümün anı ve eşitlemenin son durumu */
+  function pilDurum(bas) {
+    const e = api.esitleme();
+    const esit = !e.acik ? 'Senkron kapalı: yalnız bu cihazın durumu.' : e.hata ? `Eşitlenemedi: ${e.hata}` : e.son ? `Son eşitleme: ${gunSaat(e.son)}.` : 'Henüz eşitlenmedi.';
+    $('pil-zaman').textContent = `${bas} ${saatSn(Date.now())} · ${esit}`;
+  }
+  function pilAc() {
+    pilDoldur();
+    pilDurum('Ölçüm:');
     $('dlg-pil').showModal();
+  }
+  /* “Güncelle”: eşitleme açıksa önce öbür cihazlardakiler alınır, sonra yeniden ölçülür */
+  async function pilGuncelle() {
+    const d = $('pil-guncelle');
+    d.disabled = true;
+    d.textContent = 'Güncelleniyor…';
+    let hata = '';
+    try { if (api.esitleme().acik) hata = (await api.esitle()) || ''; } catch (e) { hata = e.message; }
+    d.disabled = false;
+    d.textContent = '↻ Güncelle';
+    if (!api.acik()) return;
+    pilDoldur();
+    pilCiz();
+    pilDurum(hata ? 'Ölçüm:' : '✓ Güncellendi');
   }
 
   // ---------------------------------------------------------------- Gmail
@@ -148,12 +177,13 @@
     saatSayaci = setInterval(yenile, 10000);
   }
   function sehirDegisti() { havaVeri = null; havaSon = 0; if (api && api.acik()) yenile(); }
-  function temizle() { clearInterval(saatSayaci); saatSayaci = 0; $('pil-liste').replaceChildren(); }
+  function temizle() { clearInterval(saatSayaci); saatSayaci = 0; $('pil-liste').replaceChildren(); $('pil-zaman').textContent = ''; }
   function baslat(verilen) {
     if (api) return;
     api = verilen;
     $('ds-hava').addEventListener('click', havaDokun);
     $('ds-pil').addEventListener('click', pilAc);
+    $('pil-guncelle').addEventListener('click', pilGuncelle);
     $('ds-gmail').addEventListener('click', gmailAc);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') yenile(); });
   }

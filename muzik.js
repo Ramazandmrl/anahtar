@@ -346,5 +346,24 @@ window.AnahtarMuzik = (() => {
     return { peak: Math.round(peak * 1000) / 1000, rms: Math.round(Math.sqrt(sum / d.length) * 1000) / 1000 };
   }
 
-  return { play, stop, duck, level: () => level_, isOn: () => on, current: () => current, PIECES, freq, measure };
+  /* Kısa Hikâyeler videoları için: parçanın bir turu (yankı kuyruğuyla) ses tamponu olarak üretilir; çalan müziğe dokunmaz */
+  async function tampon(id) {
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, p = resolve(id);
+    if (!OC || !p) return null;
+    const uzunluk = (seq) => (seq ? seq.reduce((t, [, units]) => t + units * p.unit, 0) : 0);
+    const sure = Math.max(...(p.tracks ? p.tracks.map((t) => uzunluk(t.seq)) : [uzunluk(p.mel), uzunluk(p.bass)])) + (p.gap || 2.5);
+    const saved = { ctx, out, bus, nodes, hiss, level_ };
+    let bitti;
+    try {
+      ctx = new OC(2, Math.ceil(44100 * sure), 44100);
+      level_ = 1; nodes = []; buildChain(); bus = ctx.createGain(); bus.connect(out);
+      schedule(p);
+      bitti = ctx.startRendering();
+    } finally {
+      ({ ctx, out, bus, nodes, hiss, level_ } = saved); strings_.clear();
+    }
+    return bitti;
+  }
+
+  return { play, stop, duck, level: () => level_, isOn: () => on, current: () => current, PIECES, freq, measure, tampon };
 })();

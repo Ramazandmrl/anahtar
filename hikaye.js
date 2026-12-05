@@ -1,7 +1,8 @@
 /*
  * Anahtar · Hikâyeler
- * Üç sekme: Özdeyişler (ozdeyis.js), Hikâyeler (yılın her gününe bir hikâye, gunluk.js) ve Oyunlar.
- * Günlük hikâyeler türlerine göre raflarda durur; her biri bölüm bölüm oynayan sahne ve müzikle açılır.
+ * Dört başlık, sayılarıyla: Günlük Hikâyeler (yılın her gününe bir hikâye, gunluk.js), Samuray Hikâyeleri
+ * (samuray.js), Çöp Adam Oyunu (oyun.js) ve Özdeyişler (ozdeyis.js). Her bölüme doğrudan dokunulup girilir.
+ * Günlük hikâyeler türlerine, aylara ve mevsimlere göre bulunur; her biri bölüm bölüm oynayan sahne ve müzikle açılır.
  * Ayrıca açılış takvimindeki sahne simgeleri ile tarih yerine kullanılan kısa benzetmeli ifadeler burada üretilir.
  * Güvenlik kuralı (CSP) satır içi kod/stil kabul etmez: olaylar addEventListener ile bağlanır.
  */
@@ -171,6 +172,10 @@ window.AnahtarHikaye = (() => {
     const from = state.rec.bas[state.i], at = speech.currentTime;
     const ready = state.i > 0 ? at > state.rec.son[state.i - 1] - 0.5 && at < from + 0.3 : at < 0.3;
     if (!ready) speech.currentTime = from;
+    if (!ready && from > 0 && speech.readyState < 1) { // ortadaki bölümden açılışta ses yüklenince yeniden sarılır
+      const gun = state.gun.key, i = state.i;
+      speech.addEventListener('loadedmetadata', () => { if (state && state.rec && state.gun.key === gun && state.i === i && speech.currentTime < from - 0.5) speech.currentTime = from; }, { once: true });
+    }
     if (state.playing) resumeVoice(); else { speech.pause(); kisik(AFTER_VOICE); }
   }
   function stopVoice() {
@@ -179,7 +184,7 @@ window.AnahtarHikaye = (() => {
   }
   /* bölümün sözü bitince ses durur; sıradaki bölümün sözü kendi sahnesinde başlar */
   function watchVoice() {
-    if (!state || !state.rec || !speech || speech.paused || speech.seeking) return;
+    if (!state || !state.rec || !speech || speech.paused || speech.seeking || speech.readyState < 1) return;
     if (speech.currentTime >= state.rec.son[state.i]) { speech.pause(); kisik(AFTER_VOICE); return; }
     // ileri sarılamadıysa (ses baştan çalıyorsa) yanlış bölüm okunmasın diye anlatım kapatılır
     if (speech.currentTime < state.rec.bas[state.i] - 3) { state.rec = null; stopVoice(); state.length = CHAPTER_SECONDS; showNarrator(); updateButtons(); }
@@ -197,8 +202,8 @@ window.AnahtarHikaye = (() => {
     updateButtons();
   }
 
-  /* ---------------------------------------------------------------- bölüm: üç sekme
-     Özdeyişler (kendi arşivin) · Hikâyeler (bugünün hikâyesi, türlerine göre raflar) · Oyunlar */
+  /* ---------------------------------------------------------------- bölüm: dört başlık
+     Günlük Hikâyeler (bugünün hikâyesi, raflar, aylar) · Samuray Hikâyeleri · Çöp Adam Oyunu · Özdeyişler */
   /* mevsim simgesi: kar tanesi, çiçek, güneş, yaprak */
   const GLIF = {
     kis: '<path d="M8 1.500v13M2.400 4.750l11.200 6.500M2.400 11.250l11.200-6.500M6.200 2.300 8 4l1.800-1.700M6.200 13.700 8 12l1.800 1.700" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -217,7 +222,14 @@ window.AnahtarHikaye = (() => {
     const ust = el('div', 'day-today-ust');
     ust.append(iconEl(gun, 'day-today-ic'), t);
     const serit = el('ol', 'day-today-s');
-    gun.bolumler.forEach((c) => serit.appendChild(el('li', '', c.baslik)));
+    gun.bolumler.forEach((c, i) => {
+      const li = el('li'), b = button('day-today-bolum', c.baslik);
+      b.dataset.bolum = String(i); // bölüme dokununca hikâye oradan başlar
+      b.setAttribute('aria-label', `${i + 1}. bölüm: ${c.baslik}`);
+      li.appendChild(b);
+      serit.appendChild(li);
+    });
+    const say = el('small', 'day-today-n', `${gun.bolumler.length} bölüm · dokun, oradan başlasın`);
     const alt = el('div', 'day-today-alt');
     const oynat = button('day-today-play');
     oynat.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span>Oynat</span>';
@@ -233,14 +245,16 @@ window.AnahtarHikaye = (() => {
       v.appendChild(el('span', '', `${narrator()} anlatıyor`));
       alt.appendChild(v);
     }
-    kart.append(ust, serit, alt);
+    kart.append(ust, say, serit, alt);
     return kart;
   }
   const SEKME_ANAHTARI = 'anahtar.hikaye.sekme';
   const SEKMELER = [
+    ['kisa', 'Kısa Hikâyeler', '<path d="M4 6.500h16V20H4ZM4 6.500 6 3l3 3.500L11.500 3l3 3.500L17 3l3 3.500M10 10.500l5 2.800-5 2.700Z"/>'],
+    ['hikaye', 'Günlük Hikâyeler','<path d="M3 5.500c3-1.500 6-1 9 1.500v13c-3-2.500-6-3-9-1.500ZM21 5.500c-3-1.500-6-1-9 1.500v13c3-2.500 6-3 9-1.500Z"/>'],
+    ['samuray', 'Samuray Hikâyeleri', '<path d="M2.500 13.500 12 5.500l9.500 8c-5 1.800-14 1.800-19 0ZM4 20.500l15-3.500M16.500 15.500l1.200 3.800"/>'],
+    ['oyun', 'Çöp Adam Oyunu', '<path d="M7 7h10a5 5 0 0 1 5 5v1.500a3.500 3.500 0 0 1-6.300 2.100L15 14.500H9l-.7 1.100A3.500 3.500 0 0 1 2 13.500V12a5 5 0 0 1 5-5ZM7 9.500v4M5 11.500h4M16 10.500h.01M18 12.500h.01"/>'],
     ['ozdeyis', 'Özdeyişler', '<path d="M5 6h6v6c0 4-2 6-5 6.500M13 6h6v6c0 4-2 6-5 6.500"/>'],
-    ['hikaye', 'Hikâyeler', '<path d="M3 5.500c3-1.500 6-1 9 1.500v13c-3-2.500-6-3-9-1.500ZM21 5.500c-3-1.500-6-1-9 1.500v13c3-2.500 6-3 9-1.500Z"/>'],
-    ['oyun', 'Oyunlar', '<path d="M7 7h10a5 5 0 0 1 5 5v1.500a3.500 3.500 0 0 1-6.300 2.100L15 14.500H9l-.7 1.100A3.500 3.500 0 0 1 2 13.500V12a5 5 0 0 1 5-5ZM7 9.500v4M5 11.500h4M16 10.500h.01M18 12.500h.01"/>'],
   ];
   /* raflar: günlerin türüne göre */
   const KUMELER = [
@@ -251,9 +265,11 @@ window.AnahtarHikaye = (() => {
     { id: 'is', ad: 'Hafta içi · iş günleri', turler: ['is'] },
   ];
   const okunanSekme = () => { try { const s = localStorage.getItem(SEKME_ANAHTARI); return SEKMELER.some(([id]) => id === s) ? s : 'hikaye'; } catch { return 'hikaye'; } };
-  const pano = { gun: '', sekme: okunanSekme(), mevsim: '', ara: '', kume: '' };
+  const pano = { gun: '', sekme: okunanSekme(), mevsim: '', ara: '', kume: '', ay: -1 };
   const kutu = (s) => $('story-grid').querySelector(s);
   const gunler = () => G().yil(Number(pano.gun.slice(0, 4)));
+  const bolumSayisi = (liste) => liste.reduce((t, d) => t + d.bolumler.length, 0);
+  const sayi = (n) => n.toLocaleString('tr-TR');
   /* aramada Türkçe harf farkı gözetilmez */
   const sade = (m) => String(m || '').toLocaleLowerCase('tr').replace(/[ıîİ]/g, 'i').replace(/ğ/g, 'g').replace(/[üû]/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a').replace(/[’'.]/g, '').replace(/\s+/g, ' ').trim();
   const aramaYazisi = new WeakMap();
@@ -270,10 +286,28 @@ window.AnahtarHikaye = (() => {
       const b = button(`hk-sekme-b s-${id}`);
       b.dataset.sekme = id;
       b.setAttribute('role', 'tab');
-      b.append(sec('hk-sekme-ic', `<svg viewBox="0 0 24 24" aria-hidden="true">${yol}</svg>`), el('span', '', ad));
+      const m = el('span', 'hk-sekme-t');
+      m.append(el('b', '', ad), el('small'));
+      b.append(sec('hk-sekme-ic', `<svg viewBox="0 0 24 24" aria-hidden="true">${yol}</svg>`), m);
       c.appendChild(b);
     }
     return c;
+  }
+  /** başlık kutucuklarında kaç hikâye, bölüm ve oyun olduğu */
+  function sayilar() {
+    const grid = $('story-grid');
+    if (!grid || !grid.querySelector('.hk-sekme')) return;
+    const yaz = (id, m) => { const s = grid.querySelector(`[data-sekme="${id}"] small`); if (s && s.textContent !== m) s.textContent = m; };
+    const liste = gunler();
+    const kh = window.AnahtarKisa && window.AnahtarKisa.ozet();
+    if (kh) yaz('kisa', `İçerik stüdyosu · ${kh.eser} eser · ${kh.kategori} kategori`);
+    yaz('hikaye', `${liste.length} hikâye · ${sayi(bolumSayisi(liste))} bölüm`);
+    const sm = window.AnahtarSamuray && window.AnahtarSamuray.ozet();
+    if (sm) yaz('samuray', `${sm.yolculuk} yolculuk · ${sm.zor} zor an`);
+    const oy = window.AnahtarOyun && window.AnahtarOyun.ozet();
+    if (oy) yaz('oyun', `${oy.bolum} bölüm · ${oy.mini} mini oyun`);
+    const n = window.AnahtarOzdeyis ? window.AnahtarOzdeyis.sayi() : 0;
+    yaz('ozdeyis', n ? `${n} söz` : 'Kendi sözlerin');
   }
   const bolumBasligi = (ad) => el('h3', 'hk-h', ad);
 
@@ -285,8 +319,11 @@ window.AnahtarHikaye = (() => {
     ust.append(iconEl(d, 'hk-kart-ic'), tarihKutusu);
     b.append(ust, el('b', 'hk-kart-b', d.baslik), el('small', 'hk-kart-k', d.key === today ? 'Bugün' : d.ozel || `${cap(d.hafta)} · ${NAME[d.season]}`));
     const sesli = !!recordingFor(d);
-    if (sesli) { const v = sec('hk-kart-ses', MIC); v.appendChild(el('span', '', 'Sesli')); b.appendChild(v); }
-    b.setAttribute('aria-label', `${longDay(d)}: ${d.baslik}${d.key === today ? ', bugün' : ''}${sesli ? `, ${narrator()} anlatıyor` : ''}`);
+    const rozet = el('span', 'hk-kart-rozet');
+    rozet.appendChild(el('span', 'hk-kart-bolum', `${d.bolumler.length} bölüm`));
+    if (sesli) { const v = sec('hk-kart-ses', MIC); v.appendChild(el('span', '', 'Sesli')); rozet.appendChild(v); }
+    b.appendChild(rozet);
+    b.setAttribute('aria-label', `${longDay(d)}: ${d.baslik}, ${d.bolumler.length} bölüm${d.key === today ? ', bugün' : ''}${sesli ? `, ${narrator()} anlatıyor` : ''}`);
     return b;
   }
   function izgara(liste, today) {
@@ -326,13 +363,21 @@ window.AnahtarHikaye = (() => {
       hedef.append(el('p', 'hk-say', bulunan.length ? `${bulunan.length} hikâye${bulunan.length > 60 ? ' · ilk 60’ı görünüyor' : ''}` : 'Bulunamadı: başka bir söz dene.'), izgara(bulunan.slice(0, 60), today));
       return;
     }
+    const acikBas = (cls, ad, liste) => {
+      const ust = el('div', `hk-raf-bas hk-acik ${cls}`), geri = button('hk-mini', '‹ Raflar');
+      geri.dataset.geri = '1';
+      ust.append(geri, el('h4', '', ad), el('small', '', `${liste.length} hikâye · ${sayi(bolumSayisi(liste))} bölüm`));
+      return ust;
+    };
+    if (pano.ay >= 0) {
+      const aylik = tum.filter((d) => d.ay === pano.ay);
+      hedef.append(acikBas('r-ay', MONTHS[pano.ay], aylik), izgara(aylik, today));
+      return;
+    }
     const k = KUMELER.find((x) => x.id === pano.kume);
     if (k) {
       const liste = tum.filter((d) => k.turler.includes(d.tur) && (!pano.mevsim || d.season === pano.mevsim));
-      const ust = el('div', `hk-raf-bas hk-acik r-${k.id}`), geri = button('hk-mini', '‹ Raflar');
-      geri.dataset.geri = '1';
-      ust.append(geri, el('h4', '', k.ad), el('small', '', `${liste.length} hikâye`));
-      hedef.appendChild(ust);
+      hedef.appendChild(acikBas(`r-${k.id}`, k.ad, liste));
       MONTHS.forEach((ay, i) => {
         const aylik = liste.filter((d) => d.ay === i);
         if (aylik.length) hedef.append(el('h5', 'hk-ay', ay), izgara(aylik, today));
@@ -358,20 +403,42 @@ window.AnahtarHikaye = (() => {
     }
     return c;
   }
+  /* aya göre: on iki ayın her birine tek dokunuş */
+  function ayCipleri() {
+    const c = el('div', 'hk-aylar');
+    c.setAttribute('role', 'group');
+    c.setAttribute('aria-label', 'Ay');
+    const buAy = Number(pano.gun.slice(5, 7)) - 1;
+    MONTHS.forEach((ad, i) => {
+      const b = button('hk-ay-b' + (pano.ay === i ? ' on' : '') + (i === buAy ? ' simdi' : ''), ad.slice(0, 3));
+      b.dataset.ay = String(i);
+      b.setAttribute('aria-pressed', String(pano.ay === i));
+      b.setAttribute('aria-label', ad);
+      c.appendChild(b);
+    });
+    return c;
+  }
+  /* çipler seçime göre yeniden çizilir */
+  const cipleriYenile = () => {
+    if (kutu('.hk-cipler')) kutu('.hk-cipler').replaceWith(mevsimCipleri());
+    if (kutu('.hk-aylar')) kutu('.hk-aylar').replaceWith(ayCipleri());
+  };
   function rafAlani() {
     const s = el('section', 'hk-raflar');
     const bas = el('div', 'hk-baslik'), surpriz = button('hk-mini', 'Sürpriz hikâye');
     surpriz.dataset.surpriz = '1';
-    bas.append(bolumBasligi('Yılın 365 hikâyesi'), surpriz);
+    const liste = gunler();
+    bas.append(bolumBasligi(`Yılın ${liste.length} hikâyesi`), surpriz);
+    const ozet = el('p', 'hk-say hk-ozet', `${sayi(bolumSayisi(liste))} bölüm · türlerine göre ${KUMELER.length} rafta; aya ya da mevsime göre de bulabilirsin.`);
     const ara = el('input', 'hk-ara');
     ara.type = 'search';
     ara.placeholder = 'Ara: vapur, bayram, 29 Ekim…';
     ara.autocomplete = 'off';
     ara.setAttribute('aria-label', 'Hikâye ara');
     ara.value = pano.ara;
-    ara.addEventListener('input', () => { pano.ara = ara.value; rafCiz(); });
+    ara.addEventListener('input', () => { pano.ara = ara.value; if (pano.ay >= 0) { pano.ay = -1; cipleriYenile(); } rafCiz(); });
     const sonuc = el('div', 'hk-sonuc');
-    s.append(bas, ara, mevsimCipleri(), sonuc);
+    s.append(bas, ozet, ara, ayCipleri(), mevsimCipleri(), sonuc);
     rafCiz(sonuc);
     return s;
   }
@@ -385,10 +452,11 @@ window.AnahtarHikaye = (() => {
     }
     hedef.className = `hk-bolum b-${pano.sekme}`;
     hedef.textContent = '';
+    sayilar();
     if (pano.sekme === 'ozdeyis') { if (window.AnahtarOzdeyis) window.AnahtarOzdeyis.ciz(hedef); return; }
-    if (pano.sekme === 'oyun') {
-      if (window.AnahtarSamuray) hedef.appendChild(window.AnahtarSamuray.vitrin());
-      hedef.appendChild(window.AnahtarOyun ? window.AnahtarOyun.vitrin() : el('p', 'hk-say', 'Oyun hazırlanıyor…'));
+    if (pano.sekme === 'kisa' || pano.sekme === 'samuray' || pano.sekme === 'oyun') {
+      const m = { kisa: window.AnahtarKisa, samuray: window.AnahtarSamuray, oyun: window.AnahtarOyun }[pano.sekme];
+      hedef.appendChild(m ? m.vitrin() : el('p', 'hk-say', 'Hazırlanıyor…'));
       return;
     }
     const bugun = gunler().find((d) => d.key === pano.gun);
@@ -399,7 +467,7 @@ window.AnahtarHikaye = (() => {
   function render(grid) {
     if (!grid) return;
     const bugun = G().keyOf(new Date());
-    if (grid.childElementCount && pano.gun === bugun) return;
+    if (grid.childElementCount && pano.gun === bugun) { sayilar(); return; }
     pano.gun = bugun;
     $('story-count').textContent = '';
     grid.textContent = '';
@@ -414,19 +482,33 @@ window.AnahtarHikaye = (() => {
       try { localStorage.setItem(SEKME_ANAHTARI, pano.sekme); } catch { /* yok say */ }
       bolumCiz();
     } else if ((x = b('[data-day]'))) {
-      open(x.dataset.day, { tam: !!b('[data-tam]') });
+      const bol = b('[data-bolum]');
+      open(x.dataset.day, { tam: !!b('[data-tam]'), bolum: bol ? Number(bol.dataset.bolum) : 0 });
     } else if ((x = b('[data-mevsim]'))) {
       pano.mevsim = x.dataset.mevsim;
-      x.parentElement.replaceWith(mevsimCipleri());
+      pano.ay = -1;
+      cipleriYenile();
       rafCiz();
+    } else if ((x = b('[data-ay]'))) {
+      const i = Number(x.dataset.ay);
+      pano.ay = pano.ay === i ? -1 : i;
+      pano.kume = ''; pano.mevsim = ''; pano.ara = '';
+      if (kutu('.hk-ara')) kutu('.hk-ara').value = '';
+      cipleriYenile();
+      rafCiz();
+      kutu('.hk-raflar').scrollIntoView({ block: 'start' });
     } else if ((x = b('[data-kume]'))) {
       pano.kume = x.dataset.kume;
       pano.ara = '';
+      pano.ay = -1;
       if (kutu('.hk-ara')) kutu('.hk-ara').value = '';
+      cipleriYenile();
       rafCiz();
       kutu('.hk-raflar').scrollIntoView({ block: 'start' });
     } else if (b('[data-geri]')) {
       pano.kume = '';
+      pano.ay = -1;
+      cipleriYenile();
       rafCiz();
       kutu('.hk-raflar').scrollIntoView({ block: 'start' });
     } else if (b('[data-surpriz]')) {
@@ -585,7 +667,7 @@ window.AnahtarHikaye = (() => {
     showText();
     SC().mount($('sceneSlotStory'), { stage: $('stStage'), host: view });
     ortamiAc();
-    show(0);
+    show(secenek.bolum || 0);
     clearInterval(timer);
     timer = setInterval(tick, 250);
     clearInterval(speechWatch);
@@ -684,5 +766,5 @@ window.AnahtarHikaye = (() => {
   }
   bind();
 
-  return { LIST, icon, render, open, close, tarih, gunTarihi, hikayeTarihi, benzetme, seasonOf };
+  return { LIST, icon, render, open, close, sayilar, tarih, gunTarihi, hikayeTarihi, benzetme, seasonOf };
 })();
