@@ -1,6 +1,6 @@
 /* Anahtar · Claude'a sor ve uzun basma menüsü.
-   - Yazı seçilince altta "Claude'a sor" düğmesi çıkar. Şifreler bölümünde, giriş, parola ve ayar pencerelerinde
-     çıkmaz.
+   - Yazı seçilince altta "Claude'a sor" düğmesi çıkar. Kişiler ve Diğer Şifreler listelerinde, giriş, parola ve
+     ayar pencerelerinde çıkmaz.
    - Bir alana uzun basınca (telefonda parmakla, bilgisayarda fareyle) alan işaretlenir: Kopyala / Claude'a sor.
    - Üstteki Claude simgesi küçük bir alan açar; seçili yazı oraya kendiliğinden gelir ve Claude açılır.
    - "Claude uygulamasında sor" claude:// bağlantısıyla Claude uygulamasını soru yazılı açar (bilgisayar uygulaması

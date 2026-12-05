@@ -1,16 +1,19 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
 // Strateji: önce ağ (güncellemeler hemen gelsin), ağ yoksa önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v29';
+const CACHE = 'anahtar-v30';
 // Okuma motoru (ocr/): ilk kullanımda indirilir, uygulama güncellense de yeniden inmez.
 // ocr/ klasöründeki dosyalar değişirse bu adın sonundaki sayı artırılmalı.
 const OCR_CACHE = 'anahtar-ocr-1';
 // Ses çevirme motoru (yazi/): yazi-isci.js kendi önbelleğinde tutar; servis çalışanı bu klasöre karışmaz ve
 // güncellemede silmez. (yazi/transformers.min.js uygulama dosyası gibi önbelleğe alınır.)
 const YAZI_CACHE = 'anahtar-yazi-1';
+// Samuray hikâyelerinin sesleri (ses/samuray/): ilk dinlemede saklanır, sonra internetsiz de çalar.
+// Klasördeki bir ses değişirse bu adın sonundaki sayı artırılmalı.
+const SAMURAY_CACHE = 'anahtar-samuray-1';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'tema.js',
-  'karakter.js', 'onyuz.js', 'hayvanlar.js', 'dekor.js', 'esyalar.js', 'sahne.js', 'muzik.js', 'doga.js', 'besteci.js', 'bolumler.js', 'gunluk.js', 'ses.js', 'seslendir.js', 'ozdeyis.js', 'kibrit.js', 'oyun.js', 'hikaye.js', 'journal.js', 'xlsx.js', 'aktar.js', 'post.js', 'pdf.js', 'hizli.js', 'dosya.js', 'foto.js', 'ocr.js', 'not.js', 'ogle.js', 'takvim.js','sor.js', 'serit.js', 'spotify.js', 'personel.js', 'yazi.js', 'yazi-isci.js', 'yazi/transformers.min.js',
+  'karakter.js', 'onyuz.js', 'hayvanlar.js', 'dekor.js', 'esyalar.js', 'sahne.js', 'muzik.js', 'doga.js', 'besteci.js', 'bolumler.js', 'gunluk.js', 'ses.js', 'seslendir.js', 'ozdeyis.js', 'oyun.js', 'samuray-kayit.js', 'samuray-ses.js', 'samuray.js','hikaye.js','journal.js', 'xlsx.js', 'aktar.js', 'post.js', 'pdf.js', 'yasal.js', 'hizli.js','dosya.js', 'foto.js', 'ocr.js', 'not.js', 'ogle.js', 'takvim.js','sor.js', 'serit.js', 'spotify.js', 'personel.js', 'yazi.js', 'yazi-isci.js', 'yazi/transformers.min.js',
   'manifest.webmanifest', 'img/rade.svg', 'img/rade-koyu.svg', 'img/sirketsel.svg', 'img/hizli-bilgi.svg', 'img/sifreler.svg', 'img/hikayeler.svg', 'img/notlar.svg', 'img/damga.svg', 'img/gunbatimi.svg', 'ym/index.html',
   'icons/portre.svg', 'icons/dost.svg', 'icons/dost-192.png', 'icons/dost-512.png', 'icons/dost-maskable-512.png', 'icons/dost-apple-180.png',
 ];
@@ -22,7 +25,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== OCR_CACHE && k !== YAZI_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== OCR_CACHE && k !== YAZI_CACHE && k !== SAMURAY_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -40,6 +43,14 @@ self.addEventListener('notificationclick', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // samuray sesleri bütün dosya olarak istenir: önce önbellek
+  if (new URL(req.url).pathname.includes('/ses/samuray/') && !req.headers.has('range')) {
+    e.respondWith(caches.open(SAMURAY_CACHE).then((c) => c.match(req).then((r) => r || fetch(req).then((res) => {
+      if (res.status === 200) c.put(req, res.clone());
+      return res;
+    }))));
+    return;
+  }
   // ses dosyaları parça parça (Range) istenir; iPhone'da doğru çalışması için tarayıcıya bırakılır
   if (req.headers.has('range') || new URL(req.url).pathname.endsWith('.mp3')) return;
   const yol = new URL(req.url).pathname;

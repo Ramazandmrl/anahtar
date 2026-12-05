@@ -61,12 +61,13 @@
     ...ibanlar.map((x) => ({ etiket: `IBAN${x.banka ? ' · ' + x.banka : ''}${x.doviz ? ' (' + x.doviz + ')' : ''}`, deger: x.iban, mono: true })),
     ...ek.map(([k, v]) => ({ etiket: k, deger: v })),
   ];
-  /* bölümler [başlık ya da '', satırlar]; boş olan çizilmez. 'kisa' dışarıya giden kartvizit, 'tam' bütün bilgiler */
+  /* bölümler [başlık ya da '', satırlar]; boş olan çizilmez. 'kisa' dışarıya giden fatura özeti (unvan üst bantta),
+     'tam' bütün bilgiler */
   function sirketBolumleri(a, ek, ibanlar, bicim) {
     if (bicim === 'kisa') {
       return [['', [
         { etiket: 'Vergi Dairesi', deger: a.vd }, { etiket: 'Vergi No', deger: a.vno, mono: true, buyuk: true },
-        { etiket: 'Adres', deger: a.adres }, { etiket: 'Telefon', deger: a.tel }, { etiket: 'Web', deger: a.web },
+        { etiket: 'Fatura Adresi', deger: a.f_adres || a.adres }, { etiket: 'e-Fatura / e-Arşiv E-postası', deger: a.f_eposta }, { etiket: 'Fatura Notu', deger: a.f_not },
       ]], ['Banka Hesapları', bankaSatirlari(ibanlar)]];
     }
     const fAdres = a.f_adres && a.f_adres !== a.adres;
@@ -295,12 +296,13 @@
     });
   }
 
-  // ---------------------------------------------------------------- şirket kartviziti: kısa ya da tüm bilgiler
+  // ---------------------------------------------------------------- şirket görseli: fatura özeti ya da tüm bilgiler
+  const bantAdi = (a, bicim) => (bicim === 'kisa' ? a.f_unvan || a.ad : a.ad); // faturada fatura unvanı
   function sirketGorseli({ alan: a, ek = [], ibanlar = [], iletisim = null }, bicim) {
     return tuvale((c, boy) => {
-      const kisaAd = a.kisa && buyuk(a.kisa) !== buyuk(a.ad) ? buyuk(a.kisa) : '';
+      const kisaAd = a.kisa && buyuk(a.kisa) !== buyuk(bantAdi(a, bicim)) ? buyuk(a.kisa) : '';
       let y = ustBant(c, boy, {
-        etiket: bicim === 'kisa' ? 'ŞİRKET KARTVİZİTİ' : 'ŞİRKET BİLGİLERİ', ad: a.ad,
+        etiket: bicim === 'kisa' ? 'FATURA BİLGİLERİ' : 'ŞİRKET BİLGİLERİ', ad: bantAdi(a, bicim),
         alt: [kisaAd, bicim === 'tam' && a.sap ? `SAP ${a.sap}` : ''].filter(Boolean).join('  ·  '),
         rozet: kisaltma(a.kisa || a.ad),
       }) + 14;
@@ -317,13 +319,13 @@
   // ---------------------------------------------------------------- toplu liste (birden fazla şirket, tek görsel)
   function listePostu({ sirketler, iletisim = null, kisa = false }) {
     return tuvale((c, boy) => {
-      let y = ustBant(c, boy, { etiket: `${sirketler.length} ŞİRKET`, ad: 'Şirket Kartvizitleri' }) + 36;
+      let y = ustBant(c, boy, { etiket: `${sirketler.length} ŞİRKET`, ad: kisa ? 'Fatura Bilgileri' : 'Şirket Kartvizitleri' }) + 36;
       const iki = sirketler.length > 2, ara = 22, x0 = 58;
       const kw = iki ? (W - 2 * x0 - ara) / 2 : W - 2 * x0, ic = kw - 52;
       const kart = ({ alan: a, ibanlar = [] }) => {
-        const unvan = sar(c, a.ad, `800 27px ${YUVARLAK}`, ic);
+        const unvan = sar(c, bantAdi(a, kisa ? 'kisa' : 'tam'), `800 27px ${YUVARLAK}`, ic);
         const bankalar = ibanlar.map((x) => [`IBAN${x.doviz ? ' ' + x.doviz : ''}`, x.iban]);
-        const alanlar = (kisa ? [['VD', a.vd], ['VKN', a.vno], ['Adres', a.adres], ['Tel', a.tel], ['Web', a.web], ...bankalar] : [
+        const alanlar = (kisa ? [['VD', a.vd], ['VKN', a.vno], ['Adres', a.f_adres || a.adres], ['e-Fatura', a.f_eposta], ['Not', a.f_not], ...bankalar] : [
           ['VD', [a.vd, a.vkod ? `(${a.vkod})` : ''].filter(Boolean).join(' ')], ['VKN', a.vno], ['MERSİS', a.mersis],
           ['Sicil', [a.oda, a.sicil].filter(Boolean).join(' · ')], ['Kuruluş', a.kurulus], ['NACE', a.nace], ['Adres', a.adres],
           ['KEP', a.kep], ['Tel', a.tel], ['Web', a.web], ['e-Fatura', a.f_eposta], ...bankalar,
@@ -491,8 +493,8 @@
   function hKunye({ tur, alan: a, ek = [], ibanlar = [], bicim = 'kisa' }) {
     const sayac = { n: 0 };
     if (tur === 'kisi') return hBant({ etiket: 'KARTVİZİT', ad: a.ad, alt: [a.unvan, a.sirket].filter(Boolean).join(' · ') }) + hBolum(['', kisiSatirlari(a, ek, ibanlar)], sayac, M.mor);
-    const kisaAd = a.kisa && buyuk(a.kisa) !== buyuk(a.ad) ? buyuk(a.kisa) : '';
-    return hBant({ etiket: bicim === 'kisa' ? 'ŞİRKET KARTVİZİTİ' : 'ŞİRKET BİLGİLERİ', ad: a.ad, alt: [kisaAd, bicim === 'tam' && a.sap ? `SAP ${a.sap}` : ''].filter(Boolean).join(' · ') })
+    const kisaAd = a.kisa && buyuk(a.kisa) !== buyuk(bantAdi(a, bicim)) ? buyuk(a.kisa) : '';
+    return hBant({ etiket: bicim === 'kisa' ? 'FATURA BİLGİLERİ' : 'ŞİRKET BİLGİLERİ', ad: bantAdi(a, bicim), alt: [kisaAd, bicim === 'tam' && a.sap ? `SAP ${a.sap}` : ''].filter(Boolean).join(' · ') })
       + sirketBolumleri(a, ek, ibanlar, bicim).map((b, i) => hBolum(b, sayac, BES[i % BES.length])).join('');
   }
   /** Tek kartvizit: { tur, alan, ek, ibanlar, bicim, iletisim } */

@@ -1,0 +1,90 @@
+/*
+ * RaDe · Beyaz At’ın Yolu: anlatıcı Ramazan'ın kayıtları ve satır zamanları
+ * Kayıtlar "ses/samuray/" klasöründedir; ElevenLabs ile üretildi (MP3'lerdeki "yapay zekâ ile üretildi" bilgisi korunur).
+ * Anahtar ekrandaki yazının kendisidir: deftere kaydedilmiş hikâyeler de seslenir; yazısı değişen bölümü cihazın sesi okur.
+ *   perde: yazı → [dosya, anlatım satırı, konuşma balonları…]  (hayvan sesleri kayıtta yoktur)
+ *   soru : zor anın anlatımı → [dosya, soru ve seçenekler]
+ *   soz  : yolun sözü → [dosya, satır]
+ *   guc  : dosyaların ses düzeyini eşitleyen çarpan
+ * Zamanlar saniyedir: [başlangıç, bitiş].
+ */
+'use strict';
+window.AnahtarSamurayKayit = Object.freeze({
+  anlatici: 'Ramazan',
+  guc: Object.freeze({
+    h1: 2.21, h2: 2.09, h3: 1.88, h4: 2.21, h5: 1.82, h6: 1.74, k1: 2.51, k2: 2.16, soz: 2.32,
+    z1: 2, z2: 2.04, z3: 1.76, z4: 2.43, z5: 1.48, z6: 2.11, z7: 2.04, z8: 1.91,
+  }),
+  perde: Object.freeze({
+    'Ustası son nefesinde tek bir şey istedi: mühürlü mektup dağların ardındaki tapınağa ulaşacaktı. Ren mektubu kalbinin üstüne koydu ve yola çıktı.': ['h1', [0.03, 10.48], [10.91, 12.56]],
+    'Yaşlı keşiş mührü kırdı, okudu, uzun uzun sustu. Mektupta tek satır vardı: “Bunu sana getiren artık hazırdır.”': ['h1', [15.23, 24.88], [25.37, 27.68], [28.11, 30.48]],
+    'Dağ köyünün yüz yıllık çanı bir gecede kayboldu. Köy ilk kez sabaha sessiz uyandı. Ren ıslak izlere baktı ve yuları eline aldı.': ['h2', [0.11, 10.56], [10.83, 12.84]],
+    'Çan gölün sazları arasında yosuna gömülmüştü. Ren onu temizledi, bir kez vurdu. Ses vadiyi doldurdu; uzakta köyün ışıkları birer birer yandı.': ['h2', [14.73, 25.98], [25.95, 27.36]],
+    'Küçük Hana üç gecedir ateşler içindeydi. Onu iyileştirecek yaprak yalnız bulutların üstündeki yamaçta yetişirdi.': ['h3', [0.03, 8], [8.35, 10.08]],
+    'Çayın buharı odayı doldurdu. Sabaha karşı Hana gözlerini açtı; ilk sorduğu, kapıda bekleyen beyaz atın adıydı.': ['h3', [12.66, 21], [21.07, 22.04], [22.5, 24.64]],
+    'On yıl önce Ren bir dostuna söz vermişti: “İlk kiraz çiçeği açınca döneceğim.” Bu sabah kıyıdaki yaşlı ağaç tek bir çiçek açtı.': ['h4', [0.03, 9.6], [10.11, 12.32]],
+    'Dostunun saçları ağarmıştı. Sofrada iki fincan hazırdı; on bahardır ikisini de doldurmuştu.': ['h4', [14.67, 21.6], [21.71, 22.84], [23.46, 24.64]],
+    'Ustasının kırık kılıcı yıllardır Ren’in sırtındaydı. Artık onu sahibine, ustanın torununa teslim etme zamanıydı.': ['h5', [0.03, 7.94], [8.43, 10.88]],
+    'Torun kırık kılıcı iki eliyle aldı. Uzun uzun baktı ve gülümsedi: demirciye ondan bir saban demiri yaptıracaktı.': ['h5', [12.99, 21.34], [21.31, 23.06], [23.47, 25.12]],
+    'Fırtına gecesi balıkçı köyünün büyük feneri söndü. Üç kayık hâlâ denizdeydi. Ren yağ küplerini Haku’ya yükledi.': ['h6', [0.08, 8.64], [9.22, 10.96]],
+    'Fitil tutuşunca karanlık yarıldı. Ufukta bir, iki, üç kayık belirdi. Kıyıdakiler tek ses oldu: “Döndüler!”': ['h6', [13.15, 21.94], [22.58, 25.04], [25.54, 27.44]],
+    'Bambuların arasında bir keşiş, önünde boş bir kâseyle oturuyordu. Rüzgâr dindi; orman cevabı bekler gibiydi.': ['k1', [0.11, 8.56], [8.82, 11.56], [11.71, 14.32]],
+    'Yağmur bardaktan boşanıyordu. Şemsiyesini rüzgâra kaptıran bir çocuk ağlıyordu. Ren tek söz etmeden hasır şapkasını onun üstüne tuttu.': ['k1', [16.03, 25.58], [25.55, 27.34], [27.31, 28.66]],
+    'Sisli yokuşta bir ihtiyar, boyundan büyük odun yüküyle tırmanıyordu. Haku kimse söylemeden sırtını uzattı.': ['k1', [30.75, 38.06], [38.03, 40.14], [40.11, 41.52]],
+    'Sazların içinden acı bir ses geldi: bir turnanın ayağı eski bir ağa dolanmıştı. Ren dizine kadar çamura girdi.': ['k1', [43.31, 51.18], [51.14, 53.2]],
+    'Akşam çökerken bir tilki Ren’in son pirinç topunu kaptı, sonra durup omzunun üstünden baktı: sanki bir şey gösterecekti.': ['k2', [0.03, 8.8], [9.36, 11.84]],
+    'Yol üstündeki çay evinde Aiko boş masaya iki fincan koydu: biri yolcuya, biri yola.': ['k2', [14.26, 20.64], [21.06, 22.32]],
+    'Sisin içinden bir ses yükseldi. Köprünün ortasında genç bir savaşçı duruyordu; adını bir ronini yenerek duyurmak istiyordu.': ['k2', [23.7, 32], [32.19, 33.28], [33.55, 35.52]],
+    'Kıyıda balıkçı Umi ağlarını onarıyordu. Başını kaldırmadan konuştu: deniz bu sabah fazla sessizdi.': ['k2', [37.22, 44.62], [44.59, 46.78], [46.74, 47.76]],
+    'Gök yarıldı. Köprünün orta direği büyük bir çatırtıyla sele kapıldı; karşı kıyı bir ok atımı uzakta kaldı.': ['z1', [0.11, 7.84]],
+    'Haku başını eğdi, suyun sesini dinledi ve taşların yükseldiği yeri buldu. Omuz omuza, adım adım karşıya vardılar.': ['z1', [17.79, 26.4], [26.71, 28.56]],
+    'Meşaleler yandı. Halatlar, tahtalar elden ele gezdi; gece yarısı köprü yeniden ayaktaydı.': ['z1', [29.71, 36.67], [36.99, 39.92], [40.4, 42.24]],
+    'Sis bir duvar gibi indi. Ren kendi elini göremiyordu; ayağının dibinden yuvarlanan taşın düştüğü yer hiç duyulmadı.': ['z2', [0.19, 8.4], [8.82, 10.6]],
+    'Gözlerini kapadı, yuları gevşetti. Haku adım adım yolu seçti. Sis açıldığında uçurum arkalarında kalmıştı.': ['z2', [19.55, 28.12], [28.27, 30.44]],
+    'Küçük bir ateş yaktı, çayını kaynattı. Gece boyunca kımıldamadı. Şafakla sis çekildi; yol sabredene açıldı.': ['z2', [31.47, 39.9], [39.87, 42.32]],
+    'Bininci basamakta, kınından yarım çıkmış kılıcıyla bir usta bekliyordu. Rüzgâr aralarından kiraz yaprakları savurdu.': ['z3', [0.11, 8.08], [8.43, 10.64]],
+    'Ren kılıcını taşın üstüne bıraktı ve oturdu. Güneş alçaldı, gölgeler uzadı. Sonunda usta da oturdu. Yol açıldı.': ['z3', [20.94, 30.24], [30.83, 32.48], [32.98, 34.8]],
+    'Çelik güneşi tek bir çizgi gibi yakaladı. Usta gözlerini kıstı, uzun uzun baktı, sonra başını eğip yana çekildi.': ['z3', [36.11, 44.72], [45.07, 47.24], [47.31, 49.12]],
+    'Geçidi kar fırtınası yuttu. Haku titriyor, gece hızla iniyordu. Uzakta ya bir ışık vardı ya da gözleri onu aldatıyordu.': ['z4', [0.03, 10.08]],
+    'Ren pelerinini atın sırtına örttü; kovukta yan yana, nefes nefese beklediler. Sabah güneşi ikisini de sağ buldu.': ['z4', [21.47, 29.84], [30.19, 32.5]],
+    'Her adım bir savaştı. Titreyen ışık bir dağ kulübesiydi; kapı vurulmadan açıldı, içeride sıcak çorba vardı.': ['z4', [34.43, 42.32], [42.82, 44.51], [45.13, 46.8]],
+    'Bambular bir anda sustu. Üç gölge yolu kesti; ellerinde sopalar, gözlerinde açlık vardı.': ['z5', [0.19, 6.88], [7.15, 8.24]],
+    'Ren ateş yaktı, pirinci pişirdi, herkese bir kâse uzattı. Sopalar birer birer ateşe odun oldu.': ['z5', [18.43, 26], [26.27, 29.76]],
+    'Başparmağıyla kabzayı itti. Ay ışığı çelikte bir an parladı. Kimse nefes bile almadı; kılıç sessizce kınına döndü.': ['z5', [31.39, 40.08], [40.51, 42.64], [42.96, 43.68]],
+    'Dere kabarmış, küçücük bir geyik yavrusu karşıda tek başına kalmıştı. Su her an biraz daha yükseliyordu.': ['z6', [0.19, 7.68]],
+    'Halatı ulu bir çınara bağladı ve buz gibi suya daldı. Yavruyu göğsünde taşıdı. Ormanın kıyısında annesi bekliyordu.': ['z6', [19.6, 28.1], [28.58, 30.28]],
+    'Karşı kıyıya ninni gibi bir ıslık çaldı, gece boyunca susmadı. Sular çekilince yavru kendi geçti ve burnunu Haku’ya sürttü.': ['z6', [32.03, 41.64], [41.79, 43.76]],
+    'Yol ikiye ayrıldı. Biri yepyeni bir tabelayla parlıyor, öbürü yosun tutmuş taşların arasında kayboluyordu.': ['z7', [0.11, 7.7]],
+    'Eski yol uzundu ama her dönemeçte bir çeşme, her tepede bir dinlenme taşı vardı. Yorulmadan vardılar.': ['z7', [18.24, 25.14], [25.77, 27.92], [28.35, 29.24]],
+    'Yeni yol onları dolandırıp aynı çatala getirdi. Tabelayı boyayan tilki gülmekten yerlere yuvarlandı.': ['z7', [30.96, 37.66], [37.63, 40.56]],
+    'Gece yarısı bambular inledi. Kocaman, boynuzlu bir gölge üstlerine doğru büyüdü. Haku şaha kalktı!': ['z8', [0.11, 7.92]],
+    'Fener yükseldi, gölge küçüldü, küçüldü… Kuru bir dala takılmış küçücük bir kirpiydi.': ['z8', [18.16, 25.76], [26.1, 28.12]],
+    'Gözlerini kapadı, alnını atın alnına dayadı. İkisi birlikte nefes aldı. Gölge, rüzgârda dans eden bambulardan ibaretti.': ['z8', [29.79, 38.94], [38.91, 40.88]],
+  }),
+  soru: Object.freeze({
+    'Gök yarıldı. Köprünün orta direği büyük bir çatırtıyla sele kapıldı; karşı kıyı bir ok atımı uzakta kaldı.': ['z1', [9.87, 16.64]],
+    'Sis bir duvar gibi indi. Ren kendi elini göremiyordu; ayağının dibinden yuvarlanan taşın düştüğü yer hiç duyulmadı.': ['z2', [12.1, 18.28]],
+    'Bininci basamakta, kınından yarım çıkmış kılıcıyla bir usta bekliyordu. Rüzgâr aralarından kiraz yaprakları savurdu.': ['z3', [12.27, 19.52]],
+    'Geçidi kar fırtınası yuttu. Haku titriyor, gece hızla iniyordu. Uzakta ya bir ışık vardı ya da gözleri onu aldatıyordu.': ['z4', [12.81, 19.44]],
+    'Bambular bir anda sustu. Üç gölge yolu kesti; ellerinde sopalar, gözlerinde açlık vardı.': ['z5', [10.19, 16.4]],
+    'Dere kabarmış, küçücük bir geyik yavrusu karşıda tek başına kalmıştı. Su her an biraz daha yükseliyordu.': ['z6', [10.59, 17.92]],
+    'Yol ikiye ayrıldı. Biri yepyeni bir tabelayla parlıyor, öbürü yosun tutmuş taşların arasında kayboluyordu.': ['z7', [10.3, 15.94]],
+    'Gece yarısı bambular inledi. Kocaman, boynuzlu bir gölge üstlerine doğru büyüdü. Haku şaha kalktı!': ['z8', [10.19, 16.28]],
+  }),
+  soz: Object.freeze({
+    'Acele eden yolu kaçırır; sakin yürüyen yolu bulur.': ['soz', [0.03, 4.32]],
+    'En keskin kılıç, kınında kalandır.': ['soz', [6.11, 8.98]],
+    'Paylaşılan pirinç iki karnı da doyurur.': ['soz', [10.75, 13.64]],
+    'Sis dağılmaz diye korkma; güneş her sabah yeniden dener.': ['soz', [15.2, 19.56]],
+    'Atını dinleyen, kendini de dinler.': ['soz', [21.12, 23.68]],
+    'Verilen söz, yolun yarısıdır.': ['soz', [25.07, 27.6]],
+    'Kırılan şey, yeni bir biçim bekler.': ['soz', [29.07, 31.72]],
+    'Küçük bir fener, koca bir denizi uyandırır.': ['soz', [33.15, 36.4]],
+    'Yenmek kolaydır; yenmeden dost olmak ustalıktır.': ['soz', [37.86, 41.8]],
+    'Yorgun yolcuya bir fincan çay, bir dağ kadar güç verir.': ['soz', [43.15, 47.38]],
+    'Korkunun gölgesi kendisinden büyüktür.': ['soz', [48.67, 51.72]],
+    'Beklemek de bir adımdır.': ['soz', [53.07, 54.68]],
+    'İyilik, geldiği yolu unutmaz.': ['soz', [55.95, 58.64]],
+    'Bugünün kiraz çiçeği, yarının hatırasıdır.': ['soz', [59.71, 63.2]],
+  }),
+});

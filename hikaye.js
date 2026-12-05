@@ -1,6 +1,6 @@
 /*
  * Anahtar · Hikâyeler
- * Üç sekme: Özdeyişler, Hikâyeler (Kibrit Kız ve yılın her gününe bir hikâye, gunluk.js) ve Oyunlar.
+ * Üç sekme: Özdeyişler (ozdeyis.js), Hikâyeler (yılın her gününe bir hikâye, gunluk.js) ve Oyunlar.
  * Günlük hikâyeler türlerine göre raflarda durur; her biri bölüm bölüm oynayan sahne ve müzikle açılır.
  * Ayrıca açılış takvimindeki sahne simgeleri ile tarih yerine kullanılan kısa benzetmeli ifadeler burada üretilir.
  * Güvenlik kuralı (CSP) satır içi kod/stil kabul etmez: olaylar addEventListener ile bağlanır.
@@ -198,7 +198,7 @@ window.AnahtarHikaye = (() => {
   }
 
   /* ---------------------------------------------------------------- bölüm: üç sekme
-     Özdeyişler · Hikâyeler (Kibrit Kız, bugünün hikâyesi, türlerine göre raflar) · Oyunlar */
+     Özdeyişler (kendi arşivin) · Hikâyeler (bugünün hikâyesi, türlerine göre raflar) · Oyunlar */
   /* mevsim simgesi: kar tanesi, çiçek, güneş, yaprak */
   const GLIF = {
     kis: '<path d="M8 1.500v13M2.400 4.750l11.200 6.500M2.400 11.250l11.200-6.500M6.200 2.300 8 4l1.800-1.700M6.200 13.700 8 12l1.800 1.700" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -387,11 +387,11 @@ window.AnahtarHikaye = (() => {
     hedef.textContent = '';
     if (pano.sekme === 'ozdeyis') { if (window.AnahtarOzdeyis) window.AnahtarOzdeyis.ciz(hedef); return; }
     if (pano.sekme === 'oyun') {
+      if (window.AnahtarSamuray) hedef.appendChild(window.AnahtarSamuray.vitrin());
       hedef.appendChild(window.AnahtarOyun ? window.AnahtarOyun.vitrin() : el('p', 'hk-say', 'Oyun hazırlanıyor…'));
       return;
     }
     const bugun = gunler().find((d) => d.key === pano.gun);
-    if (window.AnahtarKibrit) hedef.appendChild(window.AnahtarKibrit.vitrin());
     if (bugun) hedef.append(bolumBasligi('Bugünün hikâyesi'), dayCard(bugun, pano.gun));
     hedef.appendChild(rafAlani());
   }

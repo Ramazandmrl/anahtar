@@ -419,7 +419,7 @@
   function veri() {
     return liste().map((r) => {
       const s = r.dogum ? sonraki(r.dogum) : null, p = r.dogum ? parcala(r.dogum) : null;
-      return { id: r.id, ad: r.ad, kim: kim(r), harf: basharf(r.ad), y: r.y, dogum: p ? `${p.g} ${AYLAR[p.a - 1]}` : '', kalan: s ? s.gun : null, ara: sade([r.ad, r.sirket, r.birim, r.gorev].join(' ')) };
+      return { id: r.id, ad: r.ad, kim: kim(r), sirket: r.sirket || '', birim: r.birim || '', gorev: r.gorev || '', harf: basharf(r.ad), y: r.y, dogum: p ? `${p.g} ${AYLAR[p.a - 1]}` : '', kalan: s ? s.gun : null, ara: sade([r.ad, r.sirket, r.birim, r.gorev].join(' ')) };
     });
   }
   function islem(ne, id) {

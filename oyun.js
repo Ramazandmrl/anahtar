@@ -1747,7 +1747,6 @@ window.AnahtarOyun = (() => {
   function ac(bastan) {
     if (O) return;
     if (window.AnahtarHikaye) window.AnahtarHikaye.close();
-    if (window.AnahtarKibrit) window.AnahtarKibrit.kapat();
     if (!R) kur();
     if (bastan) kayitYaz({ gun: 1, yildiz: 0 });
     const k = kayitOku();

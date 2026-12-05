@@ -1,7 +1,7 @@
-/* Anahtar · Öğle yemeği günlüğü: takvimde seçili güne "Öğlen ne yedin?" yazısı ve fotoğrafı eklenir.
-   Yalnız sahibine özeldir: yazı ve küçük resim şifreli dosyada durur ve eşitlenir ("hb-tk-ogle-YYYY-AA-GG"
-   kayıtları; eski sürümler göstermez). Büyük fotoğraf cihaz anahtarıyla şifrelenip yalnızca çekildiği cihazda
-   (IndexedDB) saklanır. Hiçbir yere gönderilmez. Bu dosyada gerçek bilgi yoktur. */
+/* Anahtar · Öğle yemeği günlüğü: takvimde seçili güne "Öğlen ne yedin?" küçük simgelere dokunarak işaretlenir;
+   istenirse yazı ve fotoğraf da eklenir. Yalnız sahibine özeldir: simgeler, yazı ve küçük resim şifreli dosyada durur
+   ve eşitlenir ("hb-tk-ogle-YYYY-AA-GG" kayıtları; eski sürümler göstermez). Büyük fotoğraf cihaz anahtarıyla
+   şifrelenip yalnızca çekildiği cihazda (IndexedDB) saklanır. Hiçbir yere gönderilmez. Bu dosyada gerçek bilgi yoktur. */
 (() => {
   'use strict';
   const ON = 'hb-tk-ogle-';
@@ -9,9 +9,17 @@
   const KUCUK = 72, BUYUK = 1280;          // küçük resim (eşitlenir) ve cihazda kalan büyük fotoğrafın kenarı
   const TARIH = /^\d{4}-\d{2}-\d{2}$/;
   const CIHAZ_EKI = { iPhone: 'iPhone’da', iPad: 'iPad’de', 'Android telefon': 'Android telefonda', 'Windows bilgisayar': 'Windows bilgisayarda', Mac: 'Mac’te' };
+  /* öğünün küçük simgeleri (kayıtta "i" alanında anahtarlarıyla durur); "yemedim" tek başına seçilir */
+  const OGUNLER = [
+    ['corba', '🍲', 'Çorba'], ['tavuk', '🍗', 'Tavuk'], ['et', '🥩', 'Et'], ['balik', '🐟', 'Balık'],
+    ['doner', '🥙', 'Döner, dürüm'], ['pide', '🍕', 'Pide, pizza'], ['makarna', '🍝', 'Makarna'], ['pilav', '🍚', 'Pilav'],
+    ['salata', '🥗', 'Salata, sebze'], ['tost', '🥪', 'Tost, sandviç'], ['tatli', '🍰', 'Tatlı'], ['yok', '🚫', 'Yemedim'],
+  ];
+  const OGUN = new Map(OGUNLER.map(([k, s, ad]) => [k, { s, ad }]));
   let api = null;
   let gunu = '';        // takvimde seçili gün
   let taslak = null;    // açık form: { t, k (küçük resim), buyuk (yeni fotoğraf), f (cihazdaki fotoğraf), kirli }
+  let sira = Promise.resolve(); // simge dokunuşları sırayla yazılır
 
   const $ = (id) => document.getElementById(id);
   const el = (etiket, sinif, yazi) => { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (yazi != null) e.textContent = yazi; return e; };
@@ -28,12 +36,17 @@
     try {
       const d = JSON.parse(e.notes);
       if (!d || d.og !== 1 || !TARIH.test(d.t)) return null;
-      return { id: e.id, t: d.t, y: String(d.y || ''), k: typeof d.k === 'string' && d.k.startsWith('data:image/') ? d.k : '', f: d.f && d.f.id ? d.f : null };
+      return { id: e.id, t: d.t, y: String(d.y || ''), k: typeof d.k === 'string' && d.k.startsWith('data:image/') ? d.k : '', f: d.f && d.f.id ? d.f : null, i: Array.isArray(d.i) ? d.i.filter((x) => OGUN.has(x)) : [] };
     } catch { return null; }
   }
+  const kayit = (t, y, k, f, i) => ({ id: ON + t, title: 'Öğle yemeği', username: '', password: '', url: '', notes: JSON.stringify({ og: 1, t, y: y || undefined, k: k || undefined, f: f || undefined, i: i && i.length ? i : undefined }) });
   const tumu = () => (api && api.acik() ? api.kayitlar().map(oku).filter(Boolean).sort((a, b) => b.t.localeCompare(a.t)) : []);
   const bul = (t) => tumu().find((r) => r.t === t) || null;
   const gunler = () => tumu().map((r) => r.t);
+  const simgeleri = (r) => r.i.map((x) => OGUN.get(x).s).join('');
+  const adlari = (r) => r.i.map((x) => OGUN.get(x).ad).join(', ');
+  /* takvimde günün altındaki küçük simge: ilk işaret, yoksa tabak */
+  const gunSimgeleri = () => new Map(tumu().map((r) => [r.t, r.i.length ? OGUN.get(r.i[0]).s : '🍽️']));
 
   // ---------------------------------------------------------------- büyük fotoğraf: yalnızca bu cihazda, şifreli
   const cihazim = () => api.cihazKimligi() || '';
@@ -109,14 +122,33 @@
     $('tk-ogle').hidden = k > bugun && !taslak; // henüz gelmemiş güne yemek sorulmaz
     if ($('tk-ogle').hidden) return;
     const r = bul(k);
-    $('ogle-ozet').hidden = k > bugun;
-    $('ogle-baslik').textContent = r ? 'Öğle yemeği' : k === bugun ? 'Öğlen ne yedin?' : 'O gün öğlen ne yedin?';
-    $('ogle-alt').textContent = r ? r.y || 'Fotoğraf eklendi' : 'Yaz ya da fotoğrafını ekle · yalnız sana özel';
+    $('ogle-ozet').hidden = $('ogle-simgeler').hidden = k > bugun;
+    $('ogle-baslik').textContent = k === bugun ? 'Öğlen ne yedin?' : 'O gün öğlen ne yedin?';
+    $('ogle-alt').textContent = r ? [adlari(r), r.y].filter(Boolean).join(' · ') || 'Fotoğraf eklendi' : 'Simgeye dokun · yalnız sana özel';
     const img = $('ogle-kucuk');
-    img.hidden = !(r && r.k);
+    $('ogle-resim').hidden = !(r && r.k);
     if (r && r.k) img.src = r.k; else img.removeAttribute('src');
-    $('ogle-resim').setAttribute('aria-label', r && r.k ? 'Yemek fotoğrafını büyüt' : 'Öğle yemeği ekle');
+    const secili = new Set(r ? r.i : []);
+    for (const b of $('ogle-simgeler').children) b.setAttribute('aria-pressed', String(secili.has(b.dataset.ogun)));
+    $('ogle-ac').querySelector('span').textContent = r && (r.y || r.k) ? 'Düzenle' : 'Not, foto';
     $('tk-ogle').classList.toggle('dolu', !!r);
+  }
+  /* simgeye dokunmak hemen kaydeder; hiçbir şey kalmazsa o günün kaydı kalkar */
+  function simgeDokun(anahtar) {
+    if (!api || !api.acik() || !gunu) return;
+    api.dokun();
+    const t = gunu;
+    sira = sira.then(async () => {
+      if (!api.acik()) return;
+      const r = bul(t);
+      let secili = new Set(r ? r.i : []);
+      if (secili.has(anahtar)) secili.delete(anahtar);
+      else if (anahtar === 'yok') secili = new Set(['yok']);
+      else { secili.delete('yok'); secili.add(anahtar); }
+      const i = OGUNLER.map(([x]) => x).filter((x) => secili.has(x));
+      if (!i.length && !(r && (r.y || r.k))) { if (r) await api.sil(r.id); return; }
+      await api.yaz(kayit(t, r ? r.y : '', r ? r.k : '', r ? r.f : null, i));
+    }).catch(() => api.bildir('Kaydedilemedi.'));
   }
   function fotoCiz() {
     const k = taslak && taslak.k;
@@ -168,8 +200,8 @@
     const bu = taslak;
     if (!bu || !api.acik()) return;
     const y = $('ogle-metin').value.trim();
-    if (!y && !bu.k) { $('ogle-hata').textContent = 'Ne yediğini yaz ya da fotoğraf ekle.'; return; }
     const eski = bul(bu.t);
+    if (!y && !bu.k && !(eski && eski.i.length)) { $('ogle-hata').textContent = 'Ne yediğini yaz ya da fotoğraf ekle.'; return; }
     let f = bu.k ? bu.f : null;
     $('ogle-kaydet').disabled = true;
     try {
@@ -178,9 +210,11 @@
         await depoYaz(id, bu.buyuk);
         f = { id, c: cihazim(), ad: cihazAdi() };
       }
+      await sira; // süren simge dokunuşları önce yazılsın
       if (!api.acik()) return;
       formKapat();
-      await api.yaz({ id: ON + bu.t, title: 'Öğle yemeği', username: '', password: '', url: '', notes: JSON.stringify({ og: 1, t: bu.t, y: y || undefined, k: bu.k || undefined, f: f || undefined }) });
+      const guncel = bul(bu.t);
+      await api.yaz(kayit(bu.t, y, bu.k, f, guncel ? guncel.i : []));
       if (eski && buCihazda(eski.f) && (!f || f.id !== eski.f.id)) await depoSil(eski.f.id);
       api.bildir(eski ? 'Öğle notu güncellendi' : 'Afiyet olsun, günlüğe eklendi');
     } catch (e) {
@@ -201,7 +235,7 @@
     api.dokun();
     const d = $('dlg-ogle-foto'), img = $('ogle-buyuk');
     $('ogle-foto-baslik').textContent = uzun(r.t);
-    $('ogle-foto-yazi').textContent = r.y;
+    $('ogle-foto-yazi').textContent = [simgeleri(r), r.y].filter(Boolean).join(' ');
     $('ogle-foto-not').textContent = '';
     img.src = r.k;
     d.dataset.gun = r.t;
@@ -213,7 +247,7 @@
   }
 
   // ---------------------------------------------------------------- yemek günlüğü listesi
-  const satirYazisi = (r) => `${tam(r.t)}: ${r.y || '(fotoğraf)'}`;
+  const satirYazisi = (r) => `${tam(r.t)}: ${[adlari(r), r.y].filter(Boolean).join(' · ') || '(fotoğraf)'}`;
   const defterMetni = () => tumu().map(satirYazisi).join('\n');
   function defterCiz(kutu) {
     let ay = '', ul = null;
@@ -233,10 +267,11 @@
         const i = el('img'); i.src = r.k; i.alt = '';
         resim.append(i);
         resim.addEventListener('click', () => buyukGoster(r));
-      } else { resim = el('span', 'defter-resim bos', '🍽️'); resim.setAttribute('aria-hidden', 'true'); }
+      } else { resim = el('span', 'defter-resim bos', r.i.length ? OGUN.get(r.i[0]).s : '🍽️'); resim.setAttribute('aria-hidden', 'true'); }
       const metin = el('button', 'defter-metin');
       metin.type = 'button';
-      metin.append(el('b', '', r.y || 'Fotoğraf'));
+      metin.append(el('b', '', r.y || adlari(r) || 'Fotoğraf'));
+      if (r.i.length) metin.append(el('small', '', r.y ? `${simgeleri(r)} ${adlari(r)}` : simgeleri(r)));
       metin.addEventListener('click', () => { $('dlg-defter').close(); window.AnahtarJournal.gunSec(g); formAc(r.t); });
       li.append(tarih, resim, metin);
       li.metinAl = () => satirYazisi(r);
@@ -257,6 +292,16 @@
   function baslat(verilen) {
     if (api) return;
     api = verilen;
+    $('ogle-simgeler').replaceChildren(...OGUNLER.map(([anahtar, s, ad]) => {
+      const b = el('button', 'ogle-simge', s);
+      b.type = 'button';
+      b.dataset.ogun = anahtar;
+      b.title = ad;
+      b.setAttribute('aria-label', ad);
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => simgeDokun(anahtar));
+      return b;
+    }));
     $('ogle-ac').addEventListener('click', () => formAc(gunu));
     $('ogle-resim').addEventListener('click', () => { const r = bul(gunu); if (r && r.k) buyukGoster(r); else formAc(gunu); });
     $('ogle-form').addEventListener('submit', kaydet);
@@ -268,5 +313,5 @@
     $('dlg-ogle-foto').addEventListener('close', () => { if (!$('dlg-ogle-foto').open) $('ogle-buyuk').removeAttribute('src'); });
   }
 
-  window.AnahtarOgle = Object.freeze({ baslat, gunCiz, gunler, defterCiz, defterMetni, formKapat, temizle });
+  window.AnahtarOgle = Object.freeze({ baslat, gunCiz, gunler, gunSimgeleri, defterCiz, defterMetni, formKapat, temizle });
 })();

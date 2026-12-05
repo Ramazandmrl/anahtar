@@ -113,12 +113,15 @@
   const savePrefs = () => localStorage.setItem(LS_PREFS, JSON.stringify(S.prefs));
   const unlocked = () => !!S.key;
 
-  /* Şifreler üç bölümdür: Şifreler (iç adı 'diger'), Bankalar, Kişiler (iç adı 'tc'). Kişi kaydında TC numarası
-     "username", ad soyad "title" alanındadır; doğum tarihi, telefon, kan grubu ve listedeki sabit yer "url" alanında
-     "kisi:{…}" olarak durur. Eski sürümler bu alanı olduğu gibi korur: güncellenmemiş bir cihaz kaydı düzenlese de
-     bilgiler silinmez. KINDS sırası ekrandaki sıradır. */
+  /* Kayıtlar iki bölümde gösterilir: Diğer Şifreler (iç adı 'diger') ve Kişiler (iç adı 'tc'); ikisi de Hızlı
+     Bilgi'den açılır. Eski sürümlerin 'banka' kayıtları silinmez, türü korunur ve Diğer Şifreler içinde görünür.
+     Kişi kaydında TC numarası "username", ad soyad "title" alanındadır; doğum tarihi, telefon, kan grubu ve listedeki
+     sabit yer "url" alanında "kisi:{…}" olarak durur. Eski sürümler bu alanı olduğu gibi korur: güncellenmemiş bir
+     cihaz kaydı düzenlese de bilgiler silinmez. */
   const KINDS = ['diger', 'banka', 'tc'];
   const kindOf = (e) => (e.kind === 'tc' || e.kind === 'banka' ? e.kind : 'diger');
+  const grupOf = (e) => (e.kind === 'tc' ? 'tc' : 'diger'); // ekranda göründüğü bölüm
+  const GRUPLAR = ['diger', 'tc']; // aramada bölümlerin sırası
   const KAN_GRUPLARI = ['0 Rh+', '0 Rh−', 'A Rh+', 'A Rh−', 'B Rh+', 'B Rh−', 'AB Rh+', 'AB Rh−'];
   function kisiBilgi(e) {
     const url = String((e && e.url) || '');
@@ -158,7 +161,7 @@
   const yasGrubu = (yas) => (yas == null ? null : YAS_GRUPLARI.find((g) => yas <= g.ust));
   /* "hb-" Hızlı Bilgi kartları, "dek-" cihaz dosya anahtarlarıdır; şifre listelerinde görünmez. */
   const isExtra = (e) => e.id.startsWith('hb-') || e.id.startsWith('dek-');
-  /* Aile: Şifreler bölümü "Aile" ve "Diğer" diye ikiye ayrılır. Aileye alınan kayıt "hb-ai-<kayıt kimliği>"
+  /* Aile: Diğer Şifreler "Aile" ve "Diğer" diye ikiye ayrılır. Aileye alınan kayıt "hb-ai-<kayıt kimliği>"
      işaretiyle belirtilir; kaydın kendisi değişmez, eski sürümler de işareti gizli tutar ve korur. */
   const AILE_ON = 'hb-ai-';
   const aileKumesi = () => new Set(unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith(AILE_ON)).map((e) => e.id.slice(AILE_ON.length)) : []);
@@ -417,15 +420,19 @@
     document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   }
 
-  // ---------------------------------------------------------------- bölümler: Şifreler / Şirketsel / Hikâyeler
+  // ---------------------------------------------------------------- bölümler: Hızlı Bilgi / Şirketsel / Notlar / Hikâyeler
   const YM_URL = 'ym/index.html';
   const MODES = ['hizli', 'sifreler', 'sirketler', 'notlar', 'hikayeler']; // girişte ilki açılır
   const isPhone = () => window.innerWidth < 760;
   function setMode(mode) {
-    S.mode = MODES.includes(mode) ? mode : MODES[0];
+    let yeni = MODES.includes(mode) ? mode : MODES[0];
+    // 'sifreler' ayrı bir kutu değil, Hızlı Bilgi'nin alt görünümüdür: seçili bölüm ya da arama yoksa Hızlı Bilgi
+    if (yeni === 'sifreler' && !S.sec && !$('search').value.trim()) yeni = MODES[0];
+    S.mode = yeni;
     const ym = S.mode === 'sirketler', list = S.mode === 'sifreler', stories = S.mode === 'hikayeler';
+    if (!list) { S.sec = null; $('search').value = ''; }
     document.querySelectorAll('.mode').forEach((b) => {
-      const on = b.dataset.mode === S.mode;
+      const on = b.dataset.mode === (list ? 'hizli' : S.mode);
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', String(on));
     });
@@ -434,22 +441,22 @@
     $('panel-sirketler').hidden = !ym;
     $('panel-notlar').hidden = S.mode !== 'notlar';
     $('panel-hikayeler').hidden = !stories;
-    $('searchbar').hidden = !list;
+    $('searchbar').hidden = !list && S.mode !== 'hizli';
     if (!list && history.state && history.state.bolum) history.back(); // bölümden çıkılır
     document.body.classList.toggle('ym-open', ym);
+    if (!ym) document.body.classList.remove('ym-sunum');
     document.body.classList.toggle('stories-open', stories); // takvim ekrana sığsın diye üst şerit kısalır
     document.body.dataset.mod = S.mode; // bölümün zemin rengi
     render();
     if (stories && window.AnahtarHikaye) window.AnahtarHikaye.render($('story-grid'));
     if (ym) {
-      // Telefonda Şirketsel'e her dokunuşta menü kutucuklarına dönülür; bilgisayarda ana sayfa açılır.
+      // Şirketsel Merkez sayfasıyla açılır; telefonda bölüme yeniden dokunmak da Merkez'e döndürür.
       const f = $('ym-frame');
-      const start = isPhone() ? 'menu' : 'home';
       if (f.dataset.loaded !== '1') {
-        f.src = YM_URL + '#' + start;
+        f.src = YM_URL + '#home';
         f.dataset.loaded = '1';
-      } else if (start === 'menu') {
-        try { f.contentWindow.location.hash = '#menu'; } catch { /* yok say */ }
+      } else if (isPhone()) {
+        try { f.contentWindow.location.hash = '#home'; } catch { /* yok say */ }
       }
       sizeFrame();
     }
@@ -471,10 +478,12 @@
     closeDialogs();
     clearTimeout(S.syncTimer);
     if (window.AnahtarHikaye) window.AnahtarHikaye.close(); // açık hikâye ve müziği kapanır
-    if (window.AnahtarKibrit) window.AnahtarKibrit.kapat();
+    if (window.AnahtarOzdeyis) window.AnahtarOzdeyis.temizle();
     if (window.AnahtarOyun) window.AnahtarOyun.kapat();
+    if (window.AnahtarSamuray) window.AnahtarSamuray.temizle();
     if (window.AnahtarSeslendir) window.AnahtarSeslendir.dur();
     unloadFrame();
+    document.body.classList.remove('ym-sunum'); // Şirketsel sunumu açıkken kilitlenirse
     S.key = null; S.salt = null; S.vault = null; S.token = null; S.editingId = null; S.sec = null;
     if (history.state && history.state.bolum) history.replaceState(null, '');
     $('list').replaceChildren();
@@ -495,6 +504,7 @@
     if (window.AnahtarSerit) window.AnahtarSerit.temizle();
     if (window.AnahtarSpotify) window.AnahtarSpotify.temizle(); // çalan müzik de durur
     if (window.AnahtarPersonel) window.AnahtarPersonel.temizle();
+    if (window.AnahtarYasal) window.AnahtarYasal.temizle();
     show('lock');
     $('unlock-pw').focus();
   }
@@ -527,13 +537,12 @@
   function hostOf(url) {
     try { return new URL(/^[a-z]+:\/\//i.test(url) ? url : 'https://' + url).host; } catch { return url; }
   }
-  // ---------------------------------------------------------------- üç bölüm: Şifreler, Bankalar, Kişiler
+  // ---------------------------------------------------------------- iki bölüm: Diğer Şifreler, Kişiler
   const SECTIONS = {
-    diger: { name: 'Şifreler', search: 'Şifrelerde ara…', empty: 'Henüz kayıt yok.', add: 'Yeni kayıt' },
-    banka: { name: 'Bankalar', search: 'Bankalarda ara…', empty: 'Henüz banka kaydı yok.', add: 'Yeni banka kaydı' },
+    diger: { name: 'Diğer Şifreler', search: 'Şifrelerde ara…', empty: 'Henüz kayıt yok.', add: 'Yeni şifre kaydı' },
     tc: { name: 'Kişiler', search: 'Kişilerde ara: isim, TC, telefon, kan grubu…', empty: 'Henüz kişi yok.', add: 'Yeni kişi' },
   };
-  const HOME_SEARCH = 'Bütün şifrelerinde ara…';
+  const HOME_SEARCH = 'Şifre ya da kişi ara…';
   const byTitle = (a, b) => a.title.localeCompare(b.title, 'tr', { sensitivity: 'base' });
   /* Kişiler: önce "Listede yeri" verilenler (1, 2, 3…), sonra yaşa göre büyükten küçüğe; doğum tarihi olmayanlar
      en sonda, ada göre */
@@ -567,25 +576,23 @@
     li.textContent = `${SECTIONS[kind].name} · ${n}`;
     return li;
   }
-  /** Bölüm seçilmemişken üç kutu; arama yazılınca üç bölümde birden aranır. Sayılar yalnızca bölümün içinde yazar. */
+  /** Liste ancak bölüm seçiliyken ya da arama yazılıyken görünür; bölüm yokken iki bölümde birden aranır. */
   function render() {
     if (!unlocked()) return;
     const sec = S.sec || null;
     const q = sade($('search').value.trim());
     const home = !sec && !q;
     const live = S.vault.entries.filter((e) => !e.deleted && !isExtra(e));
-    const pool = sec ? live.filter((e) => kindOf(e) === sec) : live;
-    /* Şifreler bölümünde arama yokken yalnızca seçili grup (Aile ya da Diğer) görünür; ararken ikisi birden */
+    const pool = sec ? live.filter((e) => grupOf(e) === sec) : live;
+    /* Diğer Şifreler'de arama yokken yalnızca seçili grup (Aile ya da Diğer) görünür; ararken ikisi birden */
     const aile = aileKumesi();
     const ikili = sec === 'diger' && !q;
     const alt = aileGrubu(aile);
     const items = home ? [] : pool.filter((e) => (!q || matches(e, q)) && (!ikili || aile.has(e.id) === (alt === 'aile')));
-    /* bir bölümün içinde aranırken öteki bölümlerdeki bulgular da altta gösterilir */
-    const diger = sec && q ? live.filter((e) => kindOf(e) !== sec && matches(e, q)) : [];
+    /* bir bölümün içinde aranırken öteki bölümdeki bulgular da altta gösterilir */
+    const diger = sec && q ? live.filter((e) => grupOf(e) !== sec && matches(e, q)) : [];
     aramaGorunumu();
 
-    $('sec-home').hidden = !home;
-    $('sec-view').hidden = home;
     $('sec-bar').hidden = !sec;
     $('panel-sifreler').dataset.sec = sec || '';
     $('btn-add').hidden = S.mode !== 'sifreler' || !sec;
@@ -611,13 +618,13 @@
 
     const gruplu = (liste) => {
       const dugumler = [];
-      for (const kind of KINDS) {
-        const found = sirala(liste.filter((e) => kindOf(e) === kind), kind);
-        if (found.length) dugumler.push(groupHead(kind, found.length), ...found.map(itemEl));
+      for (const g of GRUPLAR) {
+        const found = sirala(liste.filter((e) => grupOf(e) === g), g);
+        if (found.length) dugumler.push(groupHead(g, found.length), ...found.map(itemEl));
       }
       return dugumler;
     };
-    /* Şifreler bölümünde aranırken bulunanlar Aile ve Diğer başlıklarıyla */
+    /* Diğer Şifreler'de aranırken bulunanlar Aile ve Diğer başlıklarıyla */
     const ikiGrup = (liste) => [['aile', 'Aile'], ['diger', 'Diğer']].flatMap(([g, ad]) => {
       const bulunan = sirala(liste.filter((e) => aile.has(e.id) === (g === 'aile')), 'diger');
       return bulunan.length ? [yeniEl('li', 'group-head alt-' + g, `${ad} · ${bulunan.length}`), ...bulunan.map(itemEl)] : [];
@@ -633,17 +640,31 @@
     $('empty-aile').hidden = !(aileBos && alt === 'aile');
     if (S.mode === 'hizli' && window.AnahtarHizli) window.AnahtarHizli.ciz();
     if (S.mode === 'notlar' && window.AnahtarNot) window.AnahtarNot.ciz();
+    if (S.mode === 'hikayeler' && window.AnahtarOzdeyis) window.AnahtarOzdeyis.yenile();
+    if (S.mode === 'hikayeler' && window.AnahtarSamuray) window.AnahtarSamuray.yenile();
     if (window.AnahtarTakvim) window.AnahtarTakvim.ciz();
     if (window.AnahtarPersonel) window.AnahtarPersonel.ciz();
+    if (window.AnahtarYasal) window.AnahtarYasal.ciz(); // açık yasal rakam penceresi yenilenir
     if (S.mode === 'sirketler') refreshYmCompanies(); // Şirketsel'deki şirket kartları da güncellenir
   }
   /* Telefonda arama yazarken üstteki sahne gizlenir ki sonuçlar klavyenin üstünde görünsün */
   function aramaGorunumu() {
     const i = $('search');
-    document.body.classList.toggle('ara-acik', S.mode === 'sifreler' && (document.activeElement === i || !!i.value.trim()));
+    document.body.classList.toggle('ara-acik', (S.mode === 'sifreler' || S.mode === 'hizli') && (document.activeElement === i || !!i.value.trim()));
+  }
+  /* Hızlı Bilgi'de yazmaya başlayınca sonuç listesi açılır, arama silinince Hızlı Bilgi geri gelir */
+  function aramaYazildi() {
+    const dolu = !!$('search').value.trim();
+    if (S.mode === 'hizli' && dolu) setMode('sifreler');
+    else if (S.mode === 'sifreler' && !dolu && !S.sec) setMode('hizli');
+    else render();
   }
   function refreshYmCompanies() {
-    try { const w = $('ym-frame').contentWindow; if (w && typeof w.ymSirketlerCiz === 'function') w.ymSirketlerCiz(); } catch { /* yok say */ }
+    try {
+      const w = $('ym-frame').contentWindow;
+      if (w && typeof w.ymSirketlerCiz === 'function') w.ymSirketlerCiz();
+      if (w && typeof w.ymYasalCiz === 'function') w.ymYasalCiz();
+    } catch { /* yok say */ }
   }
 
   // ---------------------------------------------------------------- Hızlı Bilgi ve Şirketsel dosyaları için
@@ -725,6 +746,31 @@
   }
   /* Modüllere yalnızca gereken kadarı verilir: şifreler değil, yalnızca Hızlı Bilgi kartları okunur */
   function connectModules() {
+    /* Şirketsel sayfasının uygulamadan istediği işler: tam ekran sunum, PDF ve dosya hazırlama, paylaşma */
+    window.AnahtarSirketsel = Object.freeze({
+      tamEkran(ac) { document.body.classList.toggle('ym-sunum', !!ac && unlocked()); sizeFrame(); },
+      pdf(tuvaller, ad, baslik) {
+        if (!unlocked() || !window.AnahtarPdf) throw new Error('PDF hazırlanamadı.');
+        return window.AnahtarPdf.dosya(tuvaller, ad, baslik);
+      },
+      dosya(ad, tur, baytlar) {
+        if (!unlocked()) throw new Error('Uygulama kilitli.');
+        return new File([new Uint8Array(baytlar)], ad, { type: tur });
+      },
+      paylasilir(f) {
+        try { return !!f && window.matchMedia('(pointer: coarse)').matches && !!navigator.canShare && navigator.canShare({ files: [f] }); } catch { return false; }
+      },
+      paylas(f, baslik) {
+        if (!unlocked() || !f) return;
+        navigator.share({ files: [f], title: baslik || f.name }).catch((e) => { if (!e || e.name !== 'AbortError') toast('Paylaşılamadı. “İndir” ile kaydedebilirsin.'); });
+      },
+      indir(f) {
+        if (!unlocked() || !f || !window.AnahtarPost) return;
+        window.AnahtarPost.indir(f);
+        toast('Dosya indirildi: ' + f.name);
+      },
+      kopyalaResim: (tuval) => (unlocked() ? copyImageForShare(tuval) : Promise.resolve(false)),
+    });
     if (window.AnahtarHizli) {
       window.AnahtarHizli.baslat(Object.freeze({
         acik: unlocked,
@@ -736,6 +782,7 @@
         paketKopyala: copyForShare,
         zenginKopyala: copyRichForShare,
         resimKopyala: copyImageForShare,
+        bolumAc: openSection, // kartvizitin altındaki Kişiler ve Diğer Şifreler
       }));
     }
     if (window.AnahtarDosya) {
@@ -747,6 +794,7 @@
         acik: unlocked,
         kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-nt-')) : []),
         yaz: upsertExtra,
+        topluYaz: upsertMany,
         sil: removeExtra,
         bildir: toast,
         paketKopyala: copyForShare,
@@ -810,8 +858,41 @@
         notEkle: async (n) => { if (window.AnahtarNot) await window.AnahtarNot.ekle(n); },
       }));
     }
-    /* Özdeyişler: yalnızca kopyalama ve bildirim */
-    if (window.AnahtarOzdeyis) window.AnahtarOzdeyis.baslat(Object.freeze({ bildir: toast, kopyala: copyForShare }));
+    /* Özdeyişler: kendi yazdığın sözler "hb-oz-…" kayıtlarıdır */
+    if (window.AnahtarOzdeyis) {
+      window.AnahtarOzdeyis.baslat(Object.freeze({
+        acik: unlocked,
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-oz-')) : []),
+        yaz: upsertExtra,
+        sil: removeExtra,
+        bildir: toast,
+        dokun: touch,
+        kopyala: copyForShare,
+      }));
+    }
+    /* Beyaz At’ın Yolu: deftere kaydedilen samuray hikâyeleri "hb-hk-…" kayıtlarıdır */
+    if (window.AnahtarSamuray) {
+      window.AnahtarSamuray.baslat(Object.freeze({
+        acik: unlocked,
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-hk-')) : []),
+        yaz: upsertExtra,
+        sil: removeExtra,
+        bildir: toast,
+        dokun: touch,
+        kopyala: copyForShare,
+      }));
+    }
+    /* Yasal Rakamlar: elle güncellenen rakamlar "hb-ys-<yıl>" kayıtlarıdır */
+    if (window.AnahtarYasal) {
+      window.AnahtarYasal.baslat(Object.freeze({
+        acik: unlocked,
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-ys-')) : []),
+        yaz: upsertExtra,
+        sil: removeExtra,
+        bildir: toast,
+        dokun: touch,
+      }));
+    }
     /* üst şerit: hava, saat, tarih ve kapasite pili */
     if (window.AnahtarSerit) {
       window.AnahtarSerit.baslat(Object.freeze({
@@ -822,24 +903,19 @@
       }));
     }
   }
-  /* telefonun geri tuşu bölümden üç kutuya döner */
+  /* telefonun geri tuşu bölümden Hızlı Bilgi'ye döner */
   function openSection(sec) {
-    if (!SECTIONS[sec]) return;
+    if (!unlocked() || !SECTIONS[sec]) return;
     if (history.state && history.state.bolum) history.replaceState({ bolum: sec }, '');
     else history.pushState({ bolum: sec }, '');
     S.sec = sec;
     $('search').value = '';
-    render();
+    if (S.mode !== 'sifreler') setMode('sifreler'); else render();
     window.scrollTo(0, 0);
-  }
-  function showSectionHome() {
-    S.sec = null;
-    $('search').value = '';
-    render();
   }
   function closeSection() {
     if (history.state && history.state.bolum) history.back();
-    else showSectionHome();
+    else { S.sec = null; $('search').value = ''; setMode('hizli'); }
   }
   // Karma palet: lale kırmızısı, indigo, zeytin, kehribar ve sisli tonlar
   const AVATAR_COLORS = ['#a8322d', '#3a3866', '#5d6b4a', '#c88a1e', '#3f5a63', '#8a5a3c', '#6a4fb0', '#2f2d25'];
@@ -860,7 +936,7 @@
   }
   const yeniEl = (etiket, sinif, yazi) => { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (yazi != null) e.textContent = yazi; return e; };
   function itemEl(e) {
-    const li = yeniEl('li', 'item sec-' + kindOf(e));
+    const li = yeniEl('li', 'item sec-' + grupOf(e));
     li.tabIndex = 0;
     if (kindOf(e) === 'tc') return ogeTikla(kisiOgesi(e, li), e.id);
     const acts = yeniEl('div', 'item-actions');
@@ -927,21 +1003,15 @@
   }
 
   // ---------------------------------------------------------------- kayıt düzenleme
-  /* Banka ve diğer kayıtlar aynı formu kullanır; "Bölüm" seçimiyle kayıt öteki bölüme taşınır */
+  /* Eski banka kayıtları da bu formda düzenlenir; türleri korunur, yalnızca etiketler banka adlarıyla görünür */
   function setEntryKind(kind) {
     S.editingKind = kind === 'banka' ? 'banka' : 'diger';
     const bank = S.editingKind === 'banka';
-    document.querySelectorAll('#e-kind [data-kind]').forEach((b) => {
-      const on = b.dataset.kind === S.editingKind;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-checked', String(on));
-    });
     $('e-title-label').textContent = bank ? 'Banka' : 'Başlık';
     $('e-title').placeholder = bank ? 'ör. Ziraat Bankası' : 'ör. Gmail';
     if (bank) $('e-title').setAttribute('list', 'banka-listesi'); else $('e-title').removeAttribute('list');
     $('e-user-label').textContent = bank ? 'Müşteri no / kullanıcı adı' : 'Kullanıcı adı / e-posta';
     $('dlg-entry').dataset.sec = S.editingKind;
-    $('e-aile').hidden = bank; // Aile / Diğer yalnızca Şifreler bölümünde
   }
   function setEntryAile(durum) {
     S.editingAile = !!durum;
@@ -954,7 +1024,7 @@
 
   // ---------------------------------------------------------------- aile kayıtlarını toplu seçme
   let aileSecim = null; // seçim penceresindeki işaretler
-  const sifreKayitlari = () => sirala(S.vault.entries.filter((e) => !e.deleted && !isExtra(e) && kindOf(e) === 'diger'), 'diger');
+  const sifreKayitlari = () => sirala(S.vault.entries.filter((e) => !e.deleted && !isExtra(e) && grupOf(e) === 'diger'), 'diger');
   function aileAc() {
     if (!unlocked()) return;
     aileSecim = aileKumesi();
@@ -1147,9 +1217,9 @@
       url: $('e-url').value.trim(),
       notes: $('e-notes').value,
       kind: S.editingKind,
-    }, S.editingKind === 'diger' ? S.editingAile : undefined);
+    }, S.editingAile);
   }
-  /** Formdaki kaydı yazar; kayıt başka bölüme gittiyse o bölüm açılır. aile: Şifreler kaydında Aile işareti. */
+  /** Formdaki kaydı yazar; kayıt başka bölüme gittiyse o bölüm açılır. aile: şifre kaydında Aile işareti. */
   async function putEntry(dlg, fields, aile) {
     const old = S.editingId ? S.vault.entries.find((x) => x.id === S.editingId) : null;
     const ayni = !!old && Object.keys(fields).every((k) => (k === 'kind' ? kindOf(old) : old[k]) === fields[k]);
@@ -1163,11 +1233,11 @@
     }
     if (aile !== undefined) aileIsaretle(entry.id, aile);
     dlg.close();
-    const moved = old && kindOf(old) !== kindOf(entry);
+    const moved = old && grupOf(old) !== grupOf(entry);
     if (aile !== undefined && (!old || aileDegisti)) { S.prefs.alt = aile ? 'aile' : 'diger'; savePrefs(); } // kayıt görünen grupta kalsın
     await commit();
-    if (moved && S.sec && S.sec !== kindOf(entry)) openSection(kindOf(entry));
-    toast(moved ? `${SECTIONS[kindOf(entry)].name} bölümüne taşındı` : aileDegisti ? (aile ? 'Aile bölümüne alındı' : 'Diğer bölümüne alındı') : 'Kaydedildi');
+    if (moved && S.sec && S.sec !== grupOf(entry)) openSection(grupOf(entry));
+    toast(moved ? `${SECTIONS[grupOf(entry)].name} bölümüne taşındı` : aileDegisti ? (aile ? 'Aile bölümüne alındı' : 'Diğer bölümüne alındı') : 'Kaydedildi');
   }
   async function deleteEntry() {
     const old = S.vault.entries.find((x) => x.id === S.editingId);
@@ -1670,7 +1740,7 @@
     $('form-unlock').addEventListener('submit', unlock);
 
     // ana ekran
-    $('search').addEventListener('input', render);
+    $('search').addEventListener('input', aramaYazildi);
     $('search').addEventListener('focus', () => { aramaGorunumu(); if (isPhone()) window.scrollTo(0, 0); });
     $('search').addEventListener('blur', () => setTimeout(aramaGorunumu, 150));
     /* klavyedeki büyüteç / "Ara" tuşu: klavye kapanır, sonuçlar görünür */
@@ -1678,21 +1748,20 @@
     $('searchbar').querySelector('.search-i').addEventListener('click', () => $('search').focus());
     $('btn-add').addEventListener('click', () => openEntry(null));
 
-    // üç bölüm
-    document.querySelectorAll('[data-sec-open]').forEach((b) => b.addEventListener('click', () => openSection(b.dataset.secOpen)));
+    // Kişiler ve Diğer Şifreler (Hızlı Bilgi'nin alt görünümleri)
     document.querySelectorAll('[data-seg]').forEach((b) => b.addEventListener('click', () => openSection(b.dataset.seg)));
     $('sec-back').addEventListener('click', closeSection);
     addEventListener('popstate', (ev) => {
       if (!unlocked()) return;
       const sec = (ev.state && ev.state.bolum) || null;
-      if (sec !== (S.sec || null)) { S.sec = sec; $('search').value = ''; render(); }
+      if (sec === (S.sec || null)) return;
+      S.sec = sec;
+      $('search').value = '';
+      if (sec) setMode('sifreler'); else if (S.mode === 'sifreler') setMode('hizli'); else render();
     });
 
-    // Şifreler / Şirketsel / Hikâyeler kutuları; Şifreler'e dokununca üç kutu görünür
-    document.querySelectorAll('.mode').forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.mode === 'sifreler') closeSection();
-      setMode(b.dataset.mode);
-    }));
+    // ana kutular
+    document.querySelectorAll('.mode').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
     // TC kaydı
     $('form-tc').addEventListener('submit', saveTc);
@@ -1714,8 +1783,7 @@
     });
     $('tc-dt').addEventListener('input', () => { bicimle($('tc-dt'), tarihBicim); $('tc-err').textContent = ''; updateYasHint(); });
 
-    // kayıt bölümü seçimi (Şifreler / Bankalar) ve Aile / Diğer
-    document.querySelectorAll('#e-kind [data-kind]').forEach((b) => b.addEventListener('click', () => setEntryKind(b.dataset.kind)));
+    // Aile / Diğer
     document.querySelectorAll('#e-aile [data-aile]').forEach((b) => b.addEventListener('click', () => setEntryAile(b.dataset.aile === '1')));
     document.querySelectorAll('[data-alt]').forEach((b) => b.addEventListener('click', () => { S.prefs.alt = b.dataset.alt; savePrefs(); render(); }));
     $('aile-sec-btn').addEventListener('click', aileAc);

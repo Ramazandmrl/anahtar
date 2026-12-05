@@ -69,12 +69,18 @@
   <symbol id="i-sor" viewBox="0 0 24 24"><path d="M10.500 3.500 12.400 8.600 17.500 10.500 12.400 12.400 10.500 17.500 8.600 12.400 3.500 10.500 8.600 8.600z"/><path d="m18.500 14.500.9 2.600 2.600.9-2.600.9-.9 2.600-.9-2.600-2.600-.9 2.600-.9z"/></symbol>
   <symbol id="i-ajanda" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="3.500"/><path d="M3.500 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.300h.01M12 17.300h.01"/></symbol>
   <symbol id="i-aile" viewBox="0 0 24 24"><circle cx="6.500" cy="6.500" r="2.600"/><circle cx="17.500" cy="6.500" r="2.600"/><circle cx="12" cy="12.800" r="2.100"/><path d="M2.500 19.500v-3a4.200 4.200 0 0 1 6.400-3.600M21.500 19.500v-3a4.200 4.200 0 0 0-6.400-3.600M8.500 21v-.600a3.500 3.500 0 0 1 7 0v.600"/></symbol>
-  <symbol id="i-spotify" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1db954" stroke="none"/><path d="M6.200 9c4-1.200 8.500-.8 11.900 1.100" fill="none" stroke="#fff" stroke-width="2.100"/><path d="M6.900 12.500c3.300-1 7-.6 9.800 1" fill="none" stroke="#fff" stroke-width="1.750"/><path d="M7.600 15.700c2.700-.7 5.4-.4 7.7.9" fill="none" stroke="#fff" stroke-width="1.450"/></symbol>
+  <symbol id="i-spotify" viewBox="0 0 24 24"><path d="M4.600 8.200c4.800-1.400 10.300-.9 14.400 1.500" stroke-width="2.600"/><path d="M5.700 12.500c3.900-1.100 8.300-.7 11.600 1.200" stroke-width="2.300"/><path d="M6.800 16.500c3.100-.8 6.600-.5 9.100 1" stroke-width="2"/></symbol>
+  <symbol id="i-gmail" viewBox="0 0 24 24"><path d="M3.500 18.500V7.300a1.800 1.800 0 0 1 2.900-1.400L12 10l5.600-4.100a1.800 1.800 0 0 1 2.900 1.400v11.2h-3.4v-8.100L12 13.600l-5.1-3.700v8.600z" stroke-width="1.800"/></symbol>
+  <symbol id="i-arsiv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.500"/><path d="M5 9v9.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V9M10 13h4"/></symbol>
+  <symbol id="i-kilit" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2"/></symbol>
+  <symbol id="i-kilit-acik" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 7.600-1.700M12 14.500v2"/></symbol>
+  <symbol id="i-tasi" viewBox="0 0 24 24"><path d="M5 8h13.500M15 4.500 18.500 8 15 11.500M19 16H5.500M9 12.500 5.500 16 9 19.500"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></symbol>
+  <symbol id="i-terazi" viewBox="0 0 24 24"><path d="M12 3.500v17M7.500 20.500h9M5 6.500h14"/><path d="M5 6.500 2.500 12.700a2.600 2.600 0 0 0 5 0ZM19 6.500l-2.500 6.200a2.600 2.600 0 0 0 5 0Z"/></symbol>
 </svg>
 
 <!-- ============ AÇILIŞ: tüm ekrana yayılan sahne, üzerinde giriş ve takvim ============ -->
@@ -183,36 +189,32 @@
     <button type="button" class="izle-btn banner-izle" id="banner-izle" aria-label="Sahneyi tam ekran izle"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>İzle</button>
   </div>
   <header class="topbar">
-    <!-- ince üst şerit: takvimin üstünde hava, saat, tarih; Kilitle'nin üstünde kapasite pili -->
-    <div class="durum-serit">
+    <!-- üst iki satır, üç sütun: solda hava, saat, tarih (altında RaDe); ortada Spotify (altında Gmail);
+         sağda eşitleme ve kapasite pili (altında görünüm, ayarlar, kilit) -->
+    <div class="ust-izgara">
       <button type="button" class="ds-hava" id="ds-hava" title="Hava, saat ve tarih"><span class="ds-ikon" id="ds-ikon" aria-hidden="true">🌡️</span><b id="ds-derece">—°</b><span class="ds-zaman"><b class="ds-saat" id="ds-saat">--:--</b><small id="ds-tarih"></small></span></button>
+      <button type="button" class="ds-dis" id="ds-spotify" aria-label="Spotify" title="Spotify: müziklerim"><svg class="i" aria-hidden="true"><use href="#i-spotify"/></svg></button>
       <div class="ds-sag">
         <button type="button" class="chip" id="sync-status" title="Senkronizasyon">—</button>
-        <button type="button" class="ds-spotify" id="ds-spotify" aria-label="Spotify" title="Spotify: müziklerim"><svg class="i" aria-hidden="true"><use href="#i-spotify"/></svg></button>
         <button type="button" class="ds-pil" id="ds-pil" aria-label="Kapasite"><span class="pil" aria-hidden="true"><i id="ds-pil-dolu"></i></span></button>
       </div>
-    </div>
-    <div class="topbar-row">
       <div class="brand"><img src="img/rade.svg" alt="RaDe" class="brand-rade">
         <!-- takvim ve hatırlatmalar: tam ekran açılır -->
         <button type="button" class="icon-btn tk-ac" id="tk-ac" aria-label="Takvimi aç" title="Takvim ve hatırlatmalar"><svg class="i" aria-hidden="true"><use href="#i-ajanda"/></svg><span class="tk-ac-sayi" id="tk-ac-sayi" aria-hidden="true" hidden></span></button>
         <button type="button" class="icon-btn tk-ac ust-sor" id="ust-sor" aria-label="Claude’a sor" title="Claude’a sor (seçili yazı kendiliğinden gelir)"><svg class="i" aria-hidden="true"><use href="#i-sor"/></svg></button>
       </div>
+      <button type="button" class="ds-dis" id="ds-gmail" aria-label="Gmail’i aç" title="Gmail’i aç"><svg class="i" aria-hidden="true"><use href="#i-gmail"/></svg></button>
       <div class="topbar-actions">
         <button type="button" class="icon-btn tema-btn" data-tema-dugme aria-label="Gece görünümüne geç"><svg class="i t-ay"><use href="#i-moon"/></svg><svg class="i t-gunes"><use href="#i-sun"/></svg></button>
         <button type="button" class="icon-btn" id="btn-settings" title="Ayarlar" aria-label="Ayarlar"><svg class="i"><use href="#i-gear"/></svg></button>
         <button type="button" class="icon-btn" id="btn-lock" title="Kilitle" aria-label="Kilitle"><svg class="i"><use href="#i-door"/></svg></button>
       </div>
     </div>
-    <!-- beş ana kutu: ilk açılışta Hızlı Bilgi gelir -->
+    <!-- dört ana kutu: ilk açılışta Hızlı Bilgi gelir; Kişiler ve şifreler Hızlı Bilgi'nin içindedir -->
     <div class="modes" role="tablist" aria-label="Bölümler">
       <button type="button" class="mode active" data-mode="hizli" role="tab" aria-selected="true">
         <span class="mode-ic"><svg class="i"><use href="#i-bolt"/></svg></span>
         <span class="mode-t"><img src="img/hizli-bilgi.svg" alt="Hızlı Bilgi" class="mode-word"></span>
-      </button>
-      <button type="button" class="mode" data-mode="sifreler" role="tab" aria-selected="false">
-        <span class="mode-ic"><svg class="i"><use href="#i-key"/></svg></span>
-        <span class="mode-t"><img src="img/sifreler.svg" alt="Şifreler" class="mode-word"></span>
       </button>
       <button type="button" class="mode" data-mode="sirketler" role="tab" aria-selected="false">
         <span class="mode-ic"><svg class="i"><use href="#i-sirin"/></svg></span>
@@ -229,39 +231,20 @@
     </div>
     <div class="searchbar" id="searchbar">
       <svg class="i search-i"><use href="#i-search"/></svg>
-      <input type="search" id="search" placeholder="Şifrelerinde ara…" autocomplete="off">
+      <input type="search" id="search" placeholder="Şifre ya da kişi ara…" aria-label="Şifre ya da kişi ara" autocomplete="off">
     </div>
   </header>
   <main id="panel-sifreler">
-    <!-- üç bölüm: ilk bakışta üç büyük kutu -->
-    <div id="sec-home" class="sec-home">
-      <button type="button" class="sec-card sec-diger" data-sec-open="diger">
-        <span class="sec-art"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="sec-g-diger" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8664c"/><stop offset="1" stop-color="#42264e"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#sec-g-diger)"/><circle cx="76" cy="74" r="28" fill="#fff" opacity=".07"/><g fill="none" stroke-linecap="round"><g transform="rotate(38 40 36)"><circle cx="40" cy="48" r="9" stroke="#e8dcc2" stroke-width="5"/><path d="M40 57v24M40 72h8M40 79h6" stroke="#e8dcc2" stroke-width="5"/></g><g transform="rotate(-8 40 36)"><circle cx="40" cy="50" r="10" stroke="#f2c14e" stroke-width="6"/><path d="M40 60v25M40 75h10M40 83h7" stroke="#f2c14e" stroke-width="6"/></g><circle cx="40" cy="30" r="14" stroke="#fbf6ea" stroke-width="4.500"/></g><path d="M71 16l2.600 7.4 7.400 2.600-7.400 2.600L71 36l-2.600-7.4L61 26l7.400-2.600Z" fill="#ffe08a"/><circle cx="82" cy="44" r="2.200" fill="#ffe08a"/></svg></span>
-        <span class="sec-text"><b>Şifreler</b><small>Siteler, e-posta, uygulamalar</small></span>
-        <svg class="i sec-go" aria-hidden="true"><use href="#i-chevron"/></svg>
-      </button>
-      <button type="button" class="sec-card sec-banka" data-sec-open="banka">
-        <span class="sec-art"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="sec-g-banka" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b9a8c"/><stop offset="1" stop-color="#1c3a48"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#sec-g-banka)"/><circle cx="20" cy="18" r="26" fill="#fff" opacity=".07"/><path d="M15 40 46 21l31 19Z" fill="#fbf6ea"/><circle cx="46" cy="33" r="4.200" fill="#e8b84a"/><path d="M19 40h54v5H19z" fill="#efe6d2"/><g fill="#fbf6ea"><rect x="23" y="47" width="7" height="22" rx="1"/><rect x="36" y="47" width="7" height="22" rx="1"/><rect x="49" y="47" width="7" height="22" rx="1"/><rect x="62" y="47" width="7" height="22" rx="1"/></g><path d="M25.500 49v18M38.500 49v18M51.500 49v18M64.500 49v18" stroke="#d6ccb4" stroke-width="1.200"/><path d="M17 69h58v5H17z" fill="#efe6d2"/><path d="M13 74h66v5H13z" fill="#fbf6ea"/><g fill="#f2c14e" stroke="#b8862a" stroke-width="1"><ellipse cx="73" cy="80" rx="12" ry="4.200"/><ellipse cx="73" cy="75" rx="12" ry="4.200"/><ellipse cx="73" cy="70" rx="12" ry="4.200"/></g><path d="M73 67.500v5" stroke="#b8862a" stroke-width="1.400" stroke-linecap="round"/></svg></span>
-        <span class="sec-text"><b>Bankalar</b><small>Banka şifreleri</small></span>
-        <svg class="i sec-go" aria-hidden="true"><use href="#i-chevron"/></svg>
-      </button>
-      <button type="button" class="sec-card sec-tc" data-sec-open="tc">
-        <span class="sec-art"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="sec-g-tc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a62b0"/><stop offset="1" stop-color="#34356e"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#sec-g-tc)"/><circle cx="76" cy="18" r="28" fill="#fff" opacity=".08"/><circle cx="24" cy="47" r="11" fill="#f1c39c"/><path d="M13 46c0-10 6-14 12-14 7 0 11 5 10 12-4-3-7-4-11-3-3 3-7 5-11 5Z" fill="#5a3a22"/><path d="M7 80c1-13 9-19 17-19s16 6 17 19Z" fill="#51cf66"/><circle cx="72" cy="52" r="10" fill="#e8b48c"/><circle cx="62" cy="48" r="3.800" fill="#2f2018"/><circle cx="82" cy="48" r="3.800" fill="#2f2018"/><path d="M62 51c0-8 5-12 11-12 6 1 10 5 9 12-2-4-5-5-8-5-3 3-8 5-12 5Z" fill="#2f2018"/><path d="M56 82c1-12 8-17 16-17s15 5 16 17Z" fill="#f06595"/><circle cx="48" cy="41" r="13.500" fill="#f6cba8"/><path d="M34.500 40c-1-11 6-17 14-17 9 0 15 7 13 17-3-6-8-7-13-6-4 4-9 6-14 6Z" fill="#8a5424"/><circle cx="43.500" cy="43" r="1.800" fill="#3a2a1c"/><circle cx="53" cy="43" r="1.800" fill="#3a2a1c"/><path d="M43.500 49q4.700 4 9.400 0" stroke="#a4552f" stroke-width="1.900" fill="none" stroke-linecap="round"/><path d="M28 88c1-17 10-25 20-25s19 8 20 25Z" fill="#339af0"/><path d="M76 20c2-3 7.500-2 7.500 2.400C83.500 27 76 31 76 31s-7.500-4-7.500-8.600C68.500 18 74 17 76 20Z" fill="#ffd43b"/></svg></span>
-        <span class="sec-text"><b>Kişiler</b><small>TC, doğum tarihi, telefon, kan grubu</small></span>
-        <svg class="i sec-go" aria-hidden="true"><use href="#i-chevron"/></svg>
-      </button>
-    </div>
-    <div id="sec-view" hidden>
-      <!-- seçili bölüm belli olsun; Geri üç kutuya döner -->
+    <div id="sec-view">
+      <!-- seçili bölüm belli olsun; Geri Hızlı Bilgi'ye döner -->
       <div id="sec-bar" class="sec-bar">
-        <button type="button" id="sec-back" class="sec-back" aria-label="Üç bölüme dön"><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg><span>Geri</span></button>
-        <div class="sec-seg" role="tablist" aria-label="Şifre bölümleri">
-          <button type="button" role="tab" data-seg="diger" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>Şifreler</span></button>
-          <button type="button" role="tab" data-seg="banka" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-bank"/></svg><span>Bankalar</span></button>
+        <button type="button" id="sec-back" class="sec-back" aria-label="Hızlı Bilgi’ye dön"><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg><span>Geri</span></button>
+        <div class="sec-seg" role="tablist" aria-label="Kişiler ve şifreler">
           <button type="button" role="tab" data-seg="tc" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Kişiler</span></button>
+          <button type="button" role="tab" data-seg="diger" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>Diğer Şifreler</span></button>
         </div>
       </div>
-      <!-- Şifreler ikiye ayrılır: Aile ve Diğer -->
+      <!-- Diğer Şifreler ikiye ayrılır: Aile ve Diğer -->
       <div id="aile-bar" class="aile-bar" hidden>
         <div class="aile-seg" role="tablist" aria-label="Şifre grupları">
           <button type="button" role="tab" data-alt="aile" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-aile"/></svg><span>Aile</span><b id="aile-n">0</b></button>
@@ -279,11 +262,26 @@
       </div>
     </div>
   </main>
+  <!-- Hızlı Bilgi'de şahsi kartvizitin altındaki iki düğme: hizli.js kopyalar -->
+  <template id="tpl-bolum-kutulari">
+    <div class="hb-kutular">
+      <button type="button" class="sec-card sec-tc" data-sec-open="tc">
+        <span class="sec-art"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="sec-g-tc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a62b0"/><stop offset="1" stop-color="#34356e"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#sec-g-tc)"/><circle cx="76" cy="18" r="28" fill="#fff" opacity=".08"/><circle cx="24" cy="47" r="11" fill="#f1c39c"/><path d="M13 46c0-10 6-14 12-14 7 0 11 5 10 12-4-3-7-4-11-3-3 3-7 5-11 5Z" fill="#5a3a22"/><path d="M7 80c1-13 9-19 17-19s16 6 17 19Z" fill="#51cf66"/><circle cx="72" cy="52" r="10" fill="#e8b48c"/><circle cx="62" cy="48" r="3.800" fill="#2f2018"/><circle cx="82" cy="48" r="3.800" fill="#2f2018"/><path d="M62 51c0-8 5-12 11-12 6 1 10 5 9 12-2-4-5-5-8-5-3 3-8 5-12 5Z" fill="#2f2018"/><path d="M56 82c1-12 8-17 16-17s15 5 16 17Z" fill="#f06595"/><circle cx="48" cy="41" r="13.500" fill="#f6cba8"/><path d="M34.500 40c-1-11 6-17 14-17 9 0 15 7 13 17-3-6-8-7-13-6-4 4-9 6-14 6Z" fill="#8a5424"/><circle cx="43.500" cy="43" r="1.800" fill="#3a2a1c"/><circle cx="53" cy="43" r="1.800" fill="#3a2a1c"/><path d="M43.500 49q4.700 4 9.400 0" stroke="#a4552f" stroke-width="1.900" fill="none" stroke-linecap="round"/><path d="M28 88c1-17 10-25 20-25s19 8 20 25Z" fill="#339af0"/><path d="M76 20c2-3 7.500-2 7.500 2.400C83.500 27 76 31 76 31s-7.500-4-7.500-8.600C68.500 18 74 17 76 20Z" fill="#ffd43b"/></svg></span>
+        <span class="sec-text"><b>Kişiler</b><small>TC, doğum tarihi, telefon, kan grubu</small></span>
+        <svg class="i sec-go" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </button>
+      <button type="button" class="sec-card sec-diger" data-sec-open="diger">
+        <span class="sec-art"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="sec-g-diger" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8664c"/><stop offset="1" stop-color="#42264e"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#sec-g-diger)"/><circle cx="76" cy="74" r="28" fill="#fff" opacity=".07"/><g fill="none" stroke-linecap="round"><g transform="rotate(38 40 36)"><circle cx="40" cy="48" r="9" stroke="#e8dcc2" stroke-width="5"/><path d="M40 57v24M40 72h8M40 79h6" stroke="#e8dcc2" stroke-width="5"/></g><g transform="rotate(-8 40 36)"><circle cx="40" cy="50" r="10" stroke="#f2c14e" stroke-width="6"/><path d="M40 60v25M40 75h10M40 83h7" stroke="#f2c14e" stroke-width="6"/></g><circle cx="40" cy="30" r="14" stroke="#fbf6ea" stroke-width="4.500"/></g><path d="M71 16l2.600 7.4 7.400 2.600-7.400 2.600L71 36l-2.600-7.4L61 26l7.400-2.600Z" fill="#ffe08a"/><circle cx="82" cy="44" r="2.200" fill="#ffe08a"/></svg></span>
+        <span class="sec-text"><b>Diğer Şifreler</b><small>Siteler, bankalar, uygulamalar</small></span>
+        <svg class="i sec-go" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </button>
+    </div>
+  </template>
   <main id="panel-hizli" class="panel-hizli" hidden>
     <div id="hb-root" class="hb-root"></div>
   </main>
   <section id="panel-sirketler" class="panel-ym" hidden>
-    <iframe id="ym-frame" title="Şirketsel" src="about:blank"></iframe>
+    <iframe id="ym-frame" title="Şirketsel" src="about:blank" allow="fullscreen"></iframe>
   </section>
   <main id="panel-notlar" class="panel-notlar" hidden>
     <h1 class="nt-baslik-h">Not Defteri</h1>
@@ -314,16 +312,37 @@
         <button type="button" class="ny-kaydet" id="ny-kaydet" disabled><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Kaydet</span></button>
       </div>
     </section>
-    <!-- kaydedilen notlar: Kişisel / Tüzel süzgeci, aylara göre özet -->
+    <!-- kaydedilen notlar: Kişisel / Tüzel süzgeci, işaretleyip taşıma, arşiv; aylara göre özet -->
+    <p class="nt-arsiv-bas" id="nt-arsiv-bas" hidden><svg class="i" aria-hidden="true"><use href="#i-kilit"/></svg><span>Tamamlanan notlar arşivlendikleri tarihe göre sıralanır. Kilitlidirler: değiştirmek için nota dokunup “Kilidi aç ve değiştir”e bas.</span></p>
     <div class="nt-suz" id="nt-suz" role="tablist" aria-label="Kaydedilen notlar" hidden>
       <button type="button" role="tab" data-suz="" class="on" aria-selected="true"><span>Tümü</span><b>0</b></button>
       <button type="button" role="tab" data-suz="kisisel" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Kişisel</span><b>0</b></button>
       <button type="button" role="tab" data-suz="tuzel" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span>Tüzel</span><b>0</b></button>
     </div>
+    <div class="nt-eylem" id="nt-eylem" hidden>
+      <button type="button" class="nt-e" id="nt-sec" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-liste"/></svg><span>Seç ve taşı</span></button>
+      <button type="button" class="nt-e arsiv" id="nt-arsiv" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-arsiv"/></svg><span>Arşiv</span><b id="nt-arsiv-sayi"></b></button>
+    </div>
+    <button type="button" class="nt-arsiv-hepsi" id="nt-arsiv-hepsi" hidden><svg class="i" aria-hidden="true"><use href="#i-arsiv"/></svg><span id="nt-arsiv-hepsi-yazi"></span></button>
     <div class="nt-ara-kutu" id="nt-ara-kutu" hidden><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="nt-ara" placeholder="Notlarda ara…" aria-label="Notlarda ara" autocomplete="off"></div>
     <ul class="nt-liste" id="nt-liste"></ul>
     <div class="nt-bos" id="nt-bos" hidden><p id="nt-bos-yazi">Henüz not yok.</p></div>
+    <button type="button" class="hb-mini nt-arsiv-eslesme" id="nt-arsiv-eslesme" hidden></button>
     <p class="muted small nt-dipnot">Kaydet’e basana kadar yazdıkların yalnızca bu cihazda durur. Kaydedilen notlar şifreli saklanır ve eşitlenir; ses kayıtları yalnızca kaydedildiği cihazda durur ve istersen cihazda yazıya çevrilir. Fotoğraf saklanmaz, yalnızca yazısı alınır.</p>
+    <!-- altta: arşive kaldırma / taşıma sonrası “Geri al” ve seçim çubuğu -->
+    <div class="nt-serit" id="nt-serit" role="status" hidden>
+      <span id="nt-serit-yazi"></span>
+      <button type="button" id="nt-serit-geri"><svg class="i" aria-hidden="true"><use href="#i-geri"/></svg><span>Geri al</span></button>
+    </div>
+    <div class="nt-secbar" id="nt-secbar" role="toolbar" aria-label="Seçili notlar" hidden>
+      <div class="nt-sec-ust"><b id="nt-sec-sayi" aria-live="polite"></b><button type="button" id="nt-sec-hepsi">Tümünü seç</button></div>
+      <div class="nt-sec-dugmeler">
+        <button type="button" data-islem="kisisel"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Kişisel’e</span></button>
+        <button type="button" data-islem="tuzel"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span>Tüzel’e</span></button>
+        <button type="button" data-islem="arsivle"><svg class="i" aria-hidden="true"><use href="#i-arsiv"/></svg><span>Arşivle</span></button>
+        <button type="button" data-islem="cikar" hidden><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg><span>Arşivden çıkar</span></button>
+      </div>
+    </div>
   </main>
   <main id="panel-hikayeler" class="panel-stories" hidden>
     <p id="story-count" class="panel-count"></p>
@@ -397,10 +416,6 @@
     <div class="sheet-head">
       <h2 id="entry-title-h">Yeni kayıt</h2>
       <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
-    </div>
-    <div class="kind-pick" id="e-kind" role="radiogroup" aria-label="Bölüm">
-      <button type="button" role="radio" data-kind="diger" aria-checked="true"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg> Şifreler</button>
-      <button type="button" role="radio" data-kind="banka" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-bank"/></svg> Bankalar</button>
     </div>
     <div class="kind-pick e-aile" id="e-aile" role="radiogroup" aria-label="Aile ya da Diğer">
       <button type="button" role="radio" data-aile="1" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-aile"/></svg> Aile</button>
@@ -647,9 +662,9 @@
     <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
   <div id="pt-bicim-wrap" hidden>
-    <div class="pt-beni"><span>Kartvizit:</span>
-      <div class="pt-seg" id="pt-bicim" role="radiogroup" aria-label="Kartvizit içeriği">
-        <button type="button" role="radio" data-v="kisa">Kısa</button>
+    <div class="pt-beni"><span>İçerik:</span>
+      <div class="pt-seg" id="pt-bicim" role="radiogroup" aria-label="Gidecek bilgiler">
+        <button type="button" role="radio" data-v="kisa">Fatura özeti</button>
         <button type="button" role="radio" data-v="tam">Tümü</button>
       </div>
     </div>
@@ -673,7 +688,7 @@
     <p>İletişim kişisi olarak görünmen için önce kendi kartvizitini doldur (ad, unvan, telefon).</p>
     <button type="button" class="btn" id="pt-kunyem">Kartvizitimi oluştur</button>
   </div>
-  <label class="row hb-check" id="pt-iban-wrap" hidden><input type="checkbox" id="pt-iban" checked><span>IBAN’ları da ekle</span></label>
+  <label class="row hb-check" id="pt-iban-wrap" hidden><input type="checkbox" id="pt-iban" checked><span id="pt-iban-ad">IBAN’ları da ekle</span></label>
   <div id="pt-onizleme" class="pt-onizleme"></div>
   <p id="pt-not" class="muted small pt-not"></p>
   <div id="pt-yazi"></div>
@@ -841,13 +856,35 @@
     <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
   <div class="stack">
+    <!-- arşivdeki not kilitli açılır -->
+    <div class="nt-kilit" id="nt-kilit" hidden>
+      <p><svg class="i" aria-hidden="true"><use href="#i-kilit"/></svg><span id="nt-kilit-yazi"></span></p>
+      <div class="row wrap">
+        <button type="button" class="btn nt-kilit-ac" id="nt-kilit-ac"><svg class="i" aria-hidden="true"><use href="#i-kilit-acik"/></svg><span>Kilidi aç ve değiştir</span></button>
+        <button type="button" class="hb-mini" id="nt-arsivden">Arşivden çıkar</button>
+      </div>
+    </div>
     <input type="text" id="nt-baslik" placeholder="Başlık (boş bırakılabilir)" aria-label="Başlık" autocomplete="off" maxlength="80">
+    <!-- toplantı notu: tarih, saat, yer, katılımcılar -->
+    <div class="nt-toplanti" id="nt-toplanti" hidden>
+      <div class="nt-iki">
+        <label>Tarih<input type="date" id="nt-tp-tarih"></label>
+        <label>Saat (isteğe bağlı)<input type="time" id="nt-tp-saat"></label>
+      </div>
+      <label>Yer<input type="text" id="nt-tp-yer" maxlength="120" autocomplete="off" placeholder="Toplantı odası, şehir ya da çevrim içi"></label>
+      <label>Katılımcılar<textarea id="nt-tp-kim" rows="2" maxlength="600" placeholder="Adları virgülle yaz"></textarea></label>
+    </div>
     <div class="nt-ust-sira">
       <div class="nt-sinif" id="nt-sinif" role="radiogroup" aria-label="Notun türü">
         <button type="button" role="radio" data-sinif="kisisel"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Kişisel</span></button>
         <button type="button" role="radio" data-sinif="tuzel"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span>Tüzel</span></button>
       </div>
       <button type="button" class="nt-bitti" id="nt-bitti" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-soru"/></svg><span>Bekliyor</span></button>
+    </div>
+    <div class="nt-tp-cipler" id="nt-tp-cipler" role="group" aria-label="Nota bölüm ekle" hidden>
+      <button type="button" data-tp-ekle="Gündem">+ Gündem</button>
+      <button type="button" data-tp-ekle="Kararlar">+ Karar</button>
+      <button type="button" data-tp-ekle="Yapılacaklar">+ Yapılacak</button>
     </div>
     <textarea id="nt-metin" rows="8" aria-label="Not" placeholder="Notunu yaz… Konuşarak yazmak için telefonda klavyedeki 🎤 simgesine, bilgisayarda Win+H'ye bas. Bilgisayarda ekran alıntısını buraya yapıştırınca (Ctrl+V) yazısı okunur."></textarea>
     <div id="nt-liste-alani" hidden>
@@ -886,6 +923,15 @@
         <button type="button" class="hb-mini" id="nt-hatirlat-sil">Hatırlatmayı kaldır</button>
       </div>
       <p class="muted small">Bildirimi telefonun ya da bilgisayarın takvimi verir; takvimde notun yazısı da görünür.</p>
+    </div>
+    <div class="nt-tp-paylas" id="nt-tp-paylas" hidden>
+      <p class="pt-bolum-ad">Paylaş: WhatsApp, e-posta, PDF ya da kopyala</p>
+      <div class="nt-tp-sablonlar">
+        <button type="button" data-tp-sablon="tutanak"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span>Tutanak</span></button>
+        <button type="button" data-tp-sablon="resmi"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span>Resmî yazı</span></button>
+        <button type="button" data-tp-sablon="duz"><svg class="i" aria-hidden="true"><use href="#i-not"/></svg><span>Düz not</span></button>
+      </div>
+      <button type="button" class="hb-mini" id="nt-tp-takvime"><svg class="i" aria-hidden="true"><use href="#i-takvim"/></svg><span>Telefon takvimine ekle</span></button>
     </div>
     <button type="button" class="btn nt-uret-btn" id="nt-uret"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Paylaş</span></button>
     <p class="muted small" id="nt-meta"></p>
@@ -944,34 +990,28 @@
 
 <!-- ============ TAKVİM VE HATIRLATMALAR ============ -->
 <dialog id="dlg-takvim" class="sheet tk-sheet" aria-labelledby="tk-sheet-baslik">
-  <div class="sheet-head">
-    <div><p class="pt-ust">Ajandam</p><h2 id="tk-sheet-baslik">Takvim</h2></div>
+  <div class="sheet-head tk-head">
+    <h2 id="tk-sheet-baslik">Takvim</h2>
     <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
   <div class="tk-govde">
-    <div class="tk-yuva" id="tk-yuva"></div><!-- giriş ekranındaki takvim buraya taşınır -->
+    <div class="tk-yuva" id="tk-yuva"></div><!-- giriş ekranındaki takvim buraya taşınır; burada yalnız ay görünümü -->
     <div class="tk-yan stack">
       <section class="tk-bolum" aria-live="polite">
         <h3 id="tk-gun-baslik"></h3>
         <ul class="tk-liste" id="tk-gun-liste"></ul>
-        <p class="muted small" id="tk-gun-bos">Bu güne eklenmiş kayıt yok.</p>
         <div class="tk-ekle-satir" id="tk-ekle-satir">
-          <button type="button" class="btn tk-ekle" id="tk-ekle"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Hatırlatma ekle</span></button>
-          <button type="button" class="btn tk-ekle tk-ekle-not" id="tk-ekle-not"><span aria-hidden="true">📝</span><span>Toplantı notu</span></button>
+          <button type="button" class="tk-cip" id="tk-ekle"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Hatırlatma</span></button>
+          <button type="button" class="tk-cip not" id="tk-ekle-not"><span aria-hidden="true">📝</span><span>Toplantı notu</span></button>
         </div>
         <form class="tk-form stack" id="tk-form" hidden novalidate>
           <p class="pt-ust" id="tk-f-ust">Yeni hatırlatma</p>
-          <div class="tk-tur" id="tk-f-tur" role="group" aria-label="Kayıt türü">
-            <button type="button" data-tk-tur="h" aria-pressed="true">⏰ Hatırlatma</button>
-            <button type="button" data-tk-tur="n" aria-pressed="false">📝 Toplantı notu</button>
-          </div>
           <input type="text" id="tk-f-baslik" placeholder="Neyi hatırlatayım?" aria-label="Konu" maxlength="120" autocomplete="off">
-          <textarea id="tk-f-detay" rows="2" maxlength="4000" placeholder="Ayrıntı (isteğe bağlı)" aria-label="Ayrıntı ya da toplantı notu"></textarea>
+          <textarea id="tk-f-detay" rows="2" maxlength="4000" placeholder="Ayrıntı (isteğe bağlı)" aria-label="Ayrıntı"></textarea>
           <div class="nt-iki">
             <label>Tarih<input type="date" id="tk-f-tarih"></label>
             <label>Saat (isteğe bağlı)<input type="time" id="tk-f-saat"></label>
           </div>
-          <p class="muted small" id="tk-f-saat-not"></p>
           <p class="error" id="tk-f-hata" aria-live="assertive"></p>
           <div class="row between">
             <button type="button" class="btn danger" id="tk-f-sil">Sil</button>
@@ -979,12 +1019,14 @@
           </div>
         </form>
       </section>
-      <!-- öğle yemeği günlüğü: seçili güne yazı ve fotoğraf (ogle.js) -->
+      <!-- öğle yemeği günlüğü: seçili güne küçük simgeler, isteyene yazı ve fotoğraf (ogle.js) -->
       <section class="tk-bolum tk-ogle" id="tk-ogle" aria-label="Öğle yemeği" hidden>
         <div class="ogle-ozet" id="ogle-ozet">
-          <button type="button" class="ogle-resim" id="ogle-resim"><img id="ogle-kucuk" alt="" hidden><span aria-hidden="true">🍽️</span></button>
-          <button type="button" class="ogle-ac" id="ogle-ac"><b id="ogle-baslik">Öğlen ne yedin?</b><small id="ogle-alt"></small></button>
+          <button type="button" class="ogle-resim" id="ogle-resim" aria-label="Yemek fotoğrafını büyüt" hidden><img id="ogle-kucuk" alt=""></button>
+          <span class="ogle-yazi"><b id="ogle-baslik">Öğlen ne yedin?</b><small id="ogle-alt"></small></span>
+          <button type="button" class="ogle-ac" id="ogle-ac"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg><span>Not, foto</span></button>
         </div>
+        <div class="ogle-simgeler" id="ogle-simgeler" role="group" aria-label="Ne yedin? Simgelere dokun"></div>
         <form class="ogle-form stack" id="ogle-form" hidden novalidate>
           <p class="pt-ust" id="ogle-f-ust"></p>
           <textarea id="ogle-metin" rows="2" maxlength="300" placeholder="Öğlen ne yedin?" aria-label="Öğle yemeği"></textarea>
@@ -1005,15 +1047,18 @@
         <button type="button" class="tk-defter top" id="tk-top-liste"><span aria-hidden="true">📝</span><span>Toplantı notlarım</span><b id="tk-top-sayi"></b></button>
         <button type="button" class="tk-defter yemek" id="tk-ogle-liste"><span aria-hidden="true">🍽️</span><span>Yemek günlüğüm</span><b id="tk-ogle-sayi"></b></button>
       </div>
-      <div class="tk-esit" id="tk-esit">
-        <p class="small" id="tk-esit-yazi"></p>
-        <button type="button" class="hb-mini" id="tk-esit-dugme">Şimdi eşitle</button>
-      </div>
-      <div class="tk-simge">
-        <p class="small" id="tk-simge-yazi"></p>
-        <button type="button" class="hb-mini" id="tk-izin" hidden><svg class="i" aria-hidden="true"><use href="#i-zil"/></svg><span>Simgede sayı göster</span></button>
-      </div>
-      <p class="muted small">Uyarılar uygulama açıkken gelir; simgedeki sayı uygulamayı son kullandığın andaki sayıdır. Kapalıyken de saatinde uyarılmak istersen hatırlatmanın yanındaki takvim düğmesiyle telefon takvimine ekle.</p>
+      <details class="tk-ayar" id="tk-ayar">
+        <summary><span id="tk-ayar-ozet">Eşitleme ve uyarılar</span></summary>
+        <div class="tk-esit" id="tk-esit">
+          <p class="small" id="tk-esit-yazi"></p>
+          <button type="button" class="hb-mini" id="tk-esit-dugme">Şimdi eşitle</button>
+        </div>
+        <div class="tk-simge">
+          <p class="small" id="tk-simge-yazi"></p>
+          <button type="button" class="hb-mini" id="tk-izin" hidden><svg class="i" aria-hidden="true"><use href="#i-zil"/></svg><span>Simgede sayı göster</span></button>
+        </div>
+        <p class="muted small">Uyarılar uygulama açıkken gelir; simgedeki sayı uygulamayı son kullandığın andaki sayıdır. Kapalıyken de saatinde uyarılmak istersen hatırlatmanın yanındaki takvim düğmesiyle telefon takvimine ekle.</p>
+      </details>
     </div>
   </div>
 </dialog>
@@ -1123,6 +1168,18 @@
   </div>
 </dialog>
 
+<!-- ============ YASAL RAKAMLAR: yıllara göre tablo, konu ayrıntısı, güncelleme ============ -->
+<dialog id="dlg-yasal" class="sheet ys-sheet" aria-labelledby="ys-baslik">
+  <div class="sheet-head">
+    <div class="ys-head-t"><p class="pt-ust" id="ys-ust">Yasal Rakamlar</p><h2 id="ys-baslik">Yıllara göre</h2></div>
+    <div class="row">
+      <button type="button" class="icon-btn" id="ys-geri" aria-label="Geri" hidden><svg class="i ys-sol"><use href="#i-chevron"/></svg></button>
+      <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+  </div>
+  <div id="ys-govde"></div>
+</dialog>
+
 <!-- uzun basınca çıkan menü -->
 <div class="bas-menu" id="bas-menu" role="menu" hidden>
   <button type="button" role="menuitem" id="bas-kopya"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Kopyala</span></button>
@@ -1146,14 +1203,17 @@
 <script defer src="ses.js"></script>
 <script defer src="seslendir.js"></script>
 <script defer src="ozdeyis.js"></script>
-<script defer src="kibrit.js"></script>
 <script defer src="oyun.js"></script>
+<script defer src="samuray-kayit.js"></script>
+<script defer src="samuray-ses.js"></script>
+<script defer src="samuray.js"></script>
 <script defer src="hikaye.js"></script>
 <script defer src="journal.js"></script>
 <script defer src="xlsx.js"></script>
 <script defer src="aktar.js"></script>
 <script defer src="post.js"></script>
 <script defer src="pdf.js"></script>
+<script defer src="yasal.js"></script>
 <script defer src="hizli.js"></script>
 <script defer src="dosya.js"></script>
 <script defer src="foto.js"></script>

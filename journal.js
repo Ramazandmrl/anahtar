@@ -164,12 +164,12 @@ window.AnahtarJournal = (() => {
     for (let i = 0; i < cells; i++) {
       const d = new Date(start); d.setDate(start.getDate() + i);
       const hs = holOn(d), resmi = hs.some((x) => x.type === 'resmi'), season = seasonOf(d);
-      /* işaretler: kırmızı nokta bekleyen hatırlatma, mavi nokta toplantı notu, turuncu çizgi öğle yemeği, pasta doğum günü */
-      const im = (isaret && isaret(keyOf(d))) || {}, adet = im.hat || 0, top = im.top || 0, ogle = !!im.ogle, dogum = !!im.dg;
+      /* işaretler: kırmızı nokta bekleyen hatırlatma, mavi nokta toplantı notu, küçük yemek simgesi öğle yemeği, pasta doğum günü */
+      const im = (isaret && isaret(keyOf(d))) || {}, adet = im.hat || 0, top = im.top || 0, ogle = im.ogle || '', dogum = !!im.dg;
       const cls = ['cal-d', d.getMonth() !== m ? 'out' : '', (d.getDay() === 0 || d.getDay() === 6) ? 'we' : '', resmi ? 'hol' : '', d < t ? 'past' : '',
         keyOf(d) === keyOf(t) ? 'today' : '', CAL.sel && keyOf(d) === keyOf(CAL.sel) ? 'sel' : '', adet || top || dogum ? 'var' : ''].filter(Boolean).join(' ');
       const tip = longDate(d) + hs.map((x) => ' · ' + x.name).join('') + (adet ? ` · ${adet} hatırlatma` : '') + (top ? ` · ${top} toplantı notu` : '') + (ogle ? ' · öğle yemeği yazılı' : '') + (dogum ? ' · doğum günü' : '');
-      h += `<button type="button" class="${cls}" data-k="${keyOf(d)}" title="${esc(tip)}">${d.getDate()}${hs.length && !resmi ? `<svg viewBox="0 0 10 10" class="cal-mark ${season}" aria-hidden="true">${GLYPH[season]}</svg>` : ''}${adet ? '<i class="cal-hat" aria-hidden="true"></i>' : ''}${top ? '<i class="cal-top" aria-hidden="true"></i>' : ''}${ogle ? '<i class="cal-ye" aria-hidden="true"></i>' : ''}${dogum ? '<i class="cal-dg" aria-hidden="true">🎂</i>' : ''}</button>`;
+      h += `<button type="button" class="${cls}" data-k="${keyOf(d)}" title="${esc(tip)}">${d.getDate()}${hs.length && !resmi ? `<svg viewBox="0 0 10 10" class="cal-mark ${season}" aria-hidden="true">${GLYPH[season]}</svg>` : ''}${adet ? '<i class="cal-hat" aria-hidden="true"></i>' : ''}${top ? '<i class="cal-top" aria-hidden="true"></i>' : ''}${ogle ? `<i class="cal-ye" aria-hidden="true">${esc(ogle)}</i>` : ''}${dogum ? '<i class="cal-dg" aria-hidden="true">🎂</i>' : ''}</button>`;
     }
     $('calBody').innerHTML = h;
     const short = (d) => `${d.getDate()} ${d.toLocaleDateString('tr-TR', { month: 'short' })}`;

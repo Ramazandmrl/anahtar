@@ -4,7 +4,9 @@
    - Takvime yazılanlar şifrelerle aynı şifreli dosyada durur ve cihazlar arasında eşitlenir ("hb-tk-…" kayıtları;
      eski sürümler bu kayıtları göstermez). Not Defteri hatırlatmaları ile resmî tatil ve önemli günler de uyarır.
    - İki tür kayıt vardır: hatırlatma (yapılana kadar bekler, gecikir) ve toplantı notu (o günün kaydıdır; saati
-     yazılırsa yalnızca o gün ve öncesinde hatırlatılır, gecikmiş sayılmaz).
+     yazılırsa yalnızca o gün ve öncesinde hatırlatılır, gecikmiş sayılmaz). Toplantı notu takvimin üstünde, Not
+     Defteri'nin tam ekran toplantı sayfasında açılır; eski sürümün takvimdeki toplantı kayıtları ilk değişiklikte
+     oraya taşınır.
    - Uyarılar uygulama açıkken gelir (giriş ekranında ve kilitliyken de). Uyarı penceresi saati geleni ve bütün
      bekleyenleri renkli gruplar hâlinde gösterir. Uygulama kapalıyken kendiliğinden yeni uyarı gelemez.
    - Kilitliyken uyarabilmek için cihazda yalnızca tarih ve saatler tutulur; yazılar şifreli kalır. */
@@ -24,8 +26,7 @@
   let harita = new Map();       // gün → { hat, top, ogle } (takvimdeki noktalar)
   let dogumGunuMu = null;       // takvimde: o gün işaretli birinin doğum günü mü
   let secili = null;            // takvim penceresinde seçili gün
-  let duzenlenen = null;        // formda düzenlenen kayıt
-  let formTur = 'h';            // formdaki tür: h = hatırlatma, n = toplantı notu
+  let duzenlenen = null;        // formda düzenlenen hatırlatma
   let defter = 'top';           // açık liste: top = toplantı notları, ogle = yemek günlüğü
   let girildiMi = false;        // giriş uyarısından önce ara uyarı açılmaz
   let girisZamani = 0;
@@ -74,10 +75,16 @@
   }
   const alanlar = (r) => ({ id: r.id, title: r.baslik, username: '', password: '', url: '', notes: JSON.stringify({ tk: 1, t: r.t, s: r.s, ok: r.ok || undefined, n: r.toplanti ? 1 : undefined, d: r.detay || undefined }) });
   const takvimdekiler = () => (api && api.acik() ? api.kayitlar().map(oku).filter(Boolean) : []);
-  const notlardakiler = () => (api && api.acik() && window.AnahtarNot ? window.AnahtarNot.hatirlatmalar() : []);
+  /* Not Defteri'nden gelenler: toplantı notları ve hatırlatmalar; aynı gün ve saatteki ikisi bir kez görünür */
+  function notlardakiler() {
+    if (!api || !api.acik() || !window.AnahtarNot) return [];
+    const toplanti = window.AnahtarNot.toplantiKayitlari();
+    const ayni = new Set(toplanti.map((r) => `${r.id}|${r.t}|${r.s}`));
+    return [...toplanti, ...window.AnahtarNot.hatirlatmalar().filter((r) => !ayni.has(`${r.id}|${r.t}|${r.s}`))];
+  }
   const sirala = (a, b) => a.t.localeCompare(b.t) || a.s.localeCompare(b.s) || a.baslik.localeCompare(b.baslik, 'tr');
   const tumu = () => [...takvimdekiler(), ...notlardakiler()].sort(sirala);
-  const toplantilar = () => takvimdekiler().filter((r) => r.toplanti).sort((a, b) => b.t.localeCompare(a.t) || b.s.localeCompare(a.s));
+  const toplantilar = () => tumu().filter((r) => r.toplanti).sort((a, b) => b.t.localeCompare(a.t) || b.s.localeCompare(a.s));
   /** Hâlâ uyarılacak mı? Toplantı notu yalnızca saati yazılmışsa ve günü geçmemişse bekler. */
   const bekler = (r, bugun) => !r.ok && (!r.toplanti || (!!r.s && r.t >= bugun));
 
@@ -239,10 +246,12 @@
     if (r.toplanti) p.push('Toplantı notu');
     if (yer === 'gun') { p.push(r.s || (r.toplanti ? '' : 'Gün içinde')); if (gecikti) p.push('Gecikti'); }
     else p.push(gecikti ? `Gecikti · ${kisaGun(r.t)}` : r.t === d.bugun ? 'Bugün' : kisaGun(r.t), r.s);
-    if (r.kaynak === 'not') p.push('Not Defteri');
+    if (r.kaynak === 'not' && !r.toplanti) p.push('Not Defteri');
+    if (r.arsiv) p.push('Arşivde');
     return p.filter(Boolean).join(' · ');
   }
-  const kayitYazisi = (r) => [`${tamGun(r.t)}${r.s ? ' ' + r.s : ''}: ${r.baslik}`, r.detay].filter(Boolean).join('\n');
+  const kayitYazisi = (r) => (r.toplanti && window.AnahtarNot ? window.AnahtarNot.toplantiYazisi(r)
+    : [`${tamGun(r.t)}${r.s ? ' ' + r.s : ''}: ${r.baslik}`, r.detay].filter(Boolean).join('\n'));
   function kayitSatiri(r, yer, d) {
     const gecikti = !r.ok && !r.toplanti && r.t < d.bugun;
     const li = el('li', `tk-satir${r.ok ? ' tamam' : ''}${gecikti ? ' gecikti' : ''}${r.toplanti ? ' toplanti' : ''}`);
@@ -252,10 +261,12 @@
       bas = dugme('tk-bitir', 'check', r.ok ? 'Yapıldı işaretini kaldır' : 'Yapıldı olarak işaretle', () => bitirDegistir(r));
       bas.setAttribute('aria-pressed', String(r.ok));
     }
-    const metin = dugme('tk-metin', null, null, () => (r.kaynak === 'not' ? notaGit(r.id) : duzenle(r)));
+    const metin = dugme('tk-metin', null, null, () => (r.toplanti ? toplantiyiAc(r) : r.kaynak === 'not' ? notaGit(r.id) : duzenle(r)));
     metin.append(el('b', '', r.baslik), el('small', '', zamanYazisi(r, yer, d)));
     if (r.detay) metin.append(el('span', 'tk-detay', r.detay));
-    li.append(bas, metin, dugme('tk-kucuk', 'takvim', 'Telefon takvimine ekle', () => takvimeVer(r)));
+    li.append(bas, metin);
+    if (r.toplanti) li.append(dugme('tk-kucuk tk-paylas', 'share', 'Toplantı notunu paylaş', () => toplantiyiPaylas(r)));
+    li.append(dugme('tk-kucuk', 'takvim', 'Telefon takvimine ekle', () => takvimeVer(r)));
     li.metinAl = () => kayitYazisi(r); // uzun basınca kopyalanacak yazı
     return li;
   }
@@ -292,9 +303,9 @@
   // ---------------------------------------------------------------- takvim penceresi
   function haritaKur(liste) {
     harita = new Map();
-    const al = (k) => { let x = harita.get(k); if (!x) harita.set(k, (x = { hat: 0, top: 0, ogle: false })); return x; };
+    const al = (k) => { let x = harita.get(k); if (!x) harita.set(k, (x = { hat: 0, top: 0, ogle: '' })); return x; };
     for (const r of liste) { if (r.toplanti) al(r.t).top++; else if (!r.ok) al(r.t).hat++; }
-    if (OG()) for (const k of OG().gunler()) al(k).ogle = true;
+    if (OG()) for (const [k, simge_] of OG().gunSimgeleri()) al(k).ogle = simge_;
     dogumGunuMu = P() ? P().isaretci() : null; // her yıl yinelenir: gün gün sorulur
   }
   const gunIsareti = (k) => {
@@ -308,7 +319,6 @@
     const dogum = P() ? P().gunde(k).map((x) => P().satir(x)) : [];
     const satirlar = [...dogum, ...T().tatiller(gun).map((x) => tatilSatiri(x, '')), ...tumu().filter((r) => r.t === k).map((r) => kayitSatiri(r, 'gun', d))];
     $('tk-gun-liste').replaceChildren(...satirlar);
-    $('tk-gun-bos').hidden = satirlar.length > 0;
     if (OG()) OG().gunCiz(k);
   }
   function bekleyenCiz() {
@@ -333,7 +343,9 @@
   function esitlemeCiz() {
     if (!api || !api.acik() || !$('dlg-takvim').open || !api.esitleme) return;
     const e = api.esitleme();
-    $('tk-esit').dataset.durum = !e.acik ? 'kapali' : e.hata ? 'hata' : 'acik';
+    const durum_ = !e.acik ? 'kapali' : e.hata ? 'hata' : 'acik';
+    $('tk-esit').dataset.durum = $('tk-ayar').dataset.durum = durum_;
+    $('tk-ayar-ozet').textContent = !e.acik ? '⚠️ Eşitleme kapalı · uyarılar' : e.hata ? '⚠️ Eşitleme yapılamadı' : '✓ Telefon ve bilgisayar eşitli · uyarılar';
     $('tk-esit-yazi').textContent = !e.acik ? 'Bu cihazda eşitleme kapalı: buraya yazdıkların öteki cihaza gitmez.'
       : e.hata ? `Eşitleme yapılamadı: ${e.hata}`
         : `Telefon ve bilgisayar eşitleniyor${e.son ? ` · son eşitleme ${saatKey(new Date(e.son))}` : ''}.`;
@@ -404,12 +416,12 @@
       const li = el('li', 'defter-satir');
       const tarih = dugme('defter-gun', null, `${uzunGun(g)} gününe git`, () => { $('dlg-defter').close(); T().gunSec(g); });
       tarih.append(el('b', '', String(g.getDate())), el('small', '', g.toLocaleDateString('tr-TR', { weekday: 'short' })));
-      const metin = dugme('defter-metin', null, null, () => duzenle(r));
+      const metin = dugme('defter-metin', null, null, () => toplantiyiAc(r));
       metin.append(el('b', '', r.baslik));
-      const alt = [r.s, r.t > d.bugun ? 'yaklaşıyor' : ''].filter(Boolean).join(' · ');
+      const alt = [r.s, r.t > d.bugun ? 'yaklaşıyor' : '', r.arsiv ? 'arşivde' : ''].filter(Boolean).join(' · ');
       if (alt) metin.append(el('small', '', alt));
       if (r.detay) metin.append(el('span', 'tk-detay', r.detay));
-      li.append(tarih, metin);
+      li.append(tarih, metin, dugme('tk-kucuk tk-paylas', 'share', 'Toplantı notunu paylaş', () => toplantiyiPaylas(r)));
       li.metinAl = () => kayitYazisi(r);
       ul.append(li);
     }
@@ -424,7 +436,7 @@
     $('defter-ozet').textContent = n ? `${n} ${top ? 'not' : 'gün'} · en yenisi üstte` : '';
     $('defter-kopya').hidden = !n;
     $('defter-bos').hidden = !!n;
-    $('defter-bos').textContent = top ? 'Henüz toplantı notu yok. Takvimde güne dokunup “Toplantı notu” düğmesine bas.' : 'Henüz yazmadın. Takvimde bir güne dokunup “Öğlen ne yedin?” kutusuna bas.';
+    $('defter-bos').textContent = top ? 'Henüz toplantı notu yok. Takvimde güne dokunup “Toplantı notu” düğmesine bas.' : 'Henüz yazmadın. Takvimde bir güne dokunup “Öğlen ne yedin?” simgelerinden birine bas.';
     if (top) toplantiListesi($('defter-liste')); else OG().defterCiz($('defter-liste'));
   }
   function defterAc(tur) {
@@ -435,29 +447,39 @@
     $('dlg-defter').scrollTop = 0;
   }
   function defterKopya() {
-    const yazi = defter === 'top' ? toplantilar().map(kayitYazisi).join('\n\n') : OG().defterMetni();
+    const yazi = defter === 'top' ? toplantilar().map(kayitYazisi).join('\n\n——————\n\n') : OG().defterMetni();
     if (yazi) api.kopyala(yazi, defter === 'top' ? 'Toplantı notları' : 'Yemek günlüğü');
   }
 
-  // ---------------------------------------------------------------- ekleme, düzenleme
-  function turSec(tur) {
-    formTur = tur;
-    const n = tur === 'n';
-    for (const b of $('tk-f-tur').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.tkTur === tur));
-    $('tk-f-ust').textContent = duzenlenen ? (n ? 'Toplantı notunu düzenle' : 'Hatırlatmayı düzenle') : (n ? 'Yeni toplantı notu' : 'Yeni hatırlatma');
-    $('tk-f-baslik').placeholder = n ? 'Toplantının konusu' : 'Neyi hatırlatayım?';
-    $('tk-f-detay').placeholder = n ? 'Toplantı notları: katılanlar, kararlar, yapılacaklar…' : 'Ayrıntı (isteğe bağlı)';
-    $('tk-f-detay').rows = n ? 7 : 2;
-    $('tk-f-saat-not').textContent = n ? 'Saat yazarsan o saatte hatırlatılır; yazmazsan yalnızca kayıt olarak durur.' : '';
+  // ---------------------------------------------------------------- toplantı notu: Not Defteri'nin toplantı sayfası
+  function yeniToplanti() {
+    api.dokun();
+    formKapat();
+    window.AnahtarNot.toplantiAc({ t: gunKey(secili || new Date()) });
   }
-  function formAc(r, tur) {
+  function toplantiyiAc(r) {
+    api.dokun();
+    if ($('dlg-uyari').open) $('dlg-uyari').close();
+    window.AnahtarNot.toplantiAc(r.kaynak === 'not' ? { id: r.id } : { eski: takvimdekiler().find((x) => x.id === r.id) || r });
+  }
+  function toplantiyiPaylas(r) { api.dokun(); window.AnahtarNot.toplantiPaylas(r); }
+  /* eski takvim toplantı kaydı nota taşındı (ya da silindi) */
+  async function tasindi(id) {
+    if (!api || !api.acik() || !takvimdekiler().some((x) => x.id === id)) return;
+    await api.sil(id);
+    yenile();
+  }
+  function gunuGoster(t) { if (api && $('dlg-takvim').open && TARIH.test(t)) T().gunSec(gunden(t)); }
+
+  // ---------------------------------------------------------------- hatırlatma ekleme, düzenleme
+  function formAc(r) {
     duzenlenen = r;
+    $('tk-f-ust').textContent = r ? 'Hatırlatmayı düzenle' : 'Yeni hatırlatma';
     $('tk-f-baslik').value = r ? r.baslik : '';
     $('tk-f-detay').value = r ? r.detay || '' : '';
     $('tk-f-tarih').value = r ? r.t : gunKey(secili || new Date());
     $('tk-f-saat').value = r ? r.s : '';
     $('tk-f-hata').textContent = '';
-    turSec(r ? (r.toplanti ? 'n' : 'h') : tur || 'h');
     $('tk-f-sil').hidden = !r;
     $('tk-form').hidden = false;
     $('tk-ekle-satir').hidden = true;
@@ -470,6 +492,7 @@
     $('tk-ekle-satir').hidden = false;
   }
   function duzenle(r) {
+    if (r.toplanti) { toplantiyiAc(r); return; }
     for (const id of ['dlg-uyari', 'dlg-defter']) if ($(id).open) $(id).close();
     ac();
     T().gunSec(gunden(r.t));
@@ -478,28 +501,27 @@
   async function formKaydet(ev) {
     ev.preventDefault();
     if (!api.acik()) return;
-    const toplanti = formTur === 'n';
     const detay = $('tk-f-detay').value.trim();
     const baslik = $('tk-f-baslik').value.trim() || detay.split('\n')[0].slice(0, 80).trim();
     const t = $('tk-f-tarih').value, s = $('tk-f-saat').value;
-    if (!baslik) { $('tk-f-hata').textContent = toplanti ? 'Toplantının konusunu ya da notunu yaz.' : 'Neyi hatırlatayım? Kısaca yaz.'; $('tk-f-baslik').focus(); return; }
+    if (!baslik) { $('tk-f-hata').textContent = 'Neyi hatırlatayım? Kısaca yaz.'; $('tk-f-baslik').focus(); return; }
     if (!TARIH.test(t)) { $('tk-f-hata').textContent = 'Bir tarih seç.'; $('tk-f-tarih').focus(); return; }
     const eski = duzenlenen;
     const ayniZaman = !!eski && eski.t === t && eski.s === s;
-    const r = { id: eski ? eski.id : ON + crypto.randomUUID(), baslik, t, s: SAAT.test(s) ? s : '', ok: !toplanti && ayniZaman && eski.ok, toplanti, detay };
+    const r = { id: eski ? eski.id : ON + crypto.randomUUID(), baslik, t, s: SAAT.test(s) ? s : '', ok: ayniZaman && eski.ok, toplanti: false, detay };
     duyuruldu(r.id, r.t, r.s); // geçmiş bir vakte eklenirse hemen uyarı penceresi açılmaz
     formKapat();
     await api.yaz(alanlar(r));
-    api.bildir(`${toplanti ? 'Toplantı notu' : 'Hatırlatma'} ${eski ? 'güncellendi' : 'eklendi'}`);
+    api.bildir(`Hatırlatma ${eski ? 'güncellendi' : 'eklendi'}`);
     if ($('dlg-takvim').open) T().gunSec(gunden(r.t));
     yenile();
   }
   async function formSil() {
     const r = duzenlenen;
-    if (!r || !confirm(`“${r.baslik}” ${r.toplanti ? 'toplantı notu' : 'hatırlatması'} silinsin mi?`)) return;
+    if (!r || !confirm(`“${r.baslik}” hatırlatması silinsin mi?`)) return;
     formKapat();
     await api.sil(r.id);
-    api.bildir(r.toplanti ? 'Toplantı notu silindi' : 'Hatırlatma silindi');
+    api.bildir('Hatırlatma silindi');
     yenile();
   }
   async function bitirDegistir(r) {
@@ -566,9 +588,8 @@
     if (api) return; // yalnızca uygulama bir kez bağlar
     api = verilen;
     $('tk-ac').addEventListener('click', ac);
-    $('tk-ekle').addEventListener('click', () => formAc(null, 'h'));
-    $('tk-ekle-not').addEventListener('click', () => formAc(null, 'n'));
-    for (const b of $('tk-f-tur').querySelectorAll('button')) b.addEventListener('click', () => turSec(b.dataset.tkTur));
+    $('tk-ekle').addEventListener('click', () => formAc(null));
+    $('tk-ekle-not').addEventListener('click', yeniToplanti);
     $('tk-form').addEventListener('submit', formKaydet);
     $('tk-f-vazgec').addEventListener('click', formKapat);
     $('tk-f-sil').addEventListener('click', formSil);
@@ -586,5 +607,5 @@
     setInterval(tik, ARALIK);
   }
 
-  window.AnahtarTakvim = Object.freeze({ baslat, ciz: yenile, ekran: tik, girildi, kilitlendi, duyuruldu, cihazdanSil, esitlemeCiz });
+  window.AnahtarTakvim = Object.freeze({ baslat, ciz: yenile, ekran: tik, girildi, kilitlendi, duyuruldu, cihazdanSil, esitlemeCiz, tasindi, gunuGoster, toplantilar: () => toplantilar(), toplantiAc: (r) => toplantiyiAc(r) });
 })();

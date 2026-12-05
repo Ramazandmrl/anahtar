@@ -1,6 +1,6 @@
-/* Anahtar · Üst şerit: solda hava sıcaklığı, saat ve günün tarihi (takvimin üstünde); sağda uygulamanın kapasite
-   pili (Kilitle'nin üstünde). Hava, Ayarlar'da seçilen şehir için Open-Meteo'dan alınır; başka bilgi gönderilmez.
-   Bu dosyada gerçek bilgi yoktur. */
+/* Anahtar · Üst şerit: solda hava sıcaklığı, saat ve günün tarihi (takvimin üstünde); ortada Spotify ve altında
+   Gmail; sağda uygulamanın kapasite pili (Kilitle'nin üstünde). Hava, Ayarlar'da seçilen şehir için Open-Meteo'dan
+   alınır; başka bilgi gönderilmez. Bu dosyada gerçek bilgi yoktur. */
 (() => {
   'use strict';
   /* şifreli dosya tarayıcının yaklaşık 5 milyon harflik yerel alanında durur: pil bu alanı gösterir */
@@ -83,9 +83,10 @@
     $('ds-pil').setAttribute('aria-label', $('ds-pil').title);
   }
   const TURLER = [
-    ['Şifreler ve bankalar', (e) => !e.id.startsWith('hb-') && !e.id.startsWith('dek-')],
+    ['Şifreler ve kişiler', (e) => !e.id.startsWith('hb-') && !e.id.startsWith('dek-')],
     ['Notlar', (e) => e.id.startsWith('hb-nt-')],
     ['Takvim ve yemek günlüğü', (e) => e.id.startsWith('hb-tk-')],
+    ['Özdeyiş ve hikâye arşivi', (e) => e.id.startsWith('hb-oz-') || e.id.startsWith('hb-hk-')],
     ['Hızlı Bilgi ve şirket kayıtları', (e) => e.id.startsWith('hb-')],
   ];
   function pilAc() {
@@ -115,6 +116,29 @@
     $('dlg-pil').showModal();
   }
 
+  // ---------------------------------------------------------------- Gmail
+  /* iPhone ve iPad'de Gmail uygulaması açılır; uygulama yoksa ikinci dokunuş tarayıcıda açar. Öteki cihazlarda
+     Gmail yeni sekmede açılır. Gmail şifresi RaDe'ye girilmez, RaDe'den Gmail'e hiçbir bilgi gönderilmez. */
+  const GMAIL_WEB = 'https://mail.google.com/mail/';
+  let gmailTarayici = 0; // uygulama açılmadıysa bu zamana kadar ikinci dokunuş tarayıcıda açar
+  const iosMu = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function baglanti(adres, yeniSekme) {
+    const a = el('a');
+    a.href = adres;
+    if (yeniSekme) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function gmailAc() {
+    if (!iosMu() || Date.now() < gmailTarayici) { gmailTarayici = 0; baglanti(GMAIL_WEB, true); return; }
+    const bekle = setTimeout(() => {
+      if (document.visibilityState !== 'visible') return;
+      gmailTarayici = Date.now() + 20000;
+      api.bildir('Gmail uygulaması açılmadıysa Gmail simgesine bir daha dokun: tarayıcıda açılır.', 8000);
+    }, 2500);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { clearTimeout(bekle); gmailTarayici = 0; } }, { once: true });
+    baglanti('googlegmail://', false);
+  }
+
   // ---------------------------------------------------------------- bağlantı
   function yenile() { if (!api || !api.acik()) return; saatCiz(); havaCiz(); pilCiz(); havaAl(false); }
   function girildi() {
@@ -130,6 +154,7 @@
     api = verilen;
     $('ds-hava').addEventListener('click', havaDokun);
     $('ds-pil').addEventListener('click', pilAc);
+    $('ds-gmail').addEventListener('click', gmailAc);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') yenile(); });
   }
 
