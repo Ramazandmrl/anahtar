@@ -1,5 +1,8 @@
 # RaDe — Şifre Yöneticisi
 
+> **Uygulamayı aç:** [anahtar.pages.dev](https://anahtar.pages.dev/) — GitHub Pages bağlantısı kullanılmıyor.
+
+
 Bilgisayarda ve telefonda çalışan, uçtan uca şifreli, cihazlar arası senkron basit bir şifre yöneticisi.
 Tek bir web uygulamasıdır (PWA): tarayıcıdan "uygulama olarak yükle" deyince masaüstüne ve telefonun ana ekranına kendi simgesiyle kurulur, internetsiz de açılır.
 
