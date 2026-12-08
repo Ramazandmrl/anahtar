@@ -55,10 +55,12 @@
 
   // ---------------------------------------------------------------- görselde, PDF'te ve e-postada aynı satırlar
   const dolu = (satirlar) => satirlar.filter((s) => s && s.deger);
-  const bankaSatirlari = (ibanlar) => ibanlar.map((x) => ({ etiket: [x.banka, x.doviz].filter(Boolean).join(' · ') || 'IBAN', deger: x.iban, mono: true, simge: 'kart' }));
+  /* her hesapta banka ve şube adı da görünür */
+  const bankaSube = (x) => [x.banka, x.sube].filter(Boolean).join(' · ');
+  const bankaSatirlari = (ibanlar) => ibanlar.map((x) => ({ etiket: [bankaSube(x), x.doviz].filter(Boolean).join(' · ') || 'IBAN', deger: x.iban, mono: true, simge: 'kart' }));
   const kisiSatirlari = (a, ek, ibanlar) => [
     { etiket: 'Cep Telefonu', deger: a.tel }, { etiket: 'E-posta', deger: a.eposta }, { etiket: 'Adres', deger: a.adres }, { etiket: 'Web', deger: a.web },
-    ...ibanlar.map((x) => ({ etiket: `IBAN${x.banka ? ' · ' + x.banka : ''}${x.doviz ? ' (' + x.doviz + ')' : ''}`, deger: x.iban, mono: true })),
+    ...ibanlar.map((x) => ({ etiket: `IBAN${bankaSube(x) ? ' · ' + bankaSube(x) : ''}${x.doviz ? ' (' + x.doviz + ')' : ''}`, deger: x.iban, mono: true })),
     ...ek.map(([k, v]) => ({ etiket: k, deger: v })),
   ];
   /* bölümler [başlık ya da '', satırlar]; boş olan çizilmez. 'kisa' dışarıya giden fatura özeti (unvan üst bantta),
@@ -324,7 +326,7 @@
       const kw = iki ? (W - 2 * x0 - ara) / 2 : W - 2 * x0, ic = kw - 52;
       const kart = ({ alan: a, ibanlar = [] }) => {
         const unvan = sar(c, bantAdi(a, kisa ? 'kisa' : 'tam'), `800 27px ${YUVARLAK}`, ic);
-        const bankalar = ibanlar.map((x) => [`IBAN${x.doviz ? ' ' + x.doviz : ''}`, x.iban]);
+        const bankalar = ibanlar.flatMap((x) => [['Banka', bankaSube(x)], [`IBAN${x.doviz ? ' ' + x.doviz : ''}`, x.iban]]);
         const alanlar = (kisa ? [['VD', a.vd], ['VKN', a.vno], ['Adres', a.f_adres || a.adres], ['e-Fatura', a.f_eposta], ['Not', a.f_not], ...bankalar] : [
           ['VD', [a.vd, a.vkod ? `(${a.vkod})` : ''].filter(Boolean).join(' ')], ['VKN', a.vno], ['MERSİS', a.mersis],
           ['Sicil', [a.oda, a.sicil].filter(Boolean).join(' · ')], ['Kuruluş', a.kurulus], ['NACE', a.nace], ['Adres', a.adres],

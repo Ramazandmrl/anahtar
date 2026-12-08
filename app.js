@@ -121,9 +121,10 @@
   const KINDS = ['diger', 'banka', 'tc'];
   const kindOf = (e) => (e.kind === 'tc' || e.kind === 'banka' ? e.kind : 'diger');
   const grupOf = (e) => (e.kind === 'tc' ? 'tc' : 'diger'); // kaydın türü: kişi ya da şifre
-  /* ekranda göründüğü bölüm: Aile işaretli şifreler Aile Şifreleri'nde, öbürleri Diğer Şifreler'de */
-  const bolumOf = (e, aile) => (grupOf(e) === 'tc' ? 'tc' : aile.has(e.id) ? 'aile' : 'diger');
-  const GRUPLAR = ['diger', 'aile', 'tc']; // aramada bölümlerin sırası
+  /* ekranda göründüğü bölüm: kişiler Kişiler'de, bütün şifreler Diğer Şifreler'de. Aile Şifreleri bölümü kaldırıldı;
+     eskiden Aile'ye alınan şifreler de Diğer Şifreler'de görünür (işaretleri zararsızdır, düzenlenince silinir). */
+  const bolumOf = (e) => (grupOf(e) === 'tc' ? 'tc' : 'diger');
+  const GRUPLAR = ['diger', 'tc']; // aramada bölümlerin sırası
   const KAN_GRUPLARI = ['0 Rh+', '0 Rh−', 'A Rh+', 'A Rh−', 'B Rh+', 'B Rh−', 'AB Rh+', 'AB Rh−'];
   function kisiBilgi(e) {
     const url = String((e && e.url) || '');
@@ -539,7 +540,7 @@
   function hostOf(url) {
     try { return new URL(/^[a-z]+:\/\//i.test(url) ? url : 'https://' + url).host; } catch { return url; }
   }
-  // ---------------------------------------------------------------- üç bölüm: Kişiler, Aile Şifreleri, Diğer Şifreler
+  // ---------------------------------------------------------------- bölümler: Diğer Şifreler ve Kişiler (aile artık kullanılmaz)
   const SECTIONS = {
     diger: { name: 'Diğer Şifreler', ikon: 'key', search: 'Şifrelerde ara…', empty: 'Henüz kayıt yok.', add: 'Yeni şifre kaydı' },
     aile: { name: 'Aile Şifreleri', ikon: 'aile', search: 'Aile şifrelerinde ara…', empty: 'Aile bölümünde henüz kayıt yok.', add: 'Yeni aile kaydı' },
@@ -1164,7 +1165,7 @@
     if (e ? kindOf(e) === 'tc' : S.sec === 'tc') { openTc(e); return; }
     S.editingId = e ? e.id : null;
     setEntryKind(e ? kindOf(e) : S.sec);
-    setEntryAile(e ? aileKumesi().has(e.id) : S.sec === 'aile');
+    setEntryAile(false); // Aile bölümü yok: kaydedilen şifre Diğer Şifreler'de kalır
     $('entry-title-h').textContent = e ? 'Kaydı düzenle' : 'Yeni kayıt';
     $('e-title').value = e ? e.title : '';
     $('e-user').value = e ? e.username : '';
@@ -1742,7 +1743,7 @@
     $('searchbar').querySelector('.search-i').addEventListener('click', () => $('search').focus());
     $('btn-add').addEventListener('click', () => openEntry(null));
 
-    // Kişiler, Aile Şifreleri ve Diğer Şifreler (Hızlı Bilgi'nin alt görünümleri)
+    // Diğer Şifreler ve Kişiler (Hızlı Bilgi'nin alt görünümleri)
     $('sec-back').addEventListener('click', closeSection);
     addEventListener('popstate', (ev) => {
       if (!unlocked()) return;

@@ -674,8 +674,9 @@ body.story-open { overflow: hidden; }
 .mode-t b { align-self: center; }
 @media (max-width: 760px) { .jr-damga { height: 40px; } .banner-damga { height: 34px; } }
 
-/* ---------------- Hızlı Bilgi'de adıma dokununca açılan Kişiler, Aile Şifreleri, Diğer Şifreler ---------------- */
-.hb-kutular { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* ---------------- Hızlı Bilgi'de kartvizitime dokununca açılan Diğer Şifreler ve Kişiler ---------------- */
+.hb-kutular { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.e-aile[hidden] { display: none; }
 .sec-card {
   display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 11px 4px 10px; text-align: center; cursor: pointer;
   border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--text); font: inherit;
@@ -846,7 +847,16 @@ input.tc-input { font-size: 1.18rem; letter-spacing: .1em; font-variant-numeric:
 .hb-co.hb-ben.hb-empty { border-style: dashed; }
 .hb-v-kisi .hb-v-open { flex: 1; }
 @media (max-width: 380px) { .hb-v-kisi .hb-v-sign { display: none; } } /* dar telefonda ada yer kalsın */
-/* adıma dokununca kartın içinde: Kişiler, Aile Şifreleri, Diğer Şifreler */
+/* kapalı kartvizit: “Kartvizit önizle” etiketi ve bilgilerim */
+.hb-ben-onizle { align-items: center; }
+.hb-ben-onizle .hb-co-t { gap: 2px; }
+.hb-ben-etiket { display: inline-flex; align-items: center; gap: 5px; color: #7f3b8f; font: 800 .64rem system-ui, "Segoe UI", sans-serif; letter-spacing: .07em; text-transform: uppercase; }
+.hb-ben-etiket .i { width: 13px; height: 13px; }
+:root[data-tema="koyu"] .hb-ben-etiket { color: #d9a8f0; }
+.hb-ben-bilgi { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; color: var(--text); font-size: .74rem; }
+.hb-ben-bilgi > span { display: inline-flex; align-items: center; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.hb-ben-bilgi .i { flex: none; width: 13px; height: 13px; color: var(--muted); }
+/* kartvizitime dokununca kartın içinde: Diğer Şifreler ve Kişiler */
 .hb-vcard .hb-kutular.icte { position: relative; gap: 7px; margin: 11px 0 8px; }
 .hb-kutular.icte .sec-card { box-shadow: 0 3px 10px rgba(35, 35, 73, .08); }
 
