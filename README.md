@@ -1,7 +1,6 @@
 # RaDe — Şifre Yöneticisi
 
-> **Uygulamayı aç:** [anahtar.pages.dev](https://anahtar.pages.dev/) — GitHub Pages bağlantısı kullanılmıyor.
-
+> **Uygulamanın adresi:** [ramazandmrl.github.io/anahtar](https://ramazandmrl.github.io/anahtar/). Cihazlardaki kayıtlar bu adrese bağlıdır. Ücretsiz GitHub hesabında depo gizli (private) yapılırsa bu site kapanır; bu yüzden depo herkese açık kalmalıdır. `anahtar.pages.dev` ayrı bir kopyadır: kayıtları ayrı tutar ve bazı ağlarda açılmaz.
 
 Bilgisayarda ve telefonda çalışan, uçtan uca şifreli, cihazlar arası senkron basit bir şifre yöneticisi.
 Tek bir web uygulamasıdır (PWA): tarayıcıdan "uygulama olarak yükle" deyince masaüstüne ve telefonun ana ekranına kendi simgesiyle kurulur, internetsiz de açılır.
@@ -239,6 +238,6 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `personel.js` | Personel listesi ve doğum günü hatırlatması |
 | `yazi.js`, `yazi-isci.js`, `yazi/` | Ses kaydını cihazda yazıya çevirme: Whisper base modeli, transformers.js ve ONNX Runtime (Apache 2.0 / MIT; ayrıntı `yazi/NOTICE.txt`). Büyük model dosyası 25 MB sınırı için üç parçadır |
 | `ym/` | Şirketsel programı (tek dosya): Kurumsal Merkez, arama, yasal takvim, sunum ve dışa aktarma |
-| `sw.js` | Çevrimdışı çalışma |
+| `sw.js` | Çevrimdışı çalışma; site dosya veremezse (404, 5xx) kurulu uygulama kayıtlı kopyasıyla açılır |
 | `manifest.webmanifest`, `icons/` | Uygulama olarak kurulum ve simgeler (`dost-*`, `portre`) |
 | `img/` | RaDe el yazısı imzası, bölümlerin süslü yazıları, Bayat damgası ve gün batımı başlık resmi (özgün çizim) |

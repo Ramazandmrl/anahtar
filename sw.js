@@ -1,7 +1,7 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
-// Strateji: önce ağ (güncellemeler hemen gelsin), ağ yoksa önbellek.
+// Strateji: önce ağ (güncellemeler hemen gelsin); ağ yoksa ya da site dosyayı veremiyorsa (404, 5xx) önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v32';
+const CACHE = 'anahtar-v33';
 // Okuma motoru (ocr/): ilk kullanımda indirilir, uygulama güncellense de yeniden inmez.
 // ocr/ klasöründeki dosyalar değişirse bu adın sonundaki sayı artırılmalı.
 const OCR_CACHE = 'anahtar-ocr-1';
@@ -67,9 +67,14 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.open(OCR_CACHE).then((c) => c.match(req)).then((r) => r || agdan()));
     return;
   }
+  // kayıtlı kopya: aynı dosya; yalnızca sayfa açılışında index.html (başka dosyanın yerine sayfa verilmez)
+  const kayitli = () => caches.match(req, { ignoreSearch: true })
+    .then((r) => r || (req.mode === 'navigate' ? caches.match('index.html') : undefined));
   e.respondWith(
-    // internet yoksa: önbellekteki dosya; yalnızca sayfa açılışında index.html (başka dosyanın yerine sayfa verilmez)
-    agdan().catch(() => caches.match(req, { ignoreSearch: true })
-      .then((r) => r || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())))
+    // internet yoksa ya da site dosyayı veremiyorsa (404, 5xx: ör. site yayından kalktıysa) kayıtlı kopya açılır;
+    // böylece kurulu uygulama açılmaya ve gist ile senkron olmaya devam eder
+    agdan()
+      .then((res) => (res.ok || res.type === 'opaqueredirect' ? res : kayitli().then((r) => r || res)))
+      .catch(() => kayitli().then((r) => r || Response.error()))
   );
 });
