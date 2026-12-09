@@ -954,7 +954,7 @@ button.tk-olay{cursor:pointer}
   #geriBtn{display:grid}
   body[data-sayfa="home"] #geriBtn{display:none}
   body[data-sayfa="home"] .crumbs{padding-left:4px}
-  .page{padding:13px 13px 86px}
+  .page{padding:13px 13px 30px}
   .page-head{margin-bottom:14px}.page-head h1{font-size:21px}.page-head .desc{font-size:12.5px}
   .page-head .actions{margin-left:0}
   .g4,.checks{grid-template-columns:minmax(0,1fr)}
@@ -986,13 +986,16 @@ button.tk-olay{cursor:pointer}
   .sr-pano-govde{grid-template-columns:minmax(0,1fr)}
   .su-kucuk{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.su-k span{left:5px;bottom:5px;font-size:9.5px;padding:1px 7px}
   .sn-alt{gap:6px;padding:9px 10px}.sn-btn .uz{display:none}.sn-btn{padding:0 11px}
-  .alt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;height:60px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(36,20,47,.07)}
+  /* v36: ana uygulamanın bölüm düğmeleri ekranın altında durduğu için Şirketsel'in kendi çubuğu üste alındı (iki çubuk üst üste binmesin) */
+  .alt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;top:0;z-index:40;height:52px;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(36,20,47,.07)}
+  #app{height:calc(100vh - 52px);height:calc(100dvh - 52px);margin-top:52px}
+  body.sunumda #app{height:100vh;height:100dvh;margin-top:0}
   .alt a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;color:var(--muted);text-decoration:none;font:600 10.5px Inter,sans-serif}
   .alt a.on{color:var(--primary-ink)}
   .alt a.on svg{transform:translateY(-1px)}
   .alt a svg{transition:transform .2s}
-  .alt-iz{position:absolute;left:0;top:-1px;width:20%;height:3px;transform:translateX(calc(var(--i,0) * 100%));transition:transform .32s cubic-bezier(.2,.7,.2,1)}
-  .alt-iz::after{content:"";position:absolute;left:24%;right:24%;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--serit)}
+  .alt-iz{position:absolute;left:0;bottom:-1px;width:20%;height:3px;transform:translateX(calc(var(--i,0) * 100%));transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+  .alt-iz::after{content:"";position:absolute;left:24%;right:24%;top:0;height:3px;border-radius:4px 4px 0 0;background:var(--serit)}
   body.sunumda .alt{display:none}
 }
 @media (min-width:761px){.mtop{display:none}}

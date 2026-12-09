@@ -484,6 +484,24 @@ window.AnahtarHikaye = (() => {
     grid.append(sekmeCubugu(), el('p', 'hk-sekme-alt'), el('div', 'hk-bolum'));
     bolumCiz();
   }
+  /* Ana ekran: sahnenin altında bugünün hikâyesi durur (bölümler, Oynat, Tam ekran). Gün değişince yeniden çizilir. */
+  function evCiz(kok) {
+    if (!kok) return;
+    const bugun = G().keyOf(new Date());
+    if (kok.dataset.gun === bugun && kok.childElementCount) return;
+    const gun = G().yil(Number(bugun.slice(0, 4))).find((d) => d.key === bugun);
+    kok.textContent = '';
+    kok.dataset.gun = bugun;
+    if (gun) kok.appendChild(dayCard(gun, bugun));
+    if (kok.dataset.bagli) return;
+    kok.dataset.bagli = '1';
+    kok.addEventListener('click', (e) => {
+      const x = e.target.closest('[data-day]');
+      if (!x) return;
+      const bol = e.target.closest('[data-bolum]');
+      open(x.dataset.day, { tam: !!e.target.closest('[data-tam]'), bolum: bol ? Number(bol.dataset.bolum) : 0 });
+    });
+  }
   function panoTiklandi(e) {
     const b = (s) => e.target.closest(s);
     let x;
@@ -772,5 +790,5 @@ window.AnahtarHikaye = (() => {
   }
   bind();
 
-  return { LIST, icon, render, open, close, sayilar, tarih, gunTarihi, hikayeTarihi, benzetme, seasonOf };
+  return { LIST, icon, render, evCiz, open, close, sayilar, tarih, gunTarihi, hikayeTarihi, benzetme, seasonOf };
 })();

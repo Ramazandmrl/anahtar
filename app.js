@@ -429,6 +429,10 @@
     let yeni = MODES.includes(mode) ? mode : MODES[0];
     // 'sifreler' ayrı bir kutu değil, Hızlı Bilgi'nin alt görünümüdür: seçili bölüm ya da arama yoksa Hızlı Bilgi
     if (yeni === 'sifreler' && !S.sec && !$('search').value.trim()) yeni = MODES[0];
+    const evden = S.ev !== false;
+    S.ev = false; // bir bölüm açık: sahne üstte ince şeride küçülür
+    document.body.classList.remove('ev');
+    if (evden) window.scrollTo(0, 0);
     S.mode = yeni;
     const ym = S.mode === 'sirketler', list = S.mode === 'sifreler', stories = S.mode === 'hikayeler';
     if (!list) { S.sec = null; $('search').value = ''; }
@@ -466,18 +470,46 @@
     S.prefs.mode = S.mode;
     savePrefs();
   }
-  /* telefonda sayfa kaydırılınca üstteki iki satır (hava, RaDe, ayarlar) yukarıda kalır; yalnız bölümler ve arama
-     sabit durur. Yükseklik ölçülüp sade.css'e verilir (--ust-yuk). */
+  /* Ana ekran: hiçbir bölüm açık değildir, sahne (hikâye) ekranı doldurur; altında bugünün hikâyesi, ikon sırası ve
+     bölüm düğmeleri durur. Açık bölümün düğmesine yeniden basınca buraya dönülür. */
+  function evAc() {
+    S.ev = true;
+    S.sec = null;
+    $('search').value = '';
+    if (window.AnahtarHizli) window.AnahtarHizli.benKapat();
+    document.querySelectorAll('.mode').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    for (const id of ['panel-sifreler', 'panel-hizli', 'panel-sirketler', 'panel-notlar', 'panel-hikayeler', 'searchbar']) $(id).hidden = true;
+    if (history.state && history.state.bolum) history.back();
+    document.body.classList.remove('ym-open', 'ym-sunum', 'stories-open');
+    delete document.body.dataset.mod;
+    document.body.classList.add('ev');
+    if (window.AnahtarHikaye && window.AnahtarHikaye.evCiz) window.AnahtarHikaye.evCiz($('ev-oynat'));
+    window.scrollTo(0, 0);
+    ustOlc();
+  }
+  /* Bölüm düğmeleri: açık bölümün düğmesi kapatır (ana ekrana döner). Kişiler ya da şifre listesi açıkken
+     Hızlı Bilgi düğmesi önce Hızlı Bilgi'ye döndürür. */
+  function bolumDugmesi(mode) {
+    if (!S.ev && S.mode === 'sifreler' && mode === 'hizli') { S.sec = null; $('search').value = ''; setMode('hizli'); }
+    else if (!S.ev && S.mode === mode) evAc();
+    else setMode(mode);
+  }
+  /* Alttaki düğme çubuğunun ve ana ekranda sahnenin altında kalanların yüksekliği ölçülüp sade.css'e verilir:
+     --alt-yuk (düğme çubuğu), --ev-alt (bugünün hikâyesi + ikon sırası + düğme çubuğu). */
   function ustOlc() {
-    const u = document.querySelector('#screen-main .ust-izgara');
-    if (!u || !u.offsetHeight) return;
-    document.documentElement.style.setProperty('--ust-yuk', Math.round(u.offsetHeight + (parseFloat(getComputedStyle(u).marginBottom) || 0) + 6) + 'px');
+    const m = document.querySelector('#screen-main .modes'), t = document.querySelector('#screen-main .topbar');
+    if (!m || !m.offsetHeight) return;
+    const kok = document.documentElement.style;
+    kok.setProperty('--alt-yuk', m.offsetHeight + 'px');
+    if (S.ev) kok.setProperty('--ev-alt', (m.offsetHeight + t.offsetHeight + $('ev-oynat').scrollHeight) + 'px');
   }
   function sizeFrame() {
     ustOlc();
-    if (S.mode !== 'sirketler') return;
-    const top = document.querySelector('#screen-main .topbar').getBoundingClientRect().bottom;
-    $('panel-sirketler').style.height = Math.max(320, Math.round(window.innerHeight - top)) + 'px';
+    if (S.ev || S.mode !== 'sirketler') return;
+    const t = document.querySelector('#screen-main .topbar'), m = document.querySelector('#screen-main .modes');
+    /* sahne şeridi küçülürken ölçülmesin diye üst sınır, şeridin son yüksekliğinden hesaplanır */
+    const top = (parseFloat(getComputedStyle(t).top) || 0) + t.offsetHeight;
+    $('panel-sirketler').style.height = Math.max(280, Math.round(window.innerHeight - top - m.offsetHeight)) + 'px';
   }
   function unloadFrame() {
     const f = $('ym-frame');
@@ -528,7 +560,8 @@
     S.lastActivity = Date.now();
     S.sec = null;
     show('main');
-    setMode(MODES[0]); // girişte her zaman Hızlı Bilgi
+    setMode(MODES[0]); // Hızlı Bilgi hazırlanır
+    evAc(); // girişte ana ekran: sahne büyük, bölümler kapalı
     if (window.AnahtarTakvim) window.AnahtarTakvim.girildi(); // bekleyen hatırlatma varsa uyarır
     if (window.AnahtarSerit) window.AnahtarSerit.girildi();
     refreshSyncChip();
@@ -1764,7 +1797,7 @@
     });
 
     // ana kutular
-    document.querySelectorAll('.mode').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    document.querySelectorAll('.mode').forEach((b) => b.addEventListener('click', () => bolumDugmesi(b.dataset.mode)));
 
     // TC kaydı
     $('form-tc').addEventListener('submit', saveTc);

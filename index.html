@@ -184,23 +184,31 @@
 </section>
 <!-- ============ ANA EKRAN ============ -->
 <section id="screen-main" class="screen" hidden>
-  <!-- Üst şerit: açılış sahnesi devam eder, program simgesiyle -->
+  <!-- v36 düzeni: açılışta sahne (hikâye) ekranı doldurur; altında bugünün hikâyesi, ikon sırası ve en altta dört bölüm
+       düğmesi durur. Bir düğmeye basınca bölüm yukarı açılır, sahne üstte ince bir şeride küçülür; aynı düğme kapatır. -->
   <div class="banner" id="banner">
     <div class="scene-slot" id="sceneSlotMain"></div>
-    <div class="banner-brand"><img src="icons/portre.svg" alt="RaDe" class="banner-icon"><img src="img/damga.svg" alt="Bayat boyu damgası" class="banner-damga"></div>
-    <button type="button" class="izle-btn banner-izle" id="banner-izle" aria-label="Sahneyi tam ekran izle"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>İzle</button>
-  </div>
-  <header class="topbar">
-    <!-- üst iki satır: solda hava, saat, tarih; ortada Claude'a sor; sağda eşitleme ve kapasite pili.
-         altında RaDe, takvim ve yanında kendi renkleriyle Spotify ve Gmail; sağda görünüm, ayarlar, kilit -->
-    <div class="ust-izgara">
+    <!-- sahnenin üstünde: hava, saat, tarih · Claude'a sor · kapasite pili -->
+    <div class="ev-durum">
       <button type="button" class="ds-hava" id="ds-hava" title="Hava, saat ve tarih"><span class="ds-ikon" id="ds-ikon" aria-hidden="true">🌡️</span><b id="ds-derece">—°</b><span class="ds-zaman"><b class="ds-saat" id="ds-saat">--:--</b><small id="ds-tarih"></small></span></button>
       <button type="button" class="icon-btn tk-ac ust-sor" id="ust-sor" aria-label="Claude’a sor" title="Claude’a sor (seçili yazı kendiliğinden gelir)"><svg class="i" aria-hidden="true"><use href="#i-sor"/></svg></button>
-      <div class="ds-sag">
-        <button type="button" class="chip" id="sync-status" title="Senkronizasyon">—</button>
-        <button type="button" class="ds-pil" id="ds-pil" aria-label="Kapasite"><span class="pil" aria-hidden="true"><i id="ds-pil-dolu"></i></span></button>
-      </div>
+      <button type="button" class="ds-pil" id="ds-pil" aria-label="Kapasite"><span class="pil" aria-hidden="true"><i id="ds-pil-dolu"></i></span></button>
+    </div>
+    <div class="banner-brand"><img src="icons/portre.svg" alt="RaDe" class="banner-icon"><img src="img/damga.svg" alt="Bayat boyu damgası" class="banner-damga"></div>
+    <!-- sahne düğmeleri: ses ve sıradaki an yalnızca ana ekranda (sahne büyükken) görünür -->
+    <div class="banner-dugmeler">
+      <button type="button" class="izle-btn ev-yalniz" id="ev-ses" aria-pressed="false"><svg class="i s-kapali" aria-hidden="true"><use href="#i-mute"/></svg><svg class="i s-acik" aria-hidden="true"><use href="#i-sound"/></svg><span>Sesi aç</span></button>
+      <button type="button" class="izle-btn ev-yalniz" id="ev-ileri"><span>Sıradaki an</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <button type="button" class="izle-btn banner-izle" id="banner-izle" aria-label="Sahneyi tam ekran izle"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>İzle</button>
+    </div>
+  </div>
+  <!-- ana ekranda sahnenin altında: bugünün hikâyesi (bölümler, Oynat, Tam ekran); hikaye.js çizer -->
+  <section class="ev-oynat" id="ev-oynat" aria-label="Bugünün hikâyesi"></section>
+  <header class="topbar">
+    <!-- ikon sırası: RaDe, eşitleme, takvim, Spotify, Gmail; sağda görünüm, ayarlar, kilit -->
+    <div class="ust-izgara">
       <div class="brand"><img src="img/rade.svg" alt="RaDe" class="brand-rade">
+        <button type="button" class="chip" id="sync-status" title="Senkronizasyon">—</button>
         <!-- takvim ve hatırlatmalar: tam ekran açılır -->
         <button type="button" class="icon-btn tk-ac" id="tk-ac" aria-label="Takvimi aç" title="Takvim ve hatırlatmalar"><svg class="i" aria-hidden="true"><use href="#i-ajanda"/></svg><span class="tk-ac-sayi" id="tk-ac-sayi" aria-hidden="true" hidden></span></button>
         <button type="button" class="ds-dis ds-spotify" id="ds-spotify" aria-label="Spotify" title="Spotify: müziklerim"><svg class="i" aria-hidden="true"><use href="#i-spotify"/></svg></button>
@@ -212,30 +220,31 @@
         <button type="button" class="icon-btn" id="btn-lock" title="Kilitle" aria-label="Kilitle"><svg class="i"><use href="#i-door"/></svg></button>
       </div>
     </div>
-    <!-- dört ana kutu: ilk açılışta Hızlı Bilgi gelir; Kişiler ve şifreler Hızlı Bilgi'nin içindedir -->
-    <div class="modes" role="tablist" aria-label="Bölümler">
-      <button type="button" class="mode active" data-mode="hizli" role="tab" aria-selected="true">
-        <span class="mode-ic"><svg class="i"><use href="#i-bolt"/></svg></span>
-        <span class="mode-t"><img src="img/hizli-bilgi.svg" alt="Hızlı Bilgi" class="mode-word"></span>
-      </button>
-      <button type="button" class="mode" data-mode="sirketler" role="tab" aria-selected="false">
-        <span class="mode-ic"><svg class="i"><use href="#i-sirin"/></svg></span>
-        <span class="mode-t"><img src="img/sirketsel.svg" alt="Şirketsel" class="mode-word"></span>
-      </button>
-      <button type="button" class="mode" data-mode="notlar" role="tab" aria-selected="false">
-        <span class="mode-ic"><svg class="i"><use href="#i-not"/></svg></span>
-        <span class="mode-t"><img src="img/notlar.svg" alt="Not Defteri" class="mode-word"></span>
-      </button>
-      <button type="button" class="mode" data-mode="hikayeler" role="tab" aria-selected="false">
-        <span class="mode-ic"><svg class="i"><use href="#i-hikaye"/></svg></span>
-        <span class="mode-t"><img src="img/hikayeler.svg" alt="Hikâyeler" class="mode-word"></span>
-      </button>
-    </div>
-    <div class="searchbar" id="searchbar">
-      <svg class="i search-i"><use href="#i-search"/></svg>
-      <input type="search" id="search" placeholder="Şifre ya da kişi ara…" aria-label="Şifre ya da kişi ara" autocomplete="off">
-    </div>
   </header>
+  <!-- dört bölüm düğmesi ekranın altında sabit durur: basınca bölüm açılır, aynı düğmeye yeniden basınca kapanır -->
+  <nav class="modes" role="tablist" aria-label="Bölümler">
+    <button type="button" class="mode" data-mode="hizli" role="tab" aria-selected="false">
+      <span class="mode-ic"><svg class="i"><use href="#i-bolt"/></svg></span>
+      <span class="mode-t"><img src="img/hizli-bilgi.svg" alt="Hızlı Bilgi" class="mode-word"></span>
+    </button>
+    <button type="button" class="mode" data-mode="sirketler" role="tab" aria-selected="false">
+      <span class="mode-ic"><svg class="i"><use href="#i-sirin"/></svg></span>
+      <span class="mode-t"><img src="img/sirketsel.svg" alt="Şirketsel" class="mode-word"></span>
+    </button>
+    <button type="button" class="mode" data-mode="notlar" role="tab" aria-selected="false">
+      <span class="mode-ic"><svg class="i"><use href="#i-not"/></svg></span>
+      <span class="mode-t"><img src="img/notlar.svg" alt="Not Defteri" class="mode-word"></span>
+    </button>
+    <button type="button" class="mode" data-mode="hikayeler" role="tab" aria-selected="false">
+      <span class="mode-ic"><svg class="i"><use href="#i-hikaye"/></svg></span>
+      <span class="mode-t"><img src="img/hikayeler.svg" alt="Hikâyeler" class="mode-word"></span>
+    </button>
+  </nav>
+  <!-- arama: Hızlı Bilgi açıkken bölümün en üstünde durur -->
+  <div class="searchbar" id="searchbar" hidden>
+    <svg class="i search-i"><use href="#i-search"/></svg>
+    <input type="search" id="search" placeholder="Şifre ya da kişi ara…" aria-label="Şifre ya da kişi ara" autocomplete="off">
+  </div>
   <main id="panel-sifreler">
     <div id="sec-view">
       <!-- seçili bölüm belli olsun; içinde yalnızca o bölüm vardır, Geri Hızlı Bilgi'ye döner -->

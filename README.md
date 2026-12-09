@@ -31,7 +31,9 @@ Tüm ekrana yayılan canlı bir sahne; üzerinde yalnızca sade bir giriş alan�
 
 ## Bölümler
 
-Giriş yaptıktan sonra üstte dört kutu var: **Hızlı Bilgi** (girişte ilk o açılır), **Şirketsel**, **Notlar** (Not Defteri) ve **Hikâyeler**. Her kutunun kendi rengi ve harf tarzı vardır: turkuaz eğik hız harfleri, gök mavisi zıplayan harfler, fosforlu kalem üstünde mercan harfler ve Hikâyeler'in kehribar harfleri. Kaç kayıt olduğu yalnızca ilgili bölümün içinde küçük yazar.
+**Ana ekran (v36):** Giriş yapınca hiçbir bölüm açık değildir; sahne (gencin yürüyüşü) ekranı doldurur. Sahnenin üstünde hava, saat, tarih, Claude'a sor ve kapasite pili; sağ altında **Sesi aç**, **Sıradaki an** ve **İzle** (tam ekran) durur. Sahnenin altında **bugünün hikâyesi** vardır: bir bölüme dokununca hikâye oradan başlar, **Oynat** ve **Tam ekran** hikâyeyi açar. Onun altında ikon sırası (RaDe, eşitleme bulutu, takvim, Spotify, Gmail, görünüm, ayarlar, kilit), en altta dört bölüm düğmesi sabit durur. Bir düğmeye basınca bölüm yukarı doğru açılır, sahne üstte ince bir şeride küçülür ve ikon sırası onun altına çıkar; **aynı düğmeye yeniden basınca** bölüm kapanır, ana ekran ilk hâline döner. Eşitleme bulutunun köşesindeki nokta durumu gösterir: yeşil açık, sarı eşitleniyor, kırmızı hata, gri kapalı. Şirketsel'in kendi çubuğu (Merkez, Şirketler, IBAN, Personel, Menü) telefonda bölümün üstünde durur.
+
+Ekranın altında dört bölüm düğmesi var: **Hızlı Bilgi**, **Şirketsel**, **Notlar** (Not Defteri) ve **Hikâyeler**. Her kutunun kendi rengi ve harf tarzı vardır: turkuaz eğik hız harfleri, gök mavisi zıplayan harfler, fosforlu kalem üstünde mercan harfler ve Hikâyeler'in kehribar harfleri. Kaç kayıt olduğu yalnızca ilgili bölümün içinde küçük yazar.
 
 - **Üst şerit:** Sol üstte **hava sıcaklığı, saat ve günün tarihi** durur (telefonda tarih saatin altında). Dokununca hava yenilenir; şehir yazılmamışsa **Ayarlar**'daki şehir alanı açılır. Ortada **Claude'a sor**, sağda eşitleme durumu ve **kapasite pili** vardır. Altında **RaDe** yazısının yanında **takvim**, kendi renkleriyle **Spotify** ve **Gmail** yan yana; sağda görünüm, ayarlar ve **Kilitle** durur. Pile dokununca ne kadarının boş olduğu yüzdeyle ve hangi kayıtların ne kadar yer tuttuğu yazar. Penceredeki **Güncelle**, senkron açıksa önce eşitler, sonra yeniden ölçer ve güncellendiği saati yazar. Ölçü, şifreli dosyanın tarayıcıda yaklaşık 5 MB'lık yerine göredir; ses kayıtları ve fotoğraflar ayrı, geniş bir alandadır.
 - **Gmail:** iPhone ve iPad'de Gmail uygulamasını açar (açılmazsa simgeye bir daha dokununca tarayıcıda açılır); bilgisayarda ve Android'de Gmail yeni sekmede açılır. Gmail şifresi RaDe'ye girilmez, RaDe'den Gmail'e bilgi gönderilmez.
@@ -204,7 +206,7 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `index.html` | Ekranlar |
 | `app.js` | Şifreleme, PIN, Kişiler ve Diğer şifre kayıtları, şifre üretici, senkron |
 | `style.css` | Görünüm |
-| `sade.css` | v35 sade düzen: yumuşatılmış renkler, Bugün kartı, Not Defteri ve Hikâyeler'in yeni görünümü (style.css'ten sonra yüklenir) |
+| `sade.css` | v35 sade düzen (yumuşatılmış renkler, Bugün kartı, Not Defteri ve Hikâyeler) ve v36 ana ekran düzeni: sahne ortada, ikon sırası ve bölüm düğmeleri altta (style.css'ten sonra yüklenir) |
 | `sahne.js` | Canlı sahne: manzara akışı, yürüyüş yönleri, senaryolar ve hikâye bölümlerinin oynatılması |
 | `karakter.js`, `onyuz.js` | Eklemli karakterler (yandan; önden ve arkadan yürüyüş) |
 | `dekor.js`, `hayvanlar.js`, `esyalar.js` | Mekânlar, hayvanlar, eşyalar ve hikâye insanları |

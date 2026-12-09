@@ -230,6 +230,8 @@ window.AnahtarJournal = (() => {
     const calisiyor = !!(window.AnahtarDoga && window.AnahtarDoga.acikMi());
     $('sv-ses').setAttribute('aria-pressed', String(calisiyor));
     $('sv-ses').querySelector('span').textContent = calisiyor ? 'Sesi kapat' : 'Sesi aç';
+    const ev = $('ev-ses'); // ana ekrandaki sahnenin ses düğmesi
+    if (ev) { ev.setAttribute('aria-pressed', String(calisiyor)); ev.querySelector('span').textContent = calisiyor ? 'Sesi kapat' : 'Sesi aç'; }
   }
   function sesDegistir() {
     const d = window.AnahtarDoga;
@@ -279,7 +281,8 @@ window.AnahtarJournal = (() => {
   window.addEventListener('sahne:akis', (e) => {
     if (e.detail.story) return;
     akis = e.detail;
-    if (izliyor) { izlemeYazisi(); if (window.AnahtarDoga) window.AnahtarDoga.ayarla(SC().ortam()); }
+    if (izliyor) izlemeYazisi();
+    if (window.AnahtarDoga && (izliyor || window.AnahtarDoga.acikMi())) window.AnahtarDoga.ayarla(SC().ortam()); // ana ekranda ses açıksa o da sahneye uyar
     if ($('screen-auth').hidden || !CAL.cursor) return;
     renderHeader();
     if (CAL.day !== keyOf(new Date())) select(dayOnly(new Date()), true);
@@ -292,6 +295,8 @@ window.AnahtarJournal = (() => {
     $('sv-kapat').addEventListener('click', izlemedenCik);
     $('sv-ses').addEventListener('click', sesDegistir);
     $('sv-ileri').addEventListener('click', () => SC().ileri());
+    $('ev-ses').addEventListener('click', sesDegistir); // ana ekrandaki sahne: ses ve sıradaki an
+    $('ev-ileri').addEventListener('click', () => SC().ileri());
     $('sv-hikaye').addEventListener('click', () => hikayeyiAc(keyOf(new Date())));
     window.addEventListener('popstate', izlemeyiKapat);
     document.addEventListener('keydown', (e) => { if (izliyor && e.key === 'Escape') izlemedenCik(); });
@@ -301,7 +306,8 @@ window.AnahtarJournal = (() => {
   /** Açılış ekranı görünür olduğunda: sahne tüm ekrana yayılır, genç orta alanda yürür. */
   function start() {
     bindOnce();
-    if (izliyor) { izliyor = false; $('scene-view').hidden = true; document.body.classList.remove('story-open'); if (window.AnahtarDoga) window.AnahtarDoga.kapat(); } // kilitlenince izleme kapanır
+    if (izliyor) { izliyor = false; $('scene-view').hidden = true; document.body.classList.remove('story-open'); } // kilitlenince izleme kapanır
+    if (window.AnahtarDoga && window.AnahtarDoga.acikMi()) { window.AnahtarDoga.kapat(); sesOturumu(false); sesDugmesi(); } // ana ekranda açılan ses de susar
     const t = dayOnly(new Date());
     CAL.sel = t; CAL.cursor = new Date(t.getFullYear(), t.getMonth(), 1);
     renderHeader(); renderCal(false);

@@ -366,7 +366,8 @@
     if (hedef) hedef.focus({ preventScroll: true });
     const cubuk = document.querySelector('#screen-main .topbar');
     const sinir = (parseFloat(getComputedStyle(cubuk).top) || 0) + cubuk.offsetHeight + 8;
-    const r = kart.getBoundingClientRect(), tasma = r.bottom + 12 - window.innerHeight;
+    const alt = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--alt-yuk')) || 0; // alttaki bölüm düğmeleri
+    const r = kart.getBoundingClientRect(), tasma = r.bottom + 12 - (window.innerHeight - alt);
     const kayma = r.top < sinir ? r.top - sinir : Math.max(0, Math.min(tasma, r.top - sinir));
     if (Math.abs(kayma) > 1) window.scrollBy({ top: kayma, behavior: 'smooth' });
   }

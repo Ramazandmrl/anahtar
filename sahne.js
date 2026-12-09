@@ -1050,7 +1050,9 @@ window.AnahtarSahne = (() => {
     let view;
     if (S.compact || !S.stage) {
       /* üst şerit: sahne çentik / durum çubuğunun altından başlar, gencin başının üstünde de pay kalır */
-      const pad = S.compact ? Math.min(safeTop(), H / 2) : 0, tall = S.compact ? 190 : 178;
+      /* ana ekranda sahne büyükken üstünde durum satırı (hava, saat, pil) durur: konuşma balonu onun altında kalsın */
+      const ust = S.compact && S.host && S.host.id === 'banner' && H > 220 ? 42 : 0;
+      const pad = S.compact ? Math.min(safeTop() + ust, H / 2) : 0, tall = S.compact ? 190 : 178;
       const k = (H - pad) / tall, w = W / k;
       view = { k, x: MX - w / 2, y: 278 - H / k, w, h: H / k, stageTop: 278 - tall, stageHalf: Math.min(w / 2, 220) };
     } else {
