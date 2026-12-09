@@ -12,8 +12,8 @@
   'use strict';
   let api = null;
   let acikId = null; // ayrıntı penceresi açık olan IBAN
-  let kisiAcik = false; // şahsi kartvizit: satır → kart
-  let benimAcik = false; // kartvizitte IBAN'larım açık mı (kapalı gelir)
+  let kisiAcik = true; // şahsi kartvizit hep açık görünür (v35: işaretle, gönder)
+  let benimAcik = true; // IBAN'larım kartvizitin altında açık gelir; başlığına dokununca kapanır
   let yeniKart = false; // az önce açılan kart bir kez yumuşakça iner
   let acikSirket = null, sirketDetay = false; // listede kart olarak açılan şirket
   let secimModu = false;
@@ -376,34 +376,6 @@
     ciz();
     kartaGotur($('hb-root').querySelector('.hb-v-kisi'), secici);
   }
-  function kisiAc() { hepsiniKapat(); kisiAcik = true; yeniKart = true; kisiyiCiz('.hb-v-open'); }
-  function kisiKapat() {
-    kisiAcik = false; benimAcik = false;
-    ciz();
-    const b = $('hb-root').querySelector('.hb-ben');
-    if (b) b.focus({ preventScroll: true });
-  }
-  /* kapalı hâl: üstte “Kartvizit önizle”, altında bilgilerim (ad, unvan, telefon, e-posta). Dokununca kart açılır;
-     içinde Diğer Şifreler ve Kişiler kutuları vardır */
-  function kisiSatiri(r) {
-    const a = r.alan;
-    const b = dugme('hb-co hb-ben hb-ben-onizle', 'Kartvizit önizle: ' + (a.ad || 'Kartvizitim'), kisiAc);
-    b.setAttribute('aria-expanded', 'false');
-    const t = el('span', 'hb-co-t');
-    const etiket = el('span', 'hb-ben-etiket'); etiket.append(simge('eye'), el('span', '', 'Kartvizit önizle'));
-    t.append(etiket, el('b', '', a.ad));
-    const unvan = [a.unvan, a.sirket].filter(Boolean).join(' · ');
-    if (unvan) t.appendChild(el('small', '', unvan));
-    const iletisim = [a.tel, a.eposta].filter(Boolean);
-    if (iletisim.length) {
-      const s = el('span', 'hb-ben-bilgi');
-      if (a.tel) { const x = el('span'); x.append(simge('phone'), el('span', '', a.tel)); s.appendChild(x); }
-      if (a.eposta) { const x = el('span'); x.append(simge('mail'), el('span', '', a.eposta)); s.appendChild(x); }
-      t.appendChild(s);
-    }
-    b.append(el('span', 'hb-co-ic ben', basHarfler(a.ad)), t, satirOku());
-    return b;
-  }
   /* “Önizle” kartın tepesinde durur; başlığa dokunmak da aynı pencereyi açar */
   const onizleDugmesi = (ad, fn) => { const b = dugme('hb-v-goz', ad, fn); b.append(simge('eye'), el('span', '', 'Önizle')); return b; };
   const gozDugmesi = (ad, fn) => { const b = dugme('hb-co-goz', ad, fn); b.appendChild(simge('eye')); return b; };
@@ -513,8 +485,7 @@
     cubuk.querySelectorAll('button').forEach((b) => { b.disabled = !n; });
   }
   function kisiKarti(r) {
-    if (!kisiAcik) return kisiSatiri(r);
-    const a = r.alan;
+    const a = r.alan; // kart hep açıktır: bilgiler ve gönderme düğmeleri tek dokunuşta
     const kart = el('article', 'hb-vcard hb-v-kisi' + (yeniKart ? ' yeni' : ''));
     yeniKart = false;
     kart.dataset.id = r.id;
@@ -526,10 +497,10 @@
     const imza = el('img', 'hb-v-sign'); imza.src = 'img/rade.svg'; imza.alt = 'RaDe';
     const ac = dugme('hb-v-open', 'Kartvizitimi önizle', () => kisiOnizle(r));
     ac.append(el('span', 'hb-v-mono', basHarfler(a.ad)), metin);
-    ust.append(ac, imza, onizleDugmesi('Kartvizitimi önizle', () => kisiOnizle(r)), kartKapatDugmesi('Kartvizitim', kisiKapat));
+    ust.append(ac, imza, onizleDugmesi('Kartvizitimi önizle', () => kisiOnizle(r)));
     const alt = el('div', 'hb-v-alt');
     alt.appendChild(ikonluDugme('hb-v-mini', 'edit', 'Düzenle', () => formAc('kisi', r)));
-    kart.append(ust, bolumKutulari('icte'), kisiBilgileri(r), el('p', 'hb-v-gonder-ad', 'Kartvizitimi gönder'), kartDugmeleri(r, 'Görsel kopyala'), benimIbanlar(r), alt);
+    kart.append(ust, kisiBilgileri(r), el('p', 'hb-v-gonder-ad', 'Kartvizitimi gönder'), kartDugmeleri(r, 'Görsel kopyala'), benimIbanlar(r), alt);
     return kart;
   }
 
@@ -703,7 +674,7 @@
   }
   /* bir başlık ya da kendi kartım açılınca öbürleri kapanır */
   function hepsiniKapat() {
-    acikBolum = null; acikSirket = null; sirketDetay = false; secimModu = false; secili.clear(); ibanSecili.clear(); kisiAcik = false; benimAcik = false;
+    acikBolum = null; acikSirket = null; sirketDetay = false; secimModu = false; secili.clear(); ibanSecili.clear();
   }
   function bolumuAc(anahtar) { if (acikBolum !== anahtar) { hepsiniKapat(); acikBolum = anahtar; } }
   function bolumDegistir(anahtar) {
@@ -909,7 +880,7 @@
     const kok = $('hb-root');
     if (!kok || !api || !api.acik()) return;
     const kisiler = turden('kisi');
-    const dugumler = [];
+    const dugumler = [bolumKutulari()]; // en üstte iki kısa yol: Şifreler ve Kişiler
     if (kisiler.length) dugumler.push(...kisiler.map(kisiKarti));
     else {
       const bos = dugme('hb-co hb-ben hb-empty', null, () => formAc('kisi', null));
@@ -919,7 +890,6 @@
       dugumler.push(bos);
       /* kartvizit yokken de eklenmiş şahsi IBAN'lar görünür */
       if (benimHesaplar().length) { const k = el('article', 'hb-vcard hb-v-iban'); k.appendChild(benimIbanlar(null)); dugumler.push(k); }
-      dugumler.push(bolumKutulari());
     }
     dugumler.push(sirketBolumu());
     const yasal = window.AnahtarYasal;
@@ -1388,6 +1358,6 @@
     else yaziPaylas(metin);
   }
   /* başka ana bölüme geçilince kendi kartım kapanır; dönüşte yine dokunarak açılır */
-  function benKapat() { kisiAcik = false; benimAcik = false; }
+  function benKapat() { kisiAcik = true; benimAcik = true; } // başka bölümden dönünce kart yine açık gelir
   window.AnahtarHizli = Object.freeze({ baslat, ciz, temizle, benKapat,ibanGecerli, paylasCubugu: (v, k) => paylasCubugu(v, k), sirketler: sirketListesi, sirketIslemi, alanKopyala, metinGonder, iletisim: () => (api && api.acik() ? iletisimBilgisi() : null) });
 })();

@@ -450,6 +450,7 @@
     document.body.classList.toggle('stories-open', stories); // takvim ekrana sığsın diye üst şerit kısalır
     document.body.dataset.mod = S.mode; // bölümün zemin rengi
     render();
+    ustOlc();
     if (stories && window.AnahtarHikaye) window.AnahtarHikaye.render($('story-grid'));
     if (ym) {
       // Şirketsel Merkez sayfasıyla açılır; telefonda bölüme yeniden dokunmak da Merkez'e döndürür.
@@ -465,7 +466,15 @@
     S.prefs.mode = S.mode;
     savePrefs();
   }
+  /* telefonda sayfa kaydırılınca üstteki iki satır (hava, RaDe, ayarlar) yukarıda kalır; yalnız bölümler ve arama
+     sabit durur. Yükseklik ölçülüp sade.css'e verilir (--ust-yuk). */
+  function ustOlc() {
+    const u = document.querySelector('#screen-main .ust-izgara');
+    if (!u || !u.offsetHeight) return;
+    document.documentElement.style.setProperty('--ust-yuk', Math.round(u.offsetHeight + (parseFloat(getComputedStyle(u).marginBottom) || 0) + 6) + 'px');
+  }
   function sizeFrame() {
+    ustOlc();
     if (S.mode !== 'sirketler') return;
     const top = document.querySelector('#screen-main .topbar').getBoundingClientRect().bottom;
     $('panel-sirketler').style.height = Math.max(320, Math.round(window.innerHeight - top)) + 'px';

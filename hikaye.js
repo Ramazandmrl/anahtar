@@ -250,22 +250,22 @@ window.AnahtarHikaye = (() => {
   }
   const SEKME_ANAHTARI = 'anahtar.hikaye.sekme';
   const SEKMELER = [
-    ['kisa', 'Kısa Hikâyeler', '<path d="M4 6.500h16V20H4ZM4 6.500 6 3l3 3.500L11.500 3l3 3.500L17 3l3 3.500M10 10.500l5 2.800-5 2.700Z"/>'],
-    ['hikaye', 'Günlük Hikâyeler','<path d="M3 5.500c3-1.500 6-1 9 1.500v13c-3-2.500-6-3-9-1.500ZM21 5.500c-3-1.500-6-1-9 1.500v13c3-2.500 6-3 9-1.500Z"/>'],
-    ['samuray', 'Samuray Hikâyeleri', '<path d="M2.500 13.500 12 5.500l9.500 8c-5 1.800-14 1.800-19 0ZM4 20.500l15-3.500M16.500 15.500l1.200 3.800"/>'],
-    ['oyun', 'Çöp Adam Oyunu', '<path d="M7 7h10a5 5 0 0 1 5 5v1.500a3.500 3.500 0 0 1-6.300 2.100L15 14.500H9l-.7 1.100A3.500 3.500 0 0 1 2 13.500V12a5 5 0 0 1 5-5ZM7 9.500v4M5 11.500h4M16 10.500h.01M18 12.500h.01"/>'],
-    ['ozdeyis', 'Özdeyişler', '<path d="M5 6h6v6c0 4-2 6-5 6.500M13 6h6v6c0 4-2 6-5 6.500"/>'],
+    ['kisa', 'Kısa Hikâyeler', 'Kısa', '<path d="M4 6.500h16V20H4ZM4 6.500 6 3l3 3.500L11.500 3l3 3.500L17 3l3 3.500M10 10.500l5 2.800-5 2.700Z"/>'],
+    ['hikaye', 'Günlük Hikâyeler', 'Günlük', '<path d="M3 5.500c3-1.500 6-1 9 1.500v13c-3-2.500-6-3-9-1.500ZM21 5.500c-3-1.500-6-1-9 1.500v13c3-2.500 6-3 9-1.500Z"/>'],
+    ['samuray', 'Samuray Hikâyeleri', 'Samuray', '<path d="M2.500 13.500 12 5.500l9.500 8c-5 1.800-14 1.800-19 0ZM4 20.500l15-3.500M16.500 15.500l1.200 3.800"/>'],
+    ['oyun', 'Çöp Adam Oyunu', 'Oyun', '<path d="M7 7h10a5 5 0 0 1 5 5v1.500a3.500 3.500 0 0 1-6.300 2.100L15 14.500H9l-.7 1.100A3.500 3.500 0 0 1 2 13.500V12a5 5 0 0 1 5-5ZM7 9.500v4M5 11.500h4M16 10.500h.01M18 12.500h.01"/>'],
+    ['ozdeyis', 'Özdeyişler', 'Özdeyiş', '<path d="M5 6h6v6c0 4-2 6-5 6.500M13 6h6v6c0 4-2 6-5 6.500"/>'],
   ];
   /* raflar: günlerin türüne göre */
   const KUMELER = [
-    { id: 'ozel', ad: 'Bayramlar ve özel günler', turler: ['bayram', 'arife', 'toren', 'anma', 'ozel'] },
-    { id: 'seyahat', ad: 'Yolculuklar', turler: ['seyahat'] },
-    { id: 'gezi', ad: 'Pazar gezileri', turler: ['gezi'] },
-    { id: 'ev', ad: 'Cumartesi · ev hâli', turler: ['ev'] },
-    { id: 'is', ad: 'Hafta içi · iş günleri', turler: ['is'] },
+    { id: 'ozel', ad: 'Bayramlar ve özel günler', kisa: 'Özel günler', turler: ['bayram', 'arife', 'toren', 'anma', 'ozel'] },
+    { id: 'seyahat', ad: 'Yolculuklar', kisa: 'Yolculuklar', turler: ['seyahat'] },
+    { id: 'gezi', ad: 'Pazar gezileri', kisa: 'Geziler', turler: ['gezi'] },
+    { id: 'ev', ad: 'Cumartesi · ev hâli', kisa: 'Ev hâli', turler: ['ev'] },
+    { id: 'is', ad: 'Hafta içi · iş günleri', kisa: 'İş günleri', turler: ['is'] },
   ];
   const okunanSekme = () => { try { const s = localStorage.getItem(SEKME_ANAHTARI); return SEKMELER.some(([id]) => id === s) ? s : 'hikaye'; } catch { return 'hikaye'; } };
-  const pano = { gun: '', sekme: okunanSekme(), mevsim: '', ara: '', kume: '', ay: -1 };
+  const pano = { gun: '', sekme: okunanSekme(), mevsim: '', ara: '', kume: '', ay: -1, adet: 12 };
   const kutu = (s) => $('story-grid').querySelector(s);
   const gunler = () => G().yil(Number(pano.gun.slice(0, 4)));
   const bolumSayisi = (liste) => liste.reduce((t, d) => t + d.bolumler.length, 0);
@@ -282,13 +282,15 @@ window.AnahtarHikaye = (() => {
     const c = el('div', 'hk-sekme');
     c.setAttribute('role', 'tablist');
     c.setAttribute('aria-label', 'Hikâyeler bölümü');
-    for (const [id, ad, yol] of SEKMELER) {
+    for (const [id, ad, kisa, yol] of SEKMELER) {
       const b = button(`hk-sekme-b s-${id}`);
       b.dataset.sekme = id;
       b.setAttribute('role', 'tab');
       const m = el('span', 'hk-sekme-t');
       m.append(el('b', '', ad), el('small'));
-      b.append(sec('hk-sekme-ic', `<svg viewBox="0 0 24 24" aria-hidden="true">${yol}</svg>`), m);
+      const k = el('span', 'hk-sekme-kisa', kisa); // telefonda: simge ve kısa ad
+      k.setAttribute('aria-hidden', 'true');
+      b.append(sec('hk-sekme-ic', `<svg viewBox="0 0 24 24" aria-hidden="true">${yol}</svg>`), k, m);
       c.appendChild(b);
     }
     return c;
@@ -308,139 +310,144 @@ window.AnahtarHikaye = (() => {
     if (oy) yaz('oyun', `${oy.bolum} bölüm · ${oy.mini} mini oyun`);
     const n = window.AnahtarOzdeyis ? window.AnahtarOzdeyis.sayi() : 0;
     yaz('ozdeyis', n ? `${n} söz` : 'Kendi sözlerin');
+    sekmeAltYazi();
   }
   const bolumBasligi = (ad) => el('h3', 'hk-h', ad);
 
-  function kart(d, today) {
-    const b = button(`hk-kart ${d.season}` + (d.key === today ? ' bugun' : ''));
+  /* ---------------------------------------------------------------- kaldığın yer: son açılan hikâye ve bölümü (yalnızca bu cihazda) */
+  const KALDI_ANAHTARI = 'anahtar.hikaye.kaldi';
+  const kaldiOku = () => { try { const k = JSON.parse(localStorage.getItem(KALDI_ANAHTARI) || 'null'); return k && typeof k.g === 'string' && Number.isInteger(k.i) ? k : null; } catch { return null; } };
+  const kaldiYaz = (k) => { try { if (k) localStorage.setItem(KALDI_ANAHTARI, JSON.stringify(k)); else localStorage.removeItem(KALDI_ANAHTARI); } catch { /* yok say */ } };
+  function devamCiz() {
+    const yuva = $('story-grid') && kutu('.hk-devam-yuva');
+    if (!yuva) return;
+    yuva.textContent = '';
+    const k = kaldiOku();
+    const gun = k && G().yil(Number(k.g.slice(0, 4))).find((d) => d.key === k.g);
+    /* bugünün hikâyesinin başı zaten afişte durur */
+    if (!gun || k.i < 0 || k.i >= gun.bolumler.length || (k.i === 0 && k.g === pano.gun)) return;
+    const b = button(`hk-devam ${gun.season}`);
+    b.dataset.day = gun.key;
+    b.dataset.bolum = String(k.i);
+    const t = el('span', 'hk-devam-t');
+    t.append(el('small', '', 'Kaldığın yerden'), el('b', '', gun.baslik), el('small', 'hk-devam-k', `${k.i + 1}/${gun.bolumler.length} · ${gun.bolumler[k.i].baslik}`));
+    const cubuk = el('span', 'hk-devam-cubuk'), dolu = el('i');
+    dolu.style.width = `${Math.round(((k.i + 1) / gun.bolumler.length) * 100)}%`;
+    cubuk.appendChild(dolu);
+    t.appendChild(cubuk);
+    b.append(iconEl(gun, 'hk-devam-ic'), t, sec('hk-devam-git', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>'));
+    b.setAttribute('aria-label', `Kaldığın yerden sürdür: ${gun.baslik}, ${k.i + 1}. bölüm`);
+    yuva.appendChild(b);
+  }
+
+  /* ---------------------------------------------------------------- yılın hikâyeleri: tek liste; tür, zaman ve arama birlikte süzer */
+  const ILK_ADET = 12, EK_ADET = 24;
+  function satir(d, today) {
+    const b = button(`hk-satir ${d.season}` + (d.key === today ? ' bugun' : ''));
     b.dataset.day = d.key;
-    const ust = el('span', 'hk-kart-ust'), tarihKutusu = el('span', 'hk-kart-tarih');
+    const tarihKutusu = el('span', 'hk-satir-tarih');
     tarihKutusu.append(el('b', '', String(d.gunNo)), el('small', '', MONTHS[d.ay].slice(0, 3)));
-    ust.append(iconEl(d, 'hk-kart-ic'), tarihKutusu);
-    b.append(ust, el('b', 'hk-kart-b', d.baslik), el('small', 'hk-kart-k', d.key === today ? 'Bugün' : d.ozel || `${cap(d.hafta)} · ${NAME[d.season]}`));
+    const m = el('span', 'hk-satir-t');
     const sesli = !!recordingFor(d);
-    const rozet = el('span', 'hk-kart-rozet');
-    rozet.appendChild(el('span', 'hk-kart-bolum', `${d.bolumler.length} bölüm`));
-    if (sesli) { const v = sec('hk-kart-ses', MIC); v.appendChild(el('span', '', 'Sesli')); rozet.appendChild(v); }
-    b.appendChild(rozet);
+    const alt = el('small', '', [d.key === today ? 'Bugün' : cap(d.hafta), d.ozel || NAME[d.season], `${d.bolumler.length} bölüm`].join(' · '));
+    m.append(el('b', '', d.baslik), alt);
+    b.append(tarihKutusu, m);
+    if (sesli) b.appendChild(sec('hk-satir-ses', MIC));
+    b.appendChild(iconEl(d, 'hk-satir-ic'));
     b.setAttribute('aria-label', `${longDay(d)}: ${d.baslik}, ${d.bolumler.length} bölüm${d.key === today ? ', bugün' : ''}${sesli ? `, ${narrator()} anlatıyor` : ''}`);
     return b;
   }
-  function izgara(liste, today) {
-    const g = el('div', 'hk-izgara');
-    liste.forEach((d) => g.appendChild(kart(d, today)));
-    return g;
-  }
-  function raf(k, liste, today) {
-    const r = el('section', `hk-raf r-${k.id}`);
-    const bas = el('div', 'hk-raf-bas');
-    const tum = button('hk-mini', 'Hepsi ›');
-    tum.dataset.kume = k.id;
-    tum.setAttribute('aria-label', `${k.ad}: hepsini gör`);
-    bas.append(el('h4', '', k.ad), el('small', '', `${liste.length} hikâye`), tum);
-    const serit = el('div', 'hk-serit');
-    liste.slice(0, 10).forEach((d) => serit.appendChild(kart(d, today)));
-    if (liste.length > 10) {
-      const f = button('hk-kart hk-fazla');
-      f.dataset.kume = k.id;
-      f.append(el('b', '', `+${liste.length - 10}`), el('small', '', 'Hepsini gör'));
-      serit.appendChild(f);
-    }
-    r.append(bas, serit);
-    return r;
-  }
-  /* raflar, bir rafın tamamı ya da arama sonucu */
   function rafCiz(hedef = kutu('.hk-sonuc')) {
     if (!hedef) return;
     hedef.textContent = '';
     const today = pano.gun, tum = gunler(), bas = Math.max(0, tum.findIndex((d) => d.key === today));
-    /* raflarda bugünden başlanır: sıradaki günler önde */
-    const sirali = tum.slice(bas).concat(tum.slice(0, bas)).filter((d) => !pano.mevsim || d.season === pano.mevsim);
-    const aranan = sade(pano.ara);
-    if (aranan) {
-      const sozler = aranan.split(' ');
-      const bulunan = sirali.filter((d) => sozler.every((s) => araMetni(d).includes(s)));
-      hedef.append(el('p', 'hk-say', bulunan.length ? `${bulunan.length} hikâye${bulunan.length > 60 ? ' · ilk 60’ı görünüyor' : ''}` : 'Bulunamadı: başka bir söz dene.'), izgara(bulunan.slice(0, 60), today));
-      return;
-    }
-    const acikBas = (cls, ad, liste) => {
-      const ust = el('div', `hk-raf-bas hk-acik ${cls}`), geri = button('hk-mini', '‹ Raflar');
-      geri.dataset.geri = '1';
-      ust.append(geri, el('h4', '', ad), el('small', '', `${liste.length} hikâye · ${sayi(bolumSayisi(liste))} bölüm`));
-      return ust;
-    };
-    if (pano.ay >= 0) {
-      const aylik = tum.filter((d) => d.ay === pano.ay);
-      hedef.append(acikBas('r-ay', MONTHS[pano.ay], aylik), izgara(aylik, today));
-      return;
-    }
     const k = KUMELER.find((x) => x.id === pano.kume);
-    if (k) {
-      const liste = tum.filter((d) => k.turler.includes(d.tur) && (!pano.mevsim || d.season === pano.mevsim));
-      hedef.appendChild(acikBas(`r-${k.id}`, k.ad, liste));
-      MONTHS.forEach((ay, i) => {
-        const aylik = liste.filter((d) => d.ay === i);
-        if (aylik.length) hedef.append(el('h5', 'hk-ay', ay), izgara(aylik, today));
-      });
-      return;
-    }
-    for (const x of KUMELER) {
-      const liste = sirali.filter((d) => x.turler.includes(d.tur));
-      if (liste.length) hedef.appendChild(raf(x, liste, today));
+    const sozler = sade(pano.ara).split(' ').filter(Boolean);
+    /* bugünden başlanır: sıradaki günler önde; bir ay seçiliyse ayın başından */
+    const kaynak = pano.ay >= 0 ? tum : tum.slice(bas).concat(tum.slice(0, bas));
+    const liste = kaynak.filter((d) => (!k || k.turler.includes(d.tur)) && (pano.ay < 0 || d.ay === pano.ay) && (!pano.mevsim || d.season === pano.mevsim) && sozler.every((s) => araMetni(d).includes(s)));
+    const suzuldu = !!(k || pano.ay >= 0 || pano.mevsim || sozler.length);
+    hedef.appendChild(el('p', 'hk-say', liste.length ? `${suzuldu ? '' : 'Bugünden başlayarak · '}${liste.length} hikâye · ${sayi(bolumSayisi(liste))} bölüm` : 'Bulunamadı: başka bir söz ya da süzgeç dene.'));
+    const kap = el('div', 'hk-liste');
+    liste.slice(0, pano.adet).forEach((d) => kap.appendChild(satir(d, today)));
+    hedef.appendChild(kap);
+    if (liste.length > pano.adet) {
+      const f = button('hk-fazla-b', `Daha fazla göster · ${liste.length - pano.adet} hikâye daha`);
+      f.dataset.fazla = '1';
+      hedef.appendChild(f);
     }
   }
-  function mevsimCipleri() {
-    const c = el('div', 'hk-cipler');
+  /* tür: bayramlar, yolculuklar, geziler, ev, iş */
+  function turCipleri() {
+    const c = el('div', 'hk-cipler hk-turler');
     c.setAttribute('role', 'group');
-    c.setAttribute('aria-label', 'Mevsim');
-    for (const m of ['', 'kis', 'ilkbahar', 'yaz', 'sonbahar']) {
-      const b = button(`hk-cip ${m}` + (pano.mevsim === m ? ' on' : ''));
-      b.dataset.mevsim = m;
-      b.setAttribute('aria-pressed', String(pano.mevsim === m));
-      if (m) b.appendChild(sec('hk-cip-ic', `<svg viewBox="0 0 16 16" aria-hidden="true">${GLIF[m]}</svg>`));
-      b.appendChild(el('span', '', m ? NAME[m] : 'Tümü'));
+    c.setAttribute('aria-label', 'Tür');
+    for (const k of [{ id: '', kisa: 'Tümü' }, ...KUMELER]) {
+      const b = button(`hk-cip r-${k.id || 'tum'}` + (pano.kume === k.id ? ' on' : ''), k.kisa);
+      b.dataset.kume = k.id;
+      b.setAttribute('aria-pressed', String(pano.kume === k.id));
+      if (k.ad) b.setAttribute('aria-label', k.ad);
       c.appendChild(b);
     }
     return c;
   }
-  /* aya göre: on iki ayın her birine tek dokunuş */
-  function ayCipleri() {
-    const c = el('div', 'hk-aylar');
+  /* zaman: tüm yıl, dört mevsim, on iki ay; tek sıra, yana kayar */
+  function zamanCipleri() {
+    const c = el('div', 'hk-cipler hk-zaman');
     c.setAttribute('role', 'group');
-    c.setAttribute('aria-label', 'Ay');
+    c.setAttribute('aria-label', 'Mevsim ya da ay');
+    const hepsi = !pano.mevsim && pano.ay < 0;
+    for (const m of ['', 'kis', 'ilkbahar', 'yaz', 'sonbahar']) {
+      const on = m ? pano.mevsim === m : hepsi;
+      const b = button(`hk-cip ${m}` + (on ? ' on' : ''));
+      b.dataset.mevsim = m;
+      b.setAttribute('aria-pressed', String(on));
+      if (m) b.appendChild(sec('hk-cip-ic', `<svg viewBox="0 0 16 16" aria-hidden="true">${GLIF[m]}</svg>`));
+      b.appendChild(el('span', '', m ? NAME[m] : 'Tüm yıl'));
+      c.appendChild(b);
+    }
     const buAy = Number(pano.gun.slice(5, 7)) - 1;
     MONTHS.forEach((ad, i) => {
-      const b = button('hk-ay-b' + (pano.ay === i ? ' on' : '') + (i === buAy ? ' simdi' : ''), ad.slice(0, 3));
+      const b = button('hk-cip hk-ay-c' + (pano.ay === i ? ' on' : '') + (i === buAy ? ' simdi' : ''), ad);
       b.dataset.ay = String(i);
       b.setAttribute('aria-pressed', String(pano.ay === i));
-      b.setAttribute('aria-label', ad);
       c.appendChild(b);
     });
     return c;
   }
-  /* çipler seçime göre yeniden çizilir */
+  /* çipler seçime göre yeniden çizilir; yana kaydırılmış sıra yerinde kalır */
   const cipleriYenile = () => {
-    if (kutu('.hk-cipler')) kutu('.hk-cipler').replaceWith(mevsimCipleri());
-    if (kutu('.hk-aylar')) kutu('.hk-aylar').replaceWith(ayCipleri());
+    for (const [s, ciz] of [['.hk-turler', turCipleri], ['.hk-zaman', zamanCipleri]]) {
+      const eski = kutu(s);
+      if (!eski) continue;
+      const x = eski.scrollLeft, yeni = ciz();
+      eski.replaceWith(yeni);
+      yeni.scrollLeft = x;
+    }
   };
   function rafAlani() {
     const s = el('section', 'hk-raflar');
     const bas = el('div', 'hk-baslik'), surpriz = button('hk-mini', 'Sürpriz hikâye');
     surpriz.dataset.surpriz = '1';
-    const liste = gunler();
-    bas.append(bolumBasligi(`Yılın ${liste.length} hikâyesi`), surpriz);
-    const ozet = el('p', 'hk-say hk-ozet', `${sayi(bolumSayisi(liste))} bölüm · türlerine göre ${KUMELER.length} rafta; aya ya da mevsime göre de bulabilirsin.`);
+    bas.append(bolumBasligi(`Yılın ${gunler().length} hikâyesi`), surpriz);
     const ara = el('input', 'hk-ara');
     ara.type = 'search';
     ara.placeholder = 'Ara: vapur, bayram, 29 Ekim…';
     ara.autocomplete = 'off';
     ara.setAttribute('aria-label', 'Hikâye ara');
     ara.value = pano.ara;
-    ara.addEventListener('input', () => { pano.ara = ara.value; if (pano.ay >= 0) { pano.ay = -1; cipleriYenile(); } rafCiz(); });
+    ara.addEventListener('input', () => { pano.ara = ara.value; pano.adet = ILK_ADET; rafCiz(); });
     const sonuc = el('div', 'hk-sonuc');
-    s.append(bas, ozet, ara, ayCipleri(), mevsimCipleri(), sonuc);
+    s.append(bas, ara, turCipleri(), zamanCipleri(), sonuc);
     rafCiz(sonuc);
     return s;
+  }
+  /* üstteki bölüm düğmelerinin altındaki tek satır: seçili bölümün adı ve sayıları */
+  function sekmeAltYazi() {
+    const alt = kutu('.hk-sekme-alt'), on = kutu('.hk-sekme-b.on');
+    if (!alt || !on) return;
+    const m = [on.querySelector('.hk-sekme-t b').textContent, on.querySelector('.hk-sekme-t small').textContent].filter(Boolean).join(' · ');
+    if (alt.textContent !== m) alt.textContent = m;
   }
   function bolumCiz() {
     const hedef = kutu('.hk-bolum');
@@ -459,8 +466,11 @@ window.AnahtarHikaye = (() => {
       hedef.appendChild(m ? m.vitrin() : el('p', 'hk-say', 'Hazırlanıyor…'));
       return;
     }
+    /* önce bugünün hikâyesi, sonra kaldığın yer, en altta yılın tamamı */
     const bugun = gunler().find((d) => d.key === pano.gun);
-    if (bugun) hedef.append(bolumBasligi('Bugünün hikâyesi'), dayCard(bugun, pano.gun));
+    if (bugun) hedef.appendChild(dayCard(bugun, pano.gun));
+    hedef.appendChild(el('div', 'hk-devam-yuva'));
+    devamCiz();
     hedef.appendChild(rafAlani());
   }
   /** Hikâyeler bölümü açıldığında; gün değişmediyse ekran olduğu gibi kalır */
@@ -471,7 +481,7 @@ window.AnahtarHikaye = (() => {
     pano.gun = bugun;
     $('story-count').textContent = '';
     grid.textContent = '';
-    grid.append(sekmeCubugu(), el('div', 'hk-bolum'));
+    grid.append(sekmeCubugu(), el('p', 'hk-sekme-alt'), el('div', 'hk-bolum'));
     bolumCiz();
   }
   function panoTiklandi(e) {
@@ -485,32 +495,26 @@ window.AnahtarHikaye = (() => {
       const bol = b('[data-bolum]');
       open(x.dataset.day, { tam: !!b('[data-tam]'), bolum: bol ? Number(bol.dataset.bolum) : 0 });
     } else if ((x = b('[data-mevsim]'))) {
-      pano.mevsim = x.dataset.mevsim;
+      pano.mevsim = pano.mevsim === x.dataset.mevsim ? '' : x.dataset.mevsim;
       pano.ay = -1;
+      pano.adet = ILK_ADET;
       cipleriYenile();
       rafCiz();
     } else if ((x = b('[data-ay]'))) {
       const i = Number(x.dataset.ay);
       pano.ay = pano.ay === i ? -1 : i;
-      pano.kume = ''; pano.mevsim = ''; pano.ara = '';
-      if (kutu('.hk-ara')) kutu('.hk-ara').value = '';
+      pano.mevsim = '';
+      pano.adet = ILK_ADET;
       cipleriYenile();
       rafCiz();
-      kutu('.hk-raflar').scrollIntoView({ block: 'start' });
     } else if ((x = b('[data-kume]'))) {
-      pano.kume = x.dataset.kume;
-      pano.ara = '';
-      pano.ay = -1;
-      if (kutu('.hk-ara')) kutu('.hk-ara').value = '';
+      pano.kume = pano.kume === x.dataset.kume ? '' : x.dataset.kume;
+      pano.adet = ILK_ADET;
       cipleriYenile();
       rafCiz();
-      kutu('.hk-raflar').scrollIntoView({ block: 'start' });
-    } else if (b('[data-geri]')) {
-      pano.kume = '';
-      pano.ay = -1;
-      cipleriYenile();
+    } else if (b('[data-fazla]')) {
+      pano.adet += EK_ADET;
       rafCiz();
-      kutu('.hk-raflar').scrollIntoView({ block: 'start' });
     } else if (b('[data-surpriz]')) {
       const d = gunler();
       open(d[Math.floor(Math.random() * d.length)].key);
@@ -557,6 +561,7 @@ window.AnahtarHikaye = (() => {
     state.i = Math.max(0, Math.min(last, i));
     state.elapsed = 0;
     state.length = chapterLength(state.rec, state.i);
+    kaldiYaz({ g: gun.key, i: state.i });
     const ch = gun.bolumler[state.i];
     $('stChapter').textContent = `${state.i + 1}/${last + 1} · ${ch.ad} · ${ch.baslik}`;
     $('stIntro').textContent = state.i === 0 ? gun.giris : '';
@@ -634,7 +639,7 @@ window.AnahtarHikaye = (() => {
     if (state.elapsed < state.length) return;
     if (!voiceDone() && state.elapsed < state.length + 20) return; // yavaş yüklenen sözün bitmesi beklenir
     if (state.i < state.gun.bolumler.length - 1) show(state.i + 1);
-    else { state.playing = false; updateButtons(); }
+    else { state.playing = false; kaldiYaz(null); updateButtons(); } // hikâye bitti: kalınan yer silinir
   }
 
   /** Bir günün hikâyesini açar: sahne o günün ilk bölümünde kurulur, ortam sesi ve müziği başlar. */
@@ -696,6 +701,7 @@ window.AnahtarHikaye = (() => {
     MU().stop();
     SC().mount($('sceneSlotMain'), { compact: true, host: $('banner') });
     SC().endStory();
+    devamCiz();
   }
   /* Telefonun geri tuşu da hikâyeyi kapatır */
   function userClose() {

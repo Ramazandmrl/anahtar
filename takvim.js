@@ -187,6 +187,7 @@
   function tik() {
     if (!api) return;
     const simdi = new Date(), d = durum(simdi);
+    if (ozetBugun && ozetBugun !== d.bugun) ozetCiz(); // gün döndü: ana ekrandaki kart yeni güne geçer
     kilitUyarisi(d);
     sistemBildirimi(d);
     if (api.acik() && girildiMi) {
@@ -595,10 +596,105 @@
     window.AnahtarNot.takvimeVer(r.id, r.baslik, r.t, r.s, r.detay);
   }
 
+  // ---------------------------------------------------------------- ana ekrandaki “Bugün” kartı (Hızlı Bilgi'nin tepesinde)
+  /* tarih, bu haftanın yedi günü, seçili günün kayıtları, kısa yoldan ekleme ve yaklaşanlar; “Tüm ay” takvimi açar */
+  const GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+  let ozetGun = null;   // kartta seçili gün; null = bugün
+  let ozetBugun = '';   // kartın çizildiği gün: gece yarısından sonra yeniden çizilir
+  const gunFarki = (a, b) => Math.round((gunden(b) - gunden(a)) / 86400000);
+  /** Bugünden sonraki ilk kayıtlar: bekleyen hatırlatma ve toplantılar, resmî tatiller, doğum günleri */
+  function yaklasanlar(d, hepsi, adet) {
+    const liste = hepsi.filter((r) => bekler(r, d) && r.t > d.bugun).map((r) => ({ t: r.t, ad: r.baslik, tur: r.toplanti ? 'top' : 'hat' }));
+    const gun = gunden(d.bugun);
+    let onceki = '';
+    for (let i = 1; i <= 60 && T(); i++) {
+      gun.setDate(gun.getDate() + 1);
+      for (const x of T().tatiller(gun)) {
+        if (x.type !== 'resmi' || x.name === onceki) continue; // birkaç gün süren bayram bir kez yazılır
+        onceki = x.name;
+        liste.push({ t: gunKey(gun), ad: x.name, tur: 'tatil' });
+      }
+    }
+    if (P()) for (const x of P().yaklasan(30)) if (x.gun > 0) { const g = gunden(d.bugun); g.setDate(g.getDate() + x.gun); liste.push({ t: gunKey(g), ad: `${x.ad} · doğum günü`, tur: 'dogum' }); }
+    return liste.sort((a, b) => a.t.localeCompare(b.t)).slice(0, adet);
+  }
+  function ozetEkle(tur, k) {
+    const acikti = $('dlg-takvim').open;
+    secili = gunden(k);
+    if (tur === 'hat') formAc(null);
+    else if (tur === 'top') yeniToplanti();
+    else { if (!acikti) ac(); T().gunSec(gunden(k)); $('tk-ne-yedin').click(); return; }
+    if (!acikti) secili = null; // takvim penceresi kapalıyken seçili gün tutulmaz
+  }
+  function ozetCiz() {
+    const kutu = $('tk-ozet');
+    if (!kutu) return;
+    if (!api || !api.acik()) { kutu.replaceChildren(); kutu.hidden = true; ozetBugun = ''; return; }
+    const d = durum(), hepsi = tumu(), bugun = gunden(d.bugun);
+    haritaKur(hepsi);
+    const ilk = new Date(bugun); ilk.setDate(bugun.getDate() - (bugun.getDay() + 6) % 7); // pazartesi
+    const hafta = Array.from({ length: 7 }, (_, i) => { const x = new Date(ilk); x.setDate(ilk.getDate() + i); return x; });
+    if (!ozetGun || !hafta.some((x) => gunKey(x) === ozetGun)) ozetGun = d.bugun;
+    ozetBugun = d.bugun;
+    const k = ozetGun, gun = gunden(k);
+
+    const ust = el('div', 'tko-ust');
+    const tarih = el('span', 'tko-tarih');
+    tarih.append(el('b', '', String(bugun.getDate())), el('small', '', bugun.toLocaleDateString('tr-TR', { month: 'short' }).replace('.', '')));
+    const ad = el('span', 'tko-ad');
+    ad.append(el('b', '', bugun.toLocaleDateString('tr-TR', { weekday: 'long' })), el('small', '', ($('jrWeek') && $('jrWeek').textContent) || bugun.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })));
+    const ay = dugme('tko-ay', 'ajanda', null, ac);
+    ay.appendChild(el('span', '', 'Tüm ay'));
+    ust.append(tarih, ad, ay);
+
+    const serit = el('div', 'tko-hafta');
+    serit.setAttribute('role', 'group');
+    serit.setAttribute('aria-label', 'Bu hafta');
+    for (const x of hafta) {
+      const xk = gunKey(x), is = gunIsareti(xk), tatil = T() ? T().tatiller(x).some((t) => t.type === 'resmi') : false;
+      const b = dugme('tko-gun' + (xk === d.bugun ? ' bugun' : '') + (xk === k ? ' secili' : '') + (tatil ? ' tatil' : ''), null, uzunGun(x), () => { ozetGun = xk; ozetCiz(); const s = $('tk-ozet').querySelector('.tko-gun.secili'); if (s) s.focus({ preventScroll: true }); });
+      b.setAttribute('aria-pressed', String(xk === k));
+      const nokta = el('i', 'tko-nokta' + (is && (is.hat || is.top || is.dg) ? ' var' : is && (is.eski || is.ogle) ? ' soluk' : ''));
+      b.append(el('small', '', GUN_KISA[x.getDay()]), el('b', '', String(x.getDate())), nokta);
+      serit.appendChild(b);
+    }
+
+    const bas = el('h3', 'tko-bas', k === d.bugun ? `Bugün · ${uzunGun(gun)}` : uzunGun(gun));
+    const dogum = P() ? P().gunde(k).map((x) => P().satir(x)) : [];
+    const satirlar = [...dogum, ...(T() ? T().tatiller(gun).map((x) => tatilSatiri(x, '')) : []), ...hepsi.filter((r) => r.t === k).map((r) => kayitSatiri(r, 'gun', d))];
+    const liste = el('ul', 'tk-liste tko-liste');
+    liste.append(...satirlar);
+    const bos = el('p', 'tko-bos', 'Bu gün için kayıt yok.');
+    bos.hidden = satirlar.length > 0;
+
+    const ekle = el('div', 'tko-ekle');
+    const hat = dugme('tko-e ana', 'plus', null, () => ozetEkle('hat', k)); hat.appendChild(el('span', '', 'Hatırlatma'));
+    const top = dugme('tko-e', null, null, () => ozetEkle('top', k)); top.textContent = 'Toplantı notu';
+    const yemek = dugme('tko-e', null, null, () => ozetEkle('ogle', k)); yemek.textContent = 'Ne yedin?';
+    ekle.append(hat, top, yemek);
+
+    const dugumler = [ust, serit, bas, liste, bos, ekle];
+    const yakin = yaklasanlar(d, hepsi, 3);
+    if (yakin.length) {
+      const kap = el('div', 'tko-yakin');
+      kap.appendChild(el('h3', 'tko-bas', 'Yaklaşanlar'));
+      for (const y of yakin) {
+        const s = dugme('tko-y ' + y.tur, null, null, () => { ac(); T().gunSec(gunden(y.t)); });
+        const n = gunFarki(d.bugun, y.t);
+        s.append(el('small', '', kisaGun(y.t)), el('span', '', y.ad), el('b', '', n === 1 ? 'yarın' : `${n} gün`));
+        kap.appendChild(s);
+      }
+      dugumler.push(kap);
+    }
+    kutu.replaceChildren(...dugumler);
+    kutu.hidden = false;
+  }
+
   // ---------------------------------------------------------------- uygulama ile bağlantı
   /** Kayıtlar değişince (ekleme, eşitleme, not kaydı) her şey yenilenir */
   function yenile() {
     if (!api) return;
+    ozetCiz();
     if (api.acik()) {
       planYaz(tumu());
       if ($('dlg-takvim').open) pencereCiz();
@@ -608,12 +704,16 @@
     tik();
   }
   function girildi() {
+    ozetGun = null;
+    ozetCiz();
     clearTimeout(girisZamani);
     girisZamani = setTimeout(girisUyarisi, 700); // ana ekran çizildikten sonra
   }
   function kilitlendi() {
     girildiMi = false;
     clearTimeout(girisZamani);
+    ozetGun = null; ozetBugun = '';
+    if ($('tk-ozet')) { $('tk-ozet').replaceChildren(); $('tk-ozet').hidden = true; }
     for (const id of ['dlg-hatirlatma', 'dlg-uyari', 'dlg-defter', 'dlg-takvim']) if ($(id).open) $(id).close();
     T().birak();
     formKapat();

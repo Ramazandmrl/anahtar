@@ -681,6 +681,18 @@ body.gercek-veri .sample,body.gercek-veri .topbar .ctx,body.gercek-veri .topbar 
 .mk-kalan{flex:none;font:700 11px Inter,sans-serif;padding:3px 9px;border-radius:999px;background:var(--surface-3);color:var(--ink-2);white-space:nowrap}
 .mk-satir.yakin .mk-kalan{background:color-mix(in srgb,var(--turuncu) 17%,transparent);color:var(--bad-text)}
 .mk-bos{margin:0;padding:8px 4px 10px;color:var(--muted);font-size:12.5px}
+/* yeni içerik ekle: şirket, IBAN, personel, dosya, toplantı notu — tek dokunuş */
+.mk-ekle{padding-bottom:14px}
+.mk-ekle-not{margin-left:auto;font-size:11.5px;color:var(--muted);text-align:right}
+.mk-ekle-i{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.mk-ekle-i button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:11px 12px;border-radius:13px;border:1px dashed color-mix(in srgb,var(--renk) 45%,var(--line));background:color-mix(in srgb,var(--renk) 6%,var(--surface));color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
+.mk-ekle-i button:hover{border-color:var(--renk);background:color-mix(in srgb,var(--renk) 11%,var(--surface));transform:translateY(-1px)}
+.mk-ekle-i button:active{transform:scale(.97)}
+.mk-ekle-i i{width:32px;height:32px;margin-bottom:5px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--renk) 16%,transparent);color:var(--renk)}
+.mk-ekle-i b{max-width:100%;font:700 13px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-ekle-i small{max-width:100%;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1099px){.mk-ekle-i{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.mk-ekle-not{display:none}.mk-ekle-i{gap:7px}.mk-ekle-i button{align-items:center;padding:10px 4px 9px;text-align:center}.mk-ekle-i i{margin-bottom:4px}.mk-ekle-i b{font-size:12px}.mk-ekle-i small{display:none}}
 .mk-boskart{grid-column:1/-1;padding:18px;border-radius:18px;border:1.5px dashed var(--axis);background:var(--surface)}
 .mk-boskart b{display:block;font:700 15px var(--serif)}
 .mk-boskart p{margin:3px 0 12px;color:var(--muted);font-size:12.5px}
@@ -2322,10 +2334,21 @@ SCREENS['home'] = () => {
   </section>
   <div class="mk-sayilar" id="mkSayi" style="--i:1"></div>
   <section class="mk-bolum" id="mkSirket" style="--i:2"></section>
-  <div class="mk-ikili" style="--i:3"><section class="mk-kutu" id="mkSure"></section><section class="mk-kutu" id="mkToplanti"></section></div>
-  <section class="mk-bolum" id="mkYasal" style="--i:4"></section>
-  <div class="mk-ikili" style="--i:5"><section class="mk-kutu" id="mkDogum"></section><section class="mk-kutu"><header><h2>Son dosyalar</h2><a class="mk-tum" href="#/dosyalar">Dosyalar${ic('chev',13)}</a></header><div id="mkDosyaListe" class="xf-list"></div></section></div>
-  <p class="mk-gizlilik" style="--i:6">${ic('kilit',13)}Bilgiler bu cihazdaki şifreli kasadan okunur; yalnızca sen paylaşınca dışarı çıkar.</p>
+  <section class="mk-kutu mk-ekle" style="--i:3" aria-label="Yeni içerik ekle">
+    <header><h2>Yeni içerik ekle</h2><span class="mk-ekle-not">Eklediğin her şey şifreli kasada durur</span></header>
+    <div class="mk-ekle-i">
+      <button type="button" style="--renk:#66427e" onclick="ymIslem('ekle')"><i>${ic('building',17)}</i><b>Şirket</b><small>Kimlik ve fatura bilgisi</small></button>
+      <button type="button" style="--renk:#3f8ea3" onclick="go('sirketler/iban')"><i>${ic('banka',17)}</i><b>IBAN</b><small>Banka hesabı</small></button>
+      <button type="button" style="--renk:#f07e00" onclick="go('sirketler/personel')"><i>${ic('kisiler',17)}</i><b>Personel</b><small>Excel’den liste</small></button>
+      <button type="button" style="--renk:#9a8700" onclick="ymYukle()"><i>${ic('klasor',17)}</i><b>Dosya</b><small>Excel tablosu</small></button>
+      <button type="button" style="--renk:#907ea2" onclick="toplantiYeni()"><i>${ic('not',17)}</i><b>Toplantı notu</b><small>Tutanak ve kararlar</small></button>
+      <button type="button" style="--renk:#2f9a70" onclick="ymIslem('excel')"><i>${ic('upload',17)}</i><b>Toplu aktar</b><small>Şirketleri Excel’den</small></button>
+    </div>
+  </section>
+  <div class="mk-ikili" style="--i:4"><section class="mk-kutu" id="mkSure"></section><section class="mk-kutu" id="mkToplanti"></section></div>
+  <section class="mk-bolum" id="mkYasal" style="--i:5"></section>
+  <div class="mk-ikili" style="--i:6"><section class="mk-kutu" id="mkDogum"></section><section class="mk-kutu"><header><h2>Son dosyalar</h2><a class="mk-tum" href="#/dosyalar">Dosyalar${ic('chev',13)}</a></header><div id="mkDosyaListe" class="xf-list"></div></section></div>
+  <p class="mk-gizlilik" style="--i:7">${ic('kilit',13)}Bilgiler bu cihazdaki şifreli kasadan okunur; yalnızca sen paylaşınca dışarı çıkar.</p>
 </div>`;
 };
 AFTER['home'] = () => {

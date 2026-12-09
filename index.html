@@ -15,6 +15,7 @@
   <link rel="apple-touch-icon" href="icons/dost-apple-180.png">
   <script src="tema.js"></script>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="sade.css">
 </head>
 <body>
 
@@ -272,6 +273,8 @@
     </div>
   </template>
   <main id="panel-hizli" class="panel-hizli" hidden>
+    <!-- ana ekrandaki “Bugün” kartı: bu hafta, seçili günün kayıtları, yaklaşanlar (takvim.js çizer) -->
+    <section id="tk-ozet" class="tk-ozet" aria-label="Bugün ve bu hafta" hidden></section>
     <div id="hb-root" class="hb-root"></div>
   </main>
   <section id="panel-sirketler" class="panel-ym" hidden>
@@ -279,18 +282,14 @@
   </section>
   <main id="panel-notlar" class="panel-notlar" hidden>
     <h1 class="nt-baslik-h">Not Defteri</h1>
-    <div class="ny-turler" role="group" aria-label="Nota ekle">
-      <button type="button" class="ny-tur yazi" id="nt-yazi-btn"><svg class="i" aria-hidden="true"><use href="#i-not"/></svg><span>Yazı</span></button>
-      <button type="button" class="ny-tur ses" id="nt-ses-btn" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Ses</span></button>
-      <button type="button" class="ny-tur foto" id="nt-foto-btn"><svg class="i" aria-hidden="true"><use href="#i-kamera"/></svg><span>Foto</span></button>
-    </div>
-    <!-- yazı, ses ve fotoğraftan okunan yazı aynı alana eklenir; Kaydet ile listeye geçer -->
+    <!-- tek kutu: yaz, konuş ya da fotoğraf çek; hepsi aynı alana eklenir, Kaydet ile listeye geçer.
+         Ses ve Foto düğmeleri kutunun altında, Kaydet'in solunda durur -->
     <section class="ny-kutu" id="ny-kutu" aria-label="Yeni not">
       <div class="nt-sinif ny-sinif" id="ny-sinif" role="radiogroup" aria-label="Notun türü">
         <button type="button" role="radio" data-sinif="kisisel" aria-checked="true" class="on"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Kişisel</span></button>
         <button type="button" role="radio" data-sinif="tuzel" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span>Tüzel</span></button>
       </div>
-      <textarea id="ny-metin" rows="3" placeholder="Notunu buraya yaz…" aria-label="Yeni not"></textarea>
+      <textarea id="ny-metin" rows="3" placeholder="Yaz, konuş ya da fotoğraf çek…" aria-label="Yeni not"></textarea>
       <div class="nt-okuma" id="ny-okuma" hidden>
         <p id="ny-okuma-yazi" aria-live="polite">Hazırlanıyor…</p>
         <progress id="ny-okuma-cubuk" max="100" aria-label="Okuma ilerlemesi"></progress>
@@ -302,7 +301,12 @@
       </div>
       <ul class="nt-sesler" id="ny-sesler"></ul>
       <div class="ny-alt">
-        <button type="button" class="ny-sil" id="ny-sil" disabled><svg class="i" aria-hidden="true"><use href="#i-cop"/></svg><span>Tamamını sil</span></button>
+        <div class="ny-turler" role="group" aria-label="Nota ekle">
+          <button type="button" class="ny-tur yazi" id="nt-yazi-btn" title="Yazı"><svg class="i" aria-hidden="true"><use href="#i-not"/></svg><span>Yazı</span></button>
+          <button type="button" class="ny-tur ses" id="nt-ses-btn" aria-pressed="false" title="Sesli not"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Ses</span></button>
+          <button type="button" class="ny-tur foto" id="nt-foto-btn" title="Fotoğraftan yazı al"><svg class="i" aria-hidden="true"><use href="#i-kamera"/></svg><span>Foto</span></button>
+        </div>
+        <button type="button" class="ny-sil" id="ny-sil" title="Tamamını sil" disabled><svg class="i" aria-hidden="true"><use href="#i-cop"/></svg><span>Tamamını sil</span></button>
         <button type="button" class="ny-kaydet" id="ny-kaydet" disabled><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Kaydet</span></button>
       </div>
     </section>
