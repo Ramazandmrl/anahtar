@@ -1004,6 +1004,42 @@ button.rp-c:hover{background:var(--surface-2)}
 :root[data-theme="dark"] .rp-art{color:#f0a070}
 :root[data-theme="dark"] .rp-az{color:#6cc4e4}
 .rp-not{margin:0;color:var(--muted);font-size:12px}
+/* v44 · icmal tablosu: lacivert başlık, koyu grup satırları, noktalı alt satırlar; satıra dokununca alt kırılım açılır */
+.rp-ic-ust,.rp-ic-dip{margin:0;font:600 10.5px/1.5 ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;letter-spacing:.06em;color:var(--muted)}
+.rp-ic-ust{margin-bottom:3px;text-transform:uppercase}
+.rp-ic-dip{margin-top:9px;letter-spacing:.01em}
+.rp-ic th{padding:9px;background:#1c2a4a;color:#fff;font:700 10.5px ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;letter-spacing:.05em;text-transform:uppercase}
+.rp-ic th.rp-vurgu{background:#f2c14e;color:#1c2a4a}
+.rp-ic td{padding:7px 9px;vertical-align:top}
+.rp-ic td.rp-vurgu{background:color-mix(in srgb,#f2c14e 22%,var(--surface))}
+.rp-ic td small{display:block;margin-top:1px;font:700 10px ui-monospace,Consolas,"Courier New",monospace}
+.rp-ic td.sol{max-width:230px}
+.rp-ic td:first-child{min-width:190px;max-width:250px;font-weight:500;white-space:normal}
+.rp-ic tr.rp-ic-ac{cursor:pointer}
+.rp-ic tr.rp-ic-ac:hover td{background:color-mix(in srgb,#1c2a4a 6%,var(--surface))}
+.rp-ic tr.rp-ic-d0 td{font-weight:700;background:color-mix(in srgb,#1c2a4a 10%,var(--surface));border-bottom-color:color-mix(in srgb,#1c2a4a 20%,transparent)}
+.rp-ic tr.rp-ic-d0 td.rp-vurgu{background:color-mix(in srgb,#f2c14e 38%,var(--surface))}
+.rp-ic tr.rp-ic-d0.rp-ic-ac:hover td{background:color-mix(in srgb,#1c2a4a 16%,var(--surface))}
+.rp-ic tr.rp-ic-d2 td{font-size:11.5px;color:var(--ink-2);background:var(--surface-2)}
+:root[data-theme="dark"] .rp-ic tr.rp-ic-d0 td{background:color-mix(in srgb,#8fa3cf 18%,var(--surface))}
+:root[data-theme="dark"] .rp-ic tr.rp-ic-ac:hover td{background:color-mix(in srgb,#8fa3cf 10%,var(--surface))}
+.rp-ic-b{display:flex;align-items:center;gap:7px;width:100%;min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:inherit}
+.rp-ic-b>span{min-width:0} /* ad kesilmez, uzunsa sözcük arasından alt satıra iner */
+.rp-ic-b:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+.rp-ic-ok,.rp-ic-bos{flex:none;width:6px}
+.rp-ic-ok{height:0;border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;opacity:.6;transition:transform .15s}
+tr.acik .rp-ic-ok{transform:rotate(90deg)}
+.rp-ic-n{flex:none;width:9px;height:9px;border-radius:50%;background:#907ea2}
+.rp-ic-d1 .rp-ic-b{padding-left:12px}
+.rp-ic-d2 .rp-ic-b{padding-left:26px}
+.rp-ic tfoot td,.rp-ic tfoot td:first-child{background:#1c2a4a;color:#fff;border:0;font-weight:700}
+.rp-ic tfoot td.rp-art,.rp-ic tfoot td .rp-art{color:#ffc79e}
+.rp-ic tfoot td.rp-az,.rp-ic tfoot td .rp-az{color:#9fdcf2}
+.rp-ic tr.rp-ic-bilgi td{position:static;max-width:none;padding:9px 12px 11px 42px;background:var(--surface-2);text-align:left;white-space:normal;font-weight:400}
+.rp-ic-bilgi dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:7px 14px;margin:0}
+.rp-ic-bilgi dt{font:600 9.5px ui-monospace,Consolas,"Courier New",monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.rp-ic-bilgi dd{margin:1px 0 0;font-weight:600;font-size:12px;overflow-wrap:anywhere}
+@media (max-width:760px){.rp-ic td:first-child{min-width:138px;max-width:164px}.rp-ic-d1 .rp-ic-b{padding-left:6px}.rp-ic-d2 .rp-ic-b{padding-left:14px}.rp-ic td.sol{max-width:150px}.rp-ic tr.rp-ic-bilgi td{padding-left:14px}.rp-ic-bilgi dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rp-onizle{display:block;width:100%;margin:10px 0 12px;border-radius:12px;border:1px solid var(--line);box-shadow:var(--sh-1)}
 .rp-eylem{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .da-bolum .rp-eylem{margin-bottom:0}
@@ -2696,6 +2732,7 @@ const RP_AYUZUN = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','A
 const RP_PALET = ['#66427e','#0a87b2','#f07e00','#2f9a70','#c0362f','#b09d00','#907ea2','#3f6fb0','#d4502c','#5b6b2a'];
 const RP_YIL = ['#b9a7c8','#0a87b2','#66427e','#f07e00']; // yıllar: eskiden yeniye
 const RP = {}, RPS = {}, RPV = {}, RPU = new Set(); // RPU: "dosya|rapor" → sütunları uymadığı görülen eşleşmeler
+const RPA = new Set(); // icmal tablolarında açık duran satırlar ("tablo|grup›alt satır")
 let RPM = null, rpNo = 0, rpKutuNo = 0;
 
 /* ---------- okuma yardımcıları ---------- */
@@ -2766,7 +2803,7 @@ RP.vergi = {
   ad:'Vergi Ödeme İcmali', dosyaAdi:'Vergi-Odeme-Icmali', ikon:'tax', renk:'#66427e',
   tanim:'Ödenen vergiler: toplam, şirket şirket ve yıllar arası karşılaştırma.',
   bekle:'ŞİRKET · BEYANNAME · YIL · DÖNEM · VERGİ · D.V. · TOPLAM',
-  gorunumler:[['tum','Tümü'],['sirket','Şirket'],['kars','Karşılaştır']],
+  gorunumler:[['icmal','İcmal'],['tum','Tümü'],['sirket','Şirket'],['kars','Karşılaştır']],
   oku(sayfalar) {
     for (const s of sayfalar) {
       const k = rpSutunlar(s.basliklar, { sirket:['şirket','şirket adı','firma'], tur:['beyanname','vergi türü'], yil:['yıl'], donem:['dönem'], vergi:['vergi'], dv:['d v','damga vergisi','damga'], toplam:['toplam','tutar'] });
@@ -2794,6 +2831,7 @@ RP.vergi = {
   yilAd: (v, y) => (y === 'hepsi' ? 'Tüm yıllar' : v.sonAy[y] < 12 ? `${y} · Ocak–${RP_AYUZUN[v.sonAy[y] - 1]}` : String(y)),
   suzgec(v, d) {
     const yil = { k:'yil', s:[...v.yillar.map(y => [y, y]).reverse(), ['hepsi', 'Tüm yıllar']] };
+    if (d.g === 'icmal') return [{ k:'kir', s:[['tur', 'Beyannameye göre'], ['sirket', 'Şirkete göre']] }, { k:'yil', s:v.yillar.map(y => [y, y]).reverse() }];
     if (d.g === 'tum') return [yil];
     if (d.g === 'sirket') return [{ k:'sirket', s:rpGrup(v.l, r => r.kisa, r => r.toplam).map(x => [x.ad, x.ad]) }, yil];
     const son = v.yillar[v.yillar.length - 1];
@@ -2808,6 +2846,43 @@ RP.vergi = {
     const turRenk = new Map(rpGrup(v.l, r => r.tur, r => r.toplam).map((t, i) => [t.ad, RP_PALET[i % 10]]));
     const yilRenk = y => RP_YIL[Math.max(0, RP_YIL.length - v.yillar.length + v.yillar.indexOf(y))];
     const T = l => rpTopla(l, r => r.toplam);
+
+    /* icmal: grup › alt kırılım › ay; ikinci tablo aylık seyir (her ay bir öncekine göre) */
+    if (d.g === 'icmal') {
+      if (d.kir !== 'sirket') d.kir = 'tur';
+      if (d.yil === 'hepsi') d.yil = son;
+      const yil = d.yil, onceki = v.yillar[v.yillar.indexOf(yil) - 1], sa = v.sonAy[yil], DV = l => rpTopla(l, r => r.dv);
+      const L = v.l.filter(r => r.yil === yil), O = onceki ? v.l.filter(r => r.yil === onceki && r.ay <= sa) : [], top = T(L);
+      const dis = d.kir === 'tur' ? r => r.tur : r => r.kisa, ic = d.kir === 'tur' ? r => r.kisa : r => r.tur;
+      const icRenk = new Map(rpGrup(L, ic, r => r.toplam).map((x, i) => [x.ad, RP_PALET[i % 10]]));
+      const hc = (l, o, payda) => [T(l), DV(l), rpOran(T(l), payda) || '—', ...(onceki ? [T(o), rpDeg(T(l), T(o))] : [])];
+      const disG = rpGrup(L, dis, r => r.toplam), donem = RP.vergi.yilAd(v, yil);
+      const satirlar = disG.map(g => {
+        const l = L.filter(r => dis(r) === g.ad), o = O.filter(r => dis(r) === g.ad);
+        return { ad:g.ad, h:hc(l, o, top), alt:rpGrup(l, ic, r => r.toplam).map(a => {
+          const l2 = l.filter(r => ic(r) === a.ad), o2 = o.filter(r => ic(r) === a.ad);
+          return { ad:a.ad, renk:icRenk.get(a.ad), h:hc(l2, o2, T(l)), alt:[...new Set(l2.map(r => r.ay))].sort((p, q) => p - q).map(ay => {
+            const l3 = l2.filter(r => r.ay === ay), o3 = o2.filter(r => r.ay === ay);
+            return { ad:RP_AYUZUN[ay - 1], renk:'#b9a7c8', h:hc(l3, o3, T(l2)), bilgi:[['Tahakkuk', rpTam(l3.length) + ' adet'], ['Vergi', rpTam(T(l3)) + ' ₺'], [v.dvAd, rpTam(DV(l3)) + ' ₺'], ['Vergi + ' + v.dvAd, rpTam(T(l3) + DV(l3)) + ' ₺'], ...(onceki ? [[`${onceki} ${RP_AYUZUN[ay - 1]}`, rpTam(T(o3)) + ' ₺']] : [])] };
+          }) };
+        }) };
+      });
+      /* aylık seyir: Ocak, bir önceki yılın Aralık ayıyla karşılaştırılır (o yıl dosyada varsa) */
+      const aylar = RP_AY.slice(0, sa), aralik = fn => (onceki ? T(v.l.filter(r => r.yil === onceki && r.ay === 12 && fn(r))) : 0);
+      const ayHucre = (l, ilkOnce) => { const vs = aylar.map((_, a) => T(l.filter(r => r.ay === a + 1)));
+        return [...vs.map((x, a) => { const e = a ? vs[a - 1] : ilkOnce, dg = rpDeg(x, e); return !x ? '' : typeof dg === 'string' ? { y:rpKisa(x, '') } : { y:rpKisa(x, ''), alt:dg.y, ton:dg.ton }; }), { y:rpKisa(T(l), '') }]; }; // ödeme olmayan ay boş kalır
+      const aylik = disG.map(g => { const l = L.filter(r => dis(r) === g.ad);
+        return { ad:g.ad, h:ayHucre(l, aralik(r => dis(r) === g.ad)), alt:rpGrup(l, ic, r => r.toplam).map(a => ({ ad:a.ad, renk:icRenk.get(a.ad), h:ayHucre(l.filter(r => ic(r) === a.ad), aralik(r => dis(r) === g.ad && ic(r) === a.ad)) })) }; });
+      const oT = T(O), k = [{ ad:'Ödenen vergi', d:rpKisa(top), alt:rpTam(top) + ' ₺', renk:'#1c2a4a' }, { ad:v.dvAd + ' (ayrıca)', d:rpKisa(DV(L)), alt:'vergiye ek ödenen', renk:'#907ea2' }];
+      if (onceki) k.push({ ad:`${onceki} yılına göre`, d:rpDegYazi(top, oT), alt:`aynı aylar: ${rpKisa(oT)}`, renk:'#f07e00' });
+      k.push({ ad:'Tahakkuk', d:rpTam(L.length), alt:new Set(L.map(r => r.sirket)).size + ' şirket', renk:'#b09d00' });
+      const sira = d.kir === 'tur' ? 'beyanname türü › şirket › ay' : 'şirket › beyanname türü › ay';
+      return { baslik:ad + ' · İcmal', alt:`${donem} · ${new Set(L.map(r => r.sirket)).size} şirket`, bloklar:[{ t:'kpi', k },
+        { t:'icmal', genis:true, anahtar:'vergi-icmal-' + d.kir, ust:`Ödeme icmali · ${donem}`, ad:'Ödenen vergiler', not:'tutarlar ₺', b:['Kalem', 'Vergi', v.dvAd, 'Pay', ...(onceki ? [`${onceki} aynı dönem`, 'Değişim'] : [])],
+          s:satirlar, toplam:['Toplam', ...hc(L, O, top)], dip:`Satıra dokun: ${sira} açılır. Pay, bir üst satıra göredir.` },
+        { t:'icmal', genis:true, anahtar:'vergi-aylik-' + d.kir, ust:`Aylık seyir · ${yil} · her ay bir öncekine göre`, ad:'Aylara göre', not:'₺ (bin / mn)', b:['Kalem', ...aylar, 'Toplam'], vurgu:sa,
+          s:aylik, toplam:['Toplam', ...ayHucre(L, aralik(() => true))], dip:`▲ ▼ bir önceki aya göre değişim. Sarı sütun en yeni ay (${RP_AYUZUN[sa - 1]}).` }] };
+    }
 
     if (d.g !== 'kars') {
       const sirketMi = d.g === 'sirket', kaynak = sirketMi ? v.l.filter(r => r.kisa === d.sirket) : v.l;
@@ -2866,7 +2941,7 @@ RP.teminat = {
   ad:'Teminat Mektupları', dosyaAdi:'Teminat-Mektuplari', ikon:'kalkan', renk:'#0a87b2',
   tanim:'Alınan ve verilen teminatlar: şirket, banka, tür ve vade görünümü.',
   bekle:'Şirket Adı · Alınan/Verilen · Teminat Türü · Muhatap · Banka · Para Birimi · Tutar · Vade Tarihi',
-  gorunumler:[['tum','Tümü'],['sirket','Şirket'],['kars','Karşılaştır'],['vade','Vadeler']],
+  gorunumler:[['icmal','İcmal'],['tum','Tümü'],['sirket','Şirket'],['kars','Karşılaştır'],['vade','Vadeler']],
   oku(sayfalar) {
     const l = [];
     for (const s of sayfalar) {
@@ -2887,6 +2962,7 @@ RP.teminat = {
   suzgec(v, d) {
     const out = [], durumlar = [...new Set(v.l.map(r => r.durum))], L = v.l.filter(r => r.durum === d.durum), pbler = rpGrup(L, r => r.pb).map(x => x.ad);
     if (d.g === 'sirket') out.push({ k:'sirket', s:rpGrup(L.filter(r => r.pb === d.pb), r => r.sirket, r => r.tutar).map(x => [x.ad, x.ad]) });
+    if (d.g === 'icmal') out.push({ k:'kir', s:[['banka', 'Bankaya göre'], ['tur', 'Türe göre'], ['muhatap', 'Muhataba göre']] });
     if (durumlar.length > 1) out.push({ k:'durum', s:[['aktif', 'Aktif'], ['iade', 'İade edilen']] });
     if (pbler.length > 1) out.push({ k:'pb', s:pbler.map(p => [p, p]) });
     return out;
@@ -2910,8 +2986,35 @@ RP.teminat = {
       { ad:'Verilen tutar', d:para(T(yon(l, 'Verilen'))), alt:rpTam(T(yon(l, 'Verilen'))) + ' ' + d.pb, renk:'#f07e00' },
       { ad:'Süresiz', d:rpTam(l.filter(r => !r.vade).length), alt:'mektubun ' + rpOran(l.filter(r => !r.vade).length, l.length), renk:'#907ea2' },
       ...(d.durum === 'aktif' ? [{ ad:'90 günde dolacak', d:rpTam(yakin(l, 90).length), alt:para(T(yakin(l, 90))), renk:'#b09d00' }, { ad:'Vadesi geçmiş', d:rpTam(gecmis(l).length), alt:para(T(gecmis(l))), renk:'#c0362f' }] : [])];
+    /* icmal tabloları: şirket › alt kırılım › mektup. Uzun listeler ilk 40 mektupla sınırlanır. */
+    const gunYaz = g => (g < 0 ? `${-g} gün geçti` : g === 0 ? 'bugün' : g + ' gün kaldı');
+    const mektupBilgi = r => [['Muhatap', r.muhatap || '—'], ['Banka', r.banka], ['Teminat türü', r.tur], ['Yönü', r.yon], ['Tutar', rpTam(r.tutar) + ' ' + r.pb], ['Vade', r.vade ? rpTarihYaz(r.vade) : 'Süresiz'], ...(r.vade && d.durum === 'aktif' ? [['Durum', gunYaz(rpKalan(r.vade))]] : [])];
+    const ilk40 = (l, fn, bos) => { const out = l.slice(0, 40).map(fn); if (l.length > 40) out.push({ ad:`… ${l.length - 40} mektup daha`, h:bos }); return out; };
+    const gecmisBlok = l => {
+      const g = gecmis(l), gecikme = x => ({ y:`${-rpKalan(x)} gün`, ton:'art' }), enEski = x => x.reduce((m, r) => (r.vade < m ? r.vade : m), x[0].vade);
+      const hc = x => [x.length, T(x), rpTarihYaz(enEski(x)), gecikme(enEski(x))];
+      return { t:'icmal', genis:true, anahtar:'teminat-gecmis', ust:`Vadesi geçenler · ${rpTarihYaz(rpBugun())} itibarıyla`, ad:'Vadesi geçen mektuplar · şirket bazında', not:d.pb, b:['Kalem', 'Mektup', 'Tutar', 'En eski vade', 'Gecikme'],
+        s:rpGrup(g, r => r.sirket, r => r.tutar).map(s => { const ls = g.filter(r => r.sirket === s.ad);
+          return { ad:s.ad, h:hc(ls), alt:rpGrup(ls, r => r.muhatap || '—', r => r.tutar).map((m, i) => { const lm = ls.filter(r => (r.muhatap || '—') === m.ad).sort((a, b) => a.vade - b.vade);
+            return { ad:m.ad, renk:RP_PALET[i % 10], h:hc(lm), alt:ilk40(lm, r => ({ ad:`${r.banka} · ${r.tur}`, renk:'#c0362f', h:[1, r.tutar, rpTarihYaz(r.vade), gecikme(r.vade)], bilgi:mektupBilgi(r) }), ['', '', '', '']) }; }) }; }),
+        toplam:g.length ? ['Toplam', ...hc(g)] : null, bos:'Vadesi geçmiş mektup yok.', dip:'Şirkete dokun: müşterileri (muhatap) açılır. Müşteriye dokun: mektupları ve ayrıntısı açılır.' };
+    };
     const bankaHalka = (l, n) => ({ t:'halka', ad:'Bankalara göre', orta:para(T(l)), ortaAlt:'toplam', s:rpIlk(rpGrup(l, r => r.banka, r => r.tutar), n).map((x, i) => ({ ad:x.ad, v:Math.max(0, x.v), y:para(x.v), renk:RP_PALET[i % 10] })) });
 
+    if (d.g === 'icmal') {
+      if (d.kir !== 'tur' && d.kir !== 'muhatap') d.kir = 'banka';
+      const ic = d.kir === 'tur' ? r => r.tur : d.kir === 'muhatap' ? r => r.muhatap || '—' : r => r.banka, kirAd = d.kir === 'tur' ? 'teminat türü' : d.kir === 'muhatap' ? 'muhatap' : 'banka';
+      const hc = (l, payda) => [yon(l, 'Alınan').length || '', T(yon(l, 'Alınan')) || '', yon(l, 'Verilen').length || '', T(yon(l, 'Verilen')) || '', T(l), rpOran(T(l), payda) || '—'];
+      const mektup = r => ({ ad:d.kir === 'muhatap' ? `${r.banka} · ${r.tur}` : r.muhatap || '—', renk:r.yon === 'Alınan' ? '#2f9a70' : '#f07e00', h:r.yon === 'Alınan' ? [1, r.tutar, '', '', r.tutar, ''] : ['', '', 1, r.tutar, r.tutar, ''], bilgi:mektupBilgi(r) });
+      const icRenk = new Map(rpGrup(P, ic, r => r.tutar).map((x, i) => [x.ad, RP_PALET[i % 10]])), top = T(P);
+      return { baslik:ad + ' · İcmal', alt:`${etiket} · ${sirketler.length} şirket`, bloklar:[{ t:'kpi', k:kpiOrtak(P) },
+        { t:'icmal', genis:true, anahtar:'teminat-icmal-' + d.kir, ust:`Teminat icmali · ${durumAd} · ${d.pb}`, ad:'Alınan ve verilen teminatlar', not:'tutarlar ' + d.pb, b:['Kalem', 'Alınan adet', 'Alınan tutar', 'Verilen adet', 'Verilen tutar', 'Toplam', 'Pay'],
+          s:sirketler.map(s => { const l = P.filter(r => r.sirket === s.ad);
+            return { ad:s.ad, h:hc(l, top), alt:rpGrup(l, ic, r => r.tutar).map(a => { const l2 = l.filter(r => ic(r) === a.ad).sort((p, q) => q.tutar - p.tutar);
+              return { ad:a.ad, renk:icRenk.get(a.ad), h:hc(l2, T(l)), alt:ilk40(l2, mektup, ['', '', '', '', '', '']) }; }) }; }),
+          toplam:['Toplam', ...hc(P, top)], dip:`Satıra dokun: şirket › ${kirAd} › mektup açılır. Yeşil nokta alınan, turuncu nokta verilen mektup.` },
+        ...(d.durum === 'aktif' ? [gecmisBlok(P)] : [])] };
+    }
     if (d.g === 'sirket') {
       const S = P.filter(r => r.sirket === d.sirket);
       return { baslik:`${ad} · ${d.sirket}`, alt:etiket, bloklar:[{ t:'kpi', k:kpiOrtak(S) }, bankaHalka(S, 6),
@@ -2939,6 +3042,7 @@ RP.teminat = {
         { t:'kpi', k:[{ ad:'Vadesi geçmiş', d:rpTam(gecmis(P).length), alt:para(T(gecmis(P))), renk:'#c0362f' }, { ad:'30 gün içinde', d:rpTam(yakin(P, 30).length), alt:para(T(yakin(P, 30))), renk:'#f07e00' },
           { ad:'90 gün içinde', d:rpTam(yakin(P, 90).length), alt:para(T(yakin(P, 90))), renk:'#b09d00' }, { ad:'1 yıl içinde', d:rpTam(yil.length), alt:para(T(yil)), renk:'#0a87b2' },
           { ad:'Süresiz', d:rpTam(P.filter(r => !r.vade).length), alt:para(T(P.filter(r => !r.vade))), renk:'#907ea2' }, { ad:'Toplam', d:rpTam(P.length), alt:para(T(P)), renk:'#66427e' }] },
+        ...(d.durum === 'aktif' ? [gecmisBlok(P)] : []),
         { t:'sutun', genis:true, ad:'Vade takvimi · önümüzdeki 12 ay', not:'vadesi dolan mektup sayısı', yaz:rpTam, e:a.e, s:[{ ad:'Mektup', renk:'#0a87b2', v:a.v }] },
         { t:'cubuk', ad:'1 yıl içinde dolacaklar · şirket', renk:'#f07e00', s:rpGrup(yil, r => r.sirket, r => r.tutar).map(x => ({ ad:x.ad, v:Math.max(0, x.v), y:para(x.v), alt:x.n + ' mektup' })) },
         { t:'cubuk', ad:'1 yıl içinde dolacaklar · banka', renk:'#0a87b2', s:rpIlk(rpGrup(yil, r => r.banka, r => r.tutar), 8).map(x => ({ ad:x.ad, v:Math.max(0, x.v), y:para(x.v), alt:x.n + ' mektup' })) },
@@ -2957,11 +3061,16 @@ RP.arac = {
   ad:'Kullanılan Araçlar', dosyaAdi:'Kullanilan-Araclar', ikon:'araba', renk:'#f07e00',
   tanim:'Araç filosu: lokasyon, tip, marka, kira ve muayene süreleri.',
   bekle:'PLAKA · ARACIN LOKASYONU · MARKA · TİP · MODEL YILI · YAKIT TİPİ · MUAYENE TARİHİ · AYLIK KİRA',
-  gorunumler:[['tum','Tümü'],['lokasyon','Lokasyon'],['kars','Karşılaştır'],['sure','Süreler']],
+  gorunumler:[['ozet','Özet'],['tum','Tümü'],['lokasyon','Lokasyon'],['kars','Karşılaştır'],['sure','Süreler']],
   oku(sayfalar) {
     for (const s of sayfalar) {
       const k = rpSutunlar(s.basliklar, { plaka:['plaka'], km:['km'], muayene:['muayene tarihi','muayene'], neden:['araç verme nedeni','kullanım nedeni'], lokasyon:['aracın lokasyonu','lokasyon'], marka:['marka'], tip:['tip','araç tipi'],
-        yil:['model yılı'], yakit:['yakıt tipi','yakıt'], kira:['aylık kira'], kiraBit:['kira bitiş'], kiralayan:['kiralayan'], hgs:['hgs'] });
+        yil:['model yılı'], yakit:['yakıt tipi','yakıt'], kira:['aylık kira'], kiraBit:['kira bitiş'], kiralayan:['kiralayan'], hgs:['hgs'],
+        /* v44: şirket ve aracı kullanan kişi (sütun adları dosyadan dosyaya değişebilir; bulunmazsa o kırılım boş kalır) */
+        sirket:['şirket','şirket adı','şirketi','firma','kullanan şirket','bağlı şirket'],
+        kullanan:['aracı kullanan','araç kullanıcısı','kullanıcı','kullanıcı adı','kullanan kişi','kullanan personel','kullanan','zimmetli personel','zimmetli','zimmet','sürücü','şoför','personel','adı soyadı','ad soyad'],
+        gorev:['görevi','görev','unvanı','unvan','ünvanı','ünvan','pozisyon'] });
+      if (k.kullanan === k.sirket) k.kullanan = -1;
       if (k.plaka < 0 || (k.marka < 0 && k.lokasyon < 0)) continue;
       const model = k.marka >= 0 && /^sütun /i.test(s.basliklar[k.marka + 1] || '') ? k.marka + 1 : -1, al = (r, i) => (i >= 0 ? rpYazi(r[i]) : '');
       const l = [];
@@ -2970,14 +3079,18 @@ RP.arac = {
         const yil = k.yil >= 0 ? rpSayi(r[k.yil]) || +al(r, k.yil) || 0 : 0;
         l.push({ plaka, lokasyon:al(r, k.lokasyon).toLocaleUpperCase('tr') || 'BELİRTİLMEMİŞ', marka:al(r, k.marka).toLocaleUpperCase('tr') || 'BELİRTİLMEMİŞ', model:al(r, model), tip:al(r, k.tip).toLocaleUpperCase('tr') || 'BELİRTİLMEMİŞ',
           yil:yil > 1950 && yil < 2100 ? yil : 0, yakit:al(r, k.yakit).toLocaleUpperCase('tr') || 'BELİRTİLMEMİŞ', neden:al(r, k.neden).toLocaleUpperCase('tr') || 'BELİRTİLMEMİŞ', km:k.km >= 0 ? rpSayi(r[k.km]) : 0,
-          muayene:k.muayene >= 0 ? rpTarih(r[k.muayene]) : null, kira:k.kira >= 0 ? rpSayi(r[k.kira]) : 0, kiraBit:k.kiraBit >= 0 ? rpTarih(r[k.kiraBit]) : null, kiralayan:al(r, k.kiralayan), hgs:/var/i.test(al(r, k.hgs)) });
+          muayene:k.muayene >= 0 ? rpTarih(r[k.muayene]) : null, kira:k.kira >= 0 ? rpSayi(r[k.kira]) : 0, kiraBit:k.kiraBit >= 0 ? rpTarih(r[k.kiraBit]) : null, kiralayan:al(r, k.kiralayan), hgs:/var/i.test(al(r, k.hgs)),
+          sirket:al(r, k.sirket).toLocaleUpperCase('tr'), kullanan:al(r, k.kullanan), gorev:al(r, k.gorev) });
       }
-      if (l.length) return { l };
+      if (l.length) return { l, sirketVar:k.sirket >= 0 && l.some(r => r.sirket), kullananVar:k.kullanan >= 0 && l.some(r => r.kullanan) };
     }
     return null;
   },
   kutu(v) { return { deger:rpTam(v.l.length), alt:`araç · ${new Set(v.l.map(r => r.lokasyon)).size} lokasyon` }; },
-  suzgec(v, d) { return d.g === 'lokasyon' ? [{ k:'lokasyon', s:rpGrup(v.l, r => r.lokasyon).map(x => [x.ad, x.ad]) }] : []; },
+  suzgec(v, d) {
+    if (d.g === 'ozet') return [{ k:'kir', s:[['neden', 'Kullanım amacına göre'], ...(v.sirketVar ? [['sirket', 'Şirkete göre']] : []), ['lokasyon', 'Lokasyona göre']] }];
+    return d.g === 'lokasyon' ? [{ k:'lokasyon', s:rpGrup(v.l, r => r.lokasyon).map(x => [x.ad, x.ad]) }] : [];
+  },
   model(v, d) {
     const ad = RP.arac.ad, lok = rpGrup(v.l, r => r.lokasyon), buYil = new Date().getFullYear();
     if (!lok.some(x => x.ad === d.lokasyon)) d.lokasyon = lok[0].ad;
@@ -2996,6 +3109,39 @@ RP.arac = {
       return { t:'tablo', genis:true, ad:'Muayenesi en yakın araçlar', b:['Plaka', ...(lokasyonlu ? ['Lokasyon'] : []), 'Marka / model', 'Muayene', 'Kalan'], h:'l' + (lokasyonlu ? 'l' : '') + 'lrr', f:[], s:s.map(r => [r.plaka, ...(lokasyonlu ? [r.lokasyon] : []), [r.marka, r.model].filter(Boolean).join(' '), rpTarihYaz(r.muayene), rpKalanYaz(rpKalan(r.muayene))]) }; };
     const yillar = l => { const g = rpGrup(l.filter(r => r.yil), r => r.yil).sort((a, b) => a.ad - b.ad); return { t:'sutun', genis:true, ad:'Model yılına göre', not:'araç sayısı', yaz:rpTam, e:g.map(x => String(x.ad)), s:[{ ad:'Araç', renk:'#f07e00', v:g.map(x => x.n) }] }; };
 
+    /* özet: hangi şirkette (yoksa lokasyonda) hangi amaçla kaç araç var · hangi araca kim biniyor */
+    if (d.g === 'ozet') {
+      if (d.kir !== 'lokasyon' && !(d.kir === 'sirket' && v.sirketVar)) d.kir = 'neden';
+      const oncelik = a => { const s = ymKucuk(a); return s.includes('makam') ? 0 : s.includes('acil') ? 1 : a === 'BELİRTİLMEMİŞ' ? 3 : 2; };
+      const nedenler = rpGrup(v.l, r => r.neden).sort((a, b) => oncelik(a.ad) - oncelik(b.ad) || b.n - a.n), kat = nedenler.slice(0, 6).map(x => x.ad), diger = nedenler.length > 6;
+      const sirketli = v.sirketVar, ust = sirketli ? r => r.sirket || 'ŞİRKETİ YAZILMAMIŞ' : r => r.lokasyon, alt = sirketli ? r => r.lokasyon : r => r.tip;
+      const say = l => [...kat.map(n => l.filter(r => r.neden === n).length || ''), ...(diger ? [l.filter(r => !kat.includes(r.neden)).length || ''] : []), l.length];
+      const model = r => [r.marka === 'BELİRTİLMEMİŞ' ? '' : r.marka, r.model].filter(Boolean).join(' ') || '—', kisi = r => r.kullanan || '—';
+      const bilgi = r => [['Kullanan', kisi(r)], ...(r.gorev ? [['Görevi', r.gorev]] : []), ...(r.sirket ? [['Şirket', r.sirket]] : []), ['Lokasyon', r.lokasyon], ['Kullanım amacı', r.neden], ['Marka / model', model(r)], ['Tip', r.tip], ['Yakıt', r.yakit],
+        ['Model yılı', r.yil ? String(r.yil) : '—'], ['Km', r.km ? rpTam(r.km) : '—'], ['Muayene', r.muayene ? `${rpTarihYaz(r.muayene)} · ${rpKalan(r.muayene) < 0 ? -rpKalan(r.muayene) + ' gün geçti' : rpKalan(r.muayene) + ' gün kaldı'}` : '—'],
+        ['Aylık kira', r.kira ? rpTam(r.kira) + ' ₺' : '—'], ...(r.kiralayan ? [['Kiralayan', r.kiralayan]] : [])];
+      const sirala = l => [...l].sort((a, b) => (a.kullanan ? 0 : 1) - (b.kullanan ? 0 : 1) || a.plaka.localeCompare(b.plaka, 'tr'));
+      const ilk60 = (l, fn, bos) => { const out = l.slice(0, 60).map(fn); if (l.length > 60) out.push({ ad:`… ${l.length - 60} araç daha`, h:bos }); return out; };
+      const altRenk = new Map(rpGrup(v.l, alt).map((x, i) => [x.ad, RP_PALET[i % 10]])), nedenRenk = new Map(nedenler.map((x, i) => [x.ad, RP_PALET[i % 10]]));
+      const arac1 = r => ({ ad:`${r.plaka} · ${kisi(r)}`, renk:nedenRenk.get(r.neden), h:[...kat.map(n => (r.neden === n ? '●' : '')), ...(diger ? [kat.includes(r.neden) ? '' : '●'] : []), ''], bilgi:bilgi(r) });
+      const grupFn = d.kir === 'sirket' ? ust : d.kir === 'lokasyon' ? r => r.lokasyon : r => r.neden, gruplar = d.kir === 'neden' ? nedenler : rpGrup(v.l, grupFn);
+      const yerAd = sirketli && d.kir !== 'sirket' ? 'Şirket' : d.kir === 'lokasyon' ? 'Kullanım amacı' : 'Lokasyon', yer = r => (yerAd === 'Şirket' ? r.sirket || '—' : yerAd === 'Lokasyon' ? r.lokasyon : r.neden);
+      const arac2 = r => ({ ad:r.plaka, renk:nedenRenk.get(r.neden), h:[kisi(r), model(r), yer(r), r.muayene ? rpTarihYaz(r.muayene) : '—'], bilgi:bilgi(r) });
+      const k = [{ ad:'Araç', d:rpTam(v.l.length), alt:`${new Set(v.l.map(ust)).size} ${sirketli ? 'şirket' : 'lokasyon'}`, renk:'#1c2a4a' },
+        ...nedenler.slice(0, 4).map((x, i) => ({ ad:x.ad, d:rpTam(x.n), alt:`${new Set(v.l.filter(r => r.neden === x.ad).map(ust)).size} ${sirketli ? 'şirkette' : 'lokasyonda'} · ${rpOran(x.n, v.l.length)}`, renk:RP_PALET[i % 10] })),
+        { ad:'Kullanıcısı yazılı', d:v.kullananVar ? rpTam(v.l.filter(r => r.kullanan).length) : '—', alt:v.kullananVar ? `${v.l.filter(r => !r.kullanan).length} araçta yazılmamış` : 'dosyada kullanıcı sütunu yok', renk:'#2f9a70' }];
+      const bloklar = [{ t:'kpi', k },
+        { t:'icmal', genis:true, anahtar:'arac-amac', ust:`${sirketli ? 'Şirket' : 'Lokasyon'} × kullanım amacı · araç sayısı`, ad:sirketli ? 'Hangi şirkette hangi araçtan kaç tane var' : 'Hangi lokasyonda hangi araçtan kaç tane var', not:'adet', b:[sirketli ? 'Şirket' : 'Lokasyon', ...kat, ...(diger ? ['Diğer'] : []), 'Toplam'],
+          s:rpGrup(v.l, ust).map(g => { const l = v.l.filter(r => ust(r) === g.ad);
+            return { ad:g.ad, h:say(l), alt:rpGrup(l, alt).map(a => { const l2 = sirala(l.filter(r => alt(r) === a.ad)); return { ad:a.ad, renk:altRenk.get(a.ad), h:say(l2), alt:ilk60(l2, arac1, say([]).map(() => '')) }; }) }; }),
+          toplam:['Toplam', ...say(v.l)], dip:`Satıra dokun: ${sirketli ? 'şirket › lokasyon' : 'lokasyon › araç tipi'} › araç (plaka · kullanan) açılır.` },
+        { t:'icmal', genis:true, anahtar:'arac-kim-' + d.kir, ust:'Araç · kullanan eşleşmesi', ad:'Hangi araca kim biniyor', not:`${v.l.length} araç`, b:['Plaka', 'Kullanan', 'Marka / model', yerAd, 'Muayene'], h:'lllll',
+          s:gruplar.map(g => { const l = sirala(v.l.filter(r => grupFn(r) === g.ad)); return { ad:g.ad, h:[`${l.length} araç · ${l.filter(r => r.kullanan).length} kullanıcı`, '', '', ''], alt:ilk60(l, arac2, ['', '', '', '']) }; }),
+          dip:'Gruba dokun: araçlar açılır. Araca dokun: km, muayene, kira ve öbür bilgileri açılır.' }];
+      if (!v.kullananVar) bloklar.push({ t:'not', y:'Dosyada aracı kullanan kişinin sütunu bulunamadı; “Kullanan” boş kalır. Sütun başlığı KULLANICI, ARACI KULLANAN, ZİMMETLİ ya da SÜRÜCÜ olursa kendiliğinden okunur.' });
+      if (!sirketli) bloklar.push({ t:'not', y:'Dosyada ŞİRKET sütunu bulunamadı; özet lokasyona göre kuruldu. ŞİRKET başlıklı bir sütun eklenirse şirket bazında gösterilir.' });
+      return { baslik:ad + ' · Özet', alt:`${v.l.length} araç · ${new Set(v.l.map(ust)).size} ${sirketli ? 'şirket' : 'lokasyon'} · ${nedenler.length} kullanım amacı`, bloklar };
+    }
     if (d.g === 'lokasyon') { const l = v.l.filter(r => r.lokasyon === d.lokasyon);
       return { baslik:`${ad} · ${d.lokasyon}`, alt:`${l.length} araç`, bloklar:[{ t:'kpi', k:kpi(l) }, adetHalka('Tipine göre', l, r => r.tip, 6, 0), adetCubuk('Veriliş nedenine göre', l, r => r.neden, 8, '#66427e'), adetCubuk('Markaya göre', l, r => r.marka, 7, '#0a87b2'), adetHalka('Yakıt tipine göre', l, r => r.yakit, 5, 3), muayeneTablo(l, 12, false)] }; }
     if (d.g === 'kars') { const tipler = rpIlk(rpGrup(v.l, r => r.tip), 6).filter(t => !t.diger).map(t => t.ad), L = s => v.l.filter(r => r.lokasyon === s);
@@ -3018,7 +3164,7 @@ RP.arac = {
       adetCubuk('Veriliş nedenine göre', v.l, r => r.neden, 8, '#66427e'), yillar(v.l)] };
   }
 };
-for (const id of Object.keys(RP)) RPS[id] = { g:'tum' };
+for (const id of Object.keys(RP)) RPS[id] = { g:RP[id].gorunumler[0][0] }; // açılışta ilk görünüm: icmal / özet
 
 /* ---------- veri ---------- */
 async function rpVeri(id) {
@@ -3093,7 +3239,7 @@ async function rpCiz() {
   let c; try { c = await rpVeri(id); } catch (e) { c = { yok:true }; }
   if (no !== rpNo || !kok.isConnected) return;
   if (!c.veri) { RPM = null; kok.replaceChildren(rpBos(id, c)); return; }
-  if (!tanim.gorunumler.some(g => g[0] === d.g)) d.g = 'tum';
+  if (!tanim.gorunumler.some(g => g[0] === d.g)) d.g = tanim.gorunumler[0][0];
   const model = tanim.model(c.veri, d);
   model.kaynak = `${c.meta.ad.replace(/\.(xlsx|csv|tsv|txt)$/i, '')} · ${new Date().toLocaleDateString('tr-TR')}`;
   RPM = { id, model, c };
@@ -3191,6 +3337,53 @@ const RP_HTML = {
     t.append(bas, govde);
     if (b.toplam) { const alt = ymEl('tfoot'); alt.appendChild(satir(b.toplam, true)); t.appendChild(alt); }
     if (!b.s.length) s.appendChild(ymEl('p', 'rp-not', 'Gösterilecek kayıt yok.')); else { sar.appendChild(t); s.appendChild(sar); }
+    return s;
+  },
+  /* icmal: { b:[başlıklar], s:[{ ad, h:[hücreler], renk, alt:[alt satırlar], bilgi:[[ad, değer]] }], toplam, vurgu, h, ust, dip, anahtar }
+     Satıra dokununca alt kırılımı (ve varsa bilgi kutusu) açılır; açık satırlar RPA'da tutulur, süzgeç değişse de açık kalır. */
+  icmal(b) {
+    const s = rpBolum(b, 'rp-tb rp-ic'), sar = ymEl('div', 'rp-tsar'), t = ymEl('table'), bas = ymEl('thead'), govde = ymEl('tbody'), hr = ymEl('tr'), n = b.b.length;
+    const sol = i => i === 0 || (b.h && b.h[i] === 'l'), sinif = i => (sol(i) ? 'sol' : '') + (i === b.vurgu ? ' rp-vurgu' : '');
+    if (b.ust) s.insertBefore(ymEl('p', 'rp-ic-ust', b.ust), s.firstChild);
+    b.b.forEach((x, i) => hr.appendChild(ymEl('th', sinif(i), x)));
+    bas.appendChild(hr);
+    const doldur = (td, v, f) => {
+      if (v === '' || v == null) return;
+      const h = rpHucre(v, f); td.textContent = h.y;
+      if (h.alt) td.appendChild(ymEl('small', h.ton ? 'rp-' + h.ton : '', h.alt)); else if (h.ton) td.classList.add('rp-' + h.ton);
+      if (typeof v === 'string') td.title = v;
+    };
+    const satirlar = (liste, duzey, yol) => {
+      for (const r of liste) {
+        const iz = `${b.anahtar || b.ad}|${yol}${r.ad}`, acilir = !!((r.alt && r.alt.length) || (r.bilgi && r.bilgi.length)), acik = acilir && RPA.has(iz);
+        const tr = ymEl('tr', `rp-ic-d${Math.min(2, duzey)}${acilir ? ' rp-ic-ac' : ''}${acik ? ' acik' : ''}`), ilk = ymEl('td', 'sol'), ic = ymEl(acilir ? 'button' : 'div', 'rp-ic-b');
+        if (acilir) {
+          ic.type = 'button'; ic.setAttribute('aria-expanded', String(acik)); ic.dataset.iz = iz; ic.appendChild(ymEl('i', 'rp-ic-ok'));
+          tr.onclick = () => { if (RPA.has(iz)) RPA.delete(iz); else RPA.add(iz); ciz(); const yeni = [...govde.querySelectorAll('button')].find(x => x.dataset.iz === iz); if (yeni) yeni.focus({ preventScroll:true }); };
+        } else ic.appendChild(ymEl('i', 'rp-ic-bos'));
+        if (duzey) { const nk = ymEl('i', 'rp-ic-n'); if (r.renk) nk.style.background = r.renk; ic.appendChild(nk); }
+        ic.appendChild(ymEl('span', '', r.ad));
+        ilk.title = r.ad; ilk.appendChild(ic); tr.appendChild(ilk);
+        for (let i = 1; i < n; i++) { const td = ymEl('td', sinif(i)); doldur(td, r.h[i - 1], b.f && b.f[i]); tr.appendChild(td); }
+        govde.appendChild(tr);
+        if (!acik) continue;
+        if (r.alt && r.alt.length) satirlar(r.alt, duzey + 1, yol + r.ad + '›');
+        if (r.bilgi && r.bilgi.length) {
+          const bt = ymEl('tr', 'rp-ic-bilgi'), td = ymEl('td'), dl = ymEl('dl');
+          td.colSpan = n; dl.style.maxWidth = Math.max(220, (sar.clientWidth || innerWidth - 60) - 56) + 'px';
+          for (const [a, d] of r.bilgi) { const k = ymEl('div'); k.append(ymEl('dt', '', a), ymEl('dd', '', d)); dl.appendChild(k); }
+          td.appendChild(dl); bt.appendChild(td); govde.appendChild(bt);
+        }
+      }
+    };
+    const ciz = () => { govde.replaceChildren(); satirlar(b.s, 0, ''); };
+    ciz();
+    t.append(bas, govde);
+    if (b.toplam) { const alt = ymEl('tfoot'), tr = ymEl('tr'); b.toplam.forEach((v, i) => { const td = ymEl('td', sinif(i).replace(' rp-vurgu', '')); doldur(td, v, b.f && b.f[i]); tr.appendChild(td); }); alt.appendChild(tr); t.appendChild(alt); }
+    if (!b.s.length) s.appendChild(ymEl('p', 'rp-not', b.bos || 'Gösterilecek kayıt yok.')); else { sar.appendChild(t); s.appendChild(sar); }
+    if (b.dip && b.s.length) s.appendChild(ymEl('p', 'rp-ic-dip', b.dip));
+    /* en yeni ay sağdadır: tablo dar ekranda o sütun görünecek biçimde açılır */
+    if (b.vurgu > 0) requestAnimationFrame(() => { sar.scrollLeft = sar.scrollWidth; });
     return s;
   },
   not: b => ymEl('p', 'rp-not', b.y)
@@ -3299,6 +3492,42 @@ function rpTuval(model) {
         if (b.toplam) satir(b.toplam, true);
       });
     },
+    /* icmal: grup satırları ve ilk alt kırılım; çok sütunlu aylık tabloda ilk sütun ile son yedi sütun çizilir */
+    icmal(b) {
+      const duz = []; for (const r of b.s) { duz.push([r, 0]); for (const a of r.alt || []) duz.push([a, 1]); }
+      const sat = duz.slice(0, 34), fazla = duz.length - sat.length, N = b.b.length, kol = b.b.map((_, i) => i).filter(i => N <= 9 || i === 0 || i > N - 8), n = kol.length;
+      const fs = n > 7 ? 16 : n > 5 ? 18 : 20, M = (a, bb) => `${a} ${bb}px ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace`;
+      const altli = h => h.some(v => v && typeof v === 'object' && v.alt), rh = [...duz.map(x => x[0].h), b.toplam || []].some(altli) ? 60 : 42;
+      const sol = i => i === 0 || (b.h && b.h[i] === 'l'), ust = b.ust ? 30 : 0, dip = b.dip && duz.length ? sar(b.dip, M(500, 16), G - 2 * IC) : [];
+      if (!duz.length) { kart(b, 44, (c, y0, x) => yaz(c, b.bos || 'Gösterilecek kayıt yok.', x, y0 + 26, F(500, 20), '#827593')); return; }
+      kart(b, ust + 50 + (sat.length + (b.toplam ? 1 : 0)) * rh + (fazla > 0 ? 34 : 0) + dip.length * 24 + (dip.length ? 12 : 0), (c, y0, x, w) => {
+        if (b.ust) yaz(c, kirp(b.ust.toLocaleUpperCase('tr'), M(600, 16), w), x, y0 + 16, M(600, 16), '#827593');
+        y0 += ust;
+        const solSay = kol.filter(i => i && sol(i)).length, ilkW = Math.max(190, w * (n > 6 ? 0.22 : n > 4 ? 0.28 : 0.36)), pay = (w - ilkW) / Math.max(1, n - 1 + solSay * 0.5);
+        const gen = j => (j === 0 ? ilkW : sol(kol[j]) ? pay * 1.5 : pay), xs = []; let kx = x; kol.forEach((_, j) => { xs.push(kx); kx += gen(j); });
+        const hucre = (t, j, yy, f, renk, bosluk) => yaz(c, kirp(t, f, gen(j) - 12 - (bosluk || 0)), sol(kol[j]) ? xs[j] + (j ? 6 : 0) + (bosluk || 0) : xs[j] + gen(j) - 6, yy, f, renk, sol(kol[j]) ? 'left' : 'right');
+        kutu(c, x - 10, y0, w + 20, 42, 10, '#1c2a4a');
+        kol.forEach((i, j) => { if (i === b.vurgu) kutu(c, xs[j] + 2, y0 + 4, gen(j) - 4, 34, 7, '#f2c14e'); hucre(String(b.b[i]).toLocaleUpperCase('tr'), j, y0 + 27, M(700, fs - 4), i === b.vurgu ? '#1c2a4a' : '#ffffff'); });
+        let yy = y0 + 48;
+        const satir = (ad, h, duzey, renk, toplam) => {
+          if (toplam) kutu(c, x - 10, yy, w + 20, rh, 10, '#1c2a4a'); else if (!duzey) { c.fillStyle = '#e6e9f2'; c.fillRect(x - 10, yy, w + 20, rh); }
+          const orta = yy + (rh === 60 ? 26 : 28), ana = toplam ? '#ffffff' : '#231830';
+          if (duzey) { c.beginPath(); c.arc(x + 20, orta - 7, 6, 0, Math.PI * 2); c.fillStyle = renk || '#907ea2'; c.fill(); }
+          hucre(ad, 0, orta, F(duzey ? 500 : 700, fs), ana, duzey ? 34 : 0);
+          kol.forEach((i, j) => { if (!j) return; const v = h[i - 1]; if (v === '' || v == null) return;
+            if (i === b.vurgu && !toplam) { c.fillStyle = duzey ? 'rgba(242,193,78,.2)' : 'rgba(242,193,78,.42)'; c.fillRect(xs[j] + 2, yy + 1, gen(j) - 4, rh - 2); }
+            const k = rpHucre(v, b.f && b.f[i]), tonRenk = k.ton === 'art' ? (toplam ? '#ffc79e' : '#b3541e') : k.ton === 'az' ? (toplam ? '#9fdcf2' : '#0a7aa1') : ana;
+            hucre(k.y, j, orta, F(duzey ? 500 : 700, fs), k.alt ? ana : tonRenk);
+            if (k.alt) hucre(k.alt, j, orta + 22, M(700, fs - 5), tonRenk); });
+          if (!toplam && duzey) { c.strokeStyle = '#f0ebf5'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, yy + rh); c.lineTo(x + w, yy + rh); c.stroke(); }
+          yy += rh;
+        };
+        for (const [r, duzey] of sat) satir(r.ad, r.h, duzey, r.renk);
+        if (fazla > 0) { yaz(c, `… ${fazla} satır daha (tamamı Excel çıktısında)`, x, yy + 24, F(500, 18), '#827593'); yy += 34; }
+        if (b.toplam) satir(b.toplam[0], b.toplam.slice(1), 0, null, true);
+        dip.forEach((s, i) => yaz(c, s, x, yy + 30 + i * 24, M(500, 16), '#827593'));
+      });
+    },
     not(b) { const sl = sar(b.y, F(500, 20), G - 20); ekle(sl.length * 30 + 18, (c, y0) => sl.forEach((s, i) => yaz(c, s, P + 10, y0 + 22 + i * 30, F(500, 20), '#827593'))); }
   };
   for (const b of model.bloklar) CIZ[b.t](b);
@@ -3322,6 +3551,10 @@ function rpExcelSayfalari(modeller) {
     const ad = `${m.gorunum} ${b.ad || 'Özet'}`;
     if (b.t === 'kpi') ekle(`${m.gorunum} Özet`, ['Gösterge', 'Değer', 'Not'], b.k.map(k => [k.ad, k.d, k.alt || '']));
     else if (b.t === 'tablo') ekle(ad, b.b, [...b.s, ...(b.toplam ? [b.toplam] : [])].map(r => r.map(duz)));
+    else if (b.t === 'icmal') { // grup satırları ve ilk alt kırılım (alt satırlar içeriden başlar)
+      const sat = []; for (const r of b.s) { sat.push([r.ad, ...r.h.map(duz)]); for (const a of r.alt || []) sat.push(['   • ' + a.ad, ...a.h.map(duz)]); }
+      if (sat.length) ekle(ad, b.b, [...sat, ...(b.toplam ? [b.toplam.map(duz)] : [])]);
+    }
     else if (b.t === 'cubuk') ekle(ad, b.seri ? ['Ad', ...b.seri.map(s => s.ad)] : ['Ad', 'Değer'], b.s.map(r => [r.ad, ...(r.vs || [r.v])]));
     else if (b.t === 'halka') { const top = rpTopla(b.s, r => r.v) || 1; ekle(ad, ['Ad', 'Değer', 'Pay %'], b.s.map(r => [r.ad, r.v, Math.round(r.v / top * 1000) / 10])); }
     else if (b.t === 'sutun') ekle(ad, ['Dönem', ...b.s.map(s => s.ad)], b.e.map((e, i) => [e, ...b.s.map(s => s.v[i] || 0)]));
