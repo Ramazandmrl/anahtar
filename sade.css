@@ -541,6 +541,90 @@ html[data-tema="koyu"] .soy-sahne { background: radial-gradient(120% 90% at 50% 
 .soy-ekle > span { display: block; margin-bottom: 6px; }
 .soy-ekle > div { display: flex; flex-wrap: wrap; gap: 6px; }
 
+/* ---------- v44 · Soyağacı görünümleri: kuşak tablosu, 3B maket, Türkiye haritası ---------- */
+.soy-gorunum { flex: none; display: flex; justify-content: center; gap: 6px; padding: 6px 10px; background: #1c2440; border-bottom: 1px solid rgba(255, 255, 255, .12); }
+.soy-gorunum button { min-height: 36px; padding: 6px 18px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 999px; background: rgba(255, 255, 255, .08); color: #fff; font: 500 .86rem system-ui, "Segoe UI", sans-serif; cursor: pointer; }
+.soy-gorunum button[aria-pressed="true"] { border-color: #f2c14e; background: #f2c14e; color: #2a2210; font-weight: 600; }
+.soy-gorunum button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.soy-adet { position: absolute; right: 10px; bottom: 8px; z-index: 2; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: rgba(28, 36, 64, .62); color: #fff; font: 600 .7rem/1.5 system-ui, "Segoe UI", sans-serif; text-align: center; font-variant-numeric: tabular-nums; pointer-events: none; }
+.soy-adet:empty { display: none; }
+/* tablo */
+.soy-tablo, .soy-harita { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; }
+.soy-tablo:active, .soy-harita:active { cursor: grabbing; }
+.soy-sahne.g-tablo { background: linear-gradient(#f4f1e6, #e7e2d0); }
+html[data-tema="koyu"] .soy-sahne.g-tablo { background: linear-gradient(#232a4a, #171c36); }
+.soy-tablo-ic { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.soy-serit { position: absolute; left: 0; right: 0; background: rgba(58, 56, 102, .045); border-top: 1px solid rgba(58, 56, 102, .12); }
+.soy-serit.tek { background: rgba(58, 56, 102, .1); }
+.soy-serit span { position: absolute; left: 10px; top: 8px; padding: 2px 9px; border-radius: 999px; background: var(--c, #3a3866); color: #fff; font: 600 11px/1.5 system-ui, "Segoe UI", sans-serif; white-space: nowrap; }
+.soy-serit.k0 { --c: #c8553d; } .soy-serit.k1 { --c: #b97a14; } .soy-serit.k2 { --c: #3f8a2e; } .soy-serit.k3 { --c: #20767e; } .soy-serit.k4 { --c: #4b62b0; } .soy-serit.k5 { --c: #8a4f9e; }
+html[data-tema="koyu"] .soy-serit { background: rgba(255, 255, 255, .04); border-top-color: rgba(255, 255, 255, .12); }
+html[data-tema="koyu"] .soy-serit.tek { background: rgba(255, 255, 255, .08); }
+.soy-cizgi { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.soy-cizgi path { fill: none; stroke: #6d4a33; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.soy-cizgi path.es { stroke: #c8553d; stroke-width: 4; }
+.soy-cizgi path.bag { stroke: #d59a1c; stroke-width: 2.4; stroke-dasharray: 7 6; }
+html[data-tema="koyu"] .soy-cizgi path.dal { stroke: #b08a66; }
+.soy-hucre {
+  position: absolute; display: flex; align-items: center; gap: 7px; width: 140px; height: 52px; min-height: 0; padding: 4px 8px 4px 5px; border: 1.5px solid rgba(28, 36, 64, .3); border-radius: 12px;
+  background: #fffdf6; color: #1c2328; box-shadow: 0 2px 6px rgba(15, 25, 35, .18); text-align: left; cursor: pointer; touch-action: none;
+  font: 500 12px/1.2 system-ui, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+}
+.soy-hucre .soy-av { width: 36px; height: 36px; border: 0; font-size: 12px; box-shadow: none; }
+.soy-hucre-yazi { flex: 1; min-width: 0; }
+.soy-hucre-yazi b { display: -webkit-box; overflow: hidden; font-size: 12.5px; font-weight: 600; line-height: 1.15; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.soy-hucre-yazi small { display: block; overflow: hidden; color: #5d6a72; font-size: 10.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.soy-hucre:hover { border-color: #1c2328; }
+.soy-hucre:focus-visible { outline: 3px solid #1f6fd1; outline-offset: 2px; }
+.soy-hucre.vefat { background: #efebe0; }
+.soy-hucre.ben { border-color: #d59a1c; box-shadow: 0 0 0 2px #f2c14e, 0 2px 6px rgba(15, 25, 35, .18); }
+.soy-hucre.secili { border-color: #1f6fd1; box-shadow: 0 0 0 3px #1f6fd1, 0 6px 16px rgba(15, 25, 35, .32); }
+/* kişi seçilince ana tablo buğulanır; seçilen kişi net kalır */
+.soy-tablo.odakli .soy-hucre:not(.secili) { opacity: .5; filter: blur(1.4px); }
+.soy-tablo.odakli .soy-cizgi, .soy-tablo.odakli .soy-serit { opacity: .45; filter: blur(1px); }
+.soy-tablo-ic.mini { position: absolute; }
+.soy-tablo-ic.mini .soy-hucre { touch-action: auto; }
+/* buğulu bağ: seçilen kişiden karta uzanan ışıklı yol */
+.soy-bag { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.soy-bag.yok { display: none; }
+.soy-bag path { fill: none; stroke-linecap: round; }
+.soy-bag .sis { stroke: rgba(255, 255, 255, .62); stroke-width: 10; filter: blur(4px); }
+.soy-bag .oz { stroke: #f2c14e; stroke-width: 3; stroke-dasharray: 1 7; }
+/* kart: tabloda ve haritada kişinin kendi soyu da sığsın diye daha geniş */
+.soy-sahne.g-tablo .soy-kart, .soy-sahne.g-harita .soy-kart { width: 400px; }
+.soy-sahne.dar .soy-kart { width: auto; max-height: 58%; }
+.soy-yol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 40px 10px 0; color: #5d594e; font-size: .78rem; }
+.soy-yol button { padding: 3px 9px; border: 1px solid rgba(58, 56, 102, .3); border-radius: 999px; background: #fff; color: #3a3866; font: 500 .76rem system-ui, "Segoe UI", sans-serif; cursor: pointer; }
+.soy-yol b { color: #26241f; font-weight: 600; }
+.soy-alt-baslik { margin: 14px 0 6px; color: #5d594e; font: 600 .78rem system-ui, "Segoe UI", sans-serif; }
+.soy-soy { max-height: 236px; overflow: auto; border: 1px solid rgba(28, 36, 64, .16); border-radius: 12px; background: linear-gradient(#f4f1e6, #ebe6d6); overscroll-behavior: contain; }
+.soy-soy-dis { position: relative; margin: 0 auto; }
+.soy-not { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: #fff4d6; color: #5a4310; font-size: .8rem; }
+.soy-kart-is { display: flex; flex-wrap: wrap; gap: 8px; }
+.soy-cip small { color: #5d594e; font-size: .72rem; }
+/* harita */
+.soy-sahne.g-harita { background: radial-gradient(130% 100% at 50% 30%, #cfe6fb, #9cc3ea 60%, #7aa6d8); }
+html[data-tema="koyu"] .soy-sahne.g-harita { background: radial-gradient(130% 100% at 50% 30%, #26315e, #141a3a 65%, #0c1024); }
+#soy-harita-tuval { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.soy-yerler { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.soy-yer {
+  position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 0; padding: 0; border: 0; background: none; color: #1c2328; cursor: pointer; pointer-events: auto; touch-action: none;
+  font: 600 11.5px/1.2 system-ui, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; will-change: transform;
+}
+.soy-yer i { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border: 2px solid #fff; border-radius: 999px; background: #2f7a3c; color: #fff; font-style: normal; font-size: 13px; font-variant-numeric: tabular-nums; box-shadow: 0 2px 8px rgba(15, 25, 35, .4); }
+.soy-yer span { padding: 1px 7px; border-radius: 999px; background: rgba(255, 253, 246, .92); white-space: nowrap; box-shadow: 0 1px 4px rgba(15, 25, 35, .25); }
+.soy-yer small { padding: 0 6px; border-radius: 999px; background: #1f6fd1; color: #fff; font-size: 10px; font-weight: 500; white-space: nowrap; }
+.soy-yer small:empty { display: none; }
+.soy-yer.kok i { border-color: #f2c14e; background: #6d4a33; }
+.soy-yer.kok span { background: #3a3866; color: #ffd98a; }
+.soy-yer.dis i { background: #7b7f8c; }
+.soy-yer.secili i { box-shadow: 0 0 0 3px #1f6fd1, 0 2px 8px rgba(15, 25, 35, .4); }
+.soy-yer:focus-visible i { outline: 3px solid #1f6fd1; outline-offset: 2px; }
+.soy-sahne.g-harita .soy-ipucu, .soy-sahne.g-tablo .soy-ipucu { display: block; }
+.soy-sahne.dar .soy-ipucu { display: none; }
+.ayar-surum { margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.ayar-surum:empty { display: none; }
+
 /* ---------- v41 · Kişisel Bütçe: Benim’deki satır, bütçe penceresi ve gelir/gider formu ---------- */
 .hb-co-ic.butce { border-radius: 50%; background: linear-gradient(145deg, #2f9e44, #14613a); box-shadow: 0 0 0 2px #ffcc00; font: 800 1rem var(--serif); }
 .hb-root .hb-co.hb-butce { border: 1.5px solid rgba(47, 158, 68, .5); background: linear-gradient(100deg, rgba(47, 158, 68, .16), var(--card) 64%); }

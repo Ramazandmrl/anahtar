@@ -1605,7 +1605,21 @@
     $('chpw-err').textContent = '';
     updateSyncInfo();
     updateWxInfo();
+    surumYaz();
     $('dlg-settings').showModal();
+  }
+  /* Sürüm numarası: ayrı bir sabit tutulmaz; bu cihazdaki önbelleğin adından (anahtar-vNN) okunur.
+     Önbellek yoksa (ilk açılış, özel sekme) sw.js'in kendisine bakılır. */
+  async function surumYaz() {
+    const yaz = (n) => { $('s-surum').textContent = n ? `RaDe · sürüm ${n}` : ''; };
+    const bul = (s) => { const m = /anahtar-v(\d+)/.exec(s); return m ? Number(m[1]) : 0; };
+    yaz(0);
+    try {
+      let n = 0;
+      if (window.caches) for (const k of await caches.keys()) n = Math.max(n, bul(k));
+      if (!n) n = bul(await (await fetch('sw.js')).text());
+      yaz(n);
+    } catch { /* sürüm okunamadı: satır boş kalır */ }
   }
   // Açılış ekranı hava durumu (isteğe bağlı): şehir adı yalnızca bu cihazda tutulur
   function updateWxInfo() {

@@ -140,6 +140,19 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - **Gezinme:** Sürükleyince döner; tekerlek, iki parmak ya da **+ / −** ile yaklaşır; **Bütün ağaç** hepsini ekrana sığdırır, **Ben** kendi kartını açar, **Herkes** listede arar. Bir süre dokunulmazsa maket yavaşça döner.
 - Çizim cihazın ekran kartıyla (WebGL) yapılır; dışarıdan hiçbir kitaplık yüklenmez. Üç boyut açılamayan cihazda aynı etiketler kuşak kuşak düz bir listede gelir.
 
+### v44: Soyağacında tablo ve harita, raporlarda icmal tabloları
+
+- **Soyağacı üç görünümle açılır:** **Tablo**, **3B maket** (v43) ve **Harita**. Son seçilen görünüm cihazda hatırlanır. Sağ altta küçük bir rakam ağaçtaki kişi sayısını gösterir.
+- **Tablo:** Kuşaklar yatay şeritlerdir, soy yukarıdan aşağıya dallanır; eşler yan yana, çocuklar bir alt şeritte durur. Evlilikle bağlanan öbür soy yanda ayrı durur ve kesikli altın bir çizgiyle bağlanır. Sürükleyince kayar, tekerlek ya da iki parmakla yakınlaşır.
+- **Kişinin kendi soyu:** Kişiye dokununca ana tablo buğulanır, kartta o kişinin **kendi soy ağacı** (anne babası, eşi, çocukları, torunları) açılır ve ışıklı bir yol kartı tablodaki yerine bağlar. Küçük ağaçtaki kişilere dokunarak ilerlenir; kartın başındaki **gelinen yol** (Ana tablo › … › kişi) ile geri dönülür. Bilgi düzenleme ve akraba ekleme buradan yapılır.
+- **Harita:** Türkiye'nin elle sadeleştirilmiş iki boyutlu çizimi (dışarıdan harita verisi yüklenmez). Ağacın kökü Şambayat'tadır; dallar kişilerin **yaşadığı yere** (yazılmamışsa doğduğu yere) uzanır, yer adındaki rakam orada yaşayanların sayısıdır. Yere dokununca orada yaşayanlar ve orada doğanlar, kişiye dokununca Şambayat'tan o kişiye giden dal ve **doğduğu yerden yaşadığı yere** kesikli bağ görünür. Yer, kişinin formundaki "Doğum yeri" ve "Yaşadığı yer" alanlarındaki il (Adıyaman için ilçe) adından bulunur; bulunamayan yerler "Harita dışı" altında toplanır.
+- **Ayarlar:** En altta bu cihazda çalışan **sürüm numarası** yazar.
+- **Raporlarda icmal tablosu:** Lacivert başlıklı, koyu grup satırlı, noktalı alt satırlı ve toplam satırlı tablo; satıra dokununca alt kırılımı açılır.
+  - **Vergi Ödeme İcmali › İcmal:** beyanname türü › şirket › ay (ya da şirket › tür › ay); vergi, damga vergisi, pay, önceki yılın aynı dönemi ve değişim. İkinci tablo **aylık seyir**dir: her ay bir önceki aya göre ▲▼ yüzdesiyle, en yeni ay sarı sütunda.
+  - **Teminat Mektupları › İcmal:** şirket › banka (ya da tür, muhatap) › mektup; alınan ve verilen adet ve tutarlar. **Vadesi geçen mektuplar** şirket bazında listelenir; şirkete dokununca müşteriler (muhatap), müşteriye dokununca mektupları ve ayrıntısı açılır (Vadeler görünümünde de vardır).
+  - **Kullanılan Araçlar › Özet:** şirket (dosyada yoksa lokasyon) × kullanım amacı tablosu (makam, acil… kaç araç) ve **hangi araca kim biniyor** listesi. Aracı kullanan kişi ve şirket, dosyada KULLANICI / ARACI KULLANAN / ZİMMETLİ / SÜRÜCÜ ve ŞİRKET başlıklı sütunlar varsa okunur.
+  - İcmal tabloları paylaşım görseline, PDF'e ve Excel çıktısına da girer (grup satırları ve ilk alt kırılım).
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
@@ -241,7 +254,7 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `journal.js` | Açılış başlığı, giriş ekranındaki samuray açılışı (v40) ve hikâye takvimi |
 | `takvim.js` | Takvim penceresi, hatırlatmalar, uyarılar ve simgedeki sayı |
 | `hizli.js` | Hızlı Bilgi: kartvizitler, fatura bilgileri, IBAN, seçim ve paylaşım |
-| `soy.js` | Soyağacı (v41; v43'te maket görünümü): üç boyutlu ağaç, kabartma harita zemini, ad etiketleri, kişi kartı ve formu |
+| `soy.js` | Soyağacı (v41; v43'te maket görünümü; v44'te kuşak tablosu, kişinin kendi soyu ve Türkiye haritası): üç boyutlu ağaç, kabartma harita zemini, ad etiketleri, kişi kartı ve formu |
 | `butce.js` | Kişisel Bütçe (v41): gelir, gider, kalemler ve fatura fotoğrafından hızlı gider |
 | `liste.js` | Şirket bilgileri ve IBAN'ların Excel görünümünde önizlemesi, kopyalama ve `.xlsx` çıktısı |
 | `post.js` | Kartvizit görselleri (tuvalde, cihazda çizilir) ve e-postaya yapışan renkli kartvizit |

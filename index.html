@@ -600,6 +600,9 @@
       <h3>Tehlikeli bölge</h3>
       <button type="button" class="btn danger" id="s-wipe">Bu cihazdaki şifreleri sil</button>
     </section>
+
+    <!-- v44: bu cihazda çalışan sürüm (sw.js'teki önbellek adından okunur) -->
+    <p class="muted small ayar-surum" id="s-surum"></p>
   </div>
 </dialog>
 
@@ -1249,11 +1252,26 @@
     <button type="button" class="soy-d" id="soy-herkes" aria-expanded="false" aria-controls="soy-liste" hidden>Herkes</button>
     <button type="button" class="icon-btn soy-x" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
-  <div class="soy-sahne">
-    <canvas id="soy-tuval" aria-hidden="true"></canvas>
+  <!-- v44: üç görünüm: kuşak tablosu, üç boyutlu maket, Türkiye haritası -->
+  <div class="soy-gorunum" role="group" aria-label="Görünüm">
+    <button type="button" id="soy-g-tablo" aria-pressed="true">Tablo</button>
+    <button type="button" id="soy-g-maket" aria-pressed="false">3B maket</button>
+    <button type="button" id="soy-g-harita" aria-pressed="false">Harita</button>
+  </div>
+  <div class="soy-sahne g-tablo">
+    <!-- tablo: kuşaklar yatay şeritlerdir, soy aşağıya doğru dallanır -->
+    <div class="soy-tablo" id="soy-tablo" role="group" aria-label="Kuşak tablosu: sürükleyince kayar, kişiye dokununca kendi soyu açılır"><div class="soy-tablo-ic" id="soy-tablo-ic"></div></div>
+    <canvas id="soy-tuval" aria-hidden="true" hidden></canvas>
     <!-- v43: kişiler dalların ucunda birer düğmedir; ağaç maketi arkada döner -->
-    <div class="soy-etiketler" id="soy-etiketler" role="group" aria-label="Ağaçtaki kişiler: sürükleyince ağaç döner, kişiye dokununca kartı açılır"></div>
-    <p class="soy-ipucu">Sürükle: döndür · kaydır ya da iki parmak: yakınlaş · kişiye dokun: kartı aç</p>
+    <div class="soy-etiketler" id="soy-etiketler" role="group" aria-label="Ağaçtaki kişiler: sürükleyince ağaç döner, kişiye dokununca kartı açılır" hidden></div>
+    <!-- harita: ağaç Şambayat'tan büyür, dallar yaşanan yerlere uzanır -->
+    <div class="soy-harita" id="soy-harita" hidden>
+      <canvas id="soy-harita-tuval" aria-hidden="true"></canvas>
+      <div class="soy-yerler" id="soy-yerler" role="group" aria-label="Haritadaki yerler: yere dokununca orada yaşayanlar açılır"></div>
+    </div>
+    <svg class="soy-bag yok" id="soy-bag" aria-hidden="true"><path class="sis"/><path class="oz"/></svg>
+    <p class="soy-ipucu" id="soy-ipucu"></p>
+    <span class="soy-adet" id="soy-adet" role="img"></span>
     <div class="soy-arac">
       <button type="button" class="soy-a" id="soy-yakin" aria-label="Yakınlaştır">+</button>
       <button type="button" class="soy-a" id="soy-uzak" aria-label="Uzaklaştır">−</button>
