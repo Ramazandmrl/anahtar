@@ -357,3 +357,18 @@ body:not(.ev) .sm-ev-alt, body:not(.ev) .sm-ev .sm-balonlar { display: none; }
 #dlg-not .nt-ust-sira { justify-content: flex-end; }
 #dlg-not .nt-aktar-d.hazir { min-height: 38px; border: 1px solid color-mix(in srgb, #7a44bd 34%, var(--line)); background: var(--card); color: #5b2c99; box-shadow: none; }
 :root[data-tema="koyu"] #dlg-not .nt-aktar-d.hazir { color: #d9c4f0; }
+
+/* ============================================================
+   v40 · GİRİŞ EKRANINDA SAMURAY AÇILIŞI: şifre girilmeden önce de aynı hikâye oynar. Sahne tüm ekranı kaplar;
+   yazı kutusu giriş kartının hemen üstünde durur (--giris-alt: kartın kapladığı yükseklik, samuray.js yazar)
+   ============================================================ */
+.journal.samuray { --ground-deep: #2b2a45; }
+.journal.samuray #jr-izle { display: none; }
+/* sahneye ve yol seçimine dokunulabilsin: üstteki boş alan dokunuşu arkadaki sahneye bırakır */
+.journal.samuray .jr, .journal.samuray .jr-stage { pointer-events: none; }
+.journal.samuray .jr > :not(.jr-stage) { pointer-events: auto; }
+.scene-back > .sm-ev::before { content: ""; position: absolute; left: 0; right: 0; top: 0; z-index: 1; height: 130px; background: linear-gradient(rgba(18, 16, 40, .5), transparent); pointer-events: none; }
+body .scene-back .sm-ev-alt { display: flex; bottom: calc(var(--giris-alt, 200px) + 10px); max-width: 492px; max-height: 196px; }
+body .scene-back .sm-ev .sm-balonlar { display: flex; padding-top: calc(env(safe-area-inset-top, 0px) + 64px); }
+body .scene-back .sm-dar .sm-ev-alt, body .scene-back .sm-ev.sm-dar .sm-balonlar { display: none; }
+@media (min-width: 761px) { body .scene-back .sm-ev-alt { bottom: 22px; } }

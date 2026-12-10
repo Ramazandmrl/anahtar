@@ -873,7 +873,7 @@ window.AnahtarSamuray = (() => {
   /* oto: ana ekrandaki kendiliğinden ilerleme (dokunuş sayılmaz: kilit süresini uzatmaz, sesi açmaz) */
   function ileri(oto) {
     if (!D) return;
-    if (oto !== true) { api.dokun(); sesAc(); }
+    if (oto !== true) { if (api && api.acik()) api.dokun(); sesAc(); }
     D.oto = null;
     if (D.giris > 0) { D.giris = 0.001; return; }
     if (D.kuyruk) { tamamla(); return; }
@@ -881,7 +881,7 @@ window.AnahtarSamuray = (() => {
   }
   function sec(k, oto) {
     if (!D) return;
-    if (oto !== true) { api.dokun(); sesAc(); }
+    if (oto !== true) { if (api && api.acik()) api.dokun(); sesAc(); }
     const p = D.perdeler[D.i], [etiket, sonuc] = p.sec[k];
     D.perdeler[D.i] = { ...p, secildi: true };
     D.perdeler.splice(D.i + 1, D.perdeler.length, { ...sonuc, secim: etiket, m: sonuc.m || 'zafer' }, D.varis);
@@ -936,7 +936,14 @@ window.AnahtarSamuray = (() => {
     /* ana ekranda sahne büyükken: balonlara yer kalsın diye en az 300 birim yükseklik, altta yazı için boş zemin */
     const buyuk = !!(D.ev && h > 220);
     const dpr = Math.min(2, window.devicePixelRatio || 1), o = Math.min(w / 304, h / (buyuk ? 300 : 232));
-    D.taban = buyuk ? Math.min(0.42, 236 / h) : 0;
+    /* giriş ekranında sahne tüm ekrana yayılır: giriş kartı ve üstündeki yazı kutusu kadar zemin boş bırakılır */
+    const giris = !!(D.ev && EV && EV.giris), alt = giris ? girisAlt() : 0;
+    const dar = giris && alt > h * 0.45; // kart ekranın yarısına yaklaşınca (ilk kurulum, açık klavye) yazı kutusu gizlenir, sahne görünür kalır
+    D.alt = alt;
+    D.taban = !buyuk ? 0 : giris ? Math.min(0.7, (alt + (dar ? 6 : 186)) / h) : Math.min(0.42, 236 / h);
+    if (giris) R.v.style.setProperty('--giris-alt', `${alt}px`); else R.v.style.removeProperty('--giris-alt');
+    R.v.classList.toggle('sm-giris', giris);
+    R.v.classList.toggle('sm-dar', dar);
     R.tuval.width = Math.round(w * dpr); R.tuval.height = Math.round(h * dpr);
     D.W = w / o; D.H = h / o;
     R.c.setTransform(o * dpr, 0, 0, o * dpr, 0, 0);
@@ -948,7 +955,7 @@ window.AnahtarSamuray = (() => {
     const bu = D, durgun = !!(D.ev && D.dur); // ana ekranda bir bölüm açıkken hikâye bekler; sahne üstteki şeritte canlı kalır
     const dt = sinirla((simdi - (D.once || simdi)) / 1000, 0, 0.05);
     D.once = simdi; D.t += dt;
-    if (R.sahne.clientWidth !== D.sw || R.sahne.clientHeight !== D.sh) { D.sw = R.sahne.clientWidth; D.sh = R.sahne.clientHeight; olcule(); }
+    if (R.sahne.clientWidth !== D.sw || R.sahne.clientHeight !== D.sh || (D.ev && EV.giris ? girisAlt() : 0) !== (D.alt || 0)) { D.sw = R.sahne.clientWidth; D.sh = R.sahne.clientHeight; olcule(); }
     if (D.giris > 0) {
       D.giris = Math.max(0, D.giris - dt);
       if (D.W) girisCiz(R.c, D.W, D.H, GIRIS - D.giris, D);
@@ -1042,10 +1049,16 @@ window.AnahtarSamuray = (() => {
     RE.baslik.textContent = ''; RE.adim.textContent = '';
     RE.c.setTransform(1, 0, 0, 1, 0, 0); RE.c.clearRect(0, 0, RE.tuval.width, RE.tuval.height);
   }
+  /* giriş ekranında sahnenin altında boş kalacak yer (px): giriş kartının üst kenarından ekranın altına */
+  function girisAlt() {
+    if (!EV || !EV.alt) return 0;
+    try { return Math.max(0, Math.round(EV.alt())); } catch { return 0; }
+  }
   function evAc(h) {
-    if (!api || !api.acik() || !EV || !EV.yuva || !EV.istek) return;
+    if (!EV || !EV.yuva || !EV.istek) return;
+    if (!EV.giris && !(api && api.acik())) return; // giriş ekranındaki hikâye kilitliyken de oynar: kasadan hiçbir şey kullanmaz
     if (D && !D.ev) return; // tam ekran açıkken beklenir; kapanınca başlar
-    if (!RE || !RE.v.isConnected) evKur();
+    if (!RE) evKur(); else if (RE.v.parentNode !== EV.yuva) EV.yuva.replaceChildren(RE.v); // tek oynatıcı: giriş ekranı ile ana ekran arasında taşınır
     if (D) cancelAnimationFrame(D.raf);
     R = RE;
     sustur();
@@ -1097,15 +1110,29 @@ window.AnahtarSamuray = (() => {
   /** Ana ekrandaki hikâyeyi başlatır (bir kez kurulur). o: { yuva, ses, ileri, tam } · yuva sahnenin çizileceği kutu, ötekiler düğmeler */
   function evBasla(o) {
     if (!api || !api.acik() || !o || !o.yuva) return;
-    if (!EV) {
-      EV = { ses: false, dur: false, ort: false, son: null };
+    if (!EV) EV = { ses: false, dur: false, ort: false, son: null };
+    if (!EV.bagli) {
+      EV.bagli = true;
       if (o.ses) o.ses.addEventListener('click', evSesDegistir);
       if (o.ileri) o.ileri.addEventListener('click', evIleri);
       if (o.tam) o.tam.addEventListener('click', () => { if (EV.istek && api.acik()) { api.dokun(); ac(EV.son || uret()); } });
     }
-    Object.assign(EV, { yuva: o.yuva, sesDugme: o.ses || null, istek: true });
+    Object.assign(EV, { yuva: o.yuva, sesDugme: o.ses || null, istek: true, giris: false, alt: null });
     evDugme();
+    /* giriş ekranında başlayan hikâye girişten sonra ana ekranda kaldığı yerden sürer */
+    if (D && D.ev && RE && RE.v.parentNode !== o.yuva) o.yuva.replaceChildren(RE.v);
     if (!D) evAc(uret());
+  }
+  /** Giriş (şifre) ekranındaki açılış: aynı samuray hikâyesi kilitliyken de kendiliğinden oynar. Sessizdir, kasadan
+      hiçbir şey okumaz ve yazmaz. o: { yuva, alt } · yuva tüm ekranı kaplayan kutu, alt() giriş kartının kapladığı yükseklik (px) */
+  function girisBasla(o) {
+    if (!o || !o.yuva || (api && api.acik())) return;
+    if (!EV) EV = { ses: false, dur: false, ort: false, son: null };
+    if (D && !D.ev) kapat();
+    Object.assign(EV, { yuva: o.yuva, alt: o.alt || null, giris: true, istek: true, ses: false, dur: false, ort: false });
+    evDugme();
+    if (D && D.ev) { if (RE && RE.v.parentNode !== o.yuva) o.yuva.replaceChildren(RE.v); return; }
+    evAc(uret());
   }
   function evDuraklat(b) { if (!EV) return; EV.dur = !!b; evBekleme(); }
   function evOrt(b) { if (!EV) return; EV.ort = !!b; evBekleme(); }
@@ -1211,5 +1238,5 @@ window.AnahtarSamuray = (() => {
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); if (!R.devam.hidden) ileri(); else if (D.kuyruk) tamamla(); }
   });
 
-  return Object.freeze({ baslat, vitrin, yenile, temizle, kapat, uret, ozet, evBasla, evDuraklat, evOrt });
+  return Object.freeze({ baslat, vitrin, yenile, temizle, kapat, uret, ozet, evBasla, evDuraklat, evOrt, girisBasla });
 })();

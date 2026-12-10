@@ -22,6 +22,8 @@ Yeni kurulumda ve şifre değiştirirken giriş şifresi 4–10 rakamdır. Daha 
 
 ## Açılış ekranı
 
+**v40 · samuray açılışı:** Şifre girilmeden önce de ana ekrandaki samuray hikâyesi oynar. Sahne tüm ekrana yayılır; hikâyenin yazı kutusu giriş kartının hemen üstünde durur (geniş ekranda altta ortada). Hikâye kendiliğinden ilerler, sessizdir, kasadan hiçbir şey okumaz ve yazmaz; yol seçimine dokunulabilir. Giriş yapınca aynı hikâye ana ekranda kaldığı yerden sürer; kilitlenince giriş ekranında yeni bir hikâye başlar. İlk kurulumda (kart büyükken) yazı kutusu gizlenir, sahne görünür kalır. Giriş ekranında **İzle** düğmesi artık yoktur. `samuray.js` yüklenemezse eski genç sahnesi kurulur; aşağıdaki anlatım o sahneye aittir.
+
 Tüm ekrana yayılan canlı bir sahne; üzerinde yalnızca sade bir giriş alanı: **Şifre** kutusu (içinde göz ve küçük **ABC** düğmesi) ve **Giriş** düğmesi. Takvim açılış ekranında görünmez; giriş yaptıktan sonra üst çubuktaki takvim simgesiyle açılır. Genç, mevsime (tarih), günün saatine ve isteğe bağlı olarak havaya göre değişen manzarada yürür. Yürüyüş sırayla yön değiştirir: sağa, sola, arada bize doğru ya da ufka (bu sırada şairane bir cümle söyler). Manzara da değişir: park, sahil, orman, köy, çarşı, dağ, göl, antik kent, Kapadokya, plaj. Her mevsimde her saatin kendi üç senaryosu vardır. Açılışta kendiliğinden ses çalmaz ve altında yazı bulunmaz. Girişten sonra aynı sahne üst şeritte sürer. Hava için **Ayarlar → Açılış ekranı · hava durumu** bölümüne şehir yazılır (Open-Meteo, anahtar gerekmez).
 
 - **İzle:** Giriş ekranındaki **İzle** düğmesi sahneyi tam ekran açar. **Sesi aç** ile sahnenin ortam sesleri gelir (yere, saate ve havaya göre rüzgâr, kuşlar, dalga, çarşı uğultusu, yağmur, gece cırcır böcekleri, adımlar; tarayıcıda üretilir, müzik değildir). **Sıradaki an** başka bir ana geçer. **Günün hikâyesi** bugünün hikâyesini tam ekran açar (giriş yapmadan da). Ses tercihi hatırlanır. Uygulama, sesin iPhone sessiz moddayken de duyulmasını ister; telefonda duyulmazsa sessiz modu kapat.
@@ -219,7 +221,7 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `samuray-kayit.js`, `ses/samuray/` | Samuray hikâyelerinin anlatım, ezgi ve ses kayıtları; satır zamanları |
 | `muzik.js`, `besteci.js` | Çalgı sesleri, klasik pasajlar ve besteci |
 | `ses.js`, `ses/` | Anlatıcı Ramazan'ın kayıtları ve bölüm zamanları |
-| `journal.js` | Açılış başlığı ve hikâye takvimi |
+| `journal.js` | Açılış başlığı, giriş ekranındaki samuray açılışı (v40) ve hikâye takvimi |
 | `takvim.js` | Takvim penceresi, hatırlatmalar, uyarılar ve simgedeki sayı |
 | `hizli.js` | Hızlı Bilgi: kartvizitler, fatura bilgileri, IBAN, seçim ve paylaşım |
 | `liste.js` | Şirket bilgileri ve IBAN'ların Excel görünümünde önizlemesi, kopyalama ve `.xlsx` çıktısı |

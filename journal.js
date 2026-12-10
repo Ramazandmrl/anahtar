@@ -259,7 +259,7 @@ window.AnahtarJournal = (() => {
     document.body.classList.remove('story-open');
     if (window.AnahtarDoga) window.AnahtarDoga.kapat();
     sesOturumu(false);
-    if (!$('screen-auth').hidden) SC().mount($('sceneSlotAuth'), { stage: $('jrStage'), host: $('screen-auth') });
+    if (!$('screen-auth').hidden) girisSahnesi();
     else SC().pause();
   }
   /* telefonun geri tuşu da kapatır */
@@ -298,7 +298,18 @@ window.AnahtarJournal = (() => {
   }
   bindIzle();
 
-  /** Açılış ekranı görünür olduğunda: sahne tüm ekrana yayılır, genç orta alanda yürür. */
+  /* Giriş (şifre) ekranının arkası (v40): ana ekrandaki samuray hikâyesi burada da kendiliğinden oynar; sahne tüm
+     ekrana yayılır, giriş kartının kapladığı yer kadar zemin boş kalır. samuray.js yoksa gencin sahnesi kurulur. */
+  function girisSahnesi() {
+    const sm = window.AnahtarSamuray, ekran = $('screen-auth'), yuva = $('sceneSlotAuth');
+    if (!sm || !sm.girisBasla) { SC().mount(yuva, { stage: $('jrStage'), host: ekran }); return; }
+    SC().pause();
+    ekran.classList.add('samuray');
+    ekran.dataset.part = 'gece'; // koyu sahnenin üstünde başlık açık renk yazılır
+    $('jr-izle').hidden = true;
+    sm.girisBasla({ yuva, alt: () => yuva.getBoundingClientRect().bottom - $('jrStage').getBoundingClientRect().bottom });
+  }
+  /** Açılış ekranı görünür olduğunda: sahne tüm ekrana yayılır, samuray hikâyesi oynar. */
   function start() {
     bindOnce();
     if (izliyor) { izliyor = false; $('scene-view').hidden = true; document.body.classList.remove('story-open'); } // kilitlenince izleme kapanır
@@ -306,7 +317,7 @@ window.AnahtarJournal = (() => {
     const t = dayOnly(new Date());
     CAL.sel = t; CAL.cursor = new Date(t.getFullYear(), t.getMonth(), 1);
     renderHeader(); renderCal(false);
-    SC().mount($('sceneSlotAuth'), { stage: $('jrStage'), host: $('screen-auth') });
+    girisSahnesi();
   }
   /** Girişten sonra gencin sahnesi durur: ana ekranda samuray hikâyesi oynar (v37, samuray.js). */
   function stop() {
