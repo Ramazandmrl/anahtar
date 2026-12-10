@@ -195,7 +195,7 @@
       <button type="button" class="icon-btn tk-ac ust-sor" id="ust-sor" aria-label="Claude’a sor" title="Claude’a sor (seçili yazı kendiliğinden gelir)"><svg class="i" aria-hidden="true"><use href="#i-sor"/></svg></button>
       <button type="button" class="ds-pil" id="ds-pil" aria-label="Kapasite"><span class="pil" aria-hidden="true"><i id="ds-pil-dolu"></i></span></button>
     </div>
-    <div class="banner-brand"><img src="icons/portre.svg" alt="RaDe" class="banner-icon"><img src="img/damga.svg" alt="Bayat boyu damgası" class="banner-damga"></div>
+    <div class="banner-brand"><img src="icons/portre.svg" alt="RaDe" class="banner-icon"><button type="button" class="damga-d" id="soy-ac" data-soy-ac aria-label="Soyağacını aç" title="Soyağacı"><img src="img/damga.svg" alt="Bayat boyu damgası" class="banner-damga"></button></div>
     <!-- hikâye düğmeleri yalnızca ana ekranda (sahne büyükken) görünür: ses, sonraki perde, tam ekran -->
     <div class="banner-dugmeler">
       <button type="button" class="izle-btn ev-yalniz" id="ev-ses" aria-pressed="false"><svg class="i s-kapali" aria-hidden="true"><use href="#i-mute"/></svg><svg class="i s-acik" aria-hidden="true"><use href="#i-sound"/></svg><span>Sesi aç</span></button>
@@ -1240,6 +1240,113 @@
   <button type="button" role="menuitem" id="bas-metin"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg><span>Metni seç</span></button>
 </div>
 
+<!-- ============ SOYAĞACI (v41) ============
+     Bayat damgasına dokununca açılır. Üç boyutlu ağaç Şambayat haritasının üstünde durur; kişiler şifreli kayıtlardır. -->
+<dialog id="dlg-soy" class="soy-pencere" aria-labelledby="soy-baslik">
+  <div class="soy-ust">
+    <img src="img/damga.svg" alt="" class="soy-damga">
+    <div class="soy-ad"><h2 id="soy-baslik">Soyağacı</h2><small id="soy-sayi"></small></div>
+    <button type="button" class="soy-d" id="soy-herkes" aria-expanded="false" aria-controls="soy-liste" hidden>Herkes</button>
+    <button type="button" class="icon-btn soy-x" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="soy-sahne">
+    <canvas id="soy-tuval" aria-label="Üç boyutlu soyağacı: sürükleyince döner, kişiye dokununca kartı açılır"></canvas>
+    <div class="soy-arac">
+      <button type="button" class="soy-a" id="soy-yakin" aria-label="Yakınlaştır">+</button>
+      <button type="button" class="soy-a" id="soy-uzak" aria-label="Uzaklaştır">−</button>
+      <button type="button" class="soy-a yazi" id="soy-tum">Bütün ağaç</button>
+      <button type="button" class="soy-a yazi" id="soy-ben" hidden>Ben</button>
+    </div>
+    <div class="soy-bos" id="soy-bos" hidden>
+      <p>Ağaç seninle başlar. Önce kendini ekle; sonra anneni, babanı, eşini ve çocuklarını ekledikçe dallanır ve yeşillenir.</p>
+      <button type="button" class="btn primary" id="soy-basla">Kendini ekle</button>
+    </div>
+    <div class="soy-liste" id="soy-liste" hidden>
+      <input type="search" id="soy-ara" placeholder="Kişi ara" autocomplete="off" aria-label="Kişi ara">
+      <div class="soy-liste-ic" id="soy-liste-ic"></div>
+    </div>
+    <div class="soy-kart" id="soy-kart" hidden></div>
+  </div>
+</dialog>
+<dialog id="dlg-soy-kisi" class="sheet soy-form-sheet" aria-labelledby="soy-form-baslik">
+  <form id="soy-form" class="stack" novalidate>
+    <div class="sheet-head">
+      <h2 id="soy-form-baslik">Kişi</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="soy-iki">
+      <label>Ad<input type="text" id="soy-f-ad" autocomplete="off" autocapitalize="words" maxlength="60"></label>
+      <label>Soyad<input type="text" id="soy-f-soyad" autocomplete="off" autocapitalize="words" maxlength="60"></label>
+    </div>
+    <div class="soy-cins" role="radiogroup" aria-label="Cinsiyet">
+      <label><input type="radio" name="soy-f-c" value="e"><span>Erkek</span></label>
+      <label><input type="radio" name="soy-f-c" value="k"><span>Kadın</span></label>
+    </div>
+    <div class="soy-iki">
+      <label>Doğum tarihi<input type="text" id="soy-f-dt" autocomplete="off" inputmode="numeric" placeholder="gg.aa.yyyy ya da yalnız yıl" maxlength="10"></label>
+      <label>Doğum yeri<input type="text" id="soy-f-dy" autocomplete="off" autocapitalize="words" maxlength="60"></label>
+    </div>
+    <div class="soy-iki">
+      <label>Yaşadığı yer<input type="text" id="soy-f-yer" autocomplete="off" autocapitalize="words" maxlength="60"></label>
+      <label>Mesleği<input type="text" id="soy-f-is" autocomplete="off" maxlength="60"></label>
+    </div>
+    <label>Vefat tarihi (varsa)<input type="text" id="soy-f-vt" autocomplete="off" inputmode="numeric" placeholder="gg.aa.yyyy ya da yalnız yıl" maxlength="10"></label>
+    <label id="soy-f-diger-satir" hidden>Öbür ebeveyn<select id="soy-f-diger"></select></label>
+    <div class="soy-foto">
+      <span class="soy-foto-on" id="soy-foto-on"></span>
+      <button type="button" class="btn" id="soy-foto-sec">Fotoğraf seç</button>
+      <button type="button" class="link-btn" id="soy-foto-sil" hidden>Kaldır</button>
+      <input type="file" id="soy-foto-dosya" accept="image/*" hidden>
+    </div>
+    <p class="error" id="soy-form-hata" aria-live="assertive"></p>
+    <div class="row between">
+      <button type="button" class="btn danger" id="soy-sil" hidden>Kişiyi sil</button>
+      <button type="submit" class="btn primary" id="soy-kaydet">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+<!-- Kişisel Bütçe (v41): Hızlı Bilgi › Benim’den açılır; gelir, gider ve fatura fotoğrafından hızlı gider -->
+<dialog id="dlg-butce" class="bt-pencere" aria-labelledby="bt-baslik">
+  <div class="bt-ust">
+    <span class="bt-simge" aria-hidden="true">₺</span>
+    <div class="bt-ad"><h2 id="bt-baslik">Kişisel Bütçe</h2><small id="bt-alt"></small></div>
+    <button type="button" class="icon-btn bt-x" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="bt-govde" id="bt-govde"></div>
+  <div class="bt-eylemler">
+    <button type="button" class="bt-eylem foto" id="bt-foto"><span aria-hidden="true">📷</span>Fotoğraf çek</button>
+    <button type="button" class="bt-eylem gider" id="bt-gider"><span aria-hidden="true">−</span>Gider yaz</button>
+    <button type="button" class="bt-eylem gelir" id="bt-gelir"><span aria-hidden="true">+</span>Gelir yaz</button>
+  </div>
+  <input type="file" id="bt-foto-dosya" accept="image/*" capture="environment" hidden>
+</dialog>
+<dialog id="dlg-butce-kayit" class="sheet bt-form-sheet" aria-labelledby="bt-form-baslik">
+  <form id="bt-form" class="stack" novalidate>
+    <div class="sheet-head">
+      <h2 id="bt-form-baslik">Gider yaz</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="bt-okuma" id="bt-okuma" aria-live="polite" hidden></p>
+    <div class="bt-tur" role="radiogroup" aria-label="Tür">
+      <label><input type="radio" name="bt-f-y" value="gider"><span>Gider</span></label>
+      <label><input type="radio" name="bt-f-y" value="gelir"><span>Gelir</span></label>
+    </div>
+    <label class="bt-tutar">Tutar (₺)<input type="text" id="bt-f-tu" inputmode="decimal" autocomplete="off" placeholder="0,00" maxlength="14"></label>
+    <div class="bt-kat" id="bt-f-kat" role="radiogroup" aria-label="Kalem"></div>
+    <div class="soy-iki">
+      <label>Tarih<input type="date" id="bt-f-g"></label>
+      <label>Not (isteğe bağlı)<input type="text" id="bt-f-n" autocomplete="off" maxlength="60"></label>
+    </div>
+    <button type="button" class="link-btn" id="bt-galeri">Galeriden fatura ya da fiş fotoğrafı seç</button>
+    <input type="file" id="bt-galeri-dosya" accept="image/*" hidden>
+    <p class="error" id="bt-form-hata" aria-live="assertive"></p>
+    <div class="row between">
+      <button type="button" class="btn danger" id="bt-sil" hidden>Sil</button>
+      <button type="submit" class="btn primary" id="bt-kaydet">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script defer src="karakter.js"></script>
@@ -1260,6 +1367,8 @@
 <script defer src="samuray-kayit.js"></script>
 <script defer src="samuray-ses.js"></script>
 <script defer src="samuray.js"></script>
+<script defer src="soy.js"></script>
+<script defer src="butce.js"></script>
 <script defer src="kisa-tarih.js"></script>
 <script defer src="kisa-ask.js"></script>
 <script defer src="kisa-roman.js"></script>

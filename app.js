@@ -535,6 +535,8 @@
     if (window.AnahtarOzdeyis) window.AnahtarOzdeyis.temizle();
     if (window.AnahtarOyun) window.AnahtarOyun.kapat();
     if (window.AnahtarSamuray) window.AnahtarSamuray.temizle();
+    if (window.AnahtarSoy) window.AnahtarSoy.temizle(); // soyağacı: adlar, fotoğraflar ve çizim silinir
+    if (window.AnahtarButce) window.AnahtarButce.temizle(); // kişisel bütçe: tutarlar ve form silinir
     if (window.AnahtarKisa) window.AnahtarKisa.temizle(); // süren kayıt ve video durur
     if (window.AnahtarSeslendir) window.AnahtarSeslendir.dur();
     unloadFrame();
@@ -810,7 +812,7 @@
     if (window.AnahtarHizli) {
       window.AnahtarHizli.baslat(Object.freeze({
         acik: unlocked,
-        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-') && !e.id.startsWith('hb-nt-') && !e.id.startsWith('hb-tk-') && !e.id.startsWith('hb-pr-') && !e.id.startsWith('hb-kh-')) : []),
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-') && !e.id.startsWith('hb-nt-') && !e.id.startsWith('hb-tk-') && !e.id.startsWith('hb-pr-') && !e.id.startsWith('hb-kh-') && !e.id.startsWith('hb-sy-') && !e.id.startsWith('hb-bt-')) : []),
         yaz: upsertExtra,
         topluYaz: upsertMany,
         sil: removeExtra,
@@ -916,6 +918,28 @@
         bildir: toast,
         dokun: touch,
         kopyala: copyForShare,
+      }));
+    }
+    /* Soyağacı (v41): kişiler "hb-sy-…" kayıtlarıdır; küçültülmüş fotoğraf kaydın içindedir */
+    if (window.AnahtarSoy) {
+      window.AnahtarSoy.baslat(Object.freeze({
+        acik: unlocked,
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-sy-')) : []),
+        topluYaz: upsertMany,
+        sil: removeExtra,
+        bildir: toast,
+        dokun: touch,
+      }));
+    }
+    /* Kişisel Bütçe (v41): gelir ve giderler "hb-bt-…" kayıtlarıdır */
+    if (window.AnahtarButce) {
+      window.AnahtarButce.baslat(Object.freeze({
+        acik: unlocked,
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-bt-')) : []),
+        yaz: upsertExtra,
+        sil: removeExtra,
+        bildir: toast,
+        dokun: touch,
       }));
     }
     /* Kısa Hikâyeler stüdyosu: seçimler "hb-kh-<eser>" kayıtlarıdır; görsel, ses ve video cihaz anahtarıyla şifrelenir */

@@ -136,6 +136,11 @@
     }
     return veriOnbellek.get(id);
   }
+  /** Dosyanın çözülmüş sayfaları (Şirketsel raporları bununla çizilir); kilitliyken boş döner. */
+  async function veri(id) {
+    if (!api || !api.acik()) return null;
+    try { return await veriAl(id); } catch { return null; }
+  }
   /** Yüklenen bütün dosyaların satırlarında arar. */
   async function ara(sorgu) {
     const q = kucuk(String(sorgu || '').trim());
@@ -300,5 +305,5 @@
     for (const id of ['dx-sayfalar', 'dx-kartlar', 'dx-govde', 'dx-paylas']) $(id).replaceChildren();
   }
 
-  window.AnahtarDosya = Object.freeze({ baslat, liste, ekle, ara, goster, temizle, incele });
+  window.AnahtarDosya = Object.freeze({ baslat, liste, ekle, ara, goster, temizle, incele, veri });
 })();

@@ -903,6 +903,15 @@
     return kap;
   }
 
+  /* Benim: Kişisel Bütçe satırı (butce.js). Alt yazıda bu ayın gideri ve geliri; dokununca bütçe penceresi açılır */
+  function butceSatiri() {
+    const b = dugme('hb-co hb-ben-satir hb-butce', null, () => window.AnahtarButce.ac());
+    const t = el('span', 'hb-co-t');
+    t.append(el('b', '', 'Kişisel Bütçe'), el('small', '', window.AnahtarButce.ozet()));
+    b.append(el('span', 'hb-co-ic butce', '₺'), t, satirOku());
+    return b;
+  }
+
   /* v37: Hızlı Bilgi üç kutuyla açılır: Diğer Şifreler (liste ayrı görünümde), Şirket Kartvizitleri ve Benim.
      v38: Benim açılınca üç kapalı satır gelir: adım (dokununca kartvizitim), IBAN'larım, Kişiler.
      Bir kutu açıkken altında başka bir şey (Yasal Rakamlar, not) görünmez. */
@@ -923,7 +932,9 @@
       }
       const ibanKutusu = el('article', 'hb-vcard hb-v-iban');
       ibanKutusu.appendChild(benimIbanlar(kisiler[0] || null));
-      dugumler.push(ibanKutusu, bolumKutulari('tpl-kisiler-kutu'));
+      dugumler.push(ibanKutusu);
+      if (window.AnahtarButce) dugumler.push(butceSatiri());
+      dugumler.push(bolumKutulari('tpl-kisiler-kutu'));
     }
     if (acikBolum === 'sirket') dugumler.push(sirketBolumu());
     const yasal = window.AnahtarYasal;
