@@ -111,7 +111,7 @@ window.AnahtarSamuray = (() => {
   let AC = null, motor = null, saat = 0;
   const sesOturumu = (calar) => { try { if (navigator.audioSession) navigator.audioSession.type = calar ? 'playback' : 'auto'; } catch { /* desteklenmiyor */ } };
   function sesAc() {
-    if (!D || !(sesAcik() || anlatAcik()) || !window.AnahtarSamuraySes) return;
+    if (!D || (D.ev && !EV.ses) || !(sesAcik() || anlatAcik()) || !window.AnahtarSamuraySes) return;
     try {
       if (!AC) {
         const C = window.AudioContext || window.webkitAudioContext;
@@ -168,7 +168,7 @@ window.AnahtarSamuray = (() => {
   }
   function cihazlaOku(metin) {
     const S = window.AnahtarSeslendir, m = motor;
-    if (!S) return;
+    if (!S || (D && D.ev && !EV.ses)) return; // ana ekranda ses kapalıyken okunmaz
     if (m) m.anlatim(true);
     if (S.oku(metin, { hiz: 0.93, bitti: () => { if (m === motor && m) m.anlatim(false); } })) return;
     if (m) m.anlatim(false);
@@ -639,7 +639,7 @@ window.AnahtarSamuray = (() => {
   }
   /* bir kare: sahne, at, samuray, yoldaki kişi, hava; gerilimde kamera yaklaşır, kararır */
   function kare(c, W, H, d, dt) {
-    const yer = Math.round(H - Math.max(40, H * 0.15)), ayak = yer + 11;
+    const yer = Math.round(H - Math.max(40, H * (d.taban || 0.15))), ayak = yer + 11; // taban: ana ekranda yazıya ayrılan alt pay
     if (d.bitti) { sonSahne(c, W, H, yer, d, dt); return; }
     const rx = d.diger ? W * 0.55 : W * 0.6, ax = rx - 106, kisneyen = d.konusan === 'at';
     const yakin = Math.max(d.yakin || 1, d.sarsinti > 0.02 ? 1.05 : 1);
@@ -739,7 +739,9 @@ window.AnahtarSamuray = (() => {
   }
 
   /* ====================================================================== OYNATICI */
-  let api = null, R = null, D = null;
+  /* R: o an çizilen oynatıcının parçaları. RT tam ekran penceresi, RE ana ekrandaki gömülü oynatıcı (v37).
+     EV: ana ekran oynatıcısının ayarı (yuva, düğmeler, ses, bekleme). D.ev ana ekranda oynayan hikâyedir. */
+  let api = null, R = null, D = null, RT = null, RE = null, EV = null;
   function kur() {
     const v = el('div', 'sm');
     v.hidden = true;
@@ -766,16 +768,17 @@ window.AnahtarSamuray = (() => {
     tuval.setAttribute('aria-hidden', 'true');
     balonlar.setAttribute('aria-live', 'polite');
     sahne.append(tuval, balonlar);
-    sahne.addEventListener('click', () => { if (D && (D.giris > 0 || D.kuyruk)) ileri(); });
-    const alt = el('div', 'sm-alt'), anlatim = el('p', 'sm-anlatim'), secim = el('div', 'sm-secim'), devam = dugme('sm-devam', 'Devam ›', ileri), son = el('div', 'sm-son');
+    sahne.addEventListener('click', () => { if (D && !D.ev && (D.giris > 0 || D.kuyruk)) ileri(); });
+    const alt = el('div', 'sm-alt'), anlatim = el('p', 'sm-anlatim'), secim = el('div', 'sm-secim'), devam = dugme('sm-devam', 'Devam ›', () => ileri()), son = el('div', 'sm-son');
     anlatim.setAttribute('aria-live', 'polite');
     alt.append(anlatim, secim, devam, son);
     v.append(ust, sahne, alt);
     document.body.appendChild(v);
-    R = { v, sahne, tuval, c: tuval.getContext('2d'), balonlar, baslik, adim, anlat, ses, anlatim, secim, devam, son };
+    RT = { v, sahne, tuval, c: tuval.getContext('2d'), balonlar, baslik, adim, anlat, ses, anlatim, secim, devam, son };
   }
   function sesDugmeleri() {
-    const s = sesAcik(), a = anlatAcik();
+    if (!RT) return;
+    const R = RT, s = sesAcik(), a = anlatAcik();
     R.ses.setAttribute('aria-pressed', String(s)); R.ses.title = R.ses.ariaLabel = s ? 'Ezgi ve sesler açık' : 'Ezgi ve sesler kapalı';
     R.anlat.setAttribute('aria-pressed', String(a)); R.anlat.title = R.anlat.ariaLabel = a ? 'Anlatıcı Ramazan açık' : 'Anlatıcı kapalı';
   }
@@ -795,7 +798,7 @@ window.AnahtarSamuray = (() => {
     R.anlatim.appendChild(yazi);
     sustur();
     const kayit = perdeKaydi(p);
-    Object.assign(D, { kayit, yedek: false });
+    Object.assign(D, { kayit, yedek: false, oto: null });
     D.kuyruk = [{ yer: yazi, metin: p.a, hiz: 44, kim: '', satir: kayit && kayit.anlatim }, ...p.b.map(([kim, metin], i) => ({ kim, metin, hiz: 28, satir: kayit && kayit.balonlar[i] }))];
     D.sira = 0; D.harf = 0; D.bekle = 0.3;
     sesDurumu();
@@ -860,20 +863,25 @@ window.AnahtarSamuray = (() => {
       R.secim.replaceChildren(el('p', 'sm-soru', p.soru), ...p.sec.map(([etiket], k) => dugme(`sm-sec s${k}`, etiket, () => sec(k))));
       R.secim.hidden = false;
       soruyuSoyle(p);
+      if (D.ev) D.oto = { kalan: 11, is: () => sec(Math.floor(Math.random() * p.sec.length), true) }; // ana ekranda: dokunulmazsa yol kendi seçilir
       return;
     }
     R.devam.textContent = D.i < D.perdeler.length - 1 ? 'Devam ›' : 'Yolun sözü ›';
+    /* ana ekranda hikâye kendiliğinden ilerler: kayıtlı ses yazıyla birlikte biter; yoksa okumaya yetecek kadar beklenir */
+    if (D.ev) D.oto = { kalan: EV.ses && anlatAcik() && D.kayit && !D.yedek ? 2.6 : Math.max(4, perdeMetni(p).length / 14 - D.gecen + 2), is: () => ileri(true) };
   }
-  function ileri() {
+  /* oto: ana ekrandaki kendiliğinden ilerleme (dokunuş sayılmaz: kilit süresini uzatmaz, sesi açmaz) */
+  function ileri(oto) {
     if (!D) return;
-    api.dokun(); sesAc();
+    if (oto !== true) { api.dokun(); sesAc(); }
+    D.oto = null;
     if (D.giris > 0) { D.giris = 0.001; return; }
     if (D.kuyruk) { tamamla(); return; }
     if (D.i < D.perdeler.length - 1) { D.i++; perdeAc(); } else sonAc();
   }
-  function sec(k) {
+  function sec(k, oto) {
     if (!D) return;
-    api.dokun(); sesAc();
+    if (oto !== true) { api.dokun(); sesAc(); }
     const p = D.perdeler[D.i], [etiket, sonuc] = p.sec[k];
     D.perdeler[D.i] = { ...p, secildi: true };
     D.perdeler.splice(D.i + 1, D.perdeler.length, { ...sonuc, secim: etiket, m: sonuc.m || 'zafer' }, D.varis);
@@ -891,7 +899,8 @@ window.AnahtarSamuray = (() => {
     kaydet.disabled = D.kayitli;
     const paylas = dugme('sm-ikinci', 'Paylaş', () => paylasMetni(hikayeMetni(D)));
     dugmeler.append(kaydet, paylas);
-    R.son.replaceChildren(el('small', 'sm-son-ust', 'Yolun sözü'), soz, dugmeler);
+    if (D.ev) { R.son.replaceChildren(el('small', 'sm-son-ust', 'Yolun sözü'), soz); D.oto = { kalan: 14, is: () => evAc(uret()) }; } // ana ekranda sıradaki hikâye kendiliğinden başlar
+    else R.son.replaceChildren(el('small', 'sm-son-ust', 'Yolun sözü'), soz, dugmeler);
     R.son.hidden = false;
     sustur();
     sesDurumu();
@@ -924,15 +933,19 @@ window.AnahtarSamuray = (() => {
     if (!D || !R) return;
     const w = R.sahne.clientWidth, h = R.sahne.clientHeight;
     if (!w || !h) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1), o = Math.min(w / 304, h / 232);
+    /* ana ekranda sahne büyükken: balonlara yer kalsın diye en az 300 birim yükseklik, altta yazı için boş zemin */
+    const buyuk = !!(D.ev && h > 220);
+    const dpr = Math.min(2, window.devicePixelRatio || 1), o = Math.min(w / 304, h / (buyuk ? 300 : 232));
+    D.taban = buyuk ? Math.min(0.42, 236 / h) : 0;
     R.tuval.width = Math.round(w * dpr); R.tuval.height = Math.round(h * dpr);
     D.W = w / o; D.H = h / o;
     R.c.setTransform(o * dpr, 0, 0, o * dpr, 0, 0);
-    const ayak = Math.round(D.H - Math.max(40, D.H * 0.15)) + 11;
+    const ayak = Math.round(D.H - Math.max(40, D.H * (D.taban || 0.15))) + 11;
     R.balonlar.style.height = `${Math.max(96, Math.round((ayak - 128) * o))}px`;
   }
   function dongu(simdi) {
     if (!D) return;
+    const bu = D, durgun = !!(D.ev && D.dur); // ana ekranda bir bölüm açıkken hikâye bekler; sahne üstteki şeritte canlı kalır
     const dt = sinirla((simdi - (D.once || simdi)) / 1000, 0, 0.05);
     D.once = simdi; D.t += dt;
     if (R.sahne.clientWidth !== D.sw || R.sahne.clientHeight !== D.sh) { D.sw = R.sahne.clientWidth; D.sh = R.sahne.clientHeight; olcule(); }
@@ -941,7 +954,7 @@ window.AnahtarSamuray = (() => {
       if (D.W) girisCiz(R.c, D.W, D.H, GIRIS - D.giris, D);
       if (!D.giris) { D.solma = 1; perdeVurgusu(); }
     } else {
-      D.gecen += dt;
+      if (!durgun) D.gecen += dt;
       D.yurur = !D.bitti && D.gecen < D.yuruSure;
       if (D.yurur) {
         D.kay += dt * 46; D.faz += dt * 7;
@@ -958,16 +971,21 @@ window.AnahtarSamuray = (() => {
         kare(R.c, D.W, D.H, D, dt);
         if (D.solma > 0) { R.c.fillStyle = `rgba(236,232,224,${D.solma})`; R.c.fillRect(0, 0, D.W, D.H); D.solma = Math.max(0, D.solma - dt * 2.4); }
       }
-      yazdir(dt);
+      if (!durgun) yazdir(dt);
     }
-    D.raf = requestAnimationFrame(dongu);
+    if (!durgun && D === bu && D.oto && !D.giris) {
+      D.oto.kalan -= dt;
+      if (D.oto.kalan <= 0) { const is = D.oto.is; D.oto = null; is(); }
+    }
+    if (D === bu) D.raf = requestAnimationFrame(dongu); // yeni hikâye başladıysa onun döngüsü sürer
   }
   /** hikâyeyi tam ekran oynatır; yeni hikâye ya da defterden bir kayıt */
   function ac(h) {
     if (!api || !api.acik()) return;
     if (window.AnahtarHikaye) window.AnahtarHikaye.close();
-    if (!R) kur();
-    if (D) cancelAnimationFrame(D.raf);
+    if (!RT) kur();
+    if (D) { cancelAnimationFrame(D.raf); if (D.ev) { sustur(); evBosalt(); } } // ana ekrandaki hikâye yerini tam ekrana bırakır
+    R = RT;
     D = { ad: h.ad, perdeler: h.perdeler.slice(), varis: h.varis || null, soz: h.soz, kayitli: !!h.kayitli, i: 0, t: 0, kay: Math.random() * 600, faz: 0, tane: [], taneHava: null, giris: GIRIS, gerginlik: 0 };
     R.v.hidden = false;
     document.body.classList.add('sm-acik');
@@ -984,16 +1002,113 @@ window.AnahtarSamuray = (() => {
   }
   function kapat() {
     if (!D) return;
+    const evdi = !!D.ev;
     cancelAnimationFrame(D.raf);
     D = null;
     sesKapat();
     sesOturumu(false);
     if (window.AnahtarSeslendir) window.AnahtarSeslendir.dur();
-    R.v.hidden = true;
+    if (evdi) { evBosalt(); return; }
+    RT.v.hidden = true;
     document.body.classList.remove('sm-acik');
-    for (const x of [R.balonlar, R.anlatim, R.secim, R.son]) x.replaceChildren();
-    R.baslik.textContent = '';
+    for (const x of [RT.balonlar, RT.anlatim, RT.secim, RT.son]) x.replaceChildren();
+    RT.baslik.textContent = '';
+    if (EV && EV.istek) evAc(uret()); // tam ekran kapanınca ana ekranda yeni bir hikâye başlar
   }
+
+  /* ====================================================================== ANA EKRAN (v37)
+     Girişten sonra ana ekranda bir samuray hikâyesi kendiliğinden oynar: düğmeye basmak gerekmez, yazı sahnenin
+     üstünde akar, zor anda dokunulmazsa yol kendi seçilir, hikâye bitince yenisi başlar. Ses kapalı başlar.
+     Bir bölüm açılınca sahne üstteki ince şeritte kalır ve hikâye bekler. */
+  function evKur() {
+    const v = el('div', 'sm-ev');
+    const sahne = el('div', 'sm-sahne'), tuval = el('canvas'), balonlar = el('div', 'sm-balonlar');
+    tuval.setAttribute('aria-hidden', 'true');
+    balonlar.setAttribute('aria-live', 'off');
+    sahne.append(tuval, balonlar);
+    sahne.addEventListener('click', () => { if (D && D.ev && !D.dur && (D.giris > 0 || D.kuyruk)) ileri(); });
+    const alt = el('div', 'sm-ev-alt'), ad = el('div', 'sm-ev-ad'), baslik = el('b'), adim = el('small');
+    const anlatim = el('p', 'sm-anlatim'), secim = el('div', 'sm-secim'), son = el('div', 'sm-son');
+    ad.append(baslik, adim);
+    alt.append(ad, anlatim, secim, son);
+    v.append(sahne, alt);
+    EV.yuva.replaceChildren(v);
+    /* tam ekrandaki Devam ve ses düğmelerinin burada karşılığı yok; kod aynı kalsın diye boşta dururlar */
+    RE = { v, sahne, tuval, c: tuval.getContext('2d'), balonlar, baslik, adim, anlat: el('button'), ses: el('button'), anlatim, secim, devam: el('button'), son };
+  }
+  function evBosalt() {
+    if (!RE) return;
+    for (const x of [RE.balonlar, RE.anlatim, RE.secim, RE.son]) x.replaceChildren();
+    RE.baslik.textContent = ''; RE.adim.textContent = '';
+    RE.c.setTransform(1, 0, 0, 1, 0, 0); RE.c.clearRect(0, 0, RE.tuval.width, RE.tuval.height);
+  }
+  function evAc(h) {
+    if (!api || !api.acik() || !EV || !EV.yuva || !EV.istek) return;
+    if (D && !D.ev) return; // tam ekran açıkken beklenir; kapanınca başlar
+    if (!RE || !RE.v.isConnected) evKur();
+    if (D) cancelAnimationFrame(D.raf);
+    R = RE;
+    sustur();
+    EV.son = h;
+    D = { ev: true, dur: !!(EV.dur || EV.ort), ad: h.ad, perdeler: h.perdeler.slice(), varis: h.varis || null, soz: h.soz, kayitli: true, i: 0, t: 0, kay: Math.random() * 600, faz: 0, tane: [], taneHava: null, giris: GIRIS, gerginlik: 0 };
+    R.baslik.textContent = D.ad;
+    if (EV.ses) { sesAc(); hazirlik(); }
+    perdeAc();
+    if (EV.ses && !D.dur) cal('giris');
+    D.raf = requestAnimationFrame(dongu);
+  }
+  function evDugme() {
+    const b = EV && EV.sesDugme;
+    if (!b) return;
+    b.setAttribute('aria-pressed', String(!!EV.ses));
+    const y = b.querySelector('span');
+    if (y) y.textContent = EV.ses ? 'Sesi kapat' : 'Sesi aç';
+  }
+  function evSesDegistir() {
+    if (!EV || !api.acik()) return;
+    api.dokun();
+    EV.ses = !EV.ses;
+    evDugme();
+    if (!D || !D.ev) return;
+    if (!EV.ses) { sustur(); sesKapat(); sesOturumu(false); return; }
+    if (!sesAcik() && !anlatAcik()) { yazAyar(SES, true); yazAyar(ANLAT, true); } // ikisi de kapatılmışsa bu düğme ikisini de açar
+    sesOturumu(true); sesAc(); hazirlik();
+    if (D.bitti) { sesDurumu(); sozuSoyle(); } else perdeAc(); // perde baştan, sesle
+  }
+  /* “Sonraki perde”: yazı akıyorsa tamamlar, bittiyse sıradaki perdeye geçer; zor anda yolu kendi seçer */
+  function evIleri() {
+    if (!D || !D.ev || D.dur) return;
+    api.dokun();
+    if (D.bitti) { evAc(uret()); return; }
+    const p = D.perdeler[D.i];
+    if (!D.giris && !D.kuyruk && p.sec && !p.secildi) { sec(Math.floor(Math.random() * p.sec.length), true); return; }
+    ileri(true);
+  }
+  /* bekleme: bir bölüm açıkken (dur) ya da üstünde başka bir oynatıcı varken (ort) */
+  function evBekleme() {
+    if (!EV || !D || !D.ev) return;
+    const dur = !!(EV.dur || EV.ort);
+    if (D.dur === dur) return;
+    D.dur = dur;
+    if (!EV.ses) return;
+    if (dur) { sustur(); if (AC) AC.suspend().catch(() => {}); }
+    else { if (AC) AC.resume().catch(() => {}); if (D.bitti) sozuSoyle(); else if (!D.giris) perdeAc(); }
+  }
+  /** Ana ekrandaki hikâyeyi başlatır (bir kez kurulur). o: { yuva, ses, ileri, tam } · yuva sahnenin çizileceği kutu, ötekiler düğmeler */
+  function evBasla(o) {
+    if (!api || !api.acik() || !o || !o.yuva) return;
+    if (!EV) {
+      EV = { ses: false, dur: false, ort: false, son: null };
+      if (o.ses) o.ses.addEventListener('click', evSesDegistir);
+      if (o.ileri) o.ileri.addEventListener('click', evIleri);
+      if (o.tam) o.tam.addEventListener('click', () => { if (EV.istek && api.acik()) { api.dokun(); ac(EV.son || uret()); } });
+    }
+    Object.assign(EV, { yuva: o.yuva, sesDugme: o.ses || null, istek: true });
+    evDugme();
+    if (!D) evAc(uret());
+  }
+  function evDuraklat(b) { if (!EV) return; EV.dur = !!b; evBekleme(); }
+  function evOrt(b) { if (!EV) return; EV.ort = !!b; evBekleme(); }
   function geriDon() { if (history.state && history.state.samuray) history.back(); else kapat(); }
 
   /* ====================================================================== VİTRİN VE HİKÂYE DEFTERİ */
@@ -1075,19 +1190,20 @@ window.AnahtarSamuray = (() => {
     return kok;
   }
   function temizle() {
+    if (EV) { EV.istek = false; EV.ses = false; EV.son = null; evDugme(); } // kilitlenince ana ekrandaki hikâye de durur
     kapat();
     if (defterKutusu) defterKutusu.replaceChildren();
   }
   function baslat(verilen) { api = verilen; }
 
-  window.addEventListener('popstate', () => kapat());
+  window.addEventListener('popstate', () => { if (D && !D.ev) kapat(); }); // geri tuşu yalnız tam ekran oynatıcıyı kapatır
   document.addEventListener('visibilitychange', () => {
     if (!D || !AC) return;
     if (document.visibilityState === 'hidden') { AC.suspend().catch(() => {}); if (window.AnahtarSeslendir) window.AnahtarSeslendir.dur(); }
-    else AC.resume().catch(() => {});
+    else if (!(D.ev && D.dur)) AC.resume().catch(() => {});
   });
   document.addEventListener('keydown', (e) => {
-    if (!D) return;
+    if (!D || D.ev) return; // klavye yalnız tam ekran oynatıcıyı yönetir
     if (e.key === 'Escape') { e.preventDefault(); geriDon(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!R.secim.hidden && /^[12]$/.test(e.key)) { sec(Number(e.key) - 1); return; }
@@ -1095,5 +1211,5 @@ window.AnahtarSamuray = (() => {
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); if (!R.devam.hidden) ileri(); else if (D.kuyruk) tamamla(); }
   });
 
-  return Object.freeze({ baslat, vitrin, yenile, temizle, kapat, uret, ozet });
+  return Object.freeze({ baslat, vitrin, yenile, temizle, kapat, uret, ozet, evBasla, evDuraklat, evOrt });
 })();

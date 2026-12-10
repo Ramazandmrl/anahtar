@@ -316,6 +316,12 @@
       chip.title = 'Son senkron: ' + new Date(S.sync.lastSync).toLocaleString('tr-TR');
     }
     if (kind === 'err') { chip.textContent = '⚠ Senkron hatası'; chip.classList.add('err'); chip.title = detail || ''; }
+    if (kind === 'off') chip.classList.add('off');
+    /* düğme yalnız bulut simgesidir: durum çevresinin renginden okunur (yeşil eşit, sarı kapalı ya da eşitleniyor,
+       kırmızı hata); dokununca durum yazısı kısa bir süre üstünde belirir */
+    chip.dataset.yazi = chip.textContent;
+    chip.setAttribute('aria-label', chip.textContent);
+    if (S.esitYazi) chip.classList.add('yazili');
     if (window.AnahtarTakvim) window.AnahtarTakvim.esitlemeCiz(); // takvimdeki eşitleme satırı da güncellenir
   }
   function refreshSyncChip() {
@@ -436,7 +442,8 @@
     S.mode = yeni;
     const ym = S.mode === 'sirketler', list = S.mode === 'sifreler', stories = S.mode === 'hikayeler';
     if (!list) { S.sec = null; $('search').value = ''; }
-    if (!list && S.mode !== 'hizli' && window.AnahtarHizli) window.AnahtarHizli.benKapat(); // Kişiler vb. görünümden dönüşte kart açık kalır
+    if (!list && S.mode !== 'hizli' && window.AnahtarHizli) { window.AnahtarHizli.benKapat(); window.AnahtarHizli.kutulariKapat(); } // başka bölüme geçilince Hızlı Bilgi yine üç kutuyla açılır
+    if (window.AnahtarSamuray) window.AnahtarSamuray.evDuraklat(true); // bölüm açık: ana ekrandaki hikâye bekler
     document.querySelectorAll('.mode').forEach((b) => {
       const on = b.dataset.mode === (list ? 'hizli' : S.mode);
       b.classList.toggle('active', on);
@@ -476,14 +483,18 @@
     S.ev = true;
     S.sec = null;
     $('search').value = '';
-    if (window.AnahtarHizli) window.AnahtarHizli.benKapat();
+    if (window.AnahtarHizli) { window.AnahtarHizli.benKapat(); window.AnahtarHizli.kutulariKapat(); }
     document.querySelectorAll('.mode').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
     for (const id of ['panel-sifreler', 'panel-hizli', 'panel-sirketler', 'panel-notlar', 'panel-hikayeler', 'searchbar']) $(id).hidden = true;
     if (history.state && history.state.bolum) history.back();
     document.body.classList.remove('ym-open', 'ym-sunum', 'stories-open');
     delete document.body.dataset.mod;
     document.body.classList.add('ev');
-    if (window.AnahtarHikaye && window.AnahtarHikaye.evCiz) window.AnahtarHikaye.evCiz($('ev-oynat'));
+    /* ana ekranda bir samuray hikâyesi kendiliğinden oynar; düğmeleri: ses, sonraki perde, tam ekran */
+    if (window.AnahtarSamuray) {
+      window.AnahtarSamuray.evBasla({ yuva: $('evSamuray'), ses: $('ev-ses'), ileri: $('ev-ileri'), tam: $('banner-izle') });
+      window.AnahtarSamuray.evDuraklat(false);
+    }
     window.scrollTo(0, 0);
     ustOlc();
   }
@@ -495,13 +506,13 @@
     else setMode(mode);
   }
   /* Alttaki düğme çubuğunun ve ana ekranda sahnenin altında kalanların yüksekliği ölçülüp sade.css'e verilir:
-     --alt-yuk (düğme çubuğu), --ev-alt (bugünün hikâyesi + ikon sırası + düğme çubuğu). */
+     --alt-yuk (düğme çubuğu), --ev-alt (ikon sırası + düğme çubuğu). */
   function ustOlc() {
     const m = document.querySelector('#screen-main .modes'), t = document.querySelector('#screen-main .topbar');
     if (!m || !m.offsetHeight) return;
     const kok = document.documentElement.style;
     kok.setProperty('--alt-yuk', m.offsetHeight + 'px');
-    if (S.ev) kok.setProperty('--ev-alt', (m.offsetHeight + t.offsetHeight + $('ev-oynat').scrollHeight) + 'px');
+    kok.setProperty('--ev-alt', (m.offsetHeight + t.offsetHeight) + 'px');
   }
   function sizeFrame() {
     ustOlc();
@@ -1838,7 +1849,13 @@
     });
     $('btn-lock').addEventListener('click', lock);
     $('btn-settings').addEventListener('click', openSettings);
-    $('sync-status').addEventListener('click', () => (syncConfigured() ? syncNow() : openSettings()));
+    $('sync-status').addEventListener('click', () => {
+      /* durum yazısı (Senkron, Eşitleniyor…, Senkron kapalı) bulutun üstünde birkaç saniye görünür */
+      clearTimeout(S.esitYazi);
+      $('sync-status').classList.add('yazili');
+      S.esitYazi = setTimeout(() => { S.esitYazi = 0; $('sync-status').classList.remove('yazili'); }, 4000);
+      if (syncConfigured()) syncNow(); else openSettings();
+    });
 
     // kayıt diyaloğu
     $('form-entry').addEventListener('submit', saveEntry);

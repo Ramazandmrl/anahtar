@@ -681,6 +681,9 @@
   function bolumDegistir(anahtar) {
     if (acikBolum === anahtar) hepsiniKapat(); else bolumuAc(anahtar);
     ciz();
+    /* üstteki kutulardan açılanlar (Şirket Kartvizitleri, Benim) kutuların altına iner; kutular yerinde kalır */
+    const kutu = $('hb-root').querySelector(`.hb-uc [data-hb-ac="${anahtar}"]`);
+    if (kutu) { kutu.focus({ preventScroll: true }); return; }
     kartaGotur($('hb-root').querySelector(`.hb-bolum[data-bolum="${anahtar}"]`), '.hb-baslik');
   }
   function sekmeDegistir(v) {
@@ -870,29 +873,40 @@
 
   /* kartvizitime dokununca altında: Diğer Şifreler ve Kişiler; liste ayrı görünümde açılır, Geri buraya döner.
      Kartvizit henüz yoksa kutular hep görünür */
-  function bolumKutulari(sinif) {
-    const kap = $('tpl-bolum-kutulari').content.firstElementChild.cloneNode(true);
-    if (sinif) kap.classList.add(sinif);
+  function bolumKutulari(sablon) {
+    const kap = $(sablon || 'tpl-bolum-kutulari').content.firstElementChild.cloneNode(true);
     kap.querySelectorAll('[data-sec-open]').forEach((b) => b.addEventListener('click', () => api.bolumAc(b.dataset.secOpen)));
+    /* Şirket Kartvizitleri ve Benim: dokununca kutuların altına açılır, yeniden dokununca kapanır */
+    kap.querySelectorAll('[data-hb-ac]').forEach((b) => {
+      const a = b.dataset.hbAc, acik = acikBolum === a;
+      b.classList.toggle('on', acik);
+      b.setAttribute('aria-expanded', String(acik));
+      b.addEventListener('click', () => bolumDegistir(a));
+    });
     return kap;
   }
 
+  /* v37: Hızlı Bilgi üç kutuyla açılır: Diğer Şifreler (liste ayrı görünümde), Şirket Kartvizitleri ve Benim.
+     Benim açılınca kartvizitim ve IBAN'larım gelir; altında Kişiler listesine giden satır durur. */
   function ciz() {
     const kok = $('hb-root');
     if (!kok || !api || !api.acik()) return;
     const kisiler = turden('kisi');
-    const dugumler = [bolumKutulari()]; // en üstte iki kısa yol: Şifreler ve Kişiler
-    if (kisiler.length) dugumler.push(...kisiler.map(kisiKarti));
-    else {
-      const bos = dugme('hb-co hb-ben hb-empty', null, () => formAc('kisi', null));
-      const t = el('span', 'hb-co-t');
-      t.append(el('b', '', TURLER.kisi.yeni), el('small', '', 'Ad, unvan, telefon, e-posta… tek kartta'));
-      bos.append(el('span', 'hb-co-ic ben', '+'), t, satirOku());
-      dugumler.push(bos);
-      /* kartvizit yokken de eklenmiş şahsi IBAN'lar görünür */
-      if (benimHesaplar().length) { const k = el('article', 'hb-vcard hb-v-iban'); k.appendChild(benimIbanlar(null)); dugumler.push(k); }
+    const dugumler = [bolumKutulari()];
+    if (acikBolum === 'ben') {
+      if (kisiler.length) dugumler.push(...kisiler.map(kisiKarti));
+      else {
+        const bos = dugme('hb-co hb-ben hb-empty', null, () => formAc('kisi', null));
+        const t = el('span', 'hb-co-t');
+        t.append(el('b', '', TURLER.kisi.yeni), el('small', '', 'Ad, unvan, telefon, e-posta… tek kartta'));
+        bos.append(el('span', 'hb-co-ic ben', '+'), t, satirOku());
+        dugumler.push(bos);
+        /* kartvizit yokken de eklenmiş şahsi IBAN'lar görünür */
+        if (benimHesaplar().length) { const k = el('article', 'hb-vcard hb-v-iban'); k.appendChild(benimIbanlar(null)); dugumler.push(k); }
+      }
+      dugumler.push(bolumKutulari('tpl-kisiler-kutu'));
     }
-    dugumler.push(sirketBolumu());
+    if (acikBolum === 'sirket') dugumler.push(sirketBolumu());
     const yasal = window.AnahtarYasal;
     if (yasal) dugumler.push(baslikliBolum('yasal', 'terazi', 'Yasal Rakamlar', yasal.ozet(), yasal.hizliIcerik));
     dugumler.push(el('p', 'hb-note', 'Bu bilgiler şifrelerinle birlikte şifreli saklanır. Yalnızca sen paylaşırsan dışarı çıkar.'));
@@ -1199,9 +1213,10 @@
     const baslik = `${t.ad}: ${(form.tur === 'sirket' ? alan.kisa || alan.ad : form.tur === 'iban' ? alan.banka || alan.ad : alan.ad)}`;
     /* kaydedilen bilginin yeri açık gelsin: şahsi IBAN kartvizitimin altında, şirket IBAN'ı şirket IBAN listesinde */
     if (form.tur === 'sirket') { bolumuAc('sirket'); sirketSekme = 'kart'; }
+    if (form.tur === 'kisi') bolumuAc('ben');
     if (form.tur === 'iban') {
       if ((alan.ait || 'sahsi') === 'sahsi') {
-        if (!kisiAcik) { hepsiniKapat(); kisiAcik = true; }
+        bolumuAc('ben'); kisiAcik = true;
         benimAcik = true; // yeni hesap görünsün; yanındaki yuvarlakla işaretlenir
       } else { bolumuAc('sirket'); sirketSekme = 'iban'; secimModu = false; secili.clear(); acikSirket = null; }
     }
@@ -1360,5 +1375,6 @@
   }
   /* başka ana bölüme geçilince kendi kartım kapanır; dönüşte yine dokunarak açılır */
   function benKapat() { kisiAcik = true; benimAcik = true; } // başka bölümden dönünce kart yine açık gelir
-  window.AnahtarHizli = Object.freeze({ baslat, ciz, temizle, benKapat,ibanGecerli, paylasCubugu: (v, k) => paylasCubugu(v, k), sirketler: sirketListesi, sirketIslemi, alanKopyala, metinGonder, iletisim: () => (api && api.acik() ? iletisimBilgisi() : null) });
+  function kutulariKapat() { hepsiniKapat(); } // ana ekrana dönünce: Hızlı Bilgi yeniden yalnız üç kutuyla açılır
+  window.AnahtarHizli = Object.freeze({ baslat, ciz, temizle, benKapat, kutulariKapat, ibanGecerli, paylasCubugu: (v, k) => paylasCubugu(v, k), sirketler: sirketListesi, sirketIslemi, alanKopyala, metinGonder, iletisim: () => (api && api.acik() ? iletisimBilgisi() : null) });
 })();

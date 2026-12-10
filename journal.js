@@ -230,8 +230,6 @@ window.AnahtarJournal = (() => {
     const calisiyor = !!(window.AnahtarDoga && window.AnahtarDoga.acikMi());
     $('sv-ses').setAttribute('aria-pressed', String(calisiyor));
     $('sv-ses').querySelector('span').textContent = calisiyor ? 'Sesi kapat' : 'Sesi aç';
-    const ev = $('ev-ses'); // ana ekrandaki sahnenin ses düğmesi
-    if (ev) { ev.setAttribute('aria-pressed', String(calisiyor)); ev.querySelector('span').textContent = calisiyor ? 'Sesi kapat' : 'Sesi aç'; }
   }
   function sesDegistir() {
     const d = window.AnahtarDoga;
@@ -262,7 +260,7 @@ window.AnahtarJournal = (() => {
     if (window.AnahtarDoga) window.AnahtarDoga.kapat();
     sesOturumu(false);
     if (!$('screen-auth').hidden) SC().mount($('sceneSlotAuth'), { stage: $('jrStage'), host: $('screen-auth') });
-    else SC().mount($('sceneSlotMain'), { compact: true, host: $('banner') });
+    else SC().pause();
   }
   /* telefonun geri tuşu da kapatır */
   const izlemedenCik = () => { if (history.state && history.state.izle) history.back(); else izlemeyiKapat(); };
@@ -291,12 +289,9 @@ window.AnahtarJournal = (() => {
 
   function bindIzle() {
     $('jr-izle').addEventListener('click', izle);
-    $('banner-izle').addEventListener('click', izle);
     $('sv-kapat').addEventListener('click', izlemedenCik);
     $('sv-ses').addEventListener('click', sesDegistir);
     $('sv-ileri').addEventListener('click', () => SC().ileri());
-    $('ev-ses').addEventListener('click', sesDegistir); // ana ekrandaki sahne: ses ve sıradaki an
-    $('ev-ileri').addEventListener('click', () => SC().ileri());
     $('sv-hikaye').addEventListener('click', () => hikayeyiAc(keyOf(new Date())));
     window.addEventListener('popstate', izlemeyiKapat);
     document.addEventListener('keydown', (e) => { if (izliyor && e.key === 'Escape') izlemedenCik(); });
@@ -313,9 +308,9 @@ window.AnahtarJournal = (() => {
     renderHeader(); renderCal(false);
     SC().mount($('sceneSlotAuth'), { stage: $('jrStage'), host: $('screen-auth') });
   }
-  /** Girişten sonra: aynı sahne üst şeride taşınır. */
+  /** Girişten sonra gencin sahnesi durur: ana ekranda samuray hikâyesi oynar (v37, samuray.js). */
   function stop() {
-    SC().mount($('sceneSlotMain'), { compact: true, host: $('banner') });
+    SC().pause();
   }
   /* Girişten sonra aynı takvim, takvim penceresine taşınır; pencere kapanınca giriş ekranındaki yerine döner */
   let yer = null;

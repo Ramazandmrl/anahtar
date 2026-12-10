@@ -184,10 +184,11 @@
 </section>
 <!-- ============ ANA EKRAN ============ -->
 <section id="screen-main" class="screen" hidden>
-  <!-- v36 düzeni: açılışta sahne (hikâye) ekranı doldurur; altında bugünün hikâyesi, ikon sırası ve en altta dört bölüm
-       düğmesi durur. Bir düğmeye basınca bölüm yukarı açılır, sahne üstte ince bir şeride küçülür; aynı düğme kapatır. -->
+  <!-- v36 düzeni: açılışta sahne ekranı doldurur; altında ikon sırası ve en altta dört bölüm düğmesi durur. Bir düğmeye
+       basınca bölüm yukarı açılır, sahne üstte ince bir şeride küçülür; aynı düğme kapatır.
+       v37: sahnede bir samuray hikâyesi kendiliğinden oynar (samuray.js, evSamuray kutusuna çizer). -->
   <div class="banner" id="banner">
-    <div class="scene-slot" id="sceneSlotMain"></div>
+    <div class="ev-samuray" id="evSamuray"></div>
     <!-- sahnenin üstünde: hava, saat, tarih · Claude'a sor · kapasite pili -->
     <div class="ev-durum">
       <button type="button" class="ds-hava" id="ds-hava" title="Hava, saat ve tarih"><span class="ds-ikon" id="ds-ikon" aria-hidden="true">🌡️</span><b id="ds-derece">—°</b><span class="ds-zaman"><b class="ds-saat" id="ds-saat">--:--</b><small id="ds-tarih"></small></span></button>
@@ -195,15 +196,13 @@
       <button type="button" class="ds-pil" id="ds-pil" aria-label="Kapasite"><span class="pil" aria-hidden="true"><i id="ds-pil-dolu"></i></span></button>
     </div>
     <div class="banner-brand"><img src="icons/portre.svg" alt="RaDe" class="banner-icon"><img src="img/damga.svg" alt="Bayat boyu damgası" class="banner-damga"></div>
-    <!-- sahne düğmeleri: ses ve sıradaki an yalnızca ana ekranda (sahne büyükken) görünür -->
+    <!-- hikâye düğmeleri yalnızca ana ekranda (sahne büyükken) görünür: ses, sonraki perde, tam ekran -->
     <div class="banner-dugmeler">
       <button type="button" class="izle-btn ev-yalniz" id="ev-ses" aria-pressed="false"><svg class="i s-kapali" aria-hidden="true"><use href="#i-mute"/></svg><svg class="i s-acik" aria-hidden="true"><use href="#i-sound"/></svg><span>Sesi aç</span></button>
-      <button type="button" class="izle-btn ev-yalniz" id="ev-ileri"><span>Sıradaki an</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-      <button type="button" class="izle-btn banner-izle" id="banner-izle" aria-label="Sahneyi tam ekran izle"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>İzle</button>
+      <button type="button" class="izle-btn ev-yalniz" id="ev-ileri"><span>Sonraki perde</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <button type="button" class="izle-btn ev-yalniz banner-izle" id="banner-izle" aria-label="Hikâyeyi tam ekran aç"><svg class="i" aria-hidden="true"><use href="#i-ekran"/></svg>Tam ekran</button>
     </div>
   </div>
-  <!-- ana ekranda sahnenin altında: bugünün hikâyesi (bölümler, Oynat, Tam ekran); hikaye.js çizer -->
-  <section class="ev-oynat" id="ev-oynat" aria-label="Bugünün hikâyesi"></section>
   <header class="topbar">
     <!-- ikon sırası: RaDe, eşitleme, takvim, Spotify, Gmail; sağda görünüm, ayarlar, kilit -->
     <div class="ust-izgara">
@@ -267,13 +266,26 @@
     </div>
   </main>
   <!-- Hızlı Bilgi'de kartvizitime dokununca açılan iki bölüm düğmesi (önce Diğer Şifreler, sonra Kişiler): hizli.js kopyalar -->
+  <!-- v37: Hızlı Bilgi üç kutuyla açılır. Diğer Şifreler ayrı listeye gider; öbür ikisi kutuların altına açılır -->
   <template id="tpl-bolum-kutulari">
-    <div class="hb-kutular">
+    <div class="hb-kutular hb-uc">
       <button type="button" class="sec-card sec-diger" data-sec-open="diger">
         <span class="sec-art"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="sec-g-diger" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8664c"/><stop offset="1" stop-color="#42264e"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#sec-g-diger)"/><circle cx="76" cy="74" r="28" fill="#fff" opacity=".07"/><g fill="none" stroke-linecap="round"><g transform="rotate(38 40 36)"><circle cx="40" cy="48" r="9" stroke="#e8dcc2" stroke-width="5"/><path d="M40 57v24M40 72h8M40 79h6" stroke="#e8dcc2" stroke-width="5"/></g><g transform="rotate(-8 40 36)"><circle cx="40" cy="50" r="10" stroke="#f2c14e" stroke-width="6"/><path d="M40 60v25M40 75h10M40 83h7" stroke="#f2c14e" stroke-width="6"/></g><circle cx="40" cy="30" r="14" stroke="#fbf6ea" stroke-width="4.500"/></g><path d="M71 16l2.600 7.4 7.400 2.600-7.400 2.600L71 36l-2.600-7.4L61 26l7.400-2.600Z" fill="#ffe08a"/><circle cx="82" cy="44" r="2.200" fill="#ffe08a"/></svg></span>
-        <span class="sec-text"><b>Diğer Şifreler</b><small>Siteler, bankalar, uygulamalar</small></span>
-        <svg class="i sec-go" aria-hidden="true"><use href="#i-chevron"/></svg>
+        <span class="sec-text"><b>Diğer Şifreler</b></span>
       </button>
+      <button type="button" class="sec-card sec-sirket" data-hb-ac="sirket" aria-expanded="false">
+        <span class="sec-art"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="sec-g-sirket" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#72aec0"/><stop offset="1" stop-color="#4a2d5e"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#sec-g-sirket)"/><rect x="24" y="22" width="32" height="52" rx="4" fill="#fffaf0"/><rect x="56" y="40" width="17" height="34" rx="3" fill="#ffe9a8"/><g fill="#66427e"><rect x="30" y="29" width="8" height="8" rx="1.5"/><rect x="42" y="29" width="8" height="8" rx="1.5"/><rect x="30" y="42" width="8" height="8" rx="1.5"/><rect x="42" y="42" width="8" height="8" rx="1.5"/><rect x="30" y="55" width="8" height="8" rx="1.5"/><rect x="42" y="55" width="8" height="8" rx="1.5"/></g><rect x="61" y="47" width="7" height="7" rx="1.5" fill="#f07e00"/><rect x="61" y="59" width="7" height="7" rx="1.5" fill="#f07e00"/><rect x="18" y="73" width="60" height="4" rx="2" fill="#2f2440" opacity=".5"/></svg></span>
+        <span class="sec-text"><b>Şirket Kartvizitleri</b></span>
+      </button>
+      <button type="button" class="sec-card sec-ben" data-hb-ac="ben" aria-expanded="false">
+        <span class="sec-art"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="sec-g-ben" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a62b0"/><stop offset="1" stop-color="#34356e"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#sec-g-ben)"/><circle cx="48" cy="36" r="13" fill="#fffaf0"/><path d="M23 77c1.500-15 11.500-23 25-23s23.500 8 25 23z" fill="#fffaf0"/><rect x="56" y="57" width="22" height="15" rx="3.500" fill="#f2af44"/><rect x="60" y="61" width="9" height="2.500" rx="1.200" fill="#34356e"/><rect x="60" y="66" width="14" height="2.500" rx="1.200" fill="#34356e" opacity=".6"/></svg></span>
+        <span class="sec-text"><b>Benim</b></span>
+      </button>
+    </div>
+  </template>
+  <!-- Benim açıkken en altta: Kişiler listesine giden satır -->
+  <template id="tpl-kisiler-kutu">
+    <div class="hb-kutular hb-tek">
       <button type="button" class="sec-card sec-tc" data-sec-open="tc">
         <span class="sec-art"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><linearGradient id="sec-g-tc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a62b0"/><stop offset="1" stop-color="#34356e"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#sec-g-tc)"/><circle cx="76" cy="18" r="28" fill="#fff" opacity=".08"/><circle cx="24" cy="47" r="11" fill="#f1c39c"/><path d="M13 46c0-10 6-14 12-14 7 0 11 5 10 12-4-3-7-4-11-3-3 3-7 5-11 5Z" fill="#5a3a22"/><path d="M7 80c1-13 9-19 17-19s16 6 17 19Z" fill="#51cf66"/><circle cx="72" cy="52" r="10" fill="#e8b48c"/><circle cx="62" cy="48" r="3.800" fill="#2f2018"/><circle cx="82" cy="48" r="3.800" fill="#2f2018"/><path d="M62 51c0-8 5-12 11-12 6 1 10 5 9 12-2-4-5-5-8-5-3 3-8 5-12 5Z" fill="#2f2018"/><path d="M56 82c1-12 8-17 16-17s15 5 16 17Z" fill="#f06595"/><circle cx="48" cy="41" r="13.500" fill="#f6cba8"/><path d="M34.500 40c-1-11 6-17 14-17 9 0 15 7 13 17-3-6-8-7-13-6-4 4-9 6-14 6Z" fill="#8a5424"/><circle cx="43.500" cy="43" r="1.800" fill="#3a2a1c"/><circle cx="53" cy="43" r="1.800" fill="#3a2a1c"/><path d="M43.500 49q4.700 4 9.400 0" stroke="#a4552f" stroke-width="1.900" fill="none" stroke-linecap="round"/><path d="M28 88c1-17 10-25 20-25s19 8 20 25Z" fill="#339af0"/><path d="M76 20c2-3 7.500-2 7.500 2.400C83.500 27 76 31 76 31s-7.500-4-7.500-8.600C68.500 18 74 17 76 20Z" fill="#ffd43b"/></svg></span>
         <span class="sec-text"><b>Kişiler</b><small>TC, doğum tarihi, telefon, kan grubu</small></span>
@@ -282,8 +294,7 @@
     </div>
   </template>
   <main id="panel-hizli" class="panel-hizli" hidden>
-    <!-- ana ekrandaki “Bugün” kartı: bu hafta, seçili günün kayıtları, yaklaşanlar (takvim.js çizer) -->
-    <section id="tk-ozet" class="tk-ozet" aria-label="Bugün ve bu hafta" hidden></section>
+    <!-- v37: “Bugün” kartı burada gösterilmez; takvim ikon sırasındaki takvim düğmesinden açılır -->
     <div id="hb-root" class="hb-root"></div>
   </main>
   <section id="panel-sirketler" class="panel-ym" hidden>
