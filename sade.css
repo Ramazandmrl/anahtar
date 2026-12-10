@@ -468,6 +468,79 @@ dialog.sheet.soy-form-sheet { border-top-color: #f2c14e; }
 .soy-foto-on { flex: none; width: 58px; height: 58px; overflow: hidden; border: 2px dashed var(--line); border-radius: 50%; }
 .soy-foto-on img { width: 100%; height: 100%; object-fit: cover; }
 
+/* ---------- v43 · Soyağacı maket görünümü: düşük poligonlu ağaç arkada, kişiler dalların ucunda etiket ---------- */
+.soy-sahne { overflow: hidden; background: radial-gradient(120% 90% at 50% 16%, #eef6ff, #bcd6ee 56%, #8fb1d8); }
+html[data-tema="koyu"] .soy-sahne { background: radial-gradient(120% 90% at 50% 16%, #2f3a70, #171d3d 60%, #0c1024); }
+.soy-etiketler { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.soy-arac, .soy-bos, .soy-ipucu { z-index: 2; }
+.soy-kart { z-index: 3; }
+.soy-liste { z-index: 4; }
+.soy-ipucu { position: absolute; left: 12px; bottom: 10px; margin: 0; padding: 4px 10px; border-radius: 999px; background: rgba(255, 253, 246, .72); color: #3a4350; font: 500 .72rem/1.3 system-ui, "Segoe UI", sans-serif; pointer-events: none; }
+.soy-sahne.dar .soy-ipucu { display: none; }
+.soy-dugum { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 4px; will-change: transform; }
+.soy-etiket {
+  position: relative; display: flex; align-items: center; gap: 6px; min-height: 0; padding: 2px; border: 1.5px solid rgba(28, 36, 64, .28); border-radius: 999px;
+  background: #fffdf6; color: #1c2328; box-shadow: 0 3px 10px rgba(15, 25, 35, .3); pointer-events: auto; touch-action: none; cursor: pointer; text-align: left;
+  font: 500 12px/1.2 system-ui, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+}
+.soy-etiket::after { content: ""; position: absolute; inset: -7px; border-radius: 999px; } /* küçük rozete de rahat dokunulsun */
+.soy-etiket:hover { border-color: #1c2328; }
+.soy-etiket:focus-visible { outline: 3px solid #1f6fd1; outline-offset: 2px; }
+.soy-etiket .soy-av { width: 30px; height: 30px; border: 0; font-size: 11px; box-shadow: none; }
+.soy-et-yazi { display: none; padding-right: 10px; white-space: nowrap; }
+.soy-et-yazi b { display: block; max-width: 160px; overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; }
+.soy-et-yazi small { display: block; color: #5d6a72; font-size: 11px; font-variant-numeric: tabular-nums; }
+.soy-et-yazi .uzun { display: none; }
+/* uzaktan: yalnız rozet (çiftler hafifçe üst üste) · yaklaşınca: ad · yakından: tam ad ve yıllar */
+.soy-dugum.s0 { gap: 0; }
+.soy-dugum.s0 .soy-etiket { padding: 1.5px; }
+.soy-dugum.s0 .soy-etiket + .soy-etiket { margin-left: -7px; }
+.soy-dugum.s0 .soy-etiket .soy-av { width: 24px; height: 24px; font-size: 9px; }
+.soy-dugum.s1 .soy-et-yazi, .soy-dugum.s2 .soy-et-yazi, .soy-etiket.secili .soy-et-yazi { display: block; }
+.soy-dugum.s1 .soy-et-yazi small { display: none; }
+.soy-dugum.s2 .soy-et-yazi .kisa, .soy-etiket.secili .soy-et-yazi .kisa { display: none; }
+.soy-dugum.s2 .soy-et-yazi .uzun, .soy-etiket.secili .soy-et-yazi .uzun { display: block; }
+.soy-dugum.s2 .soy-etiket .soy-av { width: 36px; height: 36px; font-size: 12px; }
+.soy-dugum .soy-etiket.secili .soy-et-yazi small { display: block; }
+.soy-etiket.ben { border-color: #d59a1c; box-shadow: 0 0 0 2px #f2c14e, 0 3px 10px rgba(15, 25, 35, .3); }
+.soy-etiket.secili { border-color: #1f6fd1; box-shadow: 0 0 0 3px #1f6fd1, 0 6px 18px rgba(15, 25, 35, .4); }
+.soy-etiket.vefat { background: #efebe0; }
+/* kuşak renkleri: rozet, kart ve zemindeki halkalar aynı rengi kullanır */
+.soy-av.k0, .soy-iz i.k0 { --c: #c8553d; } .soy-av.k1, .soy-iz i.k1 { --c: #d4912a; } .soy-av.k2, .soy-iz i.k2 { --c: #4f9a3c; }
+.soy-av.k3, .soy-iz i.k3 { --c: #2a8a92; } .soy-av.k4, .soy-iz i.k4 { --c: #4b62b0; } .soy-av.k5, .soy-iz i.k5 { --c: #8a4f9e; }
+.soy-av[class*=" k"] { background: var(--c); }
+.soy-av.vefat.bos { background: none; color: #1c2328; box-shadow: inset 0 0 0 2px var(--c); }
+.soy-av.vefat img { filter: grayscale(.85); }
+.soy-av.buyuk { width: 64px; height: 64px; font-size: 1.3rem; }
+/* üç boyut açılamazsa: kuşak kuşak düz liste */
+.soy-etiketler.duz { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 64px 14px 20px; overflow: auto; pointer-events: auto; }
+.soy-etiketler.duz .soy-dugum { position: static; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.soy-etiketler.duz .soy-etiket { touch-action: auto; }
+.soy-etiketler.duz ~ .soy-ipucu, .soy-etiketler.duz ~ .soy-arac #soy-yakin, .soy-etiketler.duz ~ .soy-arac #soy-uzak, .soy-etiketler.duz ~ .soy-arac #soy-tum { display: none; }
+.soy-etiketler.duz p { margin: 0; color: #3a4350; font: 500 .84rem/1.4 system-ui, "Segoe UI", sans-serif; text-align: center; }
+/* kişi kartı: geniş ekranda sağda boydan boya, dar ekranda alttan açılan sayfa */
+.soy-kart { left: auto; top: 12px; right: 12px; bottom: 12px; width: 320px; max-width: none; max-height: none; margin: 0; padding: 16px; border: 1px solid rgba(28, 36, 64, .14); border-radius: 16px; background: #fffdf6; overscroll-behavior: contain; }
+.soy-sahne.dar .soy-kart { left: 8px; top: auto; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 52%; padding: 14px; }
+.soy-kart .soy-kapat { position: absolute; top: 10px; right: 10px; }
+.soy-kim { display: flex; align-items: center; gap: 12px; padding-right: 40px; }
+.soy-kim-yazi { min-width: 0; }
+.soy-kim h3 { margin: 0; font: 600 1.22rem/1.2 var(--serif); overflow-wrap: anywhere; }
+.soy-omur { margin: 3px 0 0; color: #5d594e; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.soy-iz { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; font-size: .82rem; font-weight: 600; }
+.soy-iz i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.soy-yakinlik { padding: 2px 10px; border-radius: 999px; background: #3a3866; color: #fff; font-weight: 500; }
+.soy-bilgi { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 12px 0 0; }
+.soy-bilgi dt, .soy-yakinlar dt, .soy-ekle > span { color: #5d594e; font-size: .78rem; font-weight: 600; }
+.soy-bilgi dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.soy-yakinlar { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid rgba(28, 36, 64, .14); }
+.soy-yakinlar dt { margin: 10px 0 6px; }
+.soy-yakinlar dt:first-child { margin-top: 0; }
+.soy-yakinlar dd { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.soy-kart-is { margin-top: 14px; }
+.soy-ekle { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(28, 36, 64, .14); }
+.soy-ekle > span { display: block; margin-bottom: 6px; }
+.soy-ekle > div { display: flex; flex-wrap: wrap; gap: 6px; }
+
 /* ---------- v41 · Kişisel Bütçe: Benim’deki satır, bütçe penceresi ve gelir/gider formu ---------- */
 .hb-co-ic.butce { border-radius: 50%; background: linear-gradient(145deg, #2f9e44, #14613a); box-shadow: 0 0 0 2px #ffcc00; font: 800 1rem var(--serif); }
 .hb-root .hb-co.hb-butce { border: 1.5px solid rgba(47, 158, 68, .5); background: linear-gradient(100deg, rgba(47, 158, 68, .16), var(--card) 64%); }

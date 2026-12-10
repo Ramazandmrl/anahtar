@@ -1,8 +1,10 @@
-/* Soyağacı (v41): Bayat damgasına dokununca büyük bir pencerede açılır.
+/* Soyağacı (v41; v43'te maket görünümü): Bayat damgasına dokununca büyük bir pencerede açılır.
    · Kişiler şifreli kayıtlardır ("hb-sy-…"); fotoğraflar küçültülüp kaydın içinde saklanır, öbür cihazlara da gelir.
-   · Ağaç üç boyutludur: ortada bakılan kişi, altında anne babası ve ataları (kökler), üstünde çocukları ve torunları
-     (dallar). Kardeşler, amcalar, kuzenler dışarı doğru ayrı dallar olur. Sürüklenince döner, yakınlaşınca fotoğraflar
-     ve adlar belirir. Bilgi girildikçe ağaç yapraklanır.
+   · Ağaç üç boyutlu, düşük poligonlu bir makettir ve herkes kalıcı bir yerde durur: soyun en eski atası gövdenin
+     tepesinde, her çift bir dalın ucunda yan yana, çocukları o daldan yukarı. Evlilikle gelen kişinin kendi ailesi
+     yanına ayrı bir ağaç olarak dikilir ve altın bir dalla bağlanır. Kişiye dokununca düzen değişmez; bakış ona kayar
+     ve kartı açılır (bilgiler, yakınlar, akraba ekleme). Yakınlaştıkça etiketler ayrıntılanır: fotoğraf → ad → tam
+     ad ve yıllar. Bilgi girildikçe ağaç yapraklanır.
    · Zemin Şambayat (Besni, Adıyaman) çevresinin gerçek yükseklik haritasıdır: 20 km × 20 km, 27 × 27 nokta
      (Open-Meteo yükseklik servisi, Copernicus DEM GLO-90). Yükseklikler görünsün diye üç kat abartılır.
    Hiçbir kişi adı bu dosyada yazılı değildir; hepsi kullanıcının girdiği şifreli kayıtlardan gelir. */
@@ -150,546 +152,638 @@ window.AnahtarSoy = (() => {
   const yesillik = () => (K.size ? Math.round([...K.values()].reduce((s, k) => s + doluluk(k), 0) / K.size * 100) : 0);
   const yillar = (k) => { const d = yil(k.dt), v = yil(k.vt); return d && v ? `${d} – ${v}` : d ? String(d) : v ? `– ${v}` : ''; };
 
-  // ---------------------------------------------------------------- yerleşim
-  const KAT = 150;
-  let odak = '', secili = '';
-  let dugum = new Map(); // id -> { x, y, z (şimdiki), hx, hy, hz (hedef), kat, tur, tomurcuk }
-  let dal = [];          // { a, b, tur: 'kok' | 'dal' | 'es' }
-  let zeminY = -150, ustY = 60, yaricap = 200;
-  const ataR = (d) => 100 + 84 * (d - 1);
-  function yerles() {
-    const eski = dugum;
-    const yer = new Map();
-    dal = [];
-    const o = K.get(odak);
-    if (!o) { dugum = yer; zeminY = -150; ustY = 60; yaricap = 200; return; }
-    const koy = (id, aci, r, kat, tur) => {
-      if (yer.has(id)) return false;
-      yer.set(id, { id, hx: Math.cos(aci) * r, hy: kat * KAT, hz: Math.sin(aci) * r, aci, r, kat, tur });
-      return true;
-    };
-    /* eşler kişinin hemen yanında durur */
-    const esKoy = (k) => {
-      const p = yer.get(k.id);
-      esler(k).forEach((e, i) => {
-        if (yer.has(e.id)) return;
-        const yon = i % 2 ? -1 : 1, uz = 66 + 52 * Math.floor(i / 2);
-        const tx = p.r < 1 ? 1 : -Math.sin(p.aci), tz = p.r < 1 ? 0 : Math.cos(p.aci);
-        yer.set(e.id, { id: e.id, hx: p.hx + tx * uz * yon, hy: p.hy, hz: p.hz + tz * uz * yon, aci: p.aci, r: p.r, kat: p.kat, tur: 'es' });
-        dal.push({ a: k.id, b: e.id, tur: 'es' });
-      });
-    };
-    koy(o.id, 0, 0, 0, 'odak');
-    /* atalar: her kuşak bir alt katta, baba tarafı yayın ilk yarısında, anne tarafı ikinci yarısında */
-    let derin = 0;
-    const ciftler = [], gorulen = new Set([o.id]);
-    const cik = (k, d, a0, a1) => {
-      if (d > 14) return;
-      const orta = (a0 + a1) / 2, b = K.get(k.baba), a = K.get(k.anne);
-      if (!b && !a) return;
-      derin = Math.max(derin, d);
-      if (b) { koy(b.id, (a0 + orta) / 2, ataR(d), -d, 'ata'); dal.push({ a: b.id, b: k.id, tur: 'kok' }); }
-      if (a) { koy(a.id, (orta + a1) / 2, ataR(d), -d, 'ata'); dal.push({ a: a.id, b: k.id, tur: 'kok' }); }
-      ciftler.push({ es: [b, a].filter(Boolean), d, a0, a1 });
-      if (b && !gorulen.has(b.id)) { gorulen.add(b.id); cik(b, d + 1, a0, orta); }
-      if (a && !gorulen.has(a.id)) { gorulen.add(a.id); cik(a, d + 1, orta, a1); }
-    };
-    cik(o, 1, Math.PI / 2, Math.PI * 2.5);
-    /* torunlar: her çocuk, alt soyunun büyüklüğü kadar yay payı alır */
-    const agirlik = (id, gor) => {
-      if (gor.has(id)) return 0;
-      gor.add(id);
-      const c = cocuklar(id).filter((x) => !yer.has(x.id));
-      return Math.max(1, c.reduce((s, x) => s + agirlik(x.id, gor), 0));
-    };
-    const yay = (ebeveyn, liste, kat, r, a0, a1, adim, derinlik) => {
-      if (!liste.length || derinlik > 14) return;
-      const w = liste.map((x) => agirlik(x.id, new Set())), top = w.reduce((s, x) => s + x, 0) || 1;
-      let a = a0;
-      liste.forEach((c, i) => {
-        const pay = (a1 - a0) * w[i] / top;
-        if (koy(c.id, a + pay / 2, r, kat, 'dal')) {
-          dal.push({ a: ebeveyn, b: c.id, tur: 'dal' });
-          esKoy(c);
-          yay(c.id, cocuklar(c.id).filter((x) => !yer.has(x.id)), kat + 1, r + adim, a, a + pay, adim, derinlik + 1);
-        }
-        a += pay;
-      });
-    };
-    esKoy(o);
-    const kendi = cocuklar(o.id);
-    yay(o.id, kendi, 1, kendi.length === 1 ? 0 : sinirla(30 * kendi.length, 78, 150), 0.35, 0.35 + Math.PI * 2, 84, 0);
-    /* yan dallar: ataların öbür çocukları (kardeşler, amcalar, halalar, dayılar, teyzeler) ve onların soyu */
-    for (const c of ciftler) {
-      const hepsi = new Map();
-      for (const e of c.es) for (const x of cocuklar(e.id)) if (!yer.has(x.id)) hepsi.set(x.id, x);
-      const liste = [...hepsi.values()].sort(yasSirasi);
-      if (!liste.length) continue;
-      const r = (c.d === 1 ? 0 : ataR(c.d - 1)) + 176;
-      const tam = c.d === 1;
-      yay(c.es[0].id, liste, 1 - c.d, r, tam ? 0.9 : c.a0, tam ? 0.9 + Math.PI * 2 : c.a1, 84, 0);
+  // ---------------------------------------------------------------- akrabalık: bana göre yakınlık adı
+  const esMi = (x, y) => x.es.includes(y.id) || y.es.includes(x.id);
+  const kardesMi = (x, y) => x.id !== y.id && ((!!x.anne && x.anne === y.anne) || (!!x.baba && x.baba === y.baba));
+  const cins = (x, e, kd, n) => (x.c === 'e' ? e : x.c === 'k' ? kd : n);
+  function yakinlik(k) {
+    const b = ben();
+    if (!b) return '';
+    if (b.id === k.id) return 'Ben';
+    if (b.anne === k.id) return 'Annem';
+    if (b.baba === k.id) return 'Babam';
+    if (esMi(b, k)) return 'Eşim';
+    if (k.anne === b.id || k.baba === b.id) return cins(k, 'Oğlum', 'Kızım', 'Çocuğum');
+    if (kardesMi(b, k)) {
+      const yb = yil(b.dt), yk = yil(k.dt);
+      return yb && yk && yk < yb ? cins(k, 'Ağabeyim', 'Ablam', 'Kardeşim') : 'Kardeşim';
     }
-    /* ağaçta görünmeyen yakını olanlar tomurcukla işaretlenir */
-    for (const p of yer.values()) {
-      const k = K.get(p.id);
-      p.tomurcuk = [k.anne, k.baba, ...k.es].some((id) => id && K.has(id) && !yer.has(id)) || cocuklar(k.id).some((x) => !yer.has(x.id));
+    for (const [p, baba] of [[K.get(b.baba), true], [K.get(b.anne), false]]) {
+      if (!p) continue;
+      if (p.baba === k.id) return 'Dedem';
+      if (p.anne === k.id) return baba ? 'Babaannem' : 'Anneannem';
+      if (kardesMi(p, k)) return baba ? cins(k, 'Amcam', 'Halam', 'Babamın kardeşi') : cins(k, 'Dayım', 'Teyzem', 'Annemin kardeşi');
+      for (const s of kardesler(p)) {
+        if (esMi(s, k)) return cins(k, 'Eniştem', 'Yengem', 'Akrabam');
+        if (k.anne === s.id || k.baba === s.id) return 'Kuzenim';
+      }
+      for (const g of [K.get(p.baba), K.get(p.anne)]) { if (g && g.baba === k.id) return 'Büyük dedem'; if (g && g.anne === k.id) return 'Büyük ninem'; }
     }
-    /* yumuşak geçiş: eski yerinden yenisine kayar; yeni gelenler ortadan filizlenir */
-    const kaynak = eski.get(odak);
-    for (const p of yer.values()) {
-      const e = eski.get(p.id);
-      p.x = e ? e.x : kaynak ? kaynak.x : p.hx * 0.2; p.y = e ? e.y : kaynak ? kaynak.y : p.hy * 0.2; p.z = e ? e.z : kaynak ? kaynak.z : p.hz * 0.2;
+    for (const c of cocuklar(b.id)) {
+      if (k.anne === c.id || k.baba === c.id) return 'Torunum';
+      if (esMi(c, k)) return cins(k, 'Damadım', 'Gelinim', 'Çocuğumun eşi');
     }
-    dugum = yer;
-    zeminY = -derin * KAT - 132;
-    ustY = Math.max(...[...yer.values()].map((p) => p.hy)) + 60;
-    yaricap = Math.max(170, ...[...yer.values()].map((p) => Math.hypot(p.hx, p.hz) + 60));
-    yapraklar.clear();
+    for (const s of kardesler(b)) {
+      if (k.anne === s.id || k.baba === s.id) return 'Yeğenim';
+      if (esMi(s, k)) return cins(k, 'Eniştem', 'Yengem', 'Kardeşimin eşi');
+    }
+    for (const e of esler(b)) {
+      if (e.baba === k.id) return 'Kayınpederim';
+      if (e.anne === k.id) return 'Kayınvalidem';
+      if (kardesMi(e, k)) return cins(k, 'Kayınbiraderim', e.c === 'k' ? 'Baldızım' : 'Görümcem', 'Eşimin kardeşi');
+      if (k.anne === e.id || k.baba === e.id) return 'Eşimin çocuğu';
+    }
+    for (const c of cocuklar(b.id)) for (const e of esler(c)) if (e.anne === k.id || e.baba === k.id) return 'Dünürüm';
+    return '';
+  }
+  const gun = (s) => { const m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec((s || '').trim()); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+  const yasFark = (a, b) => { let y = b.getFullYear() - a.getFullYear(); if (b.getMonth() < a.getMonth() || (b.getMonth() === a.getMonth() && b.getDate() < a.getDate())) y--; return y; };
+  function omur(k) {
+    const d = gun(k.dt), v = gun(k.vt);
+    if (k.dt && k.vt) return `${k.dt} – ${k.vt}` + (d && v && yasFark(d, v) >= 0 ? ` (${yasFark(d, v)} yaşında)` : '');
+    if (k.dt) return `Doğum: ${k.dt}` + (d && yasFark(d, new Date()) >= 0 ? ` · ${yasFark(d, new Date())} yaşında` : '');
+    if (k.vt) return `Vefat: ${k.vt}`;
+    return 'Tarihler girilmemiş';
   }
 
-  // ---------------------------------------------------------------- kamera ve çizim
-  const kam = { yon: 0.5, egim: 0.46, buyut: 1, hb: 1, y: 0, hy: 0, kx: 0, ky: 0, doner: true };
-  const UZAK = 1250;
-  let tuval = null, c = null, W = 0, H = 0, dpr = 1, olcek = 1, kare = 0, sonKare = 0, zaman = 0, hareket = 0;
-  let vurus = []; // dokunma sınaması: { id, x, y, r }
-  const resimler = new Map(); // id -> { kaynak, img }
-  const yapraklar = new Map(); // anahtar -> yaprak listesi (yerleşim değişince yenilenir)
-  const koyu = () => document.documentElement.dataset.tema === 'koyu';
-  let cy = 1, sy = 0, ce = 1, se = 0;
-  function izdusum(x, y, z) {
-    const Y = y - kam.y;
-    const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
-    const y2 = Y * ce + z1 * se, z2 = z1 * ce - Y * se;
-    const d = z2 + UZAK;
-    if (d < 90) return null;
-    const f = UZAK / d * kam.buyut * olcek;
-    return { x: W / 2 + kam.kx + x1 * f, y: H / 2 + kam.ky - y2 * f, f, d };
+  // ---------------------------------------------------------------- koru: herkes tek bir kalıcı düzende durur
+  /* Her çift bir dalın ucunda yan yana durur; çocukları o daldan yukarı dallanır. Bir soyun en eski atası gövdenin
+     tepesindedir. Evlilikle gelen kişinin kendi ailesi kayıtlıysa yanına ayrı bir ağaç dikilir ve iki ağaç altın bir
+     dalla (evlilik bağı) birleşir. Kişiye dokununca düzen değişmez; yalnızca bakış ona kayar. */
+  const SY = 118, TH = 150, RXMIN = 108, YAY = 150, TAU = Math.PI * 2;
+  let A = null;       // { G, grup, agaclar, kopru, kusak, enAz, kusakSayisi, E, ust }
+  let KZ = 1, HK = 1; // haritanın yatay ve düşey büyütmesi: koru büyüdükçe harita da genişler
+  /* arazi ağının (ekrandaki üçgenlerin) tam üstündeki yükseklik */
+  function agY(x, z) {
+    if (!ZEMIN) return 0;
+    const u = sinirla((x / (HUCRE * KZ) + YARI) / (IZGARA - 1), 0, 1) * AG, v = sinirla((YARI - z / (HUCRE * KZ)) / (IZGARA - 1), 0, 1) * AG;
+    const k0 = Math.min(AG - 1, Math.floor(u)), s0 = Math.min(AG - 1, Math.floor(v)), fu = u - k0, fv = v - s0, N = AG + 1, y = ZEMIN.y;
+    const a = y[s0 * N + k0], b = y[s0 * N + k0 + 1], c2 = y[(s0 + 1) * N + k0], d = y[(s0 + 1) * N + k0 + 1];
+    return (fu + fv <= 1 ? a + (b - a) * fu + (c2 - a) * fv : d + (c2 - d) * (1 - fu) + (b - d) * (1 - fv)) * HK;
   }
+  function kur() {
+    A = null; KZ = 1; HK = 1;
+    const hepsi = [...K.values()].sort(yasSirasi);
+    if (!hepsi.length) return;
+    const b = ben() || hepsi[0];
+    const cm = new Map();
+    for (const k of hepsi) for (const p of new Set([k.anne, k.baba])) if (p) { if (!cm.has(p)) cm.set(p, []); cm.get(p).push(k); }
+    const cocukOf = (id) => cm.get(id) || [];
+    /* kan bağı: benim atalarım ve onların bütün torunları */
+    const ata = new Set(), kan = new Set();
+    const cik = (k) => { if (!k || ata.has(k.id)) return; ata.add(k.id); cik(K.get(k.anne)); cik(K.get(k.baba)); };
+    cik(b);
+    const in_ = (id) => { if (kan.has(id)) return; kan.add(id); for (const c of cocukOf(id)) in_(c.id); };
+    for (const id of ata) in_(id);
+    /* kuşak: ben 0; anne baba −1, çocuklar +1, eşler aynı kuşak */
+    const kusak = new Map();
+    const yay = (bas) => {
+      const kuyruk = [bas]; kusak.set(bas.id, 0);
+      while (kuyruk.length) {
+        const k = kuyruk.shift(), n = kusak.get(k.id);
+        const git = (x, m) => { if (x && !kusak.has(x.id)) { kusak.set(x.id, m); kuyruk.push(x); } };
+        git(K.get(k.anne), n - 1); git(K.get(k.baba), n - 1);
+        for (const e of esler(k)) git(e, n);
+        for (const c of cocukOf(k.id)) git(c, n + 1);
+      }
+    };
+    yay(b);
+    for (const k of hepsi) if (!kusak.has(k.id)) yay(k);
+    let enAz = Infinity, enCok = -Infinity;
+    for (const n of kusak.values()) { enAz = Math.min(enAz, n); enCok = Math.max(enCok, n); }
+    /* çiftler: eşler ve ortak çocuğu olan anne babalar */
+    const cift = new Map();
+    const ciftEkle = (x, y) => { if (!K.has(x) || !K.has(y) || x === y) return; const a = x < y ? x + '|' + y : y + '|' + x; if (!cift.has(a)) cift.set(a, [K.get(x), K.get(y)]); };
+    for (const k of hepsi) { for (const e of k.es) ciftEkle(k.id, e); if (k.anne && k.baba) ciftEkle(k.anne, k.baba); }
+    const ebeveynli = (k) => !!(k.anne || k.baba);
+    /* çiftte dalın sahibi: kan bağı olan; ikisi de öyleyse ya da hiçbiri değilse erkek tarafı, sonra ana babası kayıtlı olan */
+    const sahip = (x, y) => {
+      const kx = kan.has(x.id), ky = kan.has(y.id);
+      if (kx !== ky) return kx ? x : y;
+      const ex = ebeveynli(x), ey = ebeveynli(y);
+      if (!kx && ex !== ey) return ex ? x : y;
+      if (x.c !== y.c) { if (x.c === 'e') return x; if (y.c === 'e') return y; }
+      if (ex !== ey) return ex ? x : y;
+      return yasSirasi(x, y) <= 0 ? x : y;
+    };
+    const konuk = new Map(); // dalın konuğu -> yanında durduğu kişi
+    const kokBul = (id) => { let n = 0; while (konuk.has(id) && n++ < 60) id = konuk.get(id); return id; };
+    const ciftler = [...cift.values()].sort((p, q) => Number(kan.has(q[0].id) || kan.has(q[1].id)) - Number(kan.has(p[0].id) || kan.has(p[1].id)));
+    for (const [x, y] of ciftler) {
+      let h = sahip(x, y), g = h === x ? y : x;
+      if (konuk.has(g.id)) { if (konuk.has(h.id) || kan.has(h.id)) continue; [h, g] = [g, h]; }
+      if (kokBul(h.id) === g.id) continue;
+      konuk.set(g.id, h.id);
+    }
+    /* dal grupları: dalın sahibi ve yanındakiler */
+    const yanlar = new Map();
+    for (const [g, h] of konuk) { if (!yanlar.has(h)) yanlar.set(h, []); yanlar.get(h).push(g); }
+    const G = [], grup = new Map();
+    const grupAc = (k) => {
+      const no = G.length, kisiler = [];
+      const gez = (id) => { if (grup.has(id)) return; grup.set(id, no); kisiler.push(id); for (const x of yanlar.get(id) || []) gez(x); };
+      gez(k.id);
+      G.push({ no, kisiler, capa: k.id, ust: -1, cocuk: [], d: 0, a: 0, agac: -1, pos: [0, 0, 0] });
+    };
+    for (const k of hepsi) if (!konuk.has(k.id)) grupAc(k);
+    for (const k of hepsi) if (!grup.has(k.id)) grupAc(k);
+    for (const g of G) {
+      const k = K.get(g.capa);
+      for (const x of [K.get(k.baba), K.get(k.anne)]) if (x && grup.get(x.id) !== g.no) { g.ust = grup.get(x.id); break; }
+    }
+    for (const g of G) { let u = g.ust, n = 0; while (u >= 0 && n++ <= G.length) { if (u === g.no) { g.ust = -1; break; } u = G[u].ust; } } // bozuk veride döngü olmasın
+    for (const g of G) if (g.ust >= 0) G[g.ust].cocuk.push(g.no);
+    for (const g of G) g.cocuk.sort((x, y) => yasSirasi(K.get(G[x].capa), K.get(G[y].capa)));
+    /* evlilik bağları: dala konuk gelen kişinin kendi ana babasının dalından uzanır */
+    const kopru = [];
+    for (const g of G) for (const id of g.kisiler) {
+      const k = K.get(id);
+      for (const x of [K.get(k.baba), K.get(k.anne)]) {
+        if (!x) continue;
+        const pg = grup.get(x.id);
+        if (pg === g.no || (id === g.capa && pg === g.ust)) continue;
+        if (!kopru.some((q) => q.kimden === pg && q.kisi === id)) kopru.push({ kimden: pg, kime: g.no, kisi: id });
+      }
+    }
+    /* ağaçlar: kök gövdenin tepesinde; her kuşak bir halka dışarıda ve bir kat yukarıda */
+    const agaclar = [];
+    for (const g of G) {
+      if (g.ust >= 0) continue;
+      const agir = new Map();
+      const say = (n) => { const alt = G[n].cocuk.reduce((s, c) => s + say(c), 0), w = alt || 1 + (G[n].kisiler.length - 1) * 0.5; agir.set(n, w); return w; };
+      say(g.no);
+      let maxD = 0, adet = 0;
+      const no = agaclar.length;
+      const yer = (n, d, a0, a1) => {
+        const x = G[n];
+        x.agac = no; x.d = d; x.a = (a0 + a1) / 2; maxD = Math.max(maxD, d); adet += x.kisiler.length;
+        let a = a0;
+        for (const c of x.cocuk) { const pay = (a1 - a0) * agir.get(c) / agir.get(n); yer(c, d + 1, a, a + pay); a += pay; }
+      };
+      yer(g.no, 0, 0, TAU);
+      const RX = Math.max(RXMIN, agir.get(g.no) * YAY / (TAU * Math.max(1, maxD)));
+      agaclar.push({ kok: g.no, maxD, RX, R: Math.max(150, RX * maxD + 85), adet, x: 0, y: 0, z: 0 });
+    }
+    const yerel = (g) => { const t = agaclar[g.agac]; return [Math.sin(g.a) * g.d * t.RX, Math.cos(g.a) * g.d * t.RX]; };
+    const ana = G[grup.get(b.id)].agac, konan = [ana];
+    let sayac = 0;
+    for (const i of agaclar.map((_, n) => n).filter((n) => n !== ana).sort((p, q) => agaclar[q].adet - agaclar[p].adet)) {
+      const t = agaclar[i];
+      let a0 = null; // evlilik bağıyla bağlı olduğu dalın yönüne dikilir
+      for (const q of kopru) {
+        const x = G[q.kimden], y = G[q.kime], obur = x.agac === i ? y : y.agac === i ? x : null;
+        if (!obur || obur.agac === i || !konan.includes(obur.agac)) continue;
+        const o = agaclar[obur.agac], [lx, lz] = yerel(obur), wx = o.x + lx, wz = o.z + lz;
+        if (Math.hypot(wx, wz) > 20) { a0 = Math.atan2(wx, wz); break; }
+      }
+      if (a0 == null) a0 = 2.2 + sayac++ * 2.4;
+      let kondu = false;
+      for (let halka = 0; halka < 14 && !kondu; halka++) for (let s = 0; s < 18 && !kondu; s++) {
+        const a = a0 + (s % 2 ? 1 : -1) * Math.ceil(s / 2) * 0.35, r = agaclar[ana].R + t.R + 24 + halka * 130;
+        const x = Math.sin(a) * r, z = Math.cos(a) * r;
+        if (konan.every((j) => Math.hypot(agaclar[j].x - x, agaclar[j].z - z) >= agaclar[j].R + t.R + 20)) { t.x = x; t.z = z; kondu = true; }
+      }
+      if (!kondu) { const r = agaclar[ana].R + t.R + 24 + (14 + konan.length) * 130; t.x = Math.sin(a0) * r; t.z = Math.cos(a0) * r; } // yer bulunamazsa en dışa
+      konan.push(i);
+    }
+    /* koru haritanın ortasına alınır; bakış haritaya değil, dalların kapladığı alana göre ayarlanır */
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const g of G) { const t = agaclar[g.agac], [lx, lz] = yerel(g); x0 = Math.min(x0, t.x + lx); x1 = Math.max(x1, t.x + lx); z0 = Math.min(z0, t.z + lz); z1 = Math.max(z1, t.z + lz); }
+    const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+    for (const t of agaclar) { t.x -= mx; t.z -= mz; }
+    let E = 0;
+    for (const g of G) { const t = agaclar[g.agac], [lx, lz] = yerel(g); E = Math.max(E, Math.hypot(t.x + lx, t.z + lz)); }
+    E = Math.max(150, E + 70);
+    KZ = Math.max(1, (E + 110) / 398); HK = Math.sqrt(KZ);
+    for (const t of agaclar) t.y = agY(t.x, t.z);
+    let ust = 0;
+    for (const g of G) { const t = agaclar[g.agac], [lx, lz] = yerel(g); g.pos = [t.x + lx, t.y + TH + g.d * SY, t.z + lz]; ust = Math.max(ust, g.pos[1]); }
+    A = { G, grup, agaclar, kopru, kusak, enAz, kusakSayisi: enCok - enAz + 1, E, ust: ust + 95 };
+  }
+  const renkNo = (k) => (A && A.kusak.has(k.id) ? (A.kusak.get(k.id) - A.enAz) % 6 : 0);
+  const kusakNo = (k) => (A && A.kusak.has(k.id) ? A.kusak.get(k.id) - A.enAz + 1 : 1);
+
+  // ---------------------------------------------------------------- sahne: düşük poligonlu maket (WebGL)
+  const rk = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+  const KABUK = rk('#6d4a33'), YAPRAK_R = ['#3f8a3f', '#57a548', '#86bf58'].map(rk), SOLUK = rk('#a3a98c'), BAG = rk('#d9a93e'), DUVAR = rk('#8b6a48'), KAIDE = rk('#f1e7d2');
+  const KUSAK_R = ['#c8553d', '#d4912a', '#4f9a3c', '#2a8a92', '#4b62b0', '#8a4f9e'].map(rk);
+  const koyu = () => document.documentElement.dataset.tema === 'koyu';
+  const tohum = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; };
+  let KATI = [], SAYDAM = [];
+  /* ic: cismin içindeki bir nokta; yüzeyin dışa baktığı yön ona göre bulunur (düz gölgeleme) */
+  function ucgen(a, b, c, r, ic) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const n = Math.hypot(nx, ny, nz) || 1;
+    nx /= n; ny /= n; nz /= n;
+    if (ic && nx * (a[0] - ic[0]) + ny * (a[1] - ic[1]) + nz * (a[2] - ic[2]) < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    KATI.push(a[0], a[1], a[2], nx, ny, nz, r[0], r[1], r[2], b[0], b[1], b[2], nx, ny, nz, r[0], r[1], r[2], c[0], c[1], c[2], nx, ny, nz, r[0], r[1], r[2]);
+  }
+  const dortgen = (a, b, c, d, r, ic) => { ucgen(a, b, c, r, ic); ucgen(a, c, d, r, ic); };
+  const sUcgen = (a, b, c, ra, rb, rc) => { SAYDAM.push(a[0], a[1], a[2], ra[0], ra[1], ra[2], ra[3], b[0], b[1], b[2], rb[0], rb[1], rb[2], rb[3], c[0], c[1], c[2], rc[0], rc[1], rc[2], rc[3]); };
+  /* eğri boyunca incelen dal */
+  function tup(P0, P1, P2, P3, w0, w1, renk, N, M) {
+    const nokta = (t) => { const u = 1 - t, o = []; for (let i = 0; i < 3; i++) o.push(u * u * u * P0[i] + 3 * u * u * t * P1[i] + 3 * u * t * t * P2[i] + t * t * t * P3[i]); return o; };
+    let once = null, onceC = null, bx = 1, by = 0, bz = 0;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, C = nokta(t), C1 = nokta(Math.max(0, t - 0.02)), C2 = nokta(Math.min(1, t + 0.02));
+      let tx = C2[0] - C1[0], ty = C2[1] - C1[1], tz = C2[2] - C1[2];
+      const tl = Math.hypot(tx, ty, tz) || 1;
+      tx /= tl; ty /= tl; tz /= tl;
+      /* yan yön bir önceki halkadan taşınır: dal burulmaz */
+      let d = bx * tx + by * ty + bz * tz;
+      bx -= tx * d; by -= ty * d; bz -= tz * d;
+      let bl = Math.hypot(bx, by, bz);
+      if (bl < 1e-4) { bx = Math.abs(ty) > 0.9 ? 1 : 0; by = Math.abs(ty) > 0.9 ? 0 : 1; bz = 0; d = bx * tx + by * ty + bz * tz; bx -= tx * d; by -= ty * d; bz -= tz * d; bl = Math.hypot(bx, by, bz) || 1; }
+      bx /= bl; by /= bl; bz /= bl;
+      const cx = by * tz - bz * ty, cy = bz * tx - bx * tz, cz = bx * ty - by * tx, w = w0 + (w1 - w0) * t, halka = [];
+      for (let j = 0; j < M; j++) { const a = j / M * TAU, co = Math.cos(a) * w, si = Math.sin(a) * w; halka.push([C[0] + bx * co + cx * si, C[1] + by * co + cy * si, C[2] + bz * co + cz * si]); }
+      if (once) for (let j = 0; j < M; j++) { const j2 = (j + 1) % M; dortgen(once[j], once[j2], halka[j2], halka[j], renk, onceC); }
+      once = halka; onceC = C;
+    }
+  }
+  function koni(m, y0, y1, r0, r1, n, renk) {
+    for (let j = 0; j < n; j++) {
+      const a0 = j / n * TAU, a1 = (j + 1) / n * TAU, s0 = Math.sin(a0), c0 = Math.cos(a0), s1 = Math.sin(a1), c1 = Math.cos(a1);
+      dortgen([m[0] + s0 * r0, y0, m[2] + c0 * r0], [m[0] + s1 * r0, y0, m[2] + c1 * r0], [m[0] + s1 * r1, y1, m[2] + c1 * r1], [m[0] + s0 * r1, y1, m[2] + c0 * r1], renk, [m[0], (y0 + y1) / 2, m[2]]);
+    }
+  }
+  let IKO = null; // 80 yüzlü küre: yaprak öbekleri
+  function ikoHazirla() {
+    if (IKO) return;
+    const n3 = (p) => { const l = Math.hypot(p[0], p[1], p[2]); return [p[0] / l, p[1] / l, p[2] / l]; }, orta = (p, q) => n3([p[0] + q[0], p[1] + q[1], p[2] + q[2]]);
+    const t = (1 + Math.sqrt(5)) / 2;
+    const v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(n3);
+    const f = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+    IKO = [];
+    for (const [a, b, c] of f) { const ab = orta(v[a], v[b]), bc = orta(v[b], v[c]), ca = orta(v[c], v[a]); IKO.push([v[a], ab, ca], [v[b], bc, ab], [v[c], ca, bc], [ab, bc, ca]); }
+  }
+  function yaprakTopu(c, s, renk, r) {
+    const a = r() * TAU, b = r() * TAU, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), ez = 0.8 + r() * 0.22, ton = 0.93 + r() * 0.14;
+    const rr = [renk[0] * ton, renk[1] * ton, renk[2] * ton];
+    const don = (p) => { const x = p[0] * ca - p[2] * sa, z = p[0] * sa + p[2] * ca, y = p[1] * cb - z * sb, z2 = p[1] * sb + z * cb; return [c[0] + x * s, c[1] + y * s * ez, c[2] + z2 * s]; };
+    for (const f of IKO) ucgen(don(f[0]), don(f[1]), don(f[2]), rr, c);
+  }
+  /* zemine serilen halka (kuşak çizgisi) ve yumuşak gölge */
+  function halka(cx, cz, r, w, renk, alfa) {
+    const n = Math.max(48, Math.round(r / 5)), R4 = [renk[0], renk[1], renk[2], alfa];
+    let o = null;
+    for (let j = 0; j <= n; j++) {
+      const a = j / n * TAU, s = Math.sin(a), c2 = Math.cos(a);
+      const ic = [cx + s * (r - w), 0, cz + c2 * (r - w)], dis = [cx + s * (r + w), 0, cz + c2 * (r + w)];
+      ic[1] = agY(ic[0], ic[2]) + 2.6; dis[1] = agY(dis[0], dis[2]) + 2.6;
+      if (o) { sUcgen(o[0], o[1], dis, R4, R4, R4); sUcgen(o[0], dis, ic, R4, R4, R4); }
+      o = [ic, dis];
+    }
+  }
+  function golge(cx, cz, r) {
+    const n = 36, m = [cx, agY(cx, cz) + 1.6, cz], koyuR = [0.05, 0.09, 0.05, 0.3], ortaR = [0.05, 0.09, 0.05, 0.2], bos = [0.05, 0.09, 0.05, 0];
+    let o = null;
+    for (let j = 0; j <= n; j++) {
+      const a = j / n * TAU, s = Math.sin(a), c2 = Math.cos(a);
+      const p = [cx + s * r * 0.5, 0, cz + c2 * r * 0.5], q = [cx + s * r, 0, cz + c2 * r];
+      p[1] = agY(p[0], p[2]) + 1.6; q[1] = agY(q[0], q[2]) + 1.6;
+      if (o) { sUcgen(m, o[0], p, koyuR, ortaR, ortaR); sUcgen(o[0], o[1], q, ortaR, bos, bos); sUcgen(o[0], q, p, ortaR, bos, ortaR); }
+      o = [p, q];
+    }
+  }
+
+  let gl = null, PR = null, TB = null, kayip = false, hazir = false, kirli = true;
+  let tuval = null, W = 0, H = 0, adetKati = 0, adetSaydam = 0;
+  const FOV = 36 * Math.PI / 180;
+  const VS_K = 'attribute vec3 aK;attribute vec3 aN;attribute vec3 aR;uniform mat4 uM;uniform vec2 uKay;uniform vec3 uGunes;uniform vec3 uGunesR;uniform vec3 uGok;uniform vec3 uYer;varying vec3 vR;void main(){float d=max(dot(aN,uGunes),0.);vR=aR*(mix(uYer,uGok,aN.y*.5+.5)+uGunesR*d);vec4 p=uM*vec4(aK,1.);p.xy+=uKay*p.w;gl_Position=p;}';
+  const FS_K = 'precision mediump float;varying vec3 vR;void main(){gl_FragColor=vec4(vR,1.);}';
+  const VS_S = 'attribute vec3 aK;attribute vec4 aR;uniform mat4 uM;uniform vec2 uKay;varying vec4 vR;void main(){vR=aR;vec4 p=uM*vec4(aK,1.);p.xy+=uKay*p.w;gl_Position=p;}';
+  const FS_S = 'precision mediump float;varying vec4 vR;void main(){gl_FragColor=vR;}';
+  const VS_Z = 'attribute vec3 aK;attribute vec2 aUv;uniform mat4 uM;uniform vec2 uKay;varying vec2 vUv;void main(){vUv=aUv;vec4 p=uM*vec4(aK,1.);p.xy+=uKay*p.w;gl_Position=p;}';
+  const FS_Z = 'precision mediump float;uniform sampler2D uDoku;uniform vec3 uTon;varying vec2 vUv;void main(){vec2 d=vUv-.5;if(dot(d,d)>.2025)discard;gl_FragColor=vec4(texture2D(uDoku,vUv).rgb*uTon,1.);}';
+  function glKur() {
+    gl = null;
+    try { gl = tuval.getContext('webgl', { antialias: true, alpha: true }) || tuval.getContext('experimental-webgl', { antialias: true, alpha: true }); } catch { gl = null; }
+    if (!gl) return;
+    try {
+      const derle = (tur, kod) => { const s = gl.createShader(tur); gl.shaderSource(s, kod); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('gölgelendirici'); return s; };
+      const program = (vs, fs, adlar) => {
+        const p = gl.createProgram();
+        gl.attachShader(p, derle(gl.VERTEX_SHADER, vs)); gl.attachShader(p, derle(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('program');
+        const o = { p };
+        for (const a of adlar) o[a] = a[0] === 'a' ? gl.getAttribLocation(p, a) : gl.getUniformLocation(p, a);
+        return o;
+      };
+      PR = {
+        k: program(VS_K, FS_K, ['aK', 'aN', 'aR', 'uM', 'uKay', 'uGunes', 'uGunesR', 'uGok', 'uYer']),
+        s: program(VS_S, FS_S, ['aK', 'aR', 'uM', 'uKay']),
+        z: program(VS_Z, FS_Z, ['aK', 'aUv', 'uM', 'uKay', 'uDoku', 'uTon']),
+      };
+      TB = { kati: gl.createBuffer(), saydam: gl.createBuffer(), zemin: gl.createBuffer(), zeminI: gl.createBuffer(), doku: gl.createTexture() };
+      const ix = new Uint16Array(AG * AG * 6), N = AG + 1;
+      for (let s = 0, o = 0; s < AG; s++) for (let k = 0; k < AG; k++) { const a = s * N + k, b = a + 1, c2 = a + N, d = c2 + 1; ix[o++] = a; ix[o++] = c2; ix[o++] = b; ix[o++] = b; ix[o++] = c2; ix[o++] = d; }
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, TB.zeminI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
+      gl.bindTexture(gl.TEXTURE_2D, TB.doku);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, DOKU, DOKU, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(ZEMIN.doku.buffer));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      kayip = false;
+    } catch { gl = null; }
+  }
+  let yaricapTaban = 398;
+  function sahneKur() {
+    if (!gl || kayip) return;
+    ikoHazirla();
+    KATI = []; SAYDAM = [];
+    const RB = 397.8 * KZ, N = AG + 1, gen = (IZGARA - 1) * HUCRE * KZ, zv = new Float32Array(N * N * 5);
+    yaricapTaban = RB;
+    for (let s = 0; s < N; s++) for (let k = 0; k < N; k++) { const o = (s * N + k) * 5; zv[o] = (k / AG - 0.5) * gen; zv[o + 1] = ZEMIN.y[s * N + k] * HK; zv[o + 2] = (0.5 - s / AG) * gen; zv[o + 3] = k / AG; zv[o + 4] = s / AG; }
+    gl.bindBuffer(gl.ARRAY_BUFFER, TB.zemin); gl.bufferData(gl.ARRAY_BUFFER, zv, gl.STATIC_DRAW);
+    /* maketin kenarı: toprak kesiti ve açık renkli kaide */
+    const kenar = [], KN = 168;
+    let enAlt = Infinity;
+    for (let j = 0; j <= KN; j++) { const a = j / KN * TAU, x = Math.sin(a) * RB * 0.996, z = Math.cos(a) * RB * 0.996, y = agY(x, z) + 1.2; kenar.push([x, y, z]); enAlt = Math.min(enAlt, y); }
+    const YT = enAlt - 44 * HK, YA = YT - 26 * HK, RK = RB * 1.045;
+    for (let j = 0; j < KN; j++) { const p = kenar[j], q = kenar[j + 1]; dortgen(p, q, [q[0], YT, q[2]], [p[0], YT, p[2]], DUVAR, [0, YT, 0]); }
+    for (let j = 0; j < 72; j++) {
+      const a0 = j / 72 * TAU, a1 = (j + 1) / 72 * TAU, s0 = Math.sin(a0), c0 = Math.cos(a0), s1 = Math.sin(a1), c1 = Math.cos(a1);
+      dortgen([s0 * RB * 0.98, YT, c0 * RB * 0.98], [s1 * RB * 0.98, YT, c1 * RB * 0.98], [s1 * RK, YT, c1 * RK], [s0 * RK, YT, c0 * RK], KAIDE, [0, -1e6, 0]);
+      dortgen([s0 * RK, YT, c0 * RK], [s1 * RK, YT, c1 * RK], [s1 * RK, YA, c1 * RK], [s0 * RK, YA, c0 * RK], KAIDE, [0, (YT + YA) / 2, 0]);
+    }
+    if (A) {
+      const { G, agaclar, kopru, kusak, enAz } = A;
+      for (const t of agaclar) {
+        const f = sinirla(0.72 + t.adet * 0.035, 0.72, 1.6), m = [t.x, 0, t.z];
+        koni(m, t.y - 8, t.y + TH, 25 * f, 13 * f, 9, KABUK);
+        for (let i = 0; i < 5; i++) {
+          const a = i / 5 * TAU + 0.4, s = Math.sin(a), c2 = Math.cos(a), ux = t.x + s * 64 * f, uz = t.z + c2 * 64 * f;
+          tup([t.x + s * 8 * f, t.y + 44, t.z + c2 * 8 * f], [t.x + s * 26 * f, t.y + 26, t.z + c2 * 26 * f], [t.x + s * 44 * f, agY(ux, uz) + 9, t.z + c2 * 44 * f], [ux, agY(ux, uz) - 2, uz], 10 * f, 2, KABUK, 6, 5);
+        }
+        golge(t.x, t.z, t.R * 0.86);
+        const k0 = kusak.get(G[t.kok].capa) - enAz;
+        for (let d = 1; d <= t.maxD; d++) halka(t.x, t.z, d * t.RX, 3.2, KUSAK_R[(k0 + d) % 6], 0.72);
+      }
+      for (const g of G) {
+        const C = g.pos;
+        if (g.ust >= 0) {
+          const P = G[g.ust].pos, w = Math.max(3.4, 12.5 - (g.d - 1) * 3.2);
+          tup(P, [P[0], P[1] + SY * 0.55, P[2]], [C[0] + (P[0] - C[0]) * 0.22, C[1] - SY * 0.2, C[2] + (P[2] - C[2]) * 0.22], C, w, w * 0.5, KABUK, 16, 6);
+        }
+        /* bilgi girildikçe yapraklanır: her kişi doluluğu kadar yaprak öbeği verir */
+        const r = tohum(g.capa);
+        let sira = 0;
+        for (const id of g.kisiler) {
+          const k = K.get(id), n = 1 + Math.round(doluluk(k) * 4);
+          for (let i = 0; i < n && sira < 9; i++, sira++) {
+            const a = r() * TAU, rr = sira ? 16 + r() * 26 : 0, s = (sira ? 19 : 24) + r() * 12;
+            yaprakTopu([C[0] + Math.sin(a) * rr, C[1] + 30 + r() * 28, C[2] + Math.cos(a) * rr], s, k.vt ? SOLUK : YAPRAK_R[sira % 3], r);
+          }
+        }
+      }
+      for (const q of kopru) {
+        const P = G[q.kimden].pos, C = G[q.kime].pos, uz = Math.hypot(C[0] - P[0], C[2] - P[2]), tepe = Math.max(P[1], C[1]) + 70 + uz * 0.16;
+        tup(P, [P[0], P[1] + SY * 0.8, P[2]], [(P[0] + C[0]) / 2, tepe, (P[2] + C[2]) / 2], C, 4.6, 2.4, BAG, 22, 5);
+      }
+    }
+    adetKati = KATI.length / 9; adetSaydam = SAYDAM.length / 7;
+    gl.bindBuffer(gl.ARRAY_BUFFER, TB.kati); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(KATI), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, TB.saydam); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(SAYDAM), gl.STATIC_DRAW);
+    KATI = []; SAYDAM = [];
+    kirli = true;
+  }
+
+  // ---------------------------------------------------------------- bakış: çevresinde dönen kamera
+  const kam = { th: 0.6, ph: 1.22, uz: 1200, h: [0, 300, 0] }, hedef = { th: 0.6, ph: 1.22, uz: 1200, h: [0, 300, 0] };
+  const MVP = new Float32Array(16), kay = [0, 0];
+  let fit = 1200, fitY = 300, egim = 1.18, yakinD = 8, kare = 0, hareket = 0, secili = '';
   function boyutla() {
     if (!tuval) return;
     const w = tuval.clientWidth, h = tuval.clientHeight;
     if (!w || !h) return;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (tuval.width !== Math.round(w * dpr) || tuval.height !== Math.round(h * dpr)) { tuval.width = Math.round(w * dpr); tuval.height = Math.round(h * dpr); }
     W = w; H = h;
   }
-  /* bütün ağaç ekrana sığar */
-  function sigdir(aninda) {
+  /* açık kart ağacın üstünü örtmesin: bakış kartın boş bıraktığı alana ortalanır */
+  function gorunum() {
     boyutla();
-    const yuks = Math.max(260, ustY - zeminY), gen = K.size ? yaricap * 2 + 80 : 900; // boşken haritanın tamamı görünür
-    olcek = 1;
-    kam.hb = sinirla(Math.min(W / gen, (H - 30) / (yuks * 1.12 + 90)), 0.12, 3);
-    kam.hy = (ustY + zeminY) / 2 + 10;
-    kam.kx = 0; kam.ky = 0;
-    if (aninda) { kam.buyut = kam.hb; kam.y = kam.hy; }
+    if (!W || !H) return;
+    const sahne = tuval.parentElement, kart = $('soy-kart'), dar = W < 720, acik = !kart.hidden;
+    sahne.classList.toggle('dar', dar);
+    const ox = acik && !dar ? (kart.offsetWidth + 12) / 2 : 0, oy = acik && dar ? kart.offsetHeight / 2 : 0;
+    kay[0] = -2 * ox / W; kay[1] = 2 * oy / H;
+    const aw = W - ox * 2, ah = Math.max(120, H - oy * 2), tan = Math.tan(FOV / 2);
+    const ust = A ? A.ust : 220, yay = A ? A.E : yaricapTaban * 1.02;
+    egim = aw < ah ? 1.0 : 1.18; // dik ekranda biraz daha yukarıdan bakılır: dallar ekranda yayılır
+    const dik = ust * Math.sin(egim) + 2 * yay * Math.cos(egim);
+    fit = Math.max(dik / 2 / tan * (H / ah), yay / tan / (aw / H)) * 1.1; fitY = A ? A.ust * 0.42 : 30;
+    kirli = true;
   }
-  /* kişiye yaklaşır: kişi ortada, yakınları çevresinde */
-  function yaklas() {
-    boyutla();
-    kam.hb = sinirla(Math.min(W, H) / 430, 0.5, 3);
-    kam.hy = 6; kam.kx = 0; kam.ky = 0;
+  function ortala(aninda) {
+    hedef.h = [0, fitY, 0]; hedef.uz = fit; hedef.ph = egim; hareket = performance.now();
+    if (aninda) { kam.th = hedef.th; kam.ph = hedef.ph; kam.uz = hedef.uz; kam.h = [0, fitY, 0]; }
+    kirli = true;
   }
-  const tohum = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; };
-  const YESIL = [[58, 122, 52], [84, 150, 62], [112, 170, 76], [44, 104, 58], [140, 186, 88]];
-  let YAPRAK = null; // [ton][gölgede / güneşte] damarlı yaprak kalıpları
-  function yaprakHazirla() {
-    if (YAPRAK) return;
-    YAPRAK = YESIL.map((ton) => [0.7, 1.08].map((isik) => {
-      const t = document.createElement('canvas'); t.width = 48; t.height = 28;
-      const x = t.getContext('2d'), renk = (k) => `rgb(${ton.map((v) => Math.round(sinirla(v * isik * k, 0, 255))).join(',')})`;
-      x.beginPath(); x.moveTo(2, 14); x.bezierCurveTo(12, 0, 32, 1, 46, 14); x.bezierCurveTo(32, 27, 12, 28, 2, 14); x.closePath();
-      const g = x.createLinearGradient(0, 2, 0, 26); g.addColorStop(0, renk(1.24)); g.addColorStop(0.5, renk(1)); g.addColorStop(1, renk(0.68));
-      x.fillStyle = g; x.fill();
-      x.strokeStyle = renk(0.5); x.lineWidth = 1; x.stroke();
-      x.strokeStyle = renk(1.4);
-      x.globalAlpha = 0.7; x.lineWidth = 1.1; x.beginPath(); x.moveTo(3, 14); x.lineTo(45, 14); x.stroke();
-      x.globalAlpha = 0.34; x.lineWidth = 0.7; x.beginPath();
-      for (let i = 0; i < 4; i++) { const px = 11 + i * 8; x.moveTo(px, 14); x.lineTo(px + 6, 6.5); x.moveTo(px, 14); x.lineTo(px + 6, 21.5); }
-      x.stroke();
-      return t;
-    }));
+  const yaklastir = (f) => { hedef.uz = sinirla(hedef.uz * f, fit * 0.08, fit * 2.2); hareket = performance.now(); kirli = true; };
+  function odakla(id) {
+    const g = A && A.G[A.grup.get(id)];
+    if (!g) return;
+    hedef.h = [g.pos[0], g.pos[1] + 12, g.pos[2]];
+    hedef.uz = Math.min(hedef.uz, Math.max(fit * 0.2, H / (2 * Math.tan(FOV / 2) * 0.72)));
+    hareket = performance.now(); kirli = true;
   }
-  function yaprakUret(anahtar, adet, cap, yukari) {
-    let l = yapraklar.get(anahtar);
-    if (l && l.length === adet) return l;
-    const r = tohum(anahtar);
-    l = [];
-    for (let i = 0; i < adet; i++) {
-      const a = r() * Math.PI * 2, u = cap * (0.9 + r() * 0.55), y = (r() - 0.5 + yukari) * cap * 1.1, ton = Math.floor(r() * YESIL.length);
-      /* e: yaprağın bize dönüklüğü (yandan görünen incelir); a: üstteki yapraklar güneş alır */
-      l.push({ x: Math.cos(a) * u, y, z: Math.sin(a) * u, b: 6 + r() * 5.5, d: r() * Math.PI, f: r() * 6.28, e: 0.5 + r() * 0.5, r: ton, a: y > cap * (yukari - 0.1) && r() < 0.8 ? 1 : 0, nokta: `rgb(${YESIL[ton].join(',')})` });
-    }
-    yapraklar.set(anahtar, l);
-    return l;
+  function matris() {
+    const sp = Math.sin(kam.ph), ex = kam.h[0] + kam.uz * sp * Math.sin(kam.th), ey = kam.h[1] + kam.uz * Math.cos(kam.ph), ez = kam.h[2] + kam.uz * sp * Math.cos(kam.th);
+    let zx = ex - kam.h[0], zy = ey - kam.h[1], zz = ez - kam.h[2];
+    const zl = Math.hypot(zx, zy, zz) || 1;
+    zx /= zl; zy /= zl; zz /= zl;
+    let xx = zz, xy = 0, xz = -zx; // (0,1,0) × z
+    const xl = Math.hypot(xx, xy, xz) || 1;
+    xx /= xl; xz /= xl;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    yakinD = Math.max(6, kam.uz * 0.04);
+    const uzak = kam.uz * 5 + 6000, f = 1 / Math.tan(FOV / 2), en = W / H;
+    const a = f / en, c2 = (uzak + yakinD) / (yakinD - uzak), d = 2 * uzak * yakinD / (yakinD - uzak);
+    const tx = -(xx * ex + xy * ey + xz * ez), ty = -(yx * ex + yy * ey + yz * ez), tz = -(zx * ex + zy * ey + zz * ez);
+    /* MVP = izdüşüm × bakış (sütun sıralı) */
+    MVP[0] = a * xx; MVP[1] = f * yx; MVP[2] = c2 * zx; MVP[3] = -zx;
+    MVP[4] = a * xy; MVP[5] = f * yy; MVP[6] = c2 * zy; MVP[7] = -zy;
+    MVP[8] = a * xz; MVP[9] = f * yz; MVP[10] = c2 * zz; MVP[11] = -zz;
+    MVP[12] = a * tx; MVP[13] = f * ty; MVP[14] = c2 * tz + d; MVP[15] = -tz;
   }
-  function resim(k) {
-    if (!k.f) { resimler.delete(k.id); return null; }
-    let r = resimler.get(k.id);
-    if (!r || r.kaynak !== k.f) {
-      r = { kaynak: k.f, img: new Image(), hazir: false };
-      r.img.onload = () => { r.hazir = true; };
-      r.img.src = k.f;
-      resimler.set(k.id, r);
-    }
-    return r.hazir ? r.img : null;
+  function parcaCiz(p, tampon, adim, duzen, is) {
+    gl.useProgram(p.p);
+    gl.uniformMatrix4fv(p.uM, false, MVP); gl.uniform2f(p.uKay, kay[0], kay[1]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
+    for (const [ad, n, o] of duzen) { gl.enableVertexAttribArray(p[ad]); gl.vertexAttribPointer(p[ad], n, gl.FLOAT, false, adim, o); }
+    is();
+    for (const [ad] of duzen) gl.disableVertexAttribArray(p[ad]);
   }
-  const RENK = { e: ['#3d6fb6', '#2a4f8a'], k: ['#c9506a', '#9c3550'], '': ['#c99a3a', '#9a7020'] };
-  /* a (aşağıdaki) ile b (yukarıdaki) arasında eğri: dal gövdeden yana çıkıp yukarı kıvrılır, kök aşağı inip yana yayılır */
-  function egri(a, b, tur, n) {
-    const kok = tur === 'kok';
-    const kx = kok ? b.x * 0.92 + a.x * 0.08 : b.x * 0.9 + a.x * 0.1, kz = kok ? b.z * 0.92 + a.z * 0.08 : b.z * 0.9 + a.z * 0.1;
-    const ky = kok ? a.y + (b.y - a.y) * 0.12 : a.y + (b.y - a.y) * 0.18;
-    const p = [];
-    for (let i = 0; i <= n; i++) { const t = i / n, v = 1 - t; p.push({ x: v * v * a.x + 2 * v * t * kx + t * t * b.x, y: v * v * a.y + 2 * v * t * ky + t * t * b.y, z: v * v * a.z + 2 * v * t * kz + t * t * b.z }); }
-    return p;
-  }
-  function ciz(simdi) {
-    kare = requestAnimationFrame(ciz);
-    if (!tuval || !$('dlg-soy').open) return;
-    const bosta = simdi - hareket > 2500;
-    if (bosta && simdi - sonKare < 30) return; // boştayken saniyede ~30 kare
-    const dt = sinirla((simdi - (sonKare || simdi)) / 1000, 0, 0.05);
-    sonKare = simdi; zaman += dt;
-    boyutla();
-    if (!W) return;
-    /* yumuşak geçişler */
-    const k1 = Math.min(1, dt * 5);
-    kam.buyut += (kam.hb - kam.buyut) * k1; kam.y += (kam.hy - kam.y) * k1;
-    if (kam.doner) kam.yon += dt * 0.07;
-    for (const p of dugum.values()) { p.x += (p.hx - p.x) * k1; p.y += (p.hy - p.y) * k1; p.z += (p.hz - p.z) * k1; }
-    cy = Math.cos(kam.yon); sy = Math.sin(kam.yon); ce = Math.cos(kam.egim); se = Math.sin(kam.egim);
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  function sahneCiz() {
     const gece = koyu();
-    gokCiz(gece);
-    zeminCiz(gece);
-    agacCiz(gece);
-    if (GOK) c.drawImage(GOK.k, 0, 0, W, H); // kenar kararması
-  }
-  let GOK = null;
-  /* ---- gök: ufka doğru açılan mavi, güneş, ağır ağır kayan bulutlar; gece yıldızlar ve ay */
-  let BULUT = null;
-  const YILDIZ = Array.from({ length: 90 }, (_, i) => ({ x: kar(i, 7), y: kar(i, 19) * 0.62, b: 0.5 + kar(i, 31) * 1.1, f: kar(i, 43) * 6.28 }));
-  function bulutHazirla() {
-    if (BULUT) return;
-    BULUT = [0, 1, 2].map((no) => {
-      const t = document.createElement('canvas'); t.width = 360; t.height = 150;
-      const x = t.getContext('2d'), r = tohum('bulut' + no);
-      const top = (renk, kay, n) => { for (let i = 0; i < n; i++) { const u = r(), px = 56 + u * 248, py = 82 + kay - Math.sin(u * Math.PI) * 26 * r() + (r() - 0.5) * 14, R = 22 + r() * 30; const g = x.createRadialGradient(px, py, 0, px, py, R); g.addColorStop(0, renk + '.85)'); g.addColorStop(0.6, renk + '.4)'); g.addColorStop(1, renk + '0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, R, 0, Math.PI * 2); x.fill(); } };
-      top('rgba(150,168,196,', 12, 12); // alt yüzdeki gölge
-      top('rgba(255,255,255,', 0, 20);
-      return t;
+    gl.viewport(0, 0, tuval.width, tuval.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
+    parcaCiz(PR.z, TB.zemin, 20, [['aK', 3, 0], ['aUv', 2, 12]], () => {
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TB.doku); gl.uniform1i(PR.z.uDoku, 0);
+      if (gece) gl.uniform3f(PR.z.uTon, 0.5, 0.56, 0.8); else gl.uniform3f(PR.z.uTon, 1.04, 1.03, 1);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, TB.zeminI); gl.drawElements(gl.TRIANGLES, AG * AG * 6, gl.UNSIGNED_SHORT, 0);
     });
-  }
-  function gokCiz(gece) {
-    /* göğün değişmeyen kısmı (renk geçişi, güneş ya da ay) bir kez çizilip saklanır */
-    if (!GOK || GOK.w !== W || GOK.h !== H || GOK.gece !== gece) {
-      const t = document.createElement('canvas'); t.width = Math.round(W / 2); t.height = Math.round(H / 2);
-      const x = t.getContext('2d'); x.scale(t.width / W, t.height / H);
-      const g = x.createLinearGradient(0, 0, 0, H);
-      if (gece) { g.addColorStop(0, '#060a1c'); g.addColorStop(0.5, '#152048'); g.addColorStop(0.85, '#2e3158'); g.addColorStop(1, '#4a3f58'); } else { g.addColorStop(0, '#3a7cc6'); g.addColorStop(0.42, '#8fc0ea'); g.addColorStop(0.76, '#dcebf2'); g.addColorStop(1, '#f4e4c2'); }
-      x.fillStyle = g; x.fillRect(0, 0, W, H);
-      const gx = W * 0.17, gy = Math.max(46, H * 0.12), R = Math.max(W, H) * 0.55, isik = x.createRadialGradient(gx, gy, 0, gx, gy, R);
-      if (gece) {
-        isik.addColorStop(0, 'rgba(214,224,255,.55)'); isik.addColorStop(0.04, 'rgba(190,204,255,.26)'); isik.addColorStop(0.3, 'rgba(150,170,255,.06)'); isik.addColorStop(1, 'rgba(150,170,255,0)');
-        x.fillStyle = isik; x.fillRect(0, 0, W, H);
-        x.beginPath(); x.arc(gx, gy, 13, 0, Math.PI * 2); x.fillStyle = '#f4f1e2'; x.fill();
-        x.beginPath(); x.arc(gx + 6, gy - 3, 11.5, 0, Math.PI * 2); x.fillStyle = '#0d1432'; x.fill(); // hilal
-      } else {
-        isik.addColorStop(0, 'rgba(255,252,232,.98)'); isik.addColorStop(0.035, 'rgba(255,246,206,.8)'); isik.addColorStop(0.16, 'rgba(255,238,184,.3)'); isik.addColorStop(0.5, 'rgba(255,238,184,.08)'); isik.addColorStop(1, 'rgba(255,238,184,0)');
-        x.fillStyle = isik; x.fillRect(0, 0, W, H);
-      }
-      /* kenarlara doğru hafif kararma (fotoğraftaki derinlik duygusu) ayrı bir katmandır, en üste basılır */
-      const k = document.createElement('canvas'); k.width = t.width; k.height = t.height;
-      const kx = k.getContext('2d'); kx.scale(k.width / W, k.height / H);
-      const v = kx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.hypot(W, H) * 0.62);
-      v.addColorStop(0, 'rgba(8,10,28,0)'); v.addColorStop(1, gece ? 'rgba(4,6,18,.42)' : 'rgba(8,10,28,.2)');
-      kx.fillStyle = v; kx.fillRect(0, 0, W, H);
-      GOK = { w: W, h: H, gece, t, k };
-    }
-    c.drawImage(GOK.t, 0, 0, W, H);
-    if (gece) {
-      for (const y of YILDIZ) { c.globalAlpha = 0.35 + 0.55 * Math.abs(Math.sin(zaman * 0.8 + y.f)); c.fillStyle = '#eef2ff'; c.fillRect(y.x * W, y.y * H, y.b, y.b); }
-      c.globalAlpha = 1;
-    }
-    bulutHazirla();
-    const o = Math.max(0.7, Math.min(1.5, W / 520));
-    c.globalAlpha = gece ? 0.13 : 0.92;
-    BULUT.forEach((b, i) => { const bw = b.width * o * (1 - i * 0.14), yol = W + bw, x = ((zaman * (5 + i * 2.4) + yol * (0.18 + i * 0.37)) % yol) - bw; c.drawImage(b, x, H * (0.05 + i * 0.105), bw, b.height * o * (1 - i * 0.14)); });
-    c.globalAlpha = 1;
-  }
-  /* ---- zemin: doku, yükseklik ağının üçgenlerine tek tek giydirilir (uzaktan yakına), sonra tuvale basılır */
-  let zt = null;
-  const AGP = new Float32Array((AG + 1) * (AG + 1) * 2), AGV = new Uint8Array((AG + 1) * (AG + 1));
-  function zeminCiz(gece) {
-    zeminHazirla();
-    const zs = Math.min(1, Math.sqrt(430000 / (W * H))), bw = Math.max(2, Math.round(W * zs)), bh = Math.max(2, Math.round(H * zs));
-    if (!zt || zt.w !== bw || zt.h !== bh) { const cv = document.createElement('canvas'); cv.width = bw; cv.height = bh; const cx = cv.getContext('2d'), img = cx.createImageData(bw, bh); zt = { cv, cx, img, buf: new Uint32Array(img.data.buffer), w: bw, h: bh }; }
-    const buf = zt.buf, doku = ZEMIN.doku, T = DOKU, n = AG + 1, adim = (IZGARA - 1) * HUCRE / AG, yari = AG / 2, uv = (T - 1) / AG, TS = T - 1.001;
-    buf.fill(0);
-    const ox = (W / 2 + kam.kx) * zs, oy = (H / 2 + kam.ky) * zs, bf = UZAK * kam.buyut * olcek * zs;
-    for (let s = 0, o = 0; s < n; s++) for (let k = 0; k < n; k++, o++) {
-      const X = (k - yari) * adim, Z = (yari - s) * adim, Y = zeminY + ZEMIN.y[o] - kam.y;
-      const x1 = X * cy - Z * sy, z1 = X * sy + Z * cy, d = z1 * ce - Y * se + UZAK;
-      if (d < 90) { AGV[o] = 0; continue; }
-      AGP[o * 2] = ox + x1 * bf / d; AGP[o * 2 + 1] = oy - (Y * ce + z1 * se) * bf / d; AGV[o] = 1;
-    }
-    const yumusak = bf / UZAK * adim / uv > 1.15; // doku büyütülüyorsa noktalar arası yumuşatılır
-    const ucgen = (a, ua, va, b, ub, vb, e, ue, ve) => {
-      const x0 = AGP[a * 2], y0 = AGP[a * 2 + 1], x1 = AGP[b * 2], y1 = AGP[b * 2 + 1], x2 = AGP[e * 2], y2 = AGP[e * 2 + 1];
-      const alan = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
-      if (alan > -1e-6 && alan < 1e-6) return;
-      let minX = Math.floor(Math.min(x0, x1, x2)), maxX = Math.ceil(Math.max(x0, x1, x2)), minY = Math.floor(Math.min(y0, y1, y2)), maxY = Math.ceil(Math.max(y0, y1, y2));
-      if (minX < 0) minX = 0; if (minY < 0) minY = 0; if (maxX > bw - 1) maxX = bw - 1; if (maxY > bh - 1) maxY = bh - 1;
-      if (minX > maxX || minY > maxY) return;
-      const ia = 1 / alan, A0 = (y1 - y2) * ia, B0 = (x2 - x1) * ia, A1 = (y2 - y0) * ia, B1 = (x0 - x2) * ia, dua = ua - ue, dub = ub - ue, dva = va - ve, dvb = vb - ve;
-      for (let y = minY; y <= maxY; y++) {
-        const px = minX + 0.5 - x2, py = y + 0.5 - y2;
-        let w0 = A0 * px + B0 * py, w1 = A1 * px + B1 * py, o = y * bw + minX;
-        for (let x = minX; x <= maxX; x++, o++, w0 += A0, w1 += A1) {
-          if (w0 < -0.003 || w1 < -0.003 || w0 + w1 > 1.003) continue;
-          let u = ue + w0 * dua + w1 * dub, v = ve + w0 * dva + w1 * dvb, t;
-          if (u < 0) u = 0; else if (u > TS) u = TS;
-          if (v < 0) v = 0; else if (v > TS) v = TS;
-          if (yumusak) {
-            const u0 = u | 0, v0 = v | 0, fu = u - u0, fv = v - v0, i0 = v0 * T + u0, p = doku[i0], q = doku[i0 + 1], r = doku[i0 + T], z = doku[i0 + T + 1];
-            const k00 = (1 - fu) * (1 - fv), k01 = fu * (1 - fv), k10 = (1 - fu) * fv, k11 = fu * fv;
-            t = (((p >>> 24) * k00 + (q >>> 24) * k01 + (r >>> 24) * k10 + (z >>> 24) * k11) << 24 | ((p >> 16 & 255) * k00 + (q >> 16 & 255) * k01 + (r >> 16 & 255) * k10 + (z >> 16 & 255) * k11) << 16
-              | ((p >> 8 & 255) * k00 + (q >> 8 & 255) * k01 + (r >> 8 & 255) * k10 + (z >> 8 & 255) * k11) << 8 | ((p & 255) * k00 + (q & 255) * k01 + (r & 255) * k10 + (z & 255) * k11)) >>> 0;
-          } else t = doku[(v | 0) * T + (u | 0)];
-          const al = t >>> 24;
-          if (al > 251) buf[o] = t;
-          else if (al > 3) {
-            const eski = buf[o], ea = eski >>> 24;
-            if (!ea) buf[o] = t;
-            else { const k = al / 255, m = 1 - k; buf[o] = ((al > ea ? al : ea) << 24 | ((t >> 16 & 255) * k + (eski >> 16 & 255) * m) << 16 | ((t >> 8 & 255) * k + (eski >> 8 & 255) * m) << 8 | ((t & 255) * k + (eski & 255) * m)) >>> 0; }
-          }
-        }
-      }
-    };
-    /* uzaktan yakına: derinlik k·sin(yön) − s·cos(yön) ile artar; baskın eksen dış döngüdür */
-    const sIleri = cy > 0, kIleri = sy <= 0, disS = Math.abs(cy) >= Math.abs(sy), sinir = yari * 1.02;
-    for (let i1 = 0; i1 < AG; i1++) for (let i2 = 0; i2 < AG; i2++) {
-      const si = disS ? i1 : i2, ki = disS ? i2 : i1, s = sIleri ? si : AG - 1 - si, k = kIleri ? ki : AG - 1 - ki;
-      if (Math.hypot(s + 0.5 - yari, k + 0.5 - yari) > sinir) continue;
-      const a = s * n + k, b = a + 1, d = a + n, e = d + 1;
-      if (!(AGV[a] & AGV[b] & AGV[d] & AGV[e])) continue;
-      ucgen(a, k * uv, s * uv, b, (k + 1) * uv, s * uv, e, (k + 1) * uv, (s + 1) * uv);
-      ucgen(a, k * uv, s * uv, e, (k + 1) * uv, (s + 1) * uv, d, k * uv, (s + 1) * uv);
-    }
-    const zc = zt.cx, R = yari * adim, uzakUc = izdusum(sy * R, zeminY, cy * R), orta = izdusum(0, zeminY, 0);
-    zc.putImageData(zt.img, 0, 0);
-    zc.globalCompositeOperation = 'source-atop';
-    if (gece) { zc.fillStyle = 'rgba(8,14,46,.58)'; zc.fillRect(0, 0, bw, bh); }
-    if (uzakUc && orta && orta.y - uzakUc.y > 4) { // uzak yaka pusa karışır
-      const pus = zc.createLinearGradient(0, uzakUc.y * zs, 0, orta.y * zs), renk = gece ? 'rgba(52,62,112,' : 'rgba(216,232,244,';
-      pus.addColorStop(0, renk + '.62)'); pus.addColorStop(0.55, renk + '.16)'); pus.addColorStop(1, renk + '0)');
-      zc.fillStyle = pus; zc.fillRect(0, 0, bw, bh);
-    }
-    zc.globalCompositeOperation = 'source-over';
-    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-    c.drawImage(zt.cv, 0, 0, W, H);
-    /* yer adı */
-    const m = izdusum(0, zeminY + 2, -YARI * HUCRE * 0.56);
-    if (m && m.f > 0.2) {
-      const b = sinirla(15 * m.f, 10, 26);
-      c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-      c.font = `italic 700 ${b}px Georgia, "Times New Roman", serif`;
-      c.lineWidth = 3; c.strokeStyle = gece ? 'rgba(10,12,30,.75)' : 'rgba(255,255,255,.78)'; c.fillStyle = gece ? '#ffe9b0' : '#3d2a0e';
-      c.strokeText('Şambayat', m.x, m.y); c.fillText('Şambayat', m.x, m.y);
-      c.font = `italic 500 ${b * 0.68}px Georgia, "Times New Roman", serif`;
-      c.strokeText('Besni · Adıyaman', m.x, m.y + b * 0.98); c.fillText('Besni · Adıyaman', m.x, m.y + b * 0.98);
+    if (adetKati) parcaCiz(PR.k, TB.kati, 36, [['aK', 3, 0], ['aN', 3, 12], ['aR', 3, 24]], () => {
+      gl.uniform3f(PR.k.uGunes, 0.352, 0.834, 0.426);
+      if (gece) { gl.uniform3f(PR.k.uGunesR, 0.3, 0.34, 0.5); gl.uniform3f(PR.k.uGok, 0.42, 0.48, 0.7); gl.uniform3f(PR.k.uYer, 0.2, 0.22, 0.34); } else { gl.uniform3f(PR.k.uGunesR, 0.66, 0.62, 0.54); gl.uniform3f(PR.k.uGok, 0.62, 0.66, 0.72); gl.uniform3f(PR.k.uYer, 0.36, 0.33, 0.3); }
+      gl.drawArrays(gl.TRIANGLES, 0, adetKati);
+    });
+    if (adetSaydam) {
+      gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false);
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -3);
+      parcaCiz(PR.s, TB.saydam, 28, [['aK', 3, 0], ['aR', 4, 12]], () => gl.drawArrays(gl.TRIANGLES, 0, adetSaydam));
+      gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND);
     }
   }
-  /* dal türleri: incelme oranı, hangi uçtan inceldiği */
-  const DAL = { govde: [0.3, 0], dal: [0.46, 0], kok: [0.46, 1], sacak: [0.78, 0] };
-  function agacCiz(gece) {
-    yaprakHazirla();
-    const is = []; // { d, tur, … } uzaktan yakına çizilir
-    const yer = (id) => dugum.get(id);
-    const kabuk = gece ? { kenar: '#17110d', dal: '#5a4532', kok: '#46362a', isik: 'rgba(176,170,200,.3)' } : { kenar: '#33210f', dal: '#7c5734', kok: '#614226', isik: 'rgba(232,192,134,.55)' };
-    const cizgi = (noktalar, kalin, cins) => {
-      const p = noktalar.map((n) => izdusum(n.x, n.y, n.z));
-      if (p.some((x) => !x)) return;
-      is.push({ d: Math.max(p.reduce((s, x) => s + x.d, 0) / p.length, p[0].d, p[p.length - 1].d), tur: 'dal', p, kalin, cins }); // dal, iki ucundaki kişinin arkasında kalır
-    };
-    /* ağacın gölgesi toprağa düşer (güneş kuzeybatıda) */
-    if (dugum.size) {
-      const R = yaricap * 0.9, gx = R * 0.2, gz = -R * 0.2, g0 = izdusum(gx, zeminY + zeminde(gx, gz) + 2, gz);
-      if (g0) {
-        const rx = R * g0.f, golge = gece ? 'rgba(0,0,12,' : 'rgba(16,28,12,';
-        c.save(); c.translate(g0.x, g0.y); c.scale(1, Math.max(0.12, se));
-        const g = c.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx); g.addColorStop(0, golge + '.44)'); g.addColorStop(0.55, golge + '.2)'); g.addColorStop(1, golge + '0)');
-        c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx, 0, Math.PI * 2); c.fill(); c.restore();
-      }
-    }
-    /* gövde ve kökler toprağa iner */
-    const ustler = [...dugum.values()].filter((p) => (p.tur === 'ata' || p.tur === 'odak') && !['anne', 'baba'].some((a) => dugum.has(K.get(p.id)[a])));
-    for (const p of ustler) {
-      const ucX = p.x * 1.08, ucZ = p.z * 1.08, ucY = zeminY + zeminde(ucX, ucZ);
-      cizgi(egri({ x: ucX, y: ucY, z: ucZ }, p, 'dal', 7), p.tur === 'odak' ? 18 : 11.5, 'govde');
-      for (let i = 0; i < 5; i++) { const a = i * 1.257 + p.aci, ux = ucX + Math.cos(a) * 40, uz = ucZ + Math.sin(a) * 40; cizgi([{ x: ucX, y: ucY + 24, z: ucZ }, { x: ucX + Math.cos(a) * 15, y: ucY + 7, z: ucZ + Math.sin(a) * 15 }, { x: ux, y: zeminY + zeminde(ux, uz) + 0.5, z: uz }], p.tur === 'odak' ? 9 : 6.5, 'sacak'); }
-    }
-    let yaprakSayisi = 0;
-    const yaprakEkle = (liste, kx, ky, kz) => {
-      for (const y of liste) {
-        if (yaprakSayisi > 1600) return;
-        const p = izdusum(kx + y.x + Math.sin(zaman * 1.1 + y.f) * 1.6, ky + y.y + Math.cos(zaman * 0.9 + y.f) * 1.1, kz + y.z);
-        if (!p) continue;
-        yaprakSayisi++;
-        is.push({ d: p.d, tur: 'yaprak', p, y });
-      }
-    };
-    for (const d of dal) {
-      const a = yer(d.a), b = yer(d.b);
-      if (!a || !b) continue;
-      if (d.tur === 'es') { cizgi([a, b], 2.2, 'es'); continue; }
-      const kat = Math.min(Math.abs(a.kat), Math.abs(b.kat));
-      const n = egri(a, b, d.tur, 9);
-      cizgi(n, Math.max(3.6, (d.tur === 'kok' ? 11 : 9.5) - kat * 1.6), d.tur === 'kok' ? 'kok' : 'dal');
-      /* dal boyunca yapraklar: iki ucundaki kişilerin bilgisi doldukça çoğalır */
-      const dolu = (doluluk(K.get(d.a)) + doluluk(K.get(d.b))) / 2, adet = Math.round(dolu * 9);
-      const l = yaprakUret(`d${d.a}${d.b}`, adet, 15, 0.2);
-      l.forEach((y, i) => { const m = n[2 + (i * 2) % 7]; yaprakEkle([y], m.x, m.y, m.z); });
-    }
-    for (const p of dugum.values()) {
-      const k = K.get(p.id), q = izdusum(p.x, p.y, p.z);
-      if (!q) continue;
-      yaprakEkle(yaprakUret(`k${p.id}`, Math.round(doluluk(k) * 17), 36, 0.35), p.x, p.y, p.z);
-      is.push({ d: q.d - 34, tur: 'kisi', p, k, q }); // kişi, kendine değen dalların önünde durur
-    }
-    is.sort((m, n) => n.d - m.d);
-    vurus = [];
-    let donuk = false; // yaprak çizerken tuvalin dönüşümü değişir
-    const duzelt = () => { if (donuk) { c.setTransform(dpr, 0, 0, dpr, 0, 0); donuk = false; } };
-    c.lineCap = 'round'; c.lineJoin = 'round';
-    for (const x of is) {
-      if (x.tur === 'dal') {
-        duzelt();
-        const n = x.p.length - 1;
-        if (x.cins === 'es') { // eşleri bağlayan altın tel
-          const w = Math.max(1, x.kalin * x.p[0].f);
-          for (const [renk, ek] of [['rgba(92,62,12,.55)', 1.4], ['#edc15a', 0]]) { c.strokeStyle = renk; c.lineWidth = w + ek; c.beginPath(); c.moveTo(x.p[0].x, x.p[0].y); c.lineTo(x.p[n].x, x.p[n].y); c.stroke(); }
-          continue;
-        }
-        /* kabuk: koyu kenar, gövde rengi, güneş alan yüzde açık şerit; dal ucuna doğru incelir */
-        const [incel, ters] = DAL[x.cins], renk = x.cins === 'dal' ? kabuk.dal : kabuk.kok;
-        for (let gecis = 0; gecis < 3; gecis++) {
-          c.strokeStyle = gecis === 0 ? kabuk.kenar : gecis === 1 ? renk : kabuk.isik;
-          for (let i = 0; i < n; i++) {
-            const a = x.p[i], b = x.p[i + 1], t = (i + 0.5) / n, w = Math.max(0.8, x.kalin * (1 - incel * (ters ? 1 - t : t)) * (a.f + b.f) / 2);
-            if (gecis === 2 && w < 2.6) continue;
-            const kay = gecis === 2 ? w * 0.24 : 0;
-            c.lineWidth = gecis === 0 ? w + Math.max(0.9, w * 0.2) : gecis === 1 ? w : w * 0.3;
-            c.beginPath(); c.moveTo(a.x - kay, a.y - kay * 0.6); c.lineTo(b.x - kay, b.y - kay * 0.6); c.stroke();
-          }
-        }
-      } else if (x.tur === 'yaprak') {
-        const b = x.y.b * x.p.f;
-        if (b < 0.7) continue;
-        if (b < 2.3) { duzelt(); c.globalAlpha = gece ? 0.7 : 0.9; c.fillStyle = x.y.nokta; c.fillRect(x.p.x - b, x.p.y - b * 0.55, b * 2, b * 1.1); c.globalAlpha = 1; continue; }
-        const aci = x.y.d + Math.sin(zaman + x.y.f) * 0.25, co = Math.cos(aci) * dpr, si = Math.sin(aci) * dpr;
-        c.setTransform(co, si, -si * x.y.e, co * x.y.e, x.p.x * dpr, x.p.y * dpr); donuk = true;
-        c.globalAlpha = gece ? 0.62 : 1;
-        c.drawImage(YAPRAK[x.y.r][gece ? 0 : x.y.a], -b, -b * 0.58, b * 2, b * 1.16);
-        c.globalAlpha = 1;
-      }
-    }
-    duzelt();
-    /* kişiler en son çizilir: yüzler ve adlar yaprakların, dalların arkasında kalmaz */
-    for (const x of is) if (x.tur === 'kisi') kisiCiz(x, gece);
-  }
-  const yuvarlak = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
-  /* kişi bir madalyon gibi durur: metal çerçeve, içinde fotoğraf ya da siluet.
-     Yakınlaştıkça ayrıntı artar: nokta → baş harfler → ad → fotoğraf, tam ad ve yıllar → yer ve iş */
-  function kisiCiz({ p, k, q }, gece) {
-    const odakMi = p.id === odak, seciliMi = p.id === secili;
-    const r = (odakMi ? 31 : p.tur === 'es' ? 22 : 25) * q.f;
-    const x = q.x, y = q.y;
-    vurus.push({ id: p.id, x, y, r: Math.max(r, 13), d: q.d });
-    const [acik, koyuR] = RENK[k.c];
-    if (r < 5) { c.beginPath(); c.arc(x, y, Math.max(2.2, r), 0, Math.PI * 2); c.fillStyle = acik; c.fill(); c.lineWidth = 0.8; c.strokeStyle = 'rgba(255,250,236,.9)'; c.stroke(); return; }
-    c.save();
-    const R = r * 1.1; // çerçevenin dışı
-    const golge = c.createRadialGradient(x, y + r * 0.2, r * 0.7, x, y + r * 0.2, r * 1.5); golge.addColorStop(0, 'rgba(0,0,0,.42)'); golge.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = golge; c.beginPath(); c.arc(x, y + r * 0.2, r * 1.5, 0, Math.PI * 2); c.fill();
-    const metal = c.createLinearGradient(x - R, y - R, x + R, y + R);
-    if (odakMi) { metal.addColorStop(0, '#fff0b8'); metal.addColorStop(0.35, '#e2b24a'); metal.addColorStop(0.7, '#9a6c1c'); metal.addColorStop(1, '#5e3f0c'); } else { metal.addColorStop(0, '#ffffff'); metal.addColorStop(0.35, '#ded6c4'); metal.addColorStop(0.7, '#9a927e'); metal.addColorStop(1, '#5f594c'); }
-    c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.fillStyle = metal; c.fill();
-    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
-    const img = r >= 9 ? resim(k) : null;
-    if (img) { c.save(); c.clip(); c.drawImage(img, x - r, y - r, r * 2, r * 2); c.restore(); } else {
-      const g = c.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r * 1.05); g.addColorStop(0, acik); g.addColorStop(1, koyuR); c.fillStyle = g; c.fill();
-      if (r >= 14) { // baş ve omuz silueti
-        c.save(); c.clip(); c.fillStyle = 'rgba(255,255,255,.84)';
-        c.beginPath(); c.arc(x, y - r * 0.2, r * 0.31, 0, Math.PI * 2); c.fill();
-        c.beginPath(); c.ellipse(x, y + r * 0.8, r * 0.6, r * 0.5, 0, 0, Math.PI * 2); c.fill();
-        c.restore();
-      } else if (r >= 9) { c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 ${r * 0.78}px system-ui, "Segoe UI", sans-serif`; c.fillText(basHarf(k), x, y + r * 0.04); }
-    }
-    /* camın iç gölgesi ve üstteki parıltı */
-    c.beginPath(); c.arc(x, y, r * 0.97, 0, Math.PI * 2); c.lineWidth = Math.max(0.8, r * 0.07); c.strokeStyle = 'rgba(0,0,0,.3)'; c.stroke();
-    c.beginPath(); c.arc(x, y, r * 0.86, Math.PI * 1.08, Math.PI * 1.62); c.lineWidth = Math.max(0.8, r * 0.08); c.strokeStyle = 'rgba(255,255,255,.4)'; c.stroke();
-    if (seciliMi) { c.beginPath(); c.arc(x, y, r * 1.26, 0, Math.PI * 2); c.lineWidth = Math.max(1.2, r * 0.07); c.strokeStyle = gece ? '#ffe9b0' : '#3a3866'; c.setLineDash([r * 0.3, r * 0.22]); c.stroke(); c.setLineDash([]); }
-    if (p.tomurcuk) { c.beginPath(); c.arc(x + r * 0.8, y - r * 0.8, Math.max(3, r * 0.24), 0, Math.PI * 2); c.fillStyle = '#58b947'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = '#fff'; c.stroke(); }
-    if (r >= 14) { // ad levhası
-      const b = sinirla(r * 0.5, 10.5, 21), ad = r >= 26 ? tamAd(k) : k.ad || tamAd(k), satirlar = [];
-      if (r >= 26 && yillar(k)) satirlar.push(yillar(k));
-      if (r >= 46) { if (k.yer) satirlar.push(k.yer); if (k.is) satirlar.push(k.is); }
-      const buyuk = `600 ${b}px Georgia, "Times New Roman", serif`, kucuk = `500 ${b * 0.78}px system-ui, "Segoe UI", sans-serif`;
-      c.font = buyuk; let gen = c.measureText(ad).width;
-      c.font = kucuk; for (const s of satirlar) gen = Math.max(gen, c.measureText(s).width);
-      const lw = gen + b * 1.3, lh = b * 1.62 + satirlar.length * b * 1.02, lx = x - lw / 2, ly = y + R + b * 0.34;
-      yuvarlak(lx, ly + 1.5, lw, lh, Math.min(b * 0.6, lh / 2)); c.fillStyle = 'rgba(0,0,0,.22)'; c.fill();
-      yuvarlak(lx, ly, lw, lh, Math.min(b * 0.6, lh / 2));
-      c.fillStyle = gece ? 'rgba(16,20,46,.9)' : 'rgba(255,252,243,.95)'; c.fill();
-      c.lineWidth = 1; c.strokeStyle = gece ? 'rgba(255,220,150,.45)' : odakMi ? 'rgba(160,112,28,.75)' : 'rgba(110,92,60,.4)'; c.stroke();
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.font = buyuk; c.fillStyle = gece ? '#fff3d6' : '#231d14';
-      let ty = ly + b * 0.84;
-      c.fillText(ad, x, ty);
-      c.font = kucuk; c.fillStyle = gece ? '#cfc6ae' : '#5e5646';
-      for (const s of satirlar) { ty += b * 1.02; c.fillText(s, x, ty + b * 0.06); }
-    }
-    c.restore();
+  const azHareket = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function kareCiz(simdi) {
+    kare = requestAnimationFrame(kareCiz);
+    if (!$('dlg-soy').open || !W) return;
+    const k = azHareket.matches ? 1 : 0.14;
+    if (!azHareket.matches && !parmak.size && !secili && !$('dlg-soy-kisi').open && simdi - hareket > 6000) hedef.th += 0.0011;
+    const fark = Math.abs(hedef.th - kam.th) + Math.abs(hedef.ph - kam.ph) + Math.abs(hedef.uz - kam.uz) / kam.uz + (Math.abs(hedef.h[0] - kam.h[0]) + Math.abs(hedef.h[1] - kam.h[1]) + Math.abs(hedef.h[2] - kam.h[2])) / kam.uz;
+    if (fark < 2e-4 && !kirli) return;
+    kam.th += (hedef.th - kam.th) * k; kam.ph += (hedef.ph - kam.ph) * k; kam.uz += (hedef.uz - kam.uz) * k;
+    for (let i = 0; i < 3; i++) kam.h[i] += (hedef.h[i] - kam.h[i]) * k;
+    kirli = false;
+    matris();
+    if (gl && !kayip) sahneCiz();
+    etiketYerles();
   }
 
-  // ---------------------------------------------------------------- dokunma: döndür, yakınlaştır, seç
+  // ---------------------------------------------------------------- ad etiketleri: dalların ucunda, yakınlaştıkça ayrıntılanır
+  let ETIKET = []; // { el, g, sev, gor, secili }
+  function rozet(k, sinif) {
+    const a = el('span', `soy-av ${sinif || ''} k${renkNo(k)}${k.vt ? ' vefat' : ''}${k.f ? '' : ' bos'}`);
+    if (k.f) { const i = el('img'); i.src = k.f; i.alt = ''; i.draggable = false; a.appendChild(i); } else a.textContent = basHarf(k);
+    return a;
+  }
+  function etiket(k) {
+    const b = dugme(`soy-etiket${k.vt ? ' vefat' : ''}${k.ben ? ' ben' : ''}${k.id === secili ? ' secili' : ''}`, '', () => { if (performance.now() - surukleme > 350) sec(k.id); });
+    b.dataset.id = k.id;
+    b.setAttribute('aria-label', `${tamAd(k)}${yillar(k) ? ', ' + yillar(k) : ''}. Kartı aç`);
+    const y = el('span', 'soy-et-yazi');
+    y.append(el('b', 'kisa', k.ad || tamAd(k)), el('b', 'uzun', tamAd(k)));
+    if (yillar(k)) y.appendChild(el('small', '', yillar(k)));
+    b.append(rozet(k), y);
+    return b;
+  }
+  function etiketCiz() {
+    const kutu = $('soy-etiketler');
+    kutu.replaceChildren(); ETIKET = [];
+    kutu.classList.toggle('duz', !gl);
+    if (!A) return;
+    if (!gl) { // üç boyut açılamayan cihazda: aynı etiketler kuşak kuşak dizilir
+      kutu.appendChild(el('p', '', 'Bu cihazda üç boyutlu görünüm açılamadı; ağaç en yaşlı kuşaktan başlayarak listelendi.'));
+      const sira = [];
+      for (const k of [...K.values()].sort(yasSirasi)) { const n = kusakNo(k); (sira[n] = sira[n] || el('div', 'soy-dugum s2')).appendChild(etiket(k)); }
+      kutu.append(...sira.filter(Boolean));
+      return;
+    }
+    for (const g of A.G) {
+      const d = el('div', 'soy-dugum s0');
+      for (const id of g.kisiler) d.appendChild(etiket(K.get(id)));
+      d.style.visibility = 'hidden';
+      kutu.appendChild(d);
+      ETIKET.push({ el: d, g, sev: 0, gor: false, secili: g.kisiler.includes(secili), ben: g.kisiler.some((id) => K.get(id).ben), boy: [], sx: 0, sy: 0, w: 0, ist: 0 });
+    }
+  }
+  function etiketYerles() {
+    const tan = Math.tan(FOV / 2), esik = ETIKET.length <= 12 ? 0.2 : ETIKET.length <= 30 ? 0.28 : 0.36; // az kişide adlar uzaktan da okunur
+    const gorunen = [];
+    for (const e of ETIKET) {
+      const p = e.g.pos, w = MVP[3] * p[0] + MVP[7] * p[1] + MVP[11] * p[2] + MVP[15];
+      let gor = w > yakinD, sx = 0, sy = 0;
+      if (gor) {
+        sx = ((MVP[0] * p[0] + MVP[4] * p[1] + MVP[8] * p[2] + MVP[12]) / w + kay[0] + 1) / 2 * W;
+        sy = (1 - ((MVP[1] * p[0] + MVP[5] * p[1] + MVP[9] * p[2] + MVP[13]) / w + kay[1])) / 2 * H;
+        gor = sx > -90 && sx < W + 90 && sy > -60 && sy < H + 60;
+      }
+      if (gor !== e.gor) { e.gor = gor; e.el.style.visibility = gor ? '' : 'hidden'; }
+      if (!gor) continue;
+      const s = H / (2 * tan * w);
+      e.sx = sx; e.sy = sy; e.w = w; e.ist = s < esik ? 0 : s < esik * 2 ? 1 : 2;
+      gorunen.push(e);
+    }
+    /* öndeki etiket yerini alır; arkasında kalan, sığana kadar küçülür (ad → yalnız rozet): adlar üst üste binmez */
+    gorunen.sort((a, b) => Number(b.secili) - Number(a.secili) || Number(b.ben) - Number(a.ben) || a.w - b.w);
+    const dolu = [];
+    for (const e of gorunen) {
+      let sev = e.ist, x0, y0, x1, y1;
+      for (;;) {
+        const b = etiketBoy(e, sev);
+        x0 = e.sx - b[0] / 2 + 4; x1 = e.sx + b[0] / 2 - 4; y0 = e.sy - b[1] / 2 + 3; y1 = e.sy + b[1] / 2 - 3;
+        if (!sev || e.secili || !dolu.some((d) => x0 < d[2] && x1 > d[0] && y0 < d[3] && y1 > d[1])) break;
+        sev--;
+      }
+      dolu.push([x0, y0, x1, y1]);
+      if (sev !== e.sev) { e.sev = sev; e.el.className = 'soy-dugum s' + sev; }
+      e.el.style.transform = `translate(${e.sx.toFixed(1)}px,${e.sy.toFixed(1)}px) translate(-50%,-50%)`;
+      e.el.style.zIndex = String(e.secili ? 200000 : 100000 - Math.round(e.w / kam.uz * 20000));
+      e.el.style.opacity = e.secili ? '1' : sinirla(1.8 - e.w / kam.uz * 0.8, 0.55, 1).toFixed(2);
+    }
+  }
+  /* etiketin her ayrıntı düzeyindeki boyu bir kez ölçülür */
+  function etiketBoy(e, sev) {
+    if (!e.boy[sev]) {
+      if (e.sev !== sev) { e.sev = sev; e.el.className = 'soy-dugum s' + sev; }
+      e.boy[sev] = [e.el.offsetWidth, e.el.offsetHeight];
+    }
+    return e.boy[sev];
+  }
+
+  // ---------------------------------------------------------------- dokunma: döndür, yakınlaştır, kaydır
   const parmak = new Map();
-  let cimdik = 0, oynadi = 0;
+  let cimdik = 0, oynadi = 0, surukleme = -1e9;
   function bagla() {
-    tuval = $('soy-tuval'); c = tuval.getContext('2d');
-    const dokundu = () => { hareket = performance.now(); kam.doner = false; if (api) api.dokun(); };
-    tuval.addEventListener('pointerdown', (e) => { tuval.setPointerCapture(e.pointerId); parmak.set(e.pointerId, { x: e.clientX, y: e.clientY, bx: e.clientX, by: e.clientY }); oynadi = 0; cimdik = 0; dokundu(); });
-    tuval.addEventListener('pointermove', (e) => {
+    tuval = $('soy-tuval');
+    const sahne = tuval.parentElement, etk = $('soy-etiketler');
+    const dokundu = () => { hareket = performance.now(); if (api) api.dokun(); };
+    const bas = (e) => {
+      if (e.target === tuval) { try { tuval.setPointerCapture(e.pointerId); } catch { /* yakalanamadı */ } }
+      parmak.set(e.pointerId, { x: e.clientX, y: e.clientY, tuvalde: e.target === tuval });
+      if (parmak.size === 1) oynadi = 0;
+      cimdik = 0; dokundu();
+    };
+    const oyna = (e) => {
       const p = parmak.get(e.pointerId);
       if (!p) return;
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
       p.x = e.clientX; p.y = e.clientY;
       hareket = performance.now();
+      const olcu = hedef.uz * 2 * Math.tan(FOV / 2) / Math.max(1, H), kaydir = (x, y) => { hedef.h[0] -= Math.cos(hedef.th) * x * olcu; hedef.h[2] += Math.sin(hedef.th) * x * olcu; hedef.h[1] += y * olcu; };
       if (parmak.size === 1) {
         oynadi += Math.abs(dx) + Math.abs(dy);
-        if (e.shiftKey || e.buttons === 2) { kam.kx += dx; kam.ky += dy; } else { kam.yon -= dx * 0.008; kam.egim = sinirla(kam.egim + dy * 0.006, 0.08, 1.3); }
+        if (oynadi <= 9 && !p.tuvalde) return;
+        if (e.shiftKey || e.buttons === 2) kaydir(dx, dy); else { hedef.th -= dx * 0.008; hedef.ph = sinirla(hedef.ph - dy * 0.006, 0.2, 1.5); }
       } else if (parmak.size === 2) {
         const [a, b] = [...parmak.values()], ara = Math.hypot(a.x - b.x, a.y - b.y);
-        if (cimdik) { kam.hb = sinirla(kam.hb * ara / cimdik, 0.1, 9); kam.buyut = kam.hb; }
+        if (cimdik && ara) hedef.uz = sinirla(hedef.uz * cimdik / ara, fit * 0.08, fit * 2.2);
         cimdik = ara; oynadi = 99;
-        kam.kx += dx / 2; kam.ky += dy / 2; // iki parmakla kaydırma
+        kaydir(dx / 2, dy / 2); // iki parmakla kaydırma
       }
-    });
+      kirli = true;
+    };
     const birak = (e) => {
       const p = parmak.get(e.pointerId);
+      if (!p) return;
       parmak.delete(e.pointerId); cimdik = 0;
-      if (!p || oynadi > 9 || e.type !== 'pointerup') return;
-      const k = tuval.getBoundingClientRect(), x = e.clientX - k.left, y = e.clientY - k.top;
-      const v = vurus.filter((n) => Math.hypot(n.x - x, n.y - y) <= n.r + 6).sort((m, n) => m.d - n.d)[0];
-      if (v) sec(v.id); else if (secili) { secili = ''; kartCiz(); }
+      if (oynadi > 9) surukleme = performance.now(); // sürüklemenin sonundaki tıklama kişi seçmez
+      if (e.type === 'pointerup' && p.tuvalde && e.target === tuval && oynadi <= 9 && secili) sec('');
     };
-    tuval.addEventListener('pointerup', birak); tuval.addEventListener('pointercancel', birak);
-    tuval.addEventListener('wheel', (e) => { e.preventDefault(); dokundu(); kam.hb = sinirla(kam.hb * Math.exp(-e.deltaY * 0.0016), 0.1, 9); }, { passive: false });
+    for (const h of [tuval, etk]) { h.addEventListener('pointerdown', bas); h.addEventListener('pointermove', oyna); h.addEventListener('pointerup', birak); h.addEventListener('pointercancel', birak); }
+    window.addEventListener('pointerup', birak); window.addEventListener('pointercancel', birak);
+    sahne.addEventListener('wheel', (e) => { if (e.target.closest('.soy-kart, .soy-liste')) return; e.preventDefault(); dokundu(); yaklastir(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
     tuval.addEventListener('contextmenu', (e) => e.preventDefault());
-    $('soy-yakin').addEventListener('click', () => { dokundu(); kam.hb = sinirla(kam.hb * 1.45, 0.1, 9); });
-    $('soy-uzak').addEventListener('click', () => { dokundu(); kam.hb = sinirla(kam.hb / 1.45, 0.1, 9); });
-    $('soy-tum').addEventListener('click', () => { dokundu(); sigdir(false); });
+    tuval.addEventListener('webglcontextlost', (e) => { e.preventDefault(); kayip = true; });
+    tuval.addEventListener('webglcontextrestored', () => { glKur(); sahneKur(); });
+    if (window.ResizeObserver) new ResizeObserver(() => { if ($('dlg-soy').open) gorunum(); }).observe(sahne);
+    $('soy-yakin').addEventListener('click', () => { dokundu(); yaklastir(0.74); });
+    $('soy-uzak').addEventListener('click', () => { dokundu(); yaklastir(1.35); });
+    $('soy-tum').addEventListener('click', () => { dokundu(); ortala(false); });
     $('soy-ben').addEventListener('click', () => { const b = ben(); if (b) sec(b.id); });
     $('soy-herkes').addEventListener('click', () => listeAc(!$('soy-liste').classList.contains('acik')));
     $('soy-ara').addEventListener('input', listeCiz);
@@ -709,19 +803,15 @@ window.AnahtarSoy = (() => {
     api.dokun();
     const p = $('dlg-soy');
     if (!p.open) p.showModal();
+    if (!hazir) { hazir = true; zeminHazirla(); glKur(); }
     yukle();
-    const b = ben() || [...K.values()][0];
-    odak = b ? b.id : ''; secili = '';
-    dugum = new Map();
-    yerles();
-    for (const n of dugum.values()) { n.x = n.hx * 0.15; n.y = n.hy * 0.15; n.z = n.hz * 0.15; } // açılışta ağaç ortadan büyür
-    boyutla();
-    kam.yon = 0.5; kam.egim = 0.46; kam.doner = true; hareket = 0;
-    sigdir(true);
-    kam.buyut = kam.hb * 0.55;
-    ustCiz(); kartCiz(); listeAc(false);
-    cancelAnimationFrame(kare); sonKare = 0;
-    kare = requestAnimationFrame(ciz);
+    secili = '';
+    kur(); sahneKur(); etiketCiz(); ustCiz(); listeAc(false); kartCiz();
+    ortala(true);
+    kam.uz = hedef.uz * 1.45; kam.th = hedef.th - 0.55; // açılışta ağaca doğru süzülür
+    hareket = performance.now() - 3500; kirli = true;
+    cancelAnimationFrame(kare);
+    kare = requestAnimationFrame(kareCiz);
   }
   function kapandi() {
     cancelAnimationFrame(kare); kare = 0;
@@ -733,91 +823,84 @@ window.AnahtarSoy = (() => {
     if ($('dlg-soy-kisi').open) $('dlg-soy-kisi').close();
     if ($('dlg-soy').open) $('dlg-soy').close();
     cancelAnimationFrame(kare); kare = 0;
-    K = new Map(); dugum = new Map(); dal = []; vurus = []; odak = ''; secili = ''; form = null;
-    resimler.clear(); yapraklar.clear();
-    for (const id of ['soy-kart', 'soy-liste-ic']) $(id).replaceChildren();
+    K = new Map(); A = null; ETIKET = []; secili = ''; form = null; KATI = []; SAYDAM = []; adetKati = 0; adetSaydam = 0;
+    for (const id of ['soy-kart', 'soy-liste-ic', 'soy-etiketler']) $(id).replaceChildren();
     $('soy-kart').hidden = true; $('soy-sayi').textContent = ''; $('soy-ara').value = '';
     $('soy-form').reset(); $('soy-foto-on').replaceChildren();
-    if (tuval && c) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tuval.width, tuval.height); }
+    if (gl && !kayip) {
+      for (const t of [TB.kati, TB.saydam]) { gl.bindBuffer(gl.ARRAY_BUFFER, t); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(0), gl.STATIC_DRAW); }
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    }
   }
   function ustCiz() {
-    $('soy-sayi').textContent = K.size ? `${K.size} kişi · ağaç %${yesillik()} yeşil` : 'Henüz kimse yok';
+    $('soy-sayi').textContent = K.size ? `${K.size} kişi · ${A ? A.kusakSayisi : 1} kuşak · ağaç %${yesillik()} yeşil` : 'Henüz kimse yok';
     $('soy-bos').hidden = K.size > 0;
     $('soy-ben').hidden = !ben();
     $('soy-herkes').hidden = K.size < 2;
   }
-  function yenile(odakla) {
+  /* kayıtlar değişince: düzen, sahne ve etiketler yeniden kurulur; bakış yerinde kalır */
+  function yenile() {
     yukle();
-    if (!K.has(odak)) { const b = ben() || [...K.values()][0]; odak = b ? b.id : ''; }
     if (!K.has(secili)) secili = '';
-    if (odakla && K.has(odakla)) { odak = odakla; secili = odakla; }
-    yerles();
-    ustCiz(); kartCiz();
+    kur(); sahneKur(); etiketCiz(); ustCiz(); kartCiz();
     if ($('soy-liste').classList.contains('acik')) listeCiz();
   }
-  /* kişiye dokununca: ağaç onun çevresinde yeniden kurulur ve kısa kartı açılır */
+  /* kişiye dokununca: ağaç yerinde kalır, bakış ona kayar ve kartı açılır */
   function sec(id) {
-    if (!K.has(id)) return;
-    api.dokun();
-    kam.doner = false; hareket = performance.now();
-    secili = id;
-    if (odak !== id) { odak = id; yerles(); }
-    yaklas();
+    if (id && !K.has(id)) return;
+    if (api) api.dokun();
+    hareket = performance.now();
+    secili = id || '';
+    for (const e of ETIKET) {
+      let var_ = false;
+      for (const b of e.el.children) { const s = b.dataset.id === secili; b.classList.toggle('secili', s); var_ = var_ || s; }
+      if (var_ !== e.secili) e.boy = []; // seçilen etiket tam adı gösterir: boyu değişir
+      e.secili = var_;
+    }
+    kirli = true;
+    for (const b of document.querySelectorAll('#soy-etiketler.duz .soy-etiket')) b.classList.toggle('secili', b.dataset.id === secili);
     listeAc(false);
-    kart = { ayrinti: false, ekle: false };
     kartCiz();
+    if (secili) odakla(secili);
   }
 
-  // ---------------------------------------------------------------- kişi kartı: her dokunuş bir kat açar
-  let kart = { ayrinti: false, ekle: false };
-  function avatar(k, sinif) {
-    const a = el('span', `soy-av ${sinif || ''} c-${k.c || 'x'}`);
-    if (k.f) { const i = el('img'); i.src = k.f; i.alt = ''; a.appendChild(i); } else a.textContent = basHarf(k);
-    return a;
-  }
-  const cip = (k) => { const b = dugme('soy-cip', tamAd(k), () => sec(k.id)); b.prepend(avatar(k, 'kucuk')); return b; };
+  // ---------------------------------------------------------------- kişi kartı: bilgiler, yakınlar ve akraba ekleme tek yerde
+  const cip = (k) => { const b = dugme('soy-cip', tamAd(k), () => sec(k.id)); b.prepend(rozet(k, 'kucuk')); b.setAttribute('aria-label', tamAd(k) + ' kartını aç'); return b; };
   function kartCiz() {
     const kutu = $('soy-kart'), k = K.get(secili);
     kutu.replaceChildren();
     kutu.hidden = !k;
-    if (!k) return;
-    const ust = el('div', 'soy-kart-ust');
-    const yazi = el('div', 'soy-kart-yazi');
-    yazi.appendChild(el('b', '', tamAd(k) + (k.ben ? ' · ben' : '')));
-    const ozet = [yillar(k), k.vt ? '' : k.yer, k.is].filter(Boolean).join(' · ');
-    yazi.appendChild(el('small', '', ozet || 'Bilgi girilmemiş'));
-    ust.append(avatar(k), yazi, dugme('soy-kapat', '×', () => { secili = ''; kartCiz(); }));
-    ust.lastChild.setAttribute('aria-label', 'Kartı kapat');
-    kutu.appendChild(ust);
-    const sira = el('div', 'soy-kart-d');
-    const d1 = dugme('soy-d' + (kart.ayrinti ? ' acik' : ''), 'Ayrıntı', () => { kart = { ayrinti: !kart.ayrinti, ekle: false }; kartCiz(); });
-    const d2 = dugme('soy-d' + (kart.ekle ? ' acik' : ''), 'Yakın ekle', () => { kart = { ayrinti: false, ekle: !kart.ekle }; kartCiz(); });
-    const d3 = dugme('soy-d', 'Düzenle', () => formAc({ tur: 'duzenle', kisi: k }));
-    sira.append(d1, d2, d3);
-    kutu.appendChild(sira);
-    if (kart.ekle) {
-      const e = el('div', 'soy-kart-ek');
-      const sec_ = (ad, tur) => e.appendChild(dugme('soy-cip ekle', ad, () => formAc({ tur, kisi: k })));
-      if (!k.anne) sec_('Annesi', 'anne');
-      if (!k.baba) sec_('Babası', 'baba');
-      sec_('Eşi', 'es'); sec_('Çocuğu', 'cocuk'); sec_('Kardeşi', 'kardes');
-      kutu.appendChild(e);
+    if (k) {
+      const kapat = dugme('soy-kapat', '×', () => sec(''));
+      kapat.setAttribute('aria-label', 'Kartı kapat');
+      const kim = el('div', 'soy-kim'), yazi = el('div', 'soy-kim-yazi');
+      yazi.append(el('h3', '', tamAd(k)), el('p', 'soy-omur', omur(k)));
+      kim.append(rozet(k, 'buyuk'), yazi);
+      const iz = el('p', 'soy-iz');
+      iz.append(el('i', 'k' + renkNo(k)), document.createTextNode(`${kusakNo(k)}. kuşak`));
+      const y = yakinlik(k);
+      if (y) iz.appendChild(el('span', 'soy-yakinlik', y));
+      kutu.append(kapat, kim, iz);
+      const bilgi = [['Doğum yeri', k.dy], ['Yaşadığı yer', k.vt ? '' : k.yer], ['Mesleği', k.is]].filter((x) => x[1]);
+      if (bilgi.length) { const dl = el('dl', 'soy-bilgi'); for (const [a, d] of bilgi) dl.append(el('dt', '', a), el('dd', '', d)); kutu.appendChild(dl); }
+      const yakinlar = [['Anne ve babası', [K.get(k.anne), K.get(k.baba)].filter(Boolean)], [esler(k).length > 1 ? 'Eşleri' : 'Eşi', esler(k)], ['Kardeşleri', kardesler(k)], ['Çocukları', cocuklar(k.id)]].filter((x) => x[1].length);
+      if (yakinlar.length) {
+        const dl = el('dl', 'soy-yakinlar');
+        for (const [a, liste] of yakinlar) { const dd = el('dd'); for (const x of liste) dd.appendChild(cip(x)); dl.append(el('dt', '', a), dd); }
+        kutu.appendChild(dl);
+      }
+      const is = el('div', 'soy-kart-is');
+      is.appendChild(dugme('btn primary', 'Bilgileri düzenle', () => formAc({ tur: 'duzenle', kisi: k })));
+      const ek = el('div', 'soy-ekle'), sira = el('div');
+      const ekle = (ad, tur) => sira.appendChild(dugme('soy-cip ekle', ad, () => formAc({ tur, kisi: k })));
+      if (!k.anne) ekle('Anne', 'anne');
+      if (!k.baba) ekle('Baba', 'baba');
+      ekle('Eş', 'es'); ekle('Kardeş', 'kardes'); ekle('Çocuk', 'cocuk');
+      ek.append(el('span', '', 'Akraba ekle'), sira);
+      kutu.append(is, ek);
+      kutu.scrollTop = 0;
     }
-    if (kart.ayrinti) {
-      const a = el('dl', 'soy-kart-ayr');
-      const satir = (ad, deger) => { if (!deger) return; a.append(el('dt', '', ad), el('dd', '', deger)); };
-      const kisiler = (ad, liste) => { if (!liste.length) return; const dd = el('dd', 'cipler'); liste.forEach((x) => dd.appendChild(cip(x))); a.append(el('dt', '', ad), dd); };
-      satir('Doğum', [k.dt, k.dy].filter(Boolean).join(' · '));
-      satir('Vefat', k.vt);
-      satir('Yaşadığı yer', k.yer);
-      satir('Mesleği', k.is);
-      kisiler(esler(k).length > 1 ? 'Eşleri' : 'Eşi', esler(k));
-      kisiler('Çocukları', cocuklar(k.id));
-      kisiler('Anne ve babası', [K.get(k.anne), K.get(k.baba)].filter(Boolean));
-      kisiler('Kardeşleri', kardesler(k));
-      if (!a.children.length) a.append(el('dd', 'bos', 'Henüz ayrıntı girilmemiş. “Düzenle” ile ekleyebilirsin.'));
-      kutu.appendChild(a);
-    }
+    gorunum();
   }
 
   // ---------------------------------------------------------------- herkes listesi
@@ -836,7 +919,7 @@ window.AnahtarSoy = (() => {
       const b = dugme('soy-satir', '', () => sec(k.id));
       const y = el('span', 'soy-satir-yazi');
       y.append(el('b', '', tamAd(k)), el('small', '', [yillar(k), k.yer].filter(Boolean).join(' · ')));
-      b.append(avatar(k, 'kucuk'), y);
+      b.append(rozet(k, 'kucuk'), y);
       kutu.appendChild(b);
     }
     if (!liste.length) kutu.appendChild(el('p', 'soy-liste-bos', 'Eşleşen kişi yok.'));
@@ -929,12 +1012,9 @@ window.AnahtarSoy = (() => {
       $('dlg-soy-kisi').close();
       const tur = form.tur;
       form = null;
-      yenile(tur === 'duzenle' ? '' : tur === 'ben' ? yeni.id : '');
-      secili = yeni.id;
-      if (!dugum.has(yeni.id)) { odak = yeni.id; yerles(); }
-      kart = { ayrinti: false, ekle: false };
-      kartCiz();
-      if (tur === 'ben') { yaklas(); } else if (tur !== 'duzenle') sigdir(false);
+      yenile();
+      if (tur !== 'duzenle') ortala(false); // ağaç büyüdü: önce bütünü, sonra yeni kişi
+      sec(yeni.id);
       api.bildir(tur === 'duzenle' ? 'Kaydedildi' : `${tamAd(yeni)} ağaca eklendi`);
     } catch { $('soy-form-hata').textContent = 'Kaydedilemedi.'; }
   }
@@ -953,9 +1033,8 @@ window.AnahtarSoy = (() => {
       await api.sil(id);
       $('dlg-soy-kisi').close();
       form = null; secili = '';
-      resimler.delete(id);
-      yenile('');
-      sigdir(false);
+      yenile();
+      ortala(false);
       api.bildir('Kişi silindi');
     } catch { $('soy-form-hata').textContent = 'Silinemedi.'; }
   }

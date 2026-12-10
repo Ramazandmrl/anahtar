@@ -1250,7 +1250,10 @@
     <button type="button" class="icon-btn soy-x" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
   <div class="soy-sahne">
-    <canvas id="soy-tuval" aria-label="Üç boyutlu soyağacı: sürükleyince döner, kişiye dokununca kartı açılır"></canvas>
+    <canvas id="soy-tuval" aria-hidden="true"></canvas>
+    <!-- v43: kişiler dalların ucunda birer düğmedir; ağaç maketi arkada döner -->
+    <div class="soy-etiketler" id="soy-etiketler" role="group" aria-label="Ağaçtaki kişiler: sürükleyince ağaç döner, kişiye dokununca kartı açılır"></div>
+    <p class="soy-ipucu">Sürükle: döndür · kaydır ya da iki parmak: yakınlaş · kişiye dokun: kartı aç</p>
     <div class="soy-arac">
       <button type="button" class="soy-a" id="soy-yakin" aria-label="Yakınlaştır">+</button>
       <button type="button" class="soy-a" id="soy-uzak" aria-label="Uzaklaştır">−</button>
@@ -1258,7 +1261,7 @@
       <button type="button" class="soy-a yazi" id="soy-ben" hidden>Ben</button>
     </div>
     <div class="soy-bos" id="soy-bos" hidden>
-      <p>Ağaç seninle başlar. Önce kendini ekle; sonra anneni, babanı, eşini ve çocuklarını ekledikçe dallanır ve yeşillenir.</p>
+      <p>Ağaç seninle başlar. Önce kendini ekle; sonra kartındaki “Akraba ekle” düğmeleriyle anneni, babanı, eşini ve çocuklarını ekledikçe dallanır ve yeşillenir.</p>
       <button type="button" class="btn primary" id="soy-basla">Kendini ekle</button>
     </div>
     <div class="soy-liste" id="soy-liste" hidden>
