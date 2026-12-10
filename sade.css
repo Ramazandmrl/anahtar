@@ -321,3 +321,39 @@ body:not(.ev) .sm-ev-alt, body:not(.ev) .sm-ev .sm-balonlar { display: none; }
 .hb-co-son { margin-top: 2px; }
 .hb-sekme button:not(.on) { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
 .hb-root > .hb-bolum[data-bolum="sirket"] > .hb-bolum-ic { margin-left: 0; }
+
+/* ============================================================
+   v39 · NOT DEFTERİ SADE: Kişisel / Tüzel yok; satırda tek düğme "Arşive taşı"; arşiv listenin sonunda tek
+   düğme, içindeki notlar sıralı ve soluk (üstü çizili değil); Not Defteri'nde yazılar ince ve dik
+   ============================================================ */
+/* yazılar: kalın ve eğik yok */
+.panel-notlar, .panel-notlar *, #dlg-not, #dlg-not *, .nt-serit, .nt-serit * { font-style: normal !important; }
+.panel-notlar :is(b, strong, button, h1, small, label, .nt-rozet), #dlg-not :is(b, strong, button, h2, label, input, .nt-rozet, .pt-ust), .nt-serit button { font-weight: 500 !important; }
+.panel-notlar .nt-satir-bas, .panel-notlar .nt-satir-alt .nt-rozet, .panel-notlar .nt-ay-t small { font-weight: 400 !important; }
+/* satır: yazı tam genişlikte; altında solda tarih, sağda tek düğme */
+.panel-notlar .nt-satir-ust { padding: 0 10px 0 12px; }
+.panel-notlar .nt-satir-meta { flex-wrap: nowrap; justify-content: space-between; gap: 8px; }
+.panel-notlar .nt-satir-meta .nt-satir-alt { flex: 1; min-width: 0; }
+.nt-arsive { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid color-mix(in srgb, #7a44bd 34%, var(--line)); border-radius: 999px; background: var(--card); color: #5b2c99; font: 500 .8rem system-ui, "Segoe UI", sans-serif; white-space: nowrap; cursor: pointer; }
+.nt-arsive .i { width: 15px; height: 15px; }
+.nt-arsive:active { transform: scale(.96); }
+:root[data-tema="koyu"] .nt-arsive { color: #d9c4f0; }
+/* arşiv: tek düğme, kaç not olduğu yazar; dokununca altında açılır */
+.nt-arsiv-dugme { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin-top: 12px; padding: 8px 12px 8px 14px; border: 1px solid var(--line); border-radius: 15px; background: var(--field); color: var(--text); font: 500 .96rem system-ui, "Segoe UI", sans-serif; text-align: left; cursor: pointer; }
+.nt-arsiv-dugme[hidden], .nt-arsiv-liste[hidden] { display: none; }
+.nt-arsiv-dugme > .i { flex: none; width: 19px; height: 19px; color: var(--muted); }
+.nt-arsiv-dugme > span { flex: 1; min-width: 0; }
+.nt-arsiv-dugme > b { flex: none; color: var(--muted); font-size: .84rem; }
+.nt-arsiv-dugme > .nt-arsiv-ok { width: 17px; height: 17px; transition: transform .15s; }
+.nt-arsiv-dugme[aria-expanded="true"] > .nt-arsiv-ok { transform: rotate(90deg); }
+/* arşivdeki notlar: sıra numaralı, soluk, gölgesiz */
+.nt-arsiv-liste { margin-top: 8px; counter-reset: ars; }
+.panel-notlar .nt-arsiv-liste .nt-satir { counter-increment: ars; border-left-color: #b7bcc9; background: var(--field); box-shadow: none; }
+.nt-arsiv-liste .nt-satir-ust::before { content: counter(ars); flex: none; align-self: flex-start; min-width: 18px; padding-top: 11px; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; text-align: right; }
+.panel-notlar .nt-arsiv-liste :is(.nt-satir-yazi b, .nt-satir-ozet, .nt-satir-alt, .nt-rozet) { color: var(--muted); text-decoration: none; }
+.panel-notlar .nt-arsiv-liste .nt-satir-yazi b { font-weight: 400 !important; }
+.nt-arsiv-liste .nt-tur { filter: grayscale(1); opacity: .7; }
+/* not penceresi: tek düğme sağda, sade */
+#dlg-not .nt-ust-sira { justify-content: flex-end; }
+#dlg-not .nt-aktar-d.hazir { min-height: 38px; border: 1px solid color-mix(in srgb, #7a44bd 34%, var(--line)); background: var(--card); color: #5b2c99; box-shadow: none; }
+:root[data-tema="koyu"] #dlg-not .nt-aktar-d.hazir { color: #d9c4f0; }

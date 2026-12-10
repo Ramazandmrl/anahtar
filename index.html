@@ -305,10 +305,6 @@
     <!-- tek kutu: yaz, konuş ya da fotoğraf çek; hepsi aynı alana eklenir, Kaydet ile listeye geçer.
          Ses ve Foto düğmeleri kutunun altında, Kaydet'in solunda durur -->
     <section class="ny-kutu" id="ny-kutu" aria-label="Yeni not">
-      <div class="nt-sinif ny-sinif" id="ny-sinif" role="radiogroup" aria-label="Notun türü">
-        <button type="button" role="radio" data-sinif="kisisel" aria-checked="true" class="on"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Kişisel</span></button>
-        <button type="button" role="radio" data-sinif="tuzel" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span>Tüzel</span></button>
-      </div>
       <textarea id="ny-metin" rows="3" placeholder="Yaz, konuş ya da fotoğraf çek…" aria-label="Yeni not"></textarea>
       <div class="nt-okuma" id="ny-okuma" hidden>
         <p id="ny-okuma-yazi" aria-live="polite">Hazırlanıyor…</p>
@@ -330,36 +326,17 @@
         <button type="button" class="ny-kaydet" id="ny-kaydet" disabled><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Kaydet</span></button>
       </div>
     </section>
-    <!-- kaydedilen notlar: Kişisel / Tüzel süzgeci, işaretleyip taşıma, arşiv; aylara göre özet -->
-    <p class="nt-arsiv-bas" id="nt-arsiv-bas" hidden><svg class="i" aria-hidden="true"><use href="#i-kilit"/></svg><span>Aktarılan notlar aktarıldıkları tarihe göre sıralanır; üstü yeşil çizilidir, soldaki işaretle rengi kaldırıp koyabilirsin. Kilitlidirler: değiştirmek için nota dokunup “Kilidi aç ve değiştir”e bas.</span></p>
-    <div class="nt-suz" id="nt-suz" role="tablist" aria-label="Kaydedilen notlar" hidden>
-      <button type="button" role="tab" data-suz="" class="on" aria-selected="true"><span>Tümü</span><b>0</b></button>
-      <button type="button" role="tab" data-suz="kisisel" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Kişisel</span><b>0</b></button>
-      <button type="button" role="tab" data-suz="tuzel" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span>Tüzel</span><b>0</b></button>
-    </div>
-    <div class="nt-eylem" id="nt-eylem" hidden>
-      <button type="button" class="nt-e" id="nt-sec" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-liste"/></svg><span>Seç ve taşı</span></button>
-      <button type="button" class="nt-e arsiv" id="nt-arsiv" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-arsiv"/></svg><span>Arşiv</span><b id="nt-arsiv-sayi"></b></button>
-    </div>
-    <button type="button" class="nt-arsiv-hepsi" id="nt-arsiv-hepsi" hidden><svg class="i" aria-hidden="true"><use href="#i-arsiv"/></svg><span id="nt-arsiv-hepsi-yazi"></span></button>
+    <!-- kaydedilen notlar aylara göre; her satırda tek düğme: Arşive taşı. Arşiv listenin sonunda tek düğmedir -->
     <div class="nt-ara-kutu" id="nt-ara-kutu" hidden><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="nt-ara" placeholder="Notlarda ara…" aria-label="Notlarda ara" autocomplete="off"></div>
     <ul class="nt-liste" id="nt-liste"></ul>
     <div class="nt-bos" id="nt-bos" hidden><p id="nt-bos-yazi">Henüz not yok.</p></div>
-    <button type="button" class="hb-mini nt-arsiv-eslesme" id="nt-arsiv-eslesme" hidden></button>
+    <button type="button" class="nt-arsiv-dugme" id="nt-arsiv" aria-expanded="false" aria-controls="nt-arsiv-liste" hidden><svg class="i" aria-hidden="true"><use href="#i-arsiv"/></svg><span>Arşiv</span><b id="nt-arsiv-sayi"></b><svg class="i nt-arsiv-ok" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    <ol class="nt-liste nt-arsiv-liste" id="nt-arsiv-liste" aria-label="Arşivdeki notlar" hidden></ol>
     <p class="muted small nt-dipnot">Kaydet’e basana kadar yazdıkların yalnızca bu cihazda durur. Kaydedilen notlar şifreli saklanır ve eşitlenir; ses kayıtları yalnızca kaydedildiği cihazda durur ve istersen cihazda yazıya çevrilir. Fotoğraf saklanmaz, yalnızca yazısı alınır.</p>
-    <!-- altta: arşive kaldırma / taşıma sonrası “Geri al” ve seçim çubuğu -->
+    <!-- altta: arşive taşıdıktan sonra “Geri al” -->
     <div class="nt-serit" id="nt-serit" role="status" hidden>
       <span id="nt-serit-yazi"></span>
       <button type="button" id="nt-serit-geri"><svg class="i" aria-hidden="true"><use href="#i-geri"/></svg><span>Geri al</span></button>
-    </div>
-    <div class="nt-secbar" id="nt-secbar" role="toolbar" aria-label="Seçili notlar" hidden>
-      <div class="nt-sec-ust"><b id="nt-sec-sayi" aria-live="polite"></b><button type="button" id="nt-sec-hepsi">Tümünü seç</button></div>
-      <div class="nt-sec-dugmeler">
-        <button type="button" data-islem="kisisel"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Kişisel’e</span></button>
-        <button type="button" data-islem="tuzel"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span>Tüzel’e</span></button>
-        <button type="button" data-islem="arsivle"><svg class="i" aria-hidden="true"><use href="#i-arsiv"/></svg><span>Arşive aktar</span></button>
-        <button type="button" data-islem="cikar" hidden><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg><span>Arşivden çıkar</span></button>
-      </div>
     </div>
   </main>
   <main id="panel-hikayeler" class="panel-stories" hidden>
@@ -921,14 +898,7 @@
       <label>Katılımcılar<textarea id="nt-tp-kim" rows="2" maxlength="600" placeholder="Adları virgülle yaz"></textarea></label>
     </div>
     <div class="nt-ust-sira">
-      <div class="nt-sinif" id="nt-sinif" role="radiogroup" aria-label="Notun türü">
-        <button type="button" role="radio" data-sinif="kisisel"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Kişisel</span></button>
-        <button type="button" role="radio" data-sinif="tuzel"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span>Tüzel</span></button>
-      </div>
-      <div class="nt-isaret-sira">
-        <button type="button" class="nt-bitti" id="nt-bitti" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-soru"/></svg><span>Bekliyor</span></button>
-        <button type="button" class="nt-aktar-d" id="nt-aktar" aria-disabled="true"><svg class="i" aria-hidden="true"><use href="#i-arsiv"/></svg><span>Aktar</span></button>
-      </div>
+      <button type="button" class="nt-aktar-d hazir" id="nt-aktar"><svg class="i" aria-hidden="true"><use href="#i-arsiv"/></svg><span>Arşive taşı</span></button>
     </div>
     <!-- toplantı notunun yazım dili: Normal yazma alanıdır; ötekiler gönderilecek hâli gösterir -->
     <div class="nt-dil" id="nt-dil" hidden>

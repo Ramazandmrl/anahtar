@@ -464,7 +464,7 @@
       const r = kartId && bul(kartId);
       if (!r || !api.notEkle) return;
       await api.notEkle({ baslik: r.ad, metin: kartYazisi(r), sinif: 'tuzel' });
-      api.bildir('Not Defteri’ne eklendi (Tüzel)');
+      api.bildir('Not Defteri’ne eklendi');
     });
     $('dlg-pr-kart').addEventListener('close', () => { if (!$('dlg-pr-kart').open) { kartId = null; $('pr-k-liste').replaceChildren(); } });
     $('dlg-pr-form').addEventListener('close', () => { if (!$('dlg-pr-form').open) duzenlenen = null; });

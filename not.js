@@ -1,8 +1,7 @@
 /* Anahtar · Not Defteri: yazı, ses ve fotoğraftan yazı aynı alana eklenir; yapılacak listesi, takvim hatırlatması
    ve nottan üretim (WhatsApp, e-posta, PDF; toplantı tutanağı, resmî yazı, bilgi talebi; toplantı notunda yazım
-   dili: Normal, Düz, Tutanak, Resmî). Notlar Kişisel ile Tüzel
-   arasında tek tek ya da işaretlenip taşınır; işaretlenip (yeşil) "Aktar"la gönderilen notlar tarih sırasıyla kilitli
-   arşive geçer ve orada üzeri yeşil çizili durur. Takvimdeki
+   dili: Normal, Düz, Tutanak, Resmî). Satırdaki "Arşive taşı" notu kilitli arşive gönderir; arşiv listenin
+   sonunda tek düğmedir, dokununca notlar taşınma tarihine göre sıralı ve soluk açılır. Takvimdeki
    "Toplantı notu" da burada, tarih, saat, yer ve katılımcılarıyla açılır. Yazı notları şifrelerle aynı şifreli
    dosyada "hb-nt-…" kaydı olarak durur ve eşitlenir (eski sürümler bu kayıtları göstermez). Yazılmakta olan yeni not
    Kaydet'e basılana kadar yalnızca bu cihazda, cihaz anahtarıyla şifreli durur; eşitlenmez. Ses kayıtları yalnızca
@@ -18,13 +17,12 @@
   /* toplantı notu gönderilirken "Normal" de seçilir: yalnız yazdığın gibi, başlık ve künye eklemeden */
   const sablonlar = (n) => (n && n.toplanti ? [['normal', 'Normal'], ...SABLONLAR] : SABLONLAR);
   const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-  const LS_SINIF = 'anahtar.notsinif'; // yeni notun son seçilen türü: kişisel ya da tüzel
   /* "Geri al" ile pencere açıldığındaki hâline dönen alanlar (ses kayıtları kalır: onların kendi sil düğmesi var) */
   const GERI_ALANLARI = ['baslik', 'metin', 'liste', 'sabit', 'hatirlat', 'sinif', 'bitti', 'foto', 'elle', 'toplanti', 'arsiv'];
   const MADDE_ISARETI = /^\s*(?:[-*•·]\s+|\d{1,2}[.)]\s+|[☐☑]\s*|\[[ xX]?\]\s*)/;
   const TARIH = /^\d{4}-\d{2}-\d{2}$/, SAAT = /^\d{2}:\d{2}$/;
   const BOLUM = /^\s*(Gündem|Kararlar|Karar|Yapılacaklar|Yapılacak)\s*:\s*$/i; // toplantı notundaki ara başlıklar
-  const SERIT_SURESI = 8000; // taşıma ve arşivden sonra "Geri al" bu kadar durur
+  const SERIT_SURESI = 8000; // arşive taşıdıktan sonra "Geri al" bu kadar durur
   const CIHAZ_EKI = { iPhone: 'iPhone’da', iPad: 'iPad’de', 'Android telefon': 'Android telefonda', 'Windows bilgisayar': 'Windows bilgisayarda', Mac: 'Mac’te' };
 
   let api = null;
@@ -37,17 +35,14 @@
   let taslakYuklendi = false;    // kilit açıldıktan sonra saklanan taslak bir kez geri getirilir
   let taslakNesli = 0;           // silinen taslağın bekleyen yazmaları geçersiz olur
   let taslakSira = Promise.resolve();
-  let suz = '';                  // liste süzgeci: '' tümü, 'kisisel', 'tuzel'
   const ayDurumu = new Map();    // aylık gruplardan açılıp kapatılanlar
-  let arsivde = false;           // listede arşiv mi gösteriliyor
-  let secim = null;              // işaretleyerek taşıma: seçilen notların kimlikleri (null = seçim kapalı)
-  let gorunenler = [];           // listede süzgece uyan notlar ("Tümünü seç" için)
+  let arsivde = false;           // listenin sonundaki arşiv açık mı
   let serit = null;              // alttaki "Geri al" şeridi: { onceki, zaman }
   let kilidiAcik = false;        // açık pencerede arşiv kilidi açıldı mı
   let notIpucu = '';             // not alanının olağan ipucu yazısı
   let ilk = null;                // düzenleme penceresi açıldığındaki hâl ("Geri al" için)
   let dil = '';                  // açık toplantı notunun yazım dili: '' Normal (yazma), 'duz', 'tutanak', 'resmi'
-  let yeniKaydedilen = null;     // az önce kaydedilen not: paylaşım simgesi vurgulanır
+  let yeniKaydedilen = null;     // az önce kaydedilen not: satırı kısa süre vurgulanır
   let sira = Promise.resolve();  // kayıtlar sırayla yazılır
   let kayit = null;              // süren ses kaydı
   let izinBekleniyor = false;
@@ -108,8 +103,8 @@
   const bul = (id) => notlar().find((n) => n.id === id) || null;
   const maddeler = (n) => n.liste.filter((m) => m.t.trim());
   const bosMu = (n) => !n.baslik.trim() && !n.metin.trim() && !maddeler(n).length && !n.sesler.length && !n.hatirlat && !(n.toplanti && (n.toplanti.s || n.toplanti.yer.trim() || n.toplanti.kim.trim()));
-  const yeniNot = (ek) => ({ id: ON + crypto.randomUUID(), baslik: '', sinif: sonSinif(), metin: '', liste: [], sesler: [], sabit: false, hatirlat: null, foto: false, elle: false, bitti: false, arsiv: 0, toplanti: null, degisme: Date.now(), ...ek });
-  /* sınıf (s): 'kisisel' ya da 'tuzel'; eski sürümlerin sınıfları aynen korunur */
+  const yeniNot = (ek) => ({ id: ON + crypto.randomUUID(), baslik: '', sinif: 'kisisel', metin: '', liste: [], sesler: [], sabit: false, hatirlat: null, foto: false, elle: false, bitti: false, arsiv: 0, toplanti: null, degisme: Date.now(), ...ek });
+  /* sınıf (s): eski sürümlerin Kişisel / Tüzel ayrımı; artık gösterilmez, kayıtta aynen korunur */
   const alanlar = (n) => ({
     id: n.id, title: n.baslik.trim(), username: '', password: '', url: '',
     notes: JSON.stringify({
@@ -164,19 +159,6 @@
     ].map(katla).join('\r\n') + '\r\n';
   }
 
-  // ---------------------------------------------------------------- Kişisel / Tüzel
-  /* eski sürümlerdeki "Şirket" ve "İş" sınıfları Tüzel sayılır; sınıfsız ve ötekiler Kişisel */
-  const tuzelMi = (n) => ['tuzel', 'sirket', 'is'].includes(n.sinif);
-  const sonSinif = () => { try { return localStorage.getItem(LS_SINIF) === 'tuzel' ? 'tuzel' : 'kisisel'; } catch { return 'kisisel'; } };
-  const sinifHatirla = (s) => { try { localStorage.setItem(LS_SINIF, s); } catch { /* yok say */ } };
-  function sinifGoster(kutu, tuzel) {
-    for (const b of $(kutu).querySelectorAll('[data-sinif]')) {
-      const on = (b.dataset.sinif === 'tuzel') === tuzel;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-checked', String(on));
-    }
-  }
-
   // ---------------------------------------------------------------- liste: aylara göre küçük satırlar; dokununca not düzenlenir
   function rozet(ikon, yazi) { const r = el('span', 'nt-rozet'); r.append(simge(ikon), el('span', '', yazi)); return r; }
   /* satırdaki simgeler notta neler olduğunu gösterir: yazı, ses, fotoğraftan okunan yazı */
@@ -214,78 +196,33 @@
     if (n.hatirlat) { const r = rozet('saat', hatirlatYaz(n.hatirlat)); if (n.hatirlat.ok) r.classList.add('tamam'); else if (!n.hatirlat.u && gectiMi(n.hatirlat)) r.classList.add('gecti'); alt.appendChild(r); }
     return alt;
   }
-  /* Satır: durum işareti · not (dokununca doğrudan düzenlenir) · içine girmeden kopyala · paylaş.
-     Altında Kişisel / Tüzel düğmesi notu öteki tarafa taşır; seçim açıkken soldaki işaretle notlar seçilir. */
+  /* Satır: not (dokununca doğrudan düzenlenir) ve altında tek düğme: "Arşive taşı". Arşivdeki satırda düğme yoktur. */
   function satirYap(n) {
-    const secili = !!secim && secim.has(n.id), tuzel = tuzelMi(n);
-    const li = el('li', `nt-satir${yeniKaydedilen === n.id ? ' yeni' : ''}${n.bitti ? ' bitti' : ''}${tuzel ? ' tuzel' : ''}${n.arsiv ? ' arsivli' : ''}${n.toplanti ? ' toplanti' : ''}${secim ? ' secimde' : ''}${secili ? ' secili' : ''}`);
+    const li = el('li', `nt-satir${yeniKaydedilen === n.id ? ' yeni' : ''}${n.arsiv ? ' arsivli' : ''}${n.toplanti ? ' toplanti' : ''}`);
     li.dataset.id = n.id;
     li.metinAl = () => yildizsiz(sablonMetni('duz', n)); // uzun basınca notun yazısı alınır
-    const ac = () => (secim ? isaretle(n.id) : notAc(n.id));
-    let sol;
-    if (secim) {
-      sol = dugme(`nt-durum nt-sec-isaret${secili ? ' on' : ''}`, 'check', null, ac);
-      sol.setAttribute('role', 'checkbox');
-      sol.setAttribute('aria-checked', String(secili));
-      sol.setAttribute('aria-label', `Seç: ${gorunenBaslik(n)}`);
-    } else {
-      /* işaret ve hemen altında "Aktar": işaretlenen not yeşile döner, "Aktar" ile arşive gider */
-      sol = el('div', 'nt-sol');
-      const isaret = dugme(`nt-durum ${n.bitti ? 'tamam' : 'bekler'}${n.arsiv ? ' arsivde' : ''}`, n.bitti || n.arsiv ? 'check' : 'soru', null, () => durumDegistir(n.id));
-      isaret.setAttribute('aria-pressed', String(n.bitti));
-      isaret.setAttribute('aria-label', `${gorunenBaslik(n)}: ${n.bitti ? 'işaretli' : n.arsiv ? 'işaretsiz' : 'bekliyor'}`);
-      isaret.title = n.arsiv ? (n.bitti ? 'Yeşil işaretli (dokununca işaret kalkar)' : 'Dokununca yeşille işaretlenir') : n.bitti ? 'İşaretli (dokununca bekliyor olur)' : 'Bekliyor (dokununca işaretlenir)';
-      sol.appendChild(isaret);
-      if (!n.arsiv) {
-        const aktar = dugme(`nt-aktar${n.bitti ? ' hazir' : ''}`, null, 'Aktar', () => aktarNot(n.id));
-        aktar.setAttribute('aria-disabled', String(!n.bitti));
-        aktar.setAttribute('aria-label', `Arşive aktar: ${gorunenBaslik(n)}`);
-        aktar.title = n.bitti ? 'Arşive aktar' : 'Önce üstteki işarete dokun';
-        sol.appendChild(aktar);
-      }
-    }
+    const ac = () => notAc(n.id);
     const bas = dugme('nt-satir-bas', null, null, ac);
     const yazi = el('span', 'nt-satir-yazi');
     yazi.appendChild(el('b', '', gorunenBaslik(n)));
     if (ozet(n)) yazi.appendChild(el('span', 'nt-satir-ozet', ozet(n)));
     bas.appendChild(yazi);
-    const ad = tuzel ? 'Tüzel' : 'Kişisel', sinif = tuzel ? 'tuzel' : 'kisisel';
-    let etiket;
-    if (secim || n.arsiv) etiket = el('span', `nt-etiket ${sinif}`, ad);
-    else {
-      const karsi = tuzel ? 'Kişisel’e' : 'Tüzel’e';
-      etiket = dugme(`nt-etiket nt-tasi ${sinif}`, null, ad, () => tasi([n.id], tuzel ? 'kisisel' : 'tuzel'));
-      etiket.appendChild(simge('tasi'));
-      etiket.setAttribute('aria-label', `${ad}. Dokununca ${karsi} taşınır`);
-      etiket.title = `${karsi} taşı`;
-    }
     const alt = el('div', 'nt-satir-meta');
-    alt.append(etiket, satirAltYazi(n));
+    alt.appendChild(satirAltYazi(n));
+    if (!n.arsiv) {
+      const tasi = dugme('nt-arsive', 'arsiv', 'Arşive taşı', () => arsivle([n.id]));
+      tasi.setAttribute('aria-label', `Arşive taşı: ${gorunenBaslik(n)}`);
+      alt.appendChild(tasi);
+    }
     alt.addEventListener('click', (ev) => { if (!ev.target.closest('button')) ac(); });
     const orta = el('div', 'nt-satir-orta');
     orta.append(bas, alt);
     const ust = el('div', 'nt-satir-ust');
-    ust.append(sol, orta);
-    if (!secim) {
-      const kopya = dugme('nt-satir-kopya', 'copy', null, () => notKopyala(n.id));
-      kopya.setAttribute('aria-label', `Kopyala: ${gorunenBaslik(n)}`);
-      kopya.title = 'Kopyala';
-      /* kaydedilen not, yanındaki simgeyle paylaşıma hazırdır */
-      const paylas = dugme('nt-satir-paylas', 'share', null, () => uretAc(n.id, !govde(n) && !n.baslik.trim() && n.sesler.length > 0));
-      paylas.setAttribute('aria-label', `Paylaş: ${gorunenBaslik(n)}`);
-      paylas.title = 'Paylaş';
-      ust.append(kopya, paylas);
-    }
+    ust.appendChild(orta);
     li.appendChild(ust);
     return li;
   }
-  function notKopyala(id) {
-    const n = bul(id);
-    if (!n) return;
-    if (!govde(n) && !n.baslik.trim()) { api.bildir('Bu notta kopyalanacak yazı yok: yalnız ses kaydı var.'); return; }
-    api.paketKopyala(yildizsiz(sablonMetni('duz', n)), 'Not');
-  }
-  /* yeşil tik ile kırmızı soru arasında; notun hatırlatması da aynı duruma geçer (işaret arşive göndermez) */
+  /* arşive giden not tamamlanmış sayılır; hatırlatması da aynı duruma geçer */
   function durumVer(n, bitti) {
     n.bitti = bitti;
     if (n.hatirlat) n.hatirlat = { t: n.hatirlat.t, s: n.hatirlat.s, ...(bitti ? { ok: true } : {}), ...(n.hatirlat.u ? { u: true } : {}) };
@@ -296,53 +233,15 @@
     sira = yazma.catch(() => {});
     try { await yazma; return true; } catch { api.bildir('Not kaydedilemedi.'); return false; }
   }
-  /* listedeki işaret: not yerinde kalır, yeşile döner. Arşivde işaret yalnız notun yeşilini koyup kaldırır */
-  async function durumDegistir(id) {
-    const n = bul(id);
-    if (!n) return;
-    if (n.arsiv) n.bitti = !n.bitti; // arşivdeki notun yapılmış hatırlatması yeniden kurulmaz
-    else durumVer(n, !n.bitti);
-    if (!(await yazHepsi([alanlar(n)])) || n.arsiv) return;
-    api.bildir(n.bitti ? 'İşaretlendi. Arşive göndermek için “Aktar”a dokun.' : 'Bekliyor olarak işaretlendi');
-  }
-  /* "Aktar": işaretli not arşive gider ("Geri al" ile döner) */
-  async function aktarNot(id) {
-    const n = bul(id);
-    if (!n || n.arsiv) return;
-    if (!n.bitti) { api.bildir('Önce üstteki işarete dokun: yeşile dönünce aktarılır.'); return; }
-    await arsivle([id]);
-  }
 
-  // ---------------------------------------------------------------- arşiv, taşıma, "Geri al" şeridi
+  // ---------------------------------------------------------------- arşiv ve "Geri al" şeridi
   async function arsivle(ids) {
     const secilen = ids.map(bul).filter((n) => n && !n.arsiv);
     if (!secilen.length) return false;
     const onceki = secilen.map(alanlar), an = Date.now();
     for (const n of secilen) { durumVer(n, true); n.arsiv = an; }
     if (!(await yazHepsi(secilen.map(alanlar)))) return false;
-    seritGoster(secilen.length === 1 ? `✓ “${kisaAd(secilen[0])}” arşive aktarıldı` : `✓ ${secilen.length} not arşive aktarıldı`, onceki);
-    return true;
-  }
-  /* arşivden çıkan not yeniden bekler; yapılmış hatırlatması yeniden çalmaz */
-  async function arsivdenCikar(ids) {
-    const secilen = ids.map(bul).filter((n) => n && n.arsiv);
-    if (!secilen.length) return false;
-    const onceki = secilen.map(alanlar);
-    for (const n of secilen) { n.arsiv = 0; n.bitti = false; }
-    if (!(await yazHepsi(secilen.map(alanlar)))) return false;
-    seritGoster(secilen.length === 1 ? `“${kisaAd(secilen[0])}” arşivden çıktı` : `${secilen.length} not arşivden çıktı`, onceki);
-    return true;
-  }
-  /* Kişisel ↔ Tüzel */
-  async function tasi(ids, s) {
-    const tuzel = s === 'tuzel';
-    const secilen = ids.map(bul).filter((n) => n && !n.arsiv && tuzelMi(n) !== tuzel);
-    if (!secilen.length) { api.bildir(`Seçilenler zaten ${tuzel ? 'Tüzel' : 'Kişisel'} notlarda.`); return false; }
-    const onceki = secilen.map(alanlar);
-    for (const n of secilen) n.sinif = s;
-    if (!(await yazHepsi(secilen.map(alanlar)))) return false;
-    const hedef = tuzel ? 'Tüzel’e' : 'Kişisel’e';
-    seritGoster(secilen.length === 1 ? `“${kisaAd(secilen[0])}” ${hedef} taşındı` : `${secilen.length} not ${hedef} taşındı`, onceki);
+    seritGoster(secilen.length === 1 ? `✓ “${kisaAd(secilen[0])}” arşive taşındı` : `✓ ${secilen.length} not arşive taşındı`, onceki);
     return true;
   }
   function seritGoster(yazi, onceki) {
@@ -364,110 +263,37 @@
     if (await yazHepsi(onceki)) api.bildir('Geri alındı');
   }
 
-  // ---------------------------------------------------------------- işaretleyerek seçme
-  function secimAc() {
-    secim = new Set();
-    seritKapat();
-    for (const n of notlar()) ayDurumu.set((n.arsiv ? 'a' : '') + ayAnahtari(n.arsiv || zamani(n)), true); // seçerken bütün aylar açık
-  }
-  function isaretle(id) {
-    if (!secim) return;
-    if (!secim.delete(id)) secim.add(id);
-    ciz();
-  }
-  async function secimIslemi(islem) {
-    if (!secim || !secim.size) return;
-    const ids = [...secim];
-    const oldu = await (islem === 'arsivle' ? arsivle(ids) : islem === 'cikar' ? arsivdenCikar(ids) : tasi(ids, islem));
-    if (oldu) { secim = null; ciz(); }
-  }
-  /* aylık grup başlığı: ay adı, sayılar ve bekleyen sayısı; dokununca açılır, kapanır */
+  // ---------------------------------------------------------------- listeyi çizme
+  /* aylık grup başlığı: ay adı ve not sayısı; dokununca açılır, kapanır */
   function grupBasligi(ad, grup, acikMi, fn) {
     const li = el('li', `nt-ay${acikMi ? ' acik' : ''}${fn ? '' : ' sabitler'}`);
     const b = dugme('nt-ay-bas', fn ? 'chevron' : 'sabit', null, fn);
     if (fn) b.setAttribute('aria-expanded', String(acikMi)); else b.disabled = true;
-    const tuzel = grup.filter(tuzelMi).length, bekleyen = grup.filter((n) => !n.bitti).length;
     const t = el('span', 'nt-ay-t');
-    t.append(el('b', '', ad), el('small', '', [`${grup.length} not`, grup.length - tuzel ? `${grup.length - tuzel} kişisel` : '', tuzel ? `${tuzel} tüzel` : ''].filter(Boolean).join(' · ')));
+    t.append(el('b', '', ad), el('small', '', `${grup.length} not`));
     b.appendChild(t);
-    if (grup.every((n) => n.arsiv)) { // arşivde bekleyen yoktur: yalnız yeşil işaretliler sayılır
-      const yesil = grup.length - bekleyen;
-      if (yesil) { const r = el('span', 'nt-ay-durum', `✓ ${yesil}`); r.title = `${yesil} not yeşil işaretli`; b.appendChild(r); }
-    } else {
-      const r = el('span', `nt-ay-durum ${bekleyen ? 'bekler' : 'tamam'}`, bekleyen ? `? ${bekleyen}` : '✓');
-      r.title = bekleyen ? `${bekleyen} not bekliyor` : 'Hepsi tamamlandı';
-      b.appendChild(r);
-    }
     li.appendChild(b);
     return li;
   }
-  const suzUyar = (n) => !suz || tuzelMi(n) === (suz === 'tuzel');
   const aramaMetni = (n) => [n.baslik, n.metin, ...n.liste.map((m) => m.t), ...(n.toplanti ? [n.toplanti.yer, n.toplanti.kim] : [])].join('\n');
-  function suzCiz(gorunum, toplam) {
-    const tuzel = gorunum.filter(tuzelMi).length;
-    const sayilar = { '': gorunum.length, kisisel: gorunum.length - tuzel, tuzel };
-    $('nt-suz').hidden = !toplam;
-    for (const b of $('nt-suz').querySelectorAll('[data-suz]')) {
-      const on = b.dataset.suz === suz;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-selected', String(on));
-      b.querySelector('b').textContent = String(sayilar[b.dataset.suz]);
-    }
-  }
-  /* Seç ve taşı · Arşiv düğmeleri; arşivdeyken başlık ve açıklama değişir, yazı alanı gizlenir */
-  function eylemCiz(toplam, etkin, arsivlik) {
-    $('nt-eylem').hidden = !toplam;
-    const s = $('nt-sec');
-    s.setAttribute('aria-pressed', String(!!secim));
-    s.querySelector('span').textContent = secim ? 'Seçimi kapat' : 'Seç ve taşı';
-    s.disabled = !secim && !(arsivde ? arsivlik : etkin).length;
-    const a = $('nt-arsiv');
-    a.setAttribute('aria-pressed', String(arsivde));
-    a.querySelector('span').textContent = arsivde ? 'Notlara dön' : 'Arşiv';
-    a.querySelector('use').setAttribute('href', arsivde ? '#i-geri' : '#i-arsiv');
-    $('nt-arsiv-sayi').textContent = arsivde || !arsivlik.length ? '' : String(arsivlik.length);
-    a.disabled = !arsivde && !arsivlik.length;
-    const biten = etkin.filter((n) => n.bitti && suzUyar(n)).length;
-    $('nt-arsiv-hepsi').hidden = arsivde || !!secim || !biten;
-    $('nt-arsiv-hepsi-yazi').textContent = `İşaretli ${biten} notu arşive aktar`;
-    $('nt-arsiv-bas').hidden = !arsivde;
-    const panel = $('panel-notlar');
-    panel.classList.toggle('arsivde', arsivde);
-    panel.classList.toggle('secimde', !!secim);
-    panel.querySelector('.nt-baslik-h').textContent = arsivde ? 'Not Arşivi' : 'Not Defteri';
-  }
-  function secbarCiz() {
-    $('nt-secbar').hidden = !secim;
-    if (!secim) return;
-    $('nt-sec-sayi').textContent = secim.size ? `${secim.size} not seçildi` : 'Notlara dokunup işaretle';
-    $('nt-sec-hepsi').textContent = gorunenler.length && gorunenler.every((id) => secim.has(id)) ? 'Seçimi temizle' : 'Tümünü seç';
-    for (const b of $('nt-secbar').querySelectorAll('[data-islem]')) {
-      b.disabled = !secim.size;
-      b.hidden = (b.dataset.islem === 'cikar') !== arsivde; // arşivde yalnız "Arşivden çıkar"
-    }
-  }
+  /* Bekleyen notlar aylara göre toplanır. Listenin sonunda tek düğme durur: "Arşiv · N not"; dokununca arşivdeki
+     notlar taşınma tarihine göre (en yenisi üstte) sıralı ve soluk açılır. */
   function ciz() {
     if (!api || !api.acik() || !$('nt-liste')) return;
     taslakGeriGetir();
     const hepsi = notlar().filter((n) => !(taslak && n.id === taslak.id)); // yazılmakta olan not listede ayrıca görünmez
-    const arsivlik = hepsi.filter((n) => n.arsiv), etkin = hepsi.filter((n) => !n.arsiv);
-    if (arsivde && !arsivlik.length) { arsivde = false; secim = null; }
-    if (!hepsi.length) { suz = ''; secim = null; }
-    const gorunum = arsivde ? arsivlik : etkin;
-    suzCiz(gorunum, hepsi.length);
     const q = sade($('nt-ara').value.trim());
-    const uyar = (n) => suzUyar(n) && (!q || sade(aramaMetni(n)).includes(q));
-    const tarih = arsivde ? (n) => n.arsiv : zamani; // arşiv, kaldırılma tarihine göre sıralanır
-    const liste = gorunum.filter(uyar).sort((a, b) => tarih(b) - tarih(a) || zamani(b) - zamani(a));
-    gorunenler = liste.map((n) => n.id);
-    if (secim) for (const id of [...secim]) if (!gorunenler.includes(id)) secim.delete(id); // görünmeyen not seçili kalmaz
-    eylemCiz(hepsi.length, etkin, arsivlik);
+    const uyar = (n) => !q || sade(aramaMetni(n)).includes(q);
+    const arsivlik = hepsi.filter((n) => n.arsiv);
+    const liste = hepsi.filter((n) => !n.arsiv && uyar(n)).sort((a, b) => zamani(b) - zamani(a));
+    const arsivListe = arsivlik.filter(uyar).sort((a, b) => b.arsiv - a.arsiv || zamani(b) - zamani(a));
+    if (!arsivlik.length) arsivde = false;
     $('nt-ara-kutu').hidden = hepsi.length < 5 && !q;
-    const ul = $('nt-liste');
-    const eskiler = new Map([...ul.children].filter((li) => li.dataset.id).map((li) => [li.dataset.id, li]));
+    const ul = $('nt-liste'), al = $('nt-arsiv-liste');
+    const eskiler = new Map([...ul.children, ...al.children].filter((li) => li.dataset.id).map((li) => [li.dataset.id, li]));
     /* değişmeyen satır yeniden kurulmaz */
     const satir = (n) => {
-      const imza = JSON.stringify([n, yeniKaydedilen === n.id, !!n.hatirlat && gectiMi(n.hatirlat), !!secim, !!secim && secim.has(n.id)]);
+      const imza = JSON.stringify([n, yeniKaydedilen === n.id, !!n.hatirlat && gectiMi(n.hatirlat)]);
       const eski = eskiler.get(n.id);
       if (eski && eski.dataset.imza === imza) return eski;
       const li = satirYap(n);
@@ -475,32 +301,32 @@
       return li;
     };
     const dugumler = [];
-    const sabitler = arsivde ? [] : liste.filter((n) => n.sabit);
+    const sabitler = liste.filter((n) => n.sabit);
     if (sabitler.length) dugumler.push(grupBasligi('Üste sabitlenenler', sabitler, true, null), ...sabitler.map(satir));
     const aylar = new Map();
     for (const n of liste) {
-      if (n.sabit && !arsivde) continue;
-      const k = ayAnahtari(tarih(n));
+      if (n.sabit) continue;
+      const k = ayAnahtari(zamani(n));
       if (!aylar.has(k)) aylar.set(k, []);
       aylar.get(k).push(n);
     }
     const enYeni = aylar.keys().next().value;
     for (const [k, grup] of aylar) {
-      const anah = (arsivde ? 'a' : '') + k;
-      const acikMi = !!q || (ayDurumu.has(anah) ? ayDurumu.get(anah) : k === enYeni);
-      dugumler.push(grupBasligi(ayAdi(k), grup, acikMi, () => { ayDurumu.set(anah, !acikMi); ciz(); }));
+      const acikMi = !!q || (ayDurumu.has(k) ? ayDurumu.get(k) : k === enYeni);
+      dugumler.push(grupBasligi(ayAdi(k), grup, acikMi, () => { ayDurumu.set(k, !acikMi); ciz(); }));
       if (acikMi) dugumler.push(...grup.map(satir));
     }
     ul.replaceChildren(...dugumler);
     $('nt-bos').hidden = liste.length > 0;
-    const tur = suz === 'tuzel' ? 'tüzel ' : suz === 'kisisel' ? 'kişisel ' : '';
     $('nt-bos-yazi').textContent = !hepsi.length ? 'Henüz not yok. Yukarıya yaz, ses kaydet ya da foto çek.'
-      : q ? 'Aramayla eşleşen not yok.' : arsivde ? `Arşivde ${tur}not yok.`
-        : !etkin.length ? 'Bekleyen not kalmadı; tamamlananlar arşivde.' : `Henüz ${tur}not yok.`;
-    const eslesen = !arsivde && q ? arsivlik.filter(uyar).length : 0;
-    $('nt-arsiv-eslesme').hidden = !eslesen;
-    $('nt-arsiv-eslesme').textContent = `Arşivde ${eslesen} eşleşme: göster`;
-    secbarCiz();
+      : !q ? 'Bekleyen not kalmadı; hepsi arşivde.'
+        : arsivListe.length ? 'Bekleyen notlarda eşleşme yok; arşivde var.' : 'Aramayla eşleşen not yok.';
+    const a = $('nt-arsiv');
+    a.hidden = !arsivListe.length;
+    a.setAttribute('aria-expanded', String(arsivde));
+    $('nt-arsiv-sayi').textContent = `${arsivListe.length} ${q ? 'eşleşme' : 'not'}`;
+    al.hidden = !arsivde || !arsivListe.length;
+    al.replaceChildren(...(arsivde ? arsivListe.map(satir) : []));
   }
   const satirBul = (id) => [...$('nt-liste').children].find((li) => li.dataset.id === id) || null;
   function satiraGit(id) { const li = satirBul(id); if (li) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
@@ -579,16 +405,9 @@
   }
   function taslakCiz() {
     $('ny-metin').value = taslak ? taslak.metin : '';
-    sinifGoster('ny-sinif', taslak ? tuzelMi(taslak) : sonSinif() === 'tuzel');
     alanBoyu();
     taslakSesleriCiz();
     kaydetDurumu();
-  }
-  /* yazı alanında ya da süzgeçte tür seçilince */
-  function sinifSec(s) {
-    sinifHatirla(s);
-    if (taslak) { taslak.sinif = s; taslakDegisti(); }
-    sinifGoster('ny-sinif', s === 'tuzel');
   }
   function taslakDegisti() {
     if (!taslak) return;
@@ -639,18 +458,16 @@
     try { await yazma; } catch { /* aşağıda denetlenir */ }
     if (!api.acik() || !bul(id)) { api.bildir('Not kaydedilemedi; yazdıkların yazı alanında duruyor.', 6000); return; }
     clearTimeout(taslakBekleyen);
-    const tuzel = tuzelMi(taslak);
     taslak = null; taslakKirli = false;
     yerelSil();
     yeniKaydedilen = id;
-    ayDurumu.set(ayAnahtari(Date.now()), true); // yeni not görünsün: ayı açılır, süzgeç ona uyar
-    if (suz && (suz === 'tuzel') !== tuzel) suz = '';
+    ayDurumu.set(ayAnahtari(Date.now()), true); // yeni not görünsün: ayı açılır
     taslakCiz();
     ciz();
     $('ny-metin').blur();
     satiraGit(id);
     motorBirak();
-    api.bildir('Kaydedildi: yanındaki simgeyle paylaşabilirsin.', 4500);
+    api.bildir('Kaydedildi. Paylaşmak için nota dokun.', 4500);
     setTimeout(() => { if (yeniKaydedilen === id) { yeniKaydedilen = null; ciz(); } }, 6000);
   }
 
@@ -699,7 +516,6 @@
     $('nt-tp-saat').value = tp ? tp.s : '';
     $('nt-tp-yer').value = tp ? tp.yer : '';
     $('nt-tp-kim').value = tp ? tp.kim : '';
-    sinifGoster('nt-sinif', tuzelMi(acik));
     ustYaz(); bittiCiz(); maddeleriCiz(); sabitCiz(); kilitCiz(); geriAlDurumu(); dilCiz();
   }
   /* yazım dili: "Normal" yazma alanıdır; Düz, Tutanak ve Resmî toplantının o dildeki gönderilecek hâlini gösterir */
@@ -747,30 +563,18 @@
     $('nt-kilit-ac').hidden = !k;
     $('nt-kilit-yazi').textContent = !arsivli ? '' : k ? `Arşivde · ${tarihYaz(acik.arsiv)}. Değiştirilmesin diye kilitli.` : 'Kilit açık: değişiklikler kaydedilir, not arşivde kalır.';
     for (const id of ['nt-baslik', 'nt-metin', 'nt-tp-yer', 'nt-tp-kim']) $(id).readOnly = k;
-    for (const id of ['nt-tp-tarih', 'nt-tp-saat', 'nt-tarih', 'nt-saat', 'nt-bitti']) $(id).disabled = k;
-    for (const b of $('nt-sinif').querySelectorAll('button')) b.disabled = k;
+    for (const id of ['nt-tp-tarih', 'nt-tp-saat', 'nt-tarih', 'nt-saat']) $(id).disabled = k;
     for (const i of $('nt-maddeler').querySelectorAll('input')) { if (i.type === 'checkbox') i.disabled = k; else i.readOnly = k; }
     $('nt-tamam').textContent = k ? 'Kapat' : 'Kaydet';
   }
-  function bittiCiz() {
-    const b = $('nt-bitti');
-    b.classList.toggle('tamam', !!acik.bitti);
-    b.classList.toggle('bekler', !acik.bitti);
-    b.setAttribute('aria-pressed', String(!!acik.bitti));
-    b.querySelector('use').setAttribute('href', acik.bitti ? '#i-check' : '#i-soru');
-    b.querySelector('span').textContent = acik.bitti ? 'Tamamlandı' : 'Bekliyor';
-    const a = $('nt-aktar'); // işaretlenince yeşile döner; arşivdeki notta görünmez
-    a.hidden = !!acik.arsiv;
-    a.classList.toggle('hazir', !!acik.bitti);
-    a.setAttribute('aria-disabled', String(!acik.bitti));
-  }
-  /* düzenleme penceresindeki "Aktar": önce kaydedilir, sonra arşive gider ("Geri al" ile döner) */
+  /* penceredeki "Arşive taşı" arşivdeki notta görünmez */
+  function bittiCiz() { $('nt-aktar').hidden = !!acik.arsiv; }
+  /* düzenleme penceresindeki "Arşive taşı": önce kaydedilir, sonra arşive gider ("Geri al" ile döner) */
   async function pencereAktar() {
     if (!acik || acik.arsiv) return;
-    if (!acik.bitti) { api.bildir('Önce “Bekliyor” işaretine dokun: yeşile dönünce aktarılır.'); return; }
     if (okuma && okuma.hedef === 'pencere') { api.bildir(okuma.tur === 'ses' ? 'Ses yazıya çevriliyor; bitince tekrar dokun.' : 'Fotoğraf okunuyor; bitince tekrar dokun.'); return; }
     if (kayit && kayit.hedef === 'pencere') { const bitis = kayit.bitis; kayitDurdur(); await bitis; }
-    if (!acik || bosMu(acik)) { api.bildir('Boş not aktarılmaz.'); return; }
+    if (!acik || bosMu(acik)) { api.bildir('Boş not arşive taşınmaz.'); return; }
     const id = acik.id;
     kirli = true;
     await kaydet();
@@ -1569,14 +1373,12 @@
     $('dlg-not').classList.remove('onizleme');
     $('nt-onizle').hidden = true;
     taslak = null; taslakKirli = false; yeniKaydedilen = null;
-    suz = ''; ayDurumu.clear(); arsivde = false; secim = null; gorunenler = []; kilidiAcik = false;
+    ayDurumu.clear(); arsivde = false; kilidiAcik = false;
     seritKapat();
-    $('nt-secbar').hidden = true;
-    $('panel-notlar').classList.remove('arsivde', 'secimde');
     taslakAnahtari = null; taslakYuklendi = false;
     sesBloblari.clear();
     sesAdresleriniBirak();
-    for (const id of ['nt-liste', 'nt-maddeler', 'nt-sesler', 'ny-sesler', 'ur-sesler', 'ur-sablon', 'nt-onizle-yazi']) $(id).replaceChildren();
+    for (const id of ['nt-liste', 'nt-arsiv-liste', 'nt-maddeler', 'nt-sesler', 'ny-sesler', 'ur-sesler', 'ur-sablon', 'nt-onizle-yazi']) $(id).replaceChildren();
     for (const id of ['nt-ara', 'nt-baslik', 'nt-metin', 'ny-metin', 'nt-tarih', 'nt-saat', 'ur-metin', 'nt-tp-tarih', 'nt-tp-saat', 'nt-tp-yer', 'nt-tp-kim']) $(id).value = '';
     for (const id of ['nt-serit-yazi', 'nt-kilit-yazi']) $(id).textContent = '';
     $('ny-metin').style.height = '';
@@ -1643,12 +1445,6 @@
       if (degisti_) api.bildir('Değişiklikler kaydedildi');
     });
     $('nt-gerial').addEventListener('click', geriAl);
-    $('nt-bitti').addEventListener('click', () => {
-      if (!acik || kilitliMi()) return;
-      durumVer(acik, !acik.bitti);
-      bittiCiz(); degisti();
-      if (acik.bitti && !acik.arsiv) api.bildir('İşaretlendi. Arşive göndermek için “Aktar”a dokun.');
-    });
     $('nt-aktar').addEventListener('click', pencereAktar);
     /* arşivdeki not: kilidi aç ya da arşivden çıkar */
     $('nt-kilit-ac').addEventListener('click', () => { if (!acik) return; kilidiAcik = true; kilitCiz(); $('nt-metin').focus(); });
@@ -1681,35 +1477,13 @@
       const tp = acik.toplanti;
       takvimDosyasiVer(acik.id, gorunenBaslik(acik), [tp.yer.trim() && `Yer: ${tp.yer.trim()}`, tp.kim.trim() && `Katılımcılar: ${tp.kim.trim()}`, govde(acik)].filter(Boolean).join('\n\n'), tp.t, tp.s);
     });
-    /* liste: seçme, taşıma, arşiv, "Geri al" */
-    $('nt-sec').addEventListener('click', () => { if (secim) secim = null; else secimAc(); ciz(); });
-    $('nt-arsiv').addEventListener('click', () => { arsivde = !arsivde; secim = null; seritKapat(); ciz(); });
-    $('nt-arsiv-eslesme').addEventListener('click', () => { arsivde = true; secim = null; ciz(); });
-    $('nt-arsiv-hepsi').addEventListener('click', () => arsivle(notlar().filter((n) => n.bitti && !n.arsiv && suzUyar(n) && !(taslak && n.id === taslak.id)).map((n) => n.id)));
-    $('nt-sec-hepsi').addEventListener('click', () => {
-      if (!secim) return;
-      secim = gorunenler.every((id) => secim.has(id)) ? new Set() : new Set(gorunenler);
+    /* liste: sondaki arşiv düğmesi ve "Geri al" */
+    $('nt-arsiv').addEventListener('click', () => {
+      arsivde = !arsivde;
       ciz();
+      if (arsivde) $('nt-arsiv').scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
-    for (const b of $('nt-secbar').querySelectorAll('[data-islem]')) b.addEventListener('click', () => secimIslemi(b.dataset.islem));
     $('nt-serit-geri').addEventListener('click', seritGeriAl);
-    for (const b of $('nt-sinif').querySelectorAll('[data-sinif]')) {
-      b.addEventListener('click', () => {
-        if (!acik || kilitliMi()) return;
-        acik.sinif = b.dataset.sinif;
-        if (acik.yeni) sinifHatirla(acik.sinif);
-        sinifGoster('nt-sinif', tuzelMi(acik));
-        degisti();
-      });
-    }
-    for (const b of $('ny-sinif').querySelectorAll('[data-sinif]')) b.addEventListener('click', () => sinifSec(b.dataset.sinif));
-    for (const b of $('nt-suz').querySelectorAll('[data-suz]')) {
-      b.addEventListener('click', () => {
-        suz = b.dataset.suz;
-        if (suz && !arsivde && (!taslak || bosMu(taslak))) sinifSec(suz); // süzülen türde yeni not yazılır
-        ciz();
-      });
-    }
     $('nt-uret').addEventListener('click', async () => {
       if (acik && acik.toplanti) { pencereyiPaylas('normal'); return; } // toplantı ekranı altta açık kalır
       if (!paylasHazir()) return;
