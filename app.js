@@ -639,6 +639,7 @@
       Bir bölümün içinde yalnızca o bölümün kayıtları görünür; öbürlerine Geri ile Hızlı Bilgi'den geçilir. */
   function render() {
     if (!unlocked()) return;
+    if (window.AnahtarSoy && window.AnahtarSoy.rozet) window.AnahtarSoy.rozet(); // damganın altındaki kişi sayısı
     const sec = S.sec || null;
     const q = sade($('search').value.trim());
     const home = !sec && !q;

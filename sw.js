@@ -1,7 +1,7 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
 // Strateji: önce ağ (güncellemeler hemen gelsin); ağ yoksa ya da site dosyayı veremiyorsa (404, 5xx) önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v44';
+const CACHE = 'anahtar-v45';
 // Okuma motoru (ocr/): ilk kullanımda indirilir, uygulama güncellense de yeniden inmez.
 // ocr/ klasöründeki dosyalar değişirse bu adın sonundaki sayı artırılmalı.
 const OCR_CACHE = 'anahtar-ocr-1';

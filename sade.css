@@ -625,6 +625,150 @@ html[data-tema="koyu"] .soy-sahne.g-harita { background: radial-gradient(130% 10
 .ayar-surum { margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
 .ayar-surum:empty { display: none; }
 
+/* ---------- v45 · Soyağacı: yeni kutular ve yazılar, üç tablo artalanı (Gün, Gök, Kilim), kadın-erkek tonları,
+   yaş sırasıyla açılan saydam Kişiler listesi, akrabalık kutusu, damgada kişi sayısı ---------- */
+/* damganın sağ altındaki kişi sayısı (yalnız giriş yapılmışken dolar) */
+.damga-d { position: relative; }
+.damga-adet { position: absolute; right: -7px; bottom: -6px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid #fff; border-radius: 999px; background: #c8322b; color: #fff; font: 700 11px/16px system-ui, "Segoe UI", sans-serif; text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); pointer-events: none; }
+.damga-adet:empty { display: none; }
+/* görünüm sırasındaki Kişiler düğmesi */
+.soy-gorunum .soy-kisiler { display: inline-flex; align-items: center; gap: 7px; margin-left: 8px; border-color: #f2c14e; background: linear-gradient(135deg, #3350c4, #17969a); font-weight: 600; }
+.soy-gorunum .soy-kisiler b { min-width: 22px; padding: 0 6px; border-radius: 999px; background: #f2c14e; color: #2a2210; font: 700 .72rem/1.65 system-ui, "Segoe UI", sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
+.soy-gorunum .soy-kisiler::after { content: "▾"; font-size: .85em; transition: transform .2s; }
+.soy-gorunum .soy-kisiler[aria-expanded="true"] { background: #f2c14e; color: #2a2210; }
+.soy-gorunum .soy-kisiler[aria-expanded="true"] b { background: #2a2210; color: #ffd98a; }
+.soy-gorunum .soy-kisiler[aria-expanded="true"]::after { transform: rotate(180deg); }
+@media (max-width: 520px) { .soy-gorunum { gap: 4px; padding: 6px; } .soy-gorunum button { padding: 6px 10px; font-size: .8rem; } .soy-gorunum .soy-kisiler { gap: 5px; margin-left: 2px; } }
+/* Tüm · Ben · Renk · Tam sayfa: görünüm düğmelerinin yanında, dar ekranda alt satırda */
+.soy-gorunum { flex-wrap: wrap; row-gap: 6px; }
+.soy-islem { display: inline-flex; gap: 6px; margin-left: 12px; }
+.soy-gorunum .soy-islem button { padding: 6px 13px; border-color: rgba(255, 217, 138, .55); background: rgba(255, 217, 138, .1); color: #ffe7b0; font-size: .82rem; }
+.soy-gorunum .soy-islem button[aria-pressed="true"] { border-color: #f2c14e; background: #f2c14e; color: #2a2210; }
+/* tam sayfa: başlık gizlenir, pencere bütün ekranı kaplar; düğmeler tek satırda kalır */
+dialog.soy-pencere.tam { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
+dialog.soy-pencere.tam .soy-ust { display: none; }
+dialog.soy-pencere.tam .soy-gorunum { padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 760px) {
+  .soy-islem { margin-left: 0; }
+  dialog.soy-pencere.tam .soy-gorunum { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  dialog.soy-pencere.tam .soy-gorunum button { flex: none; }
+  dialog.soy-pencere.tam .soy-islem { order: -1; margin-right: 4px; }
+}
+
+/* tablo artalanı: arkada Bayat damgası, üstünde temaya göre ışınlar, yıldızlar ya da kilim deseni */
+.soy-tablo-ic { z-index: 1; }
+.soy-tablo::before, .soy-tablo::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.soy-tablo::before { background: url(img/damga.svg) 50% 46% / auto min(64%, 430px) no-repeat; opacity: .13; }
+.soy-sahne { --dal: #7a4a21; --es: #c8322b; --serit: rgba(255, 255, 255, .17); --serit2: rgba(122, 58, 10, .1); --serit-c: rgba(122, 74, 33, .28); }
+/* Gün: Gün Han'ın güneşi; altın ve kehribar */
+html .soy-sahne.g-tablo[data-soytema="gun"] { background: radial-gradient(105% 80% at 50% -6%, #fffbe2 0, #ffe690 26%, #fcc457 58%, #f0993a 100%); }
+.soy-sahne[data-soytema="gun"] .soy-tablo::after { background: repeating-conic-gradient(from 0deg at 50% 0%, rgba(255, 255, 255, .13) 0 5deg, transparent 5deg 14deg); }
+/* Gök: gök mavisi gece, altın yıldızlar */
+html .soy-sahne.g-tablo[data-soytema="gok"] { --dal: #ffd98a; --es: #ffb62e; --serit: rgba(255, 255, 255, .05); --serit2: rgba(255, 255, 255, .11); --serit-c: rgba(242, 193, 78, .38); background: radial-gradient(110% 82% at 50% 0%, #4a7bea 0, #2747b4 36%, #152173 70%, #0b1244 100%); }
+.soy-sahne[data-soytema="gok"] .soy-tablo::before { opacity: .22; filter: drop-shadow(0 0 16px rgba(255, 205, 96, .85)); }
+.soy-sahne[data-soytema="gok"] .soy-tablo::after {
+  background-image: radial-gradient(circle at 24px 36px, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 130px 96px, #ffe9a6 0 1.8px, transparent 2.3px), radial-gradient(circle at 70px 150px, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 200px 30px, #ffd98a 0 1.2px, transparent 1.7px);
+  background-size: 230px 190px, 310px 250px, 180px 210px, 270px 230px; opacity: .85;
+}
+/* Kilim: krem zemin, turkuaz ve toprak kırmızısı dokuma deseni */
+html .soy-sahne.g-tablo[data-soytema="kilim"] { --dal: #2b3a8c; --es: #c8322b; --serit: rgba(23, 150, 154, .17); --serit2: rgba(200, 85, 61, .16); --serit-c: rgba(43, 58, 140, .3); background: linear-gradient(#fff3d2, #f6d79a); }
+.soy-sahne[data-soytema="kilim"] .soy-tablo::before { opacity: .1; }
+.soy-sahne[data-soytema="kilim"] .soy-tablo::after {
+  background:
+    linear-gradient(135deg, #c8553d 25%, transparent 25%) 0 0 / 26px 26px repeat-x, linear-gradient(225deg, #c8553d 25%, transparent 25%) 13px 0 / 26px 26px repeat-x,
+    linear-gradient(135deg, #17969a 25%, transparent 25%) 13px 11px / 26px 26px repeat-x, linear-gradient(225deg, #17969a 25%, transparent 25%) 0 11px / 26px 26px repeat-x,
+    linear-gradient(315deg, #c8553d 25%, transparent 25%) 13px 100% / 26px 26px repeat-x, linear-gradient(45deg, #c8553d 25%, transparent 25%) 0 100% / 26px 26px repeat-x,
+    linear-gradient(315deg, #2b3a8c 25%, transparent 25%) 0 calc(100% - 11px) / 26px 26px repeat-x, linear-gradient(45deg, #2b3a8c 25%, transparent 25%) 13px calc(100% - 11px) / 26px 26px repeat-x,
+    repeating-linear-gradient(45deg, rgba(23, 150, 154, .13) 0 2px, transparent 2px 30px), repeating-linear-gradient(-45deg, rgba(200, 85, 61, .13) 0 2px, transparent 2px 30px);
+}
+/* kuşak şeritleri ve dallar temanın rengini alır */
+html .soy-sahne .soy-serit { background: var(--serit); border-top: 1.5px solid var(--serit-c); }
+html .soy-sahne .soy-serit.tek { background: var(--serit2); }
+.soy-serit span { top: 9px; padding: 2px 11px; border: 1.5px solid rgba(255, 255, 255, .85); font: 600 11.5px/1.5 var(--serif); letter-spacing: .3px; box-shadow: 0 2px 5px rgba(20, 12, 0, .25); }
+html .soy-sahne .soy-cizgi path.dal { stroke: var(--dal); stroke-width: 3; }
+.soy-cizgi path.es { stroke: var(--es); stroke-width: 3.4; }
+.soy-cizgi .yuzuk { fill: rgba(255, 253, 246, .92); stroke: var(--es); stroke-width: 2.2; }
+.soy-soy .soy-cizgi path.dal { stroke: #7a4a21; }
+.soy-soy .soy-cizgi path.es, .soy-soy .soy-cizgi .yuzuk { stroke: #c8322b; }
+/* kişi kutusu: solda yuvarlak rozet, adlar kitap yazısıyla; erkek serin mavi, kadın sıcak gül tonunda */
+.soy-hucre {
+  gap: 8px; width: 152px; height: 58px; padding: 5px 9px 5px 6px; border: 1.5px solid rgba(122, 90, 30, .5); border-radius: 30px 15px 15px 30px;
+  background: linear-gradient(#fffefa, #fbf2dc); box-shadow: inset 0 1px 0 #fff, 0 3px 9px rgba(40, 22, 4, .26);
+}
+.soy-hucre .soy-av { width: 44px; height: 44px; border: 2px solid #fff; font-size: 14px; box-shadow: 0 0 0 2px var(--c, #c99a3a), 0 2px 5px rgba(0, 0, 0, .28); }
+.soy-hucre-yazi b { font: 600 13.5px/1.12 var(--serif); letter-spacing: .1px; }
+.soy-hucre-yazi small { margin-top: 2px; color: #6a5a3a; font-size: 10.5px; }
+.soy-hucre.c-e { border-color: #6f9be0; background: linear-gradient(#f5faff, #dbe9ff); }
+.soy-hucre.c-k { border-color: #e08aa6; background: linear-gradient(#fff7f9, #ffdde7); }
+.soy-hucre.vefat { background: linear-gradient(#f4f1e9, #e3ded0); }
+.soy-hucre.vefat.c-e { background: linear-gradient(#f1f3f6, #dde3ec); }
+.soy-hucre.vefat.c-k { background: linear-gradient(#f6f1f2, #ecdfe2); }
+.soy-hucre.vefat .soy-hucre-yazi b { color: #4a4a52; }
+.soy-hucre.ben { border-color: #d59a1c; box-shadow: 0 0 0 3px #f2c14e, 0 3px 9px rgba(40, 22, 4, .3); }
+.soy-hucre.secili { border-color: #1f6fd1; box-shadow: 0 0 0 3px #1f6fd1, 0 6px 16px rgba(15, 25, 35, .34); }
+.soy-hucre.nabiz { animation: soy-nabiz 1.1s ease-out 2; }
+@keyframes soy-nabiz { 0% { box-shadow: 0 0 0 3px #1f6fd1, 0 0 0 3px rgba(242, 193, 78, .95); } 100% { box-shadow: 0 0 0 3px #1f6fd1, 0 0 0 26px rgba(242, 193, 78, 0); } }
+/* akrabalık için seçilenler tabloda altın çerçeveyle belirir */
+.soy-tablo.coklu .soy-hucre:not(.coklu) { opacity: .5; }
+.soy-tablo.coklu .soy-hucre.coklu { border-color: #c8322b; box-shadow: 0 0 0 3px #f2c14e, 0 0 0 6px #c8322b, 0 6px 16px rgba(15, 25, 35, .34); }
+/* 3B maket: etiketlerde aynı tonlar; eşler arasında iç içe iki altın halka */
+.soy-etiket.c-e { border-color: #6f9be0; background: #eef5ff; }
+.soy-etiket.c-k { border-color: #e08aa6; background: #fff0f4; }
+.soy-etiket.vefat { background: #efebe0; }
+.soy-es-bag { position: relative; flex: none; width: 18px; height: 12px; pointer-events: none; }
+.soy-es-bag::before, .soy-es-bag::after { content: ""; position: absolute; top: 0; box-sizing: border-box; width: 12px; height: 12px; border: 2.4px solid #f0b429; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+.soy-es-bag::before { left: 0; }
+.soy-es-bag::after { right: 0; }
+.soy-dugum.s0 .soy-es-bag { display: none; }
+.soy-dugum.s0 .soy-etiket ~ .soy-etiket { margin-left: -7px; }
+/* harita: deniz daha canlı */
+.soy-sahne.g-harita { background: radial-gradient(130% 100% at 50% 30%, #c4e6ff, #74b6f0 58%, #3f88d8); }
+/* Kişiler: görünümün üstüne yukarıdan aşağı açılan saydam liste; arkadaki harita ya da tablo seçilir */
+.soy-liste {
+  right: 10px; top: 8px; bottom: auto; width: min(344px, calc(100% - 20px)); max-height: calc(100% - 18px); padding: 10px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 20px;
+  background: linear-gradient(165deg, rgba(40, 56, 160, .7), rgba(16, 112, 126, .62) 58%, rgba(126, 58, 132, .58)); color: #fff;
+  box-shadow: 0 18px 44px rgba(8, 14, 40, .45), inset 0 1px 0 rgba(255, 255, 255, .4); -webkit-backdrop-filter: blur(12px) saturate(1.5); backdrop-filter: blur(12px) saturate(1.5);
+}
+.soy-sahne.dar .soy-liste { left: 8px; right: 8px; width: auto; }
+.soy-liste.acik { animation: soy-liste-in .36s cubic-bezier(.2, .85, .3, 1) both; }
+@keyframes soy-liste-in { from { opacity: 0; clip-path: inset(0 0 100% 0 round 20px); transform: translateY(-10px); } to { opacity: 1; clip-path: inset(0 0 0 0 round 20px); transform: none; } }
+.soy-liste-ust { flex: none; display: flex; gap: 8px; }
+.soy-liste input { flex: 1; min-width: 0; border-color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .16); color: #fff; }
+.soy-liste input::placeholder { color: rgba(255, 255, 255, .78); }
+.soy-coklu { flex: none; min-height: 40px; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 12px; background: rgba(255, 255, 255, .14); color: #fff; font: 600 .8rem system-ui, "Segoe UI", sans-serif; cursor: pointer; }
+.soy-coklu[aria-pressed="true"] { border-color: #f2c14e; background: #f2c14e; color: #2a2210; }
+.soy-liste-not { flex: none; margin: 0 2px; color: rgba(255, 255, 255, .9); font: 500 .74rem/1.35 system-ui, "Segoe UI", sans-serif; }
+.soy-liste-ic { flex: 0 1 auto; gap: 5px; padding-right: 2px; }
+.soy-liste .soy-satir {
+  flex: none; gap: 9px; padding: 6px 9px 6px 6px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 14px; background: rgba(255, 255, 255, .13); color: #fff;
+  animation: soy-satir-in .32s both; animation-delay: calc(var(--n, 0) * 28ms);
+}
+@keyframes soy-satir-in { from { opacity: 0; transform: translateY(-12px); } }
+.soy-liste .soy-satir.c-e { background: linear-gradient(90deg, rgba(96, 164, 255, .4), rgba(255, 255, 255, .1)); }
+.soy-liste .soy-satir.c-k { background: linear-gradient(90deg, rgba(255, 128, 170, .42), rgba(255, 255, 255, .1)); }
+.soy-liste .soy-satir:hover, .soy-liste .soy-satir:focus-visible { border-color: #f2c14e; outline: none; }
+.soy-liste .soy-satir.secik { border-color: #f2c14e; box-shadow: inset 0 0 0 2px #f2c14e; }
+.soy-sira { flex: none; width: 17px; color: rgba(255, 255, 255, .82); font: 600 .7rem system-ui, "Segoe UI", sans-serif; text-align: right; font-variant-numeric: tabular-nums; }
+.soy-liste .soy-av.kucuk { width: 32px; height: 32px; border: 1.5px solid #fff; font-size: .7rem; }
+.soy-satir-yazi { flex: 1; min-width: 0; }
+.soy-liste .soy-satir-yazi b { overflow: hidden; color: #fff; font: 600 .93rem/1.2 var(--serif); text-overflow: ellipsis; white-space: nowrap; }
+.soy-liste .soy-satir-yazi small { overflow: hidden; color: rgba(255, 255, 255, .9); font-size: .74rem; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.soy-yas { flex: none; min-width: 30px; padding: 2px 7px; border-radius: 999px; background: #f2c14e; color: #2a2210; font: 700 .74rem/1.5 system-ui, "Segoe UI", sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
+.soy-satir.vefat .soy-yas { background: rgba(255, 255, 255, .3); color: #fff; }
+.soy-liste .soy-liste-bos { color: rgba(255, 255, 255, .9); }
+/* seçilen kişilerin akrabalığı */
+.soy-iliski { flex: none; max-height: 210px; padding: 9px 11px; overflow: auto; border: 1px solid rgba(242, 193, 78, .8); border-radius: 14px; background: rgba(18, 20, 56, .58); overscroll-behavior: contain; }
+.soy-iliski h4 { margin: 0 0 6px; color: #ffd98a; font: 600 .86rem/1.3 var(--serif); }
+.soy-iliski p { margin: 0; font: 500 .84rem/1.42 system-ui, "Segoe UI", sans-serif; }
+.soy-iliski p.yok { color: rgba(255, 255, 255, .84); font-style: italic; }
+.soy-cift { padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, .2); }
+.soy-cift:first-of-type { padding-top: 0; border-top: 0; }
+/* kart: ilçe yazılmamışsa soluk; eş bilgisi iki satır */
+.soy-bilgi dd.soluk { color: #8a8577; font-style: italic; }
+.soy-bilgi dd.soy-es { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.soy-bilgi dd.soy-es small { color: #5d594e; font-size: .78rem; }
+@media (prefers-reduced-motion: reduce) { .soy-liste.acik, .soy-liste .soy-satir, .soy-hucre.nabiz { animation: none; } }
+
 /* ---------- v41 · Kişisel Bütçe: Benim’deki satır, bütçe penceresi ve gelir/gider formu ---------- */
 .hb-co-ic.butce { border-radius: 50%; background: linear-gradient(145deg, #2f9e44, #14613a); box-shadow: 0 0 0 2px #ffcc00; font: 800 1rem var(--serif); }
 .hb-root .hb-co.hb-butce { border: 1.5px solid rgba(47, 158, 68, .5); background: linear-gradient(100deg, rgba(47, 158, 68, .16), var(--card) 64%); }

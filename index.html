@@ -195,7 +195,7 @@
       <button type="button" class="icon-btn tk-ac ust-sor" id="ust-sor" aria-label="Claude’a sor" title="Claude’a sor (seçili yazı kendiliğinden gelir)"><svg class="i" aria-hidden="true"><use href="#i-sor"/></svg></button>
       <button type="button" class="ds-pil" id="ds-pil" aria-label="Kapasite"><span class="pil" aria-hidden="true"><i id="ds-pil-dolu"></i></span></button>
     </div>
-    <div class="banner-brand"><img src="icons/portre.svg" alt="RaDe" class="banner-icon"><button type="button" class="damga-d" id="soy-ac" data-soy-ac aria-label="Soyağacını aç" title="Soyağacı"><img src="img/damga.svg" alt="Bayat boyu damgası" class="banner-damga"></button></div>
+    <div class="banner-brand"><img src="icons/portre.svg" alt="RaDe" class="banner-icon"><button type="button" class="damga-d" id="soy-ac" data-soy-ac aria-label="Soyağacını aç" title="Soyağacı"><img src="img/damga.svg" alt="Bayat boyu damgası" class="banner-damga"><span class="damga-adet" id="soy-ac-adet"></span></button></div>
     <!-- hikâye düğmeleri yalnızca ana ekranda (sahne büyükken) görünür: ses, sonraki perde, tam ekran -->
     <div class="banner-dugmeler">
       <button type="button" class="izle-btn ev-yalniz" id="ev-ses" aria-pressed="false"><svg class="i s-kapali" aria-hidden="true"><use href="#i-mute"/></svg><svg class="i s-acik" aria-hidden="true"><use href="#i-sound"/></svg><span>Sesi aç</span></button>
@@ -1249,14 +1249,21 @@
   <div class="soy-ust">
     <img src="img/damga.svg" alt="" class="soy-damga">
     <div class="soy-ad"><h2 id="soy-baslik">Soyağacı</h2><small id="soy-sayi"></small></div>
-    <button type="button" class="soy-d" id="soy-herkes" aria-expanded="false" aria-controls="soy-liste" hidden>Herkes</button>
     <button type="button" class="icon-btn soy-x" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
-  <!-- v44: üç görünüm: kuşak tablosu, üç boyutlu maket, Türkiye haritası -->
+  <!-- v44: üç görünüm: kuşak tablosu, üç boyutlu maket, Türkiye haritası · v45: Kişiler (yaş sırasıyla açılan liste) -->
   <div class="soy-gorunum" role="group" aria-label="Görünüm">
     <button type="button" id="soy-g-tablo" aria-pressed="true">Tablo</button>
     <button type="button" id="soy-g-maket" aria-pressed="false">3B maket</button>
     <button type="button" id="soy-g-harita" aria-pressed="false">Harita</button>
+    <button type="button" class="soy-kisiler" id="soy-herkes" aria-expanded="false" aria-controls="soy-liste" hidden>Kişiler</button>
+    <!-- yakınlaştırma tekerlek ya da iki parmakladır; Tüm, Ben, Renk ve Tam sayfa burada durur -->
+    <span class="soy-islem">
+      <button type="button" id="soy-tum" aria-label="Bütün ağacı göster">Tüm</button>
+      <button type="button" id="soy-ben" hidden>Ben</button>
+      <button type="button" id="soy-tema" aria-label="Tablo rengini değiştir">Renk</button>
+      <button type="button" id="soy-tam" aria-pressed="false">Tam sayfa</button>
+    </span>
   </div>
   <div class="soy-sahne g-tablo">
     <!-- tablo: kuşaklar yatay şeritlerdir, soy aşağıya doğru dallanır -->
@@ -1272,19 +1279,18 @@
     <svg class="soy-bag yok" id="soy-bag" aria-hidden="true"><path class="sis"/><path class="oz"/></svg>
     <p class="soy-ipucu" id="soy-ipucu"></p>
     <span class="soy-adet" id="soy-adet" role="img"></span>
-    <div class="soy-arac">
-      <button type="button" class="soy-a" id="soy-yakin" aria-label="Yakınlaştır">+</button>
-      <button type="button" class="soy-a" id="soy-uzak" aria-label="Uzaklaştır">−</button>
-      <button type="button" class="soy-a yazi" id="soy-tum">Bütün ağaç</button>
-      <button type="button" class="soy-a yazi" id="soy-ben" hidden>Ben</button>
-    </div>
     <div class="soy-bos" id="soy-bos" hidden>
       <p>Ağaç seninle başlar. Önce kendini ekle; sonra kartındaki “Akraba ekle” düğmeleriyle anneni, babanı, eşini ve çocuklarını ekledikçe dallanır ve yeşillenir.</p>
       <button type="button" class="btn primary" id="soy-basla">Kendini ekle</button>
     </div>
     <div class="soy-liste" id="soy-liste" hidden>
-      <input type="search" id="soy-ara" placeholder="Kişi ara" autocomplete="off" aria-label="Kişi ara">
+      <div class="soy-liste-ust">
+        <input type="search" id="soy-ara" placeholder="Kişi ara" autocomplete="off" aria-label="Kişi ara">
+        <button type="button" class="soy-coklu" id="soy-coklu" aria-pressed="false">Çoklu seç</button>
+      </div>
+      <p class="soy-liste-not" id="soy-liste-not"></p>
       <div class="soy-liste-ic" id="soy-liste-ic"></div>
+      <div class="soy-iliski" id="soy-iliski" aria-live="polite" hidden></div>
     </div>
     <div class="soy-kart" id="soy-kart" hidden></div>
   </div>
@@ -1308,7 +1314,7 @@
       <label>Doğum yeri<input type="text" id="soy-f-dy" autocomplete="off" autocapitalize="words" maxlength="60"></label>
     </div>
     <div class="soy-iki">
-      <label>Yaşadığı yer<input type="text" id="soy-f-yer" autocomplete="off" autocapitalize="words" maxlength="60"></label>
+      <label>Yaşadığı yer (ilçe, il)<input type="text" id="soy-f-yer" autocomplete="off" autocapitalize="words" maxlength="60" placeholder="Örnek: Bornova, İzmir"></label>
       <label>Mesleği<input type="text" id="soy-f-is" autocomplete="off" maxlength="60"></label>
     </div>
     <label>Vefat tarihi (varsa)<input type="text" id="soy-f-vt" autocomplete="off" inputmode="numeric" placeholder="gg.aa.yyyy ya da yalnız yıl" maxlength="10"></label>

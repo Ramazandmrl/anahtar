@@ -153,6 +153,17 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
   - **Kullanılan Araçlar › Özet:** şirket (dosyada yoksa lokasyon) × kullanım amacı tablosu (makam, acil… kaç araç) ve **hangi araca kim biniyor** listesi. Aracı kullanan kişi ve şirket, dosyada KULLANICI / ARACI KULLANAN / ZİMMETLİ / SÜRÜCÜ ve ŞİRKET başlıklı sütunlar varsa okunur.
   - İcmal tabloları paylaşım görseline, PDF'e ve Excel çıktısına da girer (grup satırları ve ilk alt kırılım).
 
+### v45: Soyağacında yeni görünüş, akrabalık, Kişiler listesi ve harita yolculuğu
+
+- **Üst sıra:** Tablo · 3B maket · Harita · **Kişiler** · **Tüm** · **Ben** · **Renk** · **Tam sayfa**. Soldaki + − düğmeleri kaldırıldı; yakınlaştırma tekerlekle ya da iki parmakla yapılır. **Tam sayfa** başlığı gizler, pencere bütün ekranı kaplar; tablo ve harita çok daha uzağa ve yakına gidebilir.
+- **Tablo:** Kutular yenilendi (solda yuvarlak rozet, adlar kitap yazısıyla). **Erkek** kutuları serin mavi, **kadın** kutuları sıcak gül tonundadır. Kardeşler tam doğum tarihine göre soldan sağa, kuşaklar yukarıdan aşağıya dizilir; çiftte erkek solda, kadın sağdadır ve aralarında iç içe iki halka durur. Arkada Bayat damgası vardır. **Renk** düğmesi üç artalan arasında gezer: **Gün** (güneş ve altın), **Gök** (gök mavisi ve yıldızlar), **Kilim** (turkuaz ve toprak kırmızısı dokuma). Bayat adı kaynaklarda "devletli, nimeti bol" diye geçer; renkler belgelenmiş bir boy rengi değil, bu anlamdan ve Gün Han soyundan yola çıkan bir yorumdur.
+- **3B maket:** Dal bir ailedir, yaprak bir kişidir. Kendi ailesi olmayan çocuk ana babasının dalında bir yapraktır; ailesi olan çocuk o daldan çıkan yeni bir daldır. Bilgi girildikçe yaprak büyür ve koyulaşır, vefat edenin yaprağı sararır. Eşlerin dalını altın bir halka sarar. En yaşlı kuşak en alttadır.
+- **Kişi kartı:** Doğum tarihi gün ay yıl olarak (12 Haziran 1987), yaşadığı **il ve ilçe** ("Yaşadığı yer" alanına "Bornova, İzmir" gibi yazılır), **eşinin** doğum tarihi, doğum yeri ve mesleği, **akrabalık** (bana göre ve bir önce bakılan kişiye göre).
+- **Akrabalık:** Adlar artık kişinin cinsiyetine göre seçilir (erkek büyükbaba "anne" hanesine yazılmış olsa bile dede olarak görünür; cinsiyet yazılmamışsa eşinin cinsiyetinden çıkarılır). Kişi kartındaki "Akrabalık karşılaştır" ya da Kişiler listesindeki **Çoklu seç** ile en çok 6 kişi seçilir; aralarındaki akrabalık iki yönden yazılır ("A, B'nin dedesi" / "B, A'nın torunu").
+- **Kişiler:** Yaş sırasıyla (en yaşlıdan gence) yukarıdan aşağıya açılan saydam liste. Kişiye dokununca tabloda yeri gösterilir, haritada yolculuğu başlar.
+- **Harita:** Yedi coğrafi bölge ayrı renktedir. Yaklaşınca il sınırları, il adları, ana nehirler, göller, dağlar ve Adıyaman ilçeleri belirir (il sınırları il merkezlerine göre yaklaşık bir bölmedir; nehirler ve dağlar kabaca çizilmiştir, harita verisi yüklenmez). Kişi seçilince harita **doğduğu yere** odaklanır, sonra büyüyerek **yaşadığı yere** gider; kişinin işareti aynı yolu izler.
+- **Bayat damgası:** Giriş yapıldıktan sonra damganın sağ altında ağaçtaki kişi sayısı yazar; kilitlenince silinir.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
@@ -254,7 +265,7 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `journal.js` | Açılış başlığı, giriş ekranındaki samuray açılışı (v40) ve hikâye takvimi |
 | `takvim.js` | Takvim penceresi, hatırlatmalar, uyarılar ve simgedeki sayı |
 | `hizli.js` | Hızlı Bilgi: kartvizitler, fatura bilgileri, IBAN, seçim ve paylaşım |
-| `soy.js` | Soyağacı (v41; v43'te maket görünümü; v44'te kuşak tablosu, kişinin kendi soyu ve Türkiye haritası): üç boyutlu ağaç, kabartma harita zemini, ad etiketleri, kişi kartı ve formu |
+| `soy.js` | Soyağacı (v41; v43'te maket görünümü; v44'te kuşak tablosu, kişinin kendi soyu ve Türkiye haritası; v45'te akrabalık, Kişiler listesi, bölge renkli harita ve yolculuk): üç boyutlu ağaç, kabartma harita zemini, ad etiketleri, kişi kartı ve formu |
 | `butce.js` | Kişisel Bütçe (v41): gelir, gider, kalemler ve fatura fotoğrafından hızlı gider |
 | `liste.js` | Şirket bilgileri ve IBAN'ların Excel görünümünde önizlemesi, kopyalama ve `.xlsx` çıktısı |
 | `post.js` | Kartvizit görselleri (tuvalde, cihazda çizilir) ve e-postaya yapışan renkli kartvizit |
