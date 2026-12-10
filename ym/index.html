@@ -1627,7 +1627,15 @@ async function ymDosyaSec(e) {
   const d = ymDepo();
   if (!d) { toast('Önce RaDe’ye giriş yap.'); return; }
   toast('Dosya okunuyor…');
-  try { const m = await d.ekle(ymHedef, dosya); ymDosyaYenile(); toast('Yüklendi: yalnızca bu cihazda'); if (!ymHedef.startsWith('rapor/')) d.goster(m.id); }
+  try {
+    const hedef = ymHedef, m = await d.ekle(hedef, dosya);
+    ymDosyaYenile();
+    const raporlar = await rpDosyaRaporlari(m.id);
+    const rid = hedef.startsWith('rapor/') ? hedef.slice(6) : '';
+    toast(raporlar.length ? `Yüklendi · ${raporlar.join(', ')} raporu hazır`
+      : rid && RP[rid] ? 'Yüklendi, ama bu dosyada raporun beklediği sütunlar yok' : 'Yüklendi: yalnızca bu cihazda');
+    if (!hedef.startsWith('rapor/')) d.goster(m.id);
+  }
   catch (err) { toast(ymKacis((err && err.message) || 'Dosya yüklenemedi.')); }
 }
 function ymSonra() {
@@ -2687,7 +2695,7 @@ const RP_AY = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Ka
 const RP_AYUZUN = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const RP_PALET = ['#66427e','#0a87b2','#f07e00','#2f9a70','#c0362f','#b09d00','#907ea2','#3f6fb0','#d4502c','#5b6b2a'];
 const RP_YIL = ['#b9a7c8','#0a87b2','#66427e','#f07e00']; // yıllar: eskiden yeniye
-const RP = {}, RPS = {}, RPV = {};
+const RP = {}, RPS = {}, RPV = {}, RPU = new Set(); // RPU: "dosya|rapor" → sütunları uymadığı görülen eşleşmeler
 let RPM = null, rpNo = 0, rpKutuNo = 0;
 
 /* ---------- okuma yardımcıları ---------- */
@@ -3016,15 +3024,31 @@ for (const id of Object.keys(RP)) RPS[id] = { g:'tum' };
 async function rpVeri(id) {
   const d = ymDepo();
   if (!d || !d.veri) return { yok:true };
-  const l = await d.liste('rapor/' + id);
-  if (!l.length) return { yok:true };
-  const m = l[0], c = RPV[id];
-  if (c && c.dosyaId === m.id) return c;
-  const ham = await d.veri(m.id);
-  if (!ham) return { yok:true };
-  let veri = null;
-  try { veri = RP[id].oku(ham.sayfalar); } catch (e) { veri = null; }
-  return (RPV[id] = { dosyaId:m.id, meta:m, veri, hata:!veri });
+  /* dosya nereden yüklenmiş olursa olsun (rapor sayfası, Dosyalar, başka bir sayfa): sütunları bu rapora uyan en yeni dosya */
+  const c = RPV[id];
+  let uymayan = null;
+  for (const m of await d.liste()) {
+    if (m.okunamadi) continue;
+    if (c && c.veri && c.dosyaId === m.id) return c;
+    const iz = m.id + '|' + id;
+    if (!RPU.has(iz)) {
+      const ham = await d.veri(m.id);
+      if (!ham) return { yok:true }; // kilitlendi
+      let veri = null;
+      try { veri = RP[id].oku(ham.sayfalar); } catch (e) { veri = null; }
+      if (veri) return (RPV[id] = { dosyaId:m.id, meta:m, veri, hata:false });
+      RPU.add(iz);
+    }
+    if (!uymayan && m.route === 'rapor/' + id) uymayan = m; // bu rapora yüklenmiş ama sütunları uymayan dosya
+  }
+  delete RPV[id];
+  return uymayan ? { dosyaId:uymayan.id, meta:uymayan, veri:null, hata:true } : { yok:true };
+}
+/* yeni yüklenen dosyanın beslediği raporların adları */
+async function rpDosyaRaporlari(dosyaId) {
+  const adlar = [];
+  for (const id of Object.keys(RP)) { try { const c = await rpVeri(id); if (c.veri && c.dosyaId === dosyaId) adlar.push(RP[id].ad); } catch (e) { /* kilitli */ } }
+  return adlar;
 }
 function rpSec(id, degisen) {
   const d = RPS[id], gorunum = degisen.g && degisen.g !== d.g;
