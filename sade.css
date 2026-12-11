@@ -97,8 +97,8 @@
 /* ---------- Hikâyeler: tek sıra bölüm düğmeleri, bugünün afişi, kaldığın yer, tek liste ---------- */
 .hk-sekme-kisa, .hk-sekme-alt { display: none; }
 @media (max-width: 759px) {
-  .hk-sekme { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px; }
-  .hk-sekme-b, .hk-sekme-b.s-kisa { grid-column: auto; flex-direction: column; justify-content: center; gap: 3px; min-height: 58px; padding: 6px 2px; text-align: center; }
+  .hk-sekme { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 4px; }
+  .hk-sekme-b, .hk-sekme-b.s-kisa, .hk-sekme-b.s-sesli { grid-column: auto; flex-direction: column; justify-content: center; gap: 3px; min-height: 58px; padding: 6px 2px; text-align: center; }
   .hk-sekme-b .hk-sekme-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .hk-sekme-kisa { display: block; max-width: 100%; overflow: hidden; font: 800 .7rem/1.15 system-ui, "Segoe UI", sans-serif; text-overflow: ellipsis; white-space: nowrap; }
   .hk-sekme-alt { display: block; margin: -3px 6px -2px; color: var(--muted); font-size: .78rem; font-weight: 600; text-align: center; }

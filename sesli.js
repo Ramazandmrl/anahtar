@@ -1,0 +1,630 @@
+/*
+ * Anahtar · Sesli Hikâyeler
+ * Kısa Hikâyeler stüdyosunun 25 hikâyesi, Ramazan'ın kendi sesiyle (ElevenLabs ses klonu, "yapay zekâ ile üretildi").
+ * Her hikâye: sahne görselleri (yavaş kamera hareketiyle), anlatım, sese oturan altyazı, özgün şiir ve arka plan müziği.
+ * Veri: sesli-veri.js (AnahtarSesliVeri). Dosyalar: sesli/ses, sesli/gorsel, sesli/kapak, sesli/muzik.
+ * Müzik dosyası olmayan hikâyelerde müzik tarayıcıda (Web Audio) hikâyenin duygusuna göre üretilir.
+ * Müzik Web Audio ile çalar; böylece iPhone'da da anlatım başlayınca kısılır.
+ */
+'use strict';
+window.AnahtarSesli = (() => {
+  const veri = () => window.AnahtarSesliVeri || [];
+  const bul = (id) => veri().find((w) => w.id === id);
+  const KOK = 'sesli/';
+  const ILK = ['bulbul', 'sessiz-gemi', 'fatih-sultan-mehmet', 'leyla-ile-mecnun', 'bir-babanin-sessizligi'];
+  const KAT_ACIK = {
+    'Tarihî Şahsiyetler': 'Tarihe yön veren insanların iç dünyası',
+    'Büyük Aşklar': 'Yüzyıllardır anlatılan sevdalar',
+    'Roman Kahramanları': 'Unutulmaz karakterlerin hikâyeleri',
+    'Şiirlerin Hikâyeleri': 'Şiirin arkasındaki duygu ve hikâye',
+    'Özgün Kısa Hikâyeler': 'Bu kanal için yazılmış yeni hikâyeler',
+  };
+  const gorsel = (w, n) => `${KOK}gorsel/${w.id}-${n}.jpg`;
+  const kapak = (w) => `${KOK}kapak/${w.id}.jpg`;
+  const sure = (s) => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const dakika = (s) => Math.max(1, Math.round(s / 60));
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function dugme(cls, text, fn) {
+    const b = el('button', cls, text);
+    b.type = 'button';
+    if (fn) b.addEventListener('click', fn);
+    return b;
+  }
+  const svg = (yol, kutu = 24) => `<svg viewBox="0 0 ${kutu} ${kutu}" aria-hidden="true">${yol}</svg>`;
+  const IK = {
+    oynat: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>',
+    dur: '<path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" fill="currentColor"/>',
+    geri: '<path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/>',
+    ileri: '<path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/>',
+    kapat: '<path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>',
+    tam: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    muzik: '<path d="M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/>',
+    mikrofon: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/>',
+  };
+
+  /* ---------------------------------------------------------------- yerel kayıt: kaldığın yer ve dinlenenler (yalnız bu cihazda) */
+  const KALDI = 'anahtar.sesli.kaldi', DINLENDI = 'anahtar.sesli.dinlendi', MUZIK_ACIK = 'anahtar.sesli.muzik';
+  const oku = (k, v) => { try { const x = JSON.parse(localStorage.getItem(k)); return x === null ? v : x; } catch { return v; } };
+  const yaz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* yok say */ } };
+  const dinlendi = () => new Set(oku(DINLENDI, []));
+  function dinlendiYaz(id) { const s = dinlendi(); s.add(id); yaz(DINLENDI, [...s]); }
+
+  /* ---------------------------------------------------------------- müzik: kayıt (Wikimedia Commons) ya da tarayıcıda üretilen ezgi */
+  const OLCEK = { hicaz: [0, 1, 4, 5, 7, 8, 10], ussak: [0, 1, 3, 5, 7, 8, 10], minor: [0, 2, 3, 5, 7, 8, 10], harmonik: [0, 2, 3, 5, 7, 8, 11], dorian: [0, 2, 3, 5, 7, 9, 10], major: [0, 2, 4, 5, 7, 9, 11] };
+  const DUYGU = {
+    hicaz: { olcek: 'hicaz', kok: 50, akor: [0, 3, 1, 0], vurus: 1.5, pad: 'triangle', parlak: 900, melodi: 'ney', yog: 0.5 },
+    tasavvuf: { olcek: 'ussak', kok: 45, akor: [0, 6, 3, 0], vurus: 1.7, pad: 'triangle', parlak: 800, melodi: 'ney', yog: 0.45 },
+    osmanliEpik: { olcek: 'hicaz', kok: 50, akor: [0, 3, 6, 0], vurus: 1.25, pad: 'sawtooth', parlak: 950, melodi: 'ney', yog: 0.4, nabiz: 'savas' },
+    epik: { olcek: 'harmonik', kok: 45, akor: [0, 5, 3, 4], vurus: 1.2, pad: 'sawtooth', parlak: 1000, melodi: 'piyano', yog: 0.35, nabiz: 'savas' },
+    huzun: { olcek: 'minor', kok: 45, akor: [0, 5, 2, 6], vurus: 1.45, pad: 'triangle', parlak: 850, melodi: 'piyano', yog: 0.55 },
+    sicak: { olcek: 'major', kok: 48, akor: [0, 5, 3, 4], vurus: 1.5, pad: 'triangle', parlak: 900, melodi: 'piyano', yog: 0.5 },
+    romantik: { olcek: 'minor', kok: 50, akor: [5, 3, 0, 4], vurus: 1.35, pad: 'sawtooth', parlak: 900, melodi: 'arp', yog: 0.55 },
+    antik: { olcek: 'dorian', kok: 50, akor: [0, 6, 3, 0], vurus: 1.6, pad: 'triangle', parlak: 800, melodi: 'lir', yog: 0.45 },
+    gerilim: { olcek: 'harmonik', kok: 40, akor: [0, 5, 0, 4], vurus: 1.3, pad: 'sawtooth', parlak: 600, melodi: 'piyano', yog: 0.25, nabiz: 'kalp' },
+    dortnala: { olcek: 'harmonik', kok: 43, akor: [0, 5, 3, 4], vurus: 1.15, pad: 'sawtooth', parlak: 650, melodi: 'piyano', yog: 0.3, nabiz: 'dortnala', doku: 'ruzgar' },
+    umut: { olcek: 'major', kok: 45, akor: [5, 3, 0, 4], vurus: 1.4, pad: 'triangle', parlak: 950, melodi: 'piyano', yog: 0.5 },
+  };
+  const HIKAYE_MUZIK = {
+    'bulbul': { d: 'hicaz' }, 'sessiz-gemi': { d: 'hicaz', kok: 47, doku: 'deniz' }, 'su-kasidesi': { d: 'tasavvuf' }, 'yunus-emre': { d: 'tasavvuf', kok: 48 },
+    'leyla-ile-mecnun': { d: 'hicaz', kok: 52, doku: 'ruzgar' }, 'sah-cihan-ve-mumtaz-mahal': { d: 'hicaz', kok: 52, melodi: 'arp' },
+    'fatih-sultan-mehmet': { d: 'osmanliEpik' }, 'napolyon-bonapart': { d: 'epik' }, 'marcus-aurelius': { d: 'antik' }, 'sokrates': { d: 'antik', kok: 47 },
+    'romeo-ve-juliet': { d: 'romantik' }, 'heloise-ve-abelard': { d: 'romantik', olcek: 'dorian', kok: 48, pad: 'triangle' }, 'tristan-ve-isolde': { d: 'romantik', kok: 45, doku: 'deniz' },
+    'raif-efendi': { d: 'huzun', kok: 52 }, 'jean-valjean': { d: 'umut' }, 'anna-karenina': { d: 'huzun', kok: 47 }, 'heathcliff': { d: 'huzun', kok: 43, parlak: 650, doku: 'ruzgar' },
+    'raskolnikov': { d: 'gerilim' }, 'anlatamiyorum': { d: 'huzun', kok: 50 }, 'erlkonig': { d: 'dortnala' }, 'son-mektup': { d: 'huzun', kok: 48 },
+    'istasyondaki-adam': { d: 'huzun' }, 'bir-babanin-sessizligi': { d: 'sicak' }, 'eski-bir-fotograf': { d: 'huzun', kok: 50, melodi: 'kutu' }, 'sonbaharda-bir-aksam': { d: 'huzun', kok: 45 },
+  };
+  const MZ = (() => {
+    let ctx = null, cikis, yank, gurultu, bus = null, P = null, zam = null, sonraki = 0, vn = 0, an = 0, adim = 4, neyBitis = 0, faz = 'giris', bas = false;
+    let kayit = null, kayitKaynak = null, surekli = [], nesil = 0;
+    let acik = oku(MUZIK_ACIK, true) !== false;
+    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    function kur() {
+      if (ctx) return true;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      try { ctx = new AC(); } catch { return false; }
+      cikis = ctx.createGain(); cikis.gain.value = 0.9;
+      const k = ctx.createDynamicsCompressor(); k.threshold.value = -20; k.ratio.value = 3; cikis.connect(k); k.connect(ctx.destination);
+      const L = ctx.sampleRate * 5, ir = ctx.createBuffer(2, L, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let i = 0; i < L; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 2.4); }
+      yank = ctx.createConvolver(); yank.buffer = ir;
+      const yg = ctx.createGain(); yg.gain.value = 0.75; yank.connect(yg); yg.connect(cikis);
+      gurultu = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+      const n = gurultu.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+      return true;
+    }
+    function yeniBus() { const g = ctx.createGain(); g.gain.value = 0; const k = ctx.createGain(); k.gain.value = 0.55; const y = ctx.createGain(); y.gain.value = 0.6; g.connect(k); k.connect(cikis); g.connect(y); y.connect(yank); return g; }
+    /* düzeyler: üretilen ezgi ve kayıt (kayıtlar -24 LUFS'e, anlatım -18 LUFS'e eşitlendi) */
+    const SEV = { giris: 0.6, anlatim: 0.36, siir: 0.55, son: 0.45 };
+    const KAYIT_SEV = { giris: 1, anlatim: 0.42, siir: 0.55, son: 0.9 };
+    function seviye() {
+      if (!ctx) return;
+      if (bus) { let v = acik && !kayit ? SEV[faz] || 0.36 : 0; if (bas && faz === 'anlatim') v *= 0.55; bus.gain.setTargetAtTime(v, ctx.currentTime, 1.2); }
+      if (kayit) kayit.gain.setTargetAtTime(acik ? KAYIT_SEV[faz] || 0.42 : 0, ctx.currentTime, 0.9);
+    }
+    function osc(tip, f, t, bit, hedef) { const o = ctx.createOscillator(); o.type = tip; o.frequency.value = f; o.connect(hedef); o.start(t); o.stop(bit); return o; }
+    function pad(notalar, t, sure_) {
+      notalar.forEach((m, i) => {
+        const g = ctx.createGain(), f = ctx.createBiquadFilter();
+        f.type = 'lowpass'; f.frequency.value = P.parlak * (i === notalar.length - 1 ? 0.6 : 1); f.Q.value = 0.5; f.connect(g); g.connect(bus);
+        [-7, 7].forEach((dt) => { const o = osc(P.pad, hz(m), t, t + sure_ + 6, f); o.detune.value = dt; });
+        const tepe = (P.pad === 'sawtooth' ? 0.016 : 0.032) * (i === notalar.length - 1 ? 1.3 : 1);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(tepe, t + 2.8); g.gain.setValueAtTime(tepe, t + Math.max(2.8, sure_ - 0.5)); g.gain.linearRampToValueAtTime(0, t + sure_ + 5);
+      });
+    }
+    function tel(m, t, v, tur) {
+      const g = ctx.createGain(), f = ctx.createBiquadFilter(); f.type = 'lowpass';
+      const parlak = tur === 'kutu' ? 5200 : tur === 'arp' ? 4200 : tur === 'lir' ? 3400 : 3000, uz = tur === 'kutu' ? 2 : tur === 'lir' ? 1.7 : tur === 'arp' ? 2.6 : 3.4;
+      f.frequency.setValueAtTime(parlak, t); f.frequency.exponentialRampToValueAtTime(600, t + uz * 0.6); f.connect(g); g.connect(bus);
+      const m2 = tur === 'kutu' ? m + 12 : m;
+      osc(tur === 'kutu' ? 'sine' : 'triangle', hz(m2), t, t + uz + 0.1, f);
+      const g2 = ctx.createGain(); g2.gain.value = tur === 'kutu' ? 0.5 : 0.28; g2.connect(f); osc('sine', hz(m2 + 12), t, t + uz + 0.1, g2);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(v * 0.3, t + 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + uz);
+    }
+    function ney(m, t, sure_, v) {
+      const g = ctx.createGain(); g.connect(bus); const f0 = hz(m);
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f0 * 0.97, t); o.frequency.linearRampToValueAtTime(f0, t + 0.3); o.connect(g); o.start(t); o.stop(t + sure_ + 1.2);
+      const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 4.6; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f0 * 0.007, t + Math.min(1, sure_ * 0.5)); l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + sure_ + 1.2);
+      const h = ctx.createGain(); h.gain.value = 0.1; h.connect(g); osc('triangle', f0 * 2, t, t + sure_ + 1.2, h);
+      const n = ctx.createBufferSource(); n.buffer = gurultu; n.loop = true;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f0 * 1.5; bp.Q.value = 1.5;
+      const ng = ctx.createGain(); ng.gain.value = 0.22; n.connect(bp); bp.connect(ng); ng.connect(g); n.start(t, Math.random() * 2); n.stop(t + sure_ + 1.2);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.4); g.gain.setValueAtTime(v * 0.9, t + Math.max(0.4, sure_ - 0.2)); g.gain.linearRampToValueAtTime(0, t + sure_ + 1);
+    }
+    function vur(t, v, f = 70) {
+      const g = ctx.createGain(), o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(f * 1.4, t); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 0.3); o.connect(g); g.connect(bus);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8); o.start(t); o.stop(t + 0.85);
+    }
+    function surekliKur() {
+      const t = ctx.currentTime + 0.1, dr = ctx.createGain(); dr.gain.value = 0.03; dr.connect(bus);
+      surekli.push(osc('sine', hz(P.kok - 12), t, t + 36000, dr), osc('sine', hz(P.kok - 5), t, t + 36000, dr));
+      if (P.doku) {
+        const n = ctx.createBufferSource(); n.buffer = gurultu; n.loop = true;
+        const f = ctx.createBiquadFilter(), g = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain();
+        if (P.doku === 'deniz') { f.type = 'lowpass'; f.frequency.value = 520; g.gain.value = 0.05; l.frequency.value = 0.11; lg.gain.value = 0.045; lg.connect(g.gain); }
+        else { f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = 0.9; g.gain.value = 0.035; l.frequency.value = 0.07; lg.gain.value = 240; lg.connect(f.frequency); }
+        l.connect(lg); n.connect(f); f.connect(g); g.connect(bus); n.start(t); l.start(t); surekli.push(n, l);
+      }
+    }
+    const akorNota = (d) => { const o = OLCEK[P.olcek], n = o.length; return [d, d + 2, d + 4].map((x) => P.kok + o[x % n] + 12 * Math.floor(x / n)); };
+    const nota = (a) => { const o = OLCEK[P.olcek], n = o.length; return P.kok + 12 + o[((a % n) + n) % n] + 12 * Math.floor(a / n); };
+    function planla() {
+      if (!ctx || !bus || !P || kayit || ctx.state !== 'running') return;
+      const ufuk = ctx.currentTime + 1.8;
+      if (sonraki < ctx.currentTime) sonraki = ctx.currentTime + 0.05;
+      while (sonraki < ufuk) {
+        const t = sonraki, b = vn, v = P.vurus, d = P.akor[an % P.akor.length];
+        if (b % 8 === 0) { const n = akorNota(P.akor[an % P.akor.length]); an++; pad(n.concat([n[0] - 12]), t, v * 8); }
+        const carpan = faz === 'siir' ? 1 : faz === 'anlatim' ? 0.6 : faz === 'son' ? 0.35 : 0.5, p = P.yog * carpan;
+        if (P.melodi === 'ney') {
+          if (t >= neyBitis && b % 2 === 0 && Math.random() < p * 0.9) {
+            adim = Math.max(0, Math.min(9, adim + [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)]));
+            const s = v * (2 + Math.floor(Math.random() * 2)); ney(nota(adim), t, s, 0.07); neyBitis = t + s + v;
+          }
+        } else if (Math.random() < p) {
+          adim = Math.max(0, Math.min(10, adim + [-2, -1, -1, 0, 1, 1, 2, 3][Math.floor(Math.random() * 8)]));
+          let a = adim;
+          if (b % 4 === 0) { const c = [d, d + 2, d + 4, d + 7]; a = c.reduce((x, y) => (Math.abs(y - adim) < Math.abs(x - adim) ? y : x)); adim = a; }
+          tel(nota(a), t, 0.075 + Math.random() * 0.03, P.melodi);
+          if (Math.random() < 0.25 * carpan) tel(nota(a + (Math.random() < 0.5 ? 2 : -1)), t + v / 2, 0.05, P.melodi);
+        }
+        if (P.nabiz && faz !== 'son') {
+          if (P.nabiz === 'kalp' && b % 4 === 0) { vur(t, 0.3, 55); vur(t + 0.28, 0.2, 55); }
+          else if (P.nabiz === 'savas') { if (b % 4 === 0) vur(t, 0.34, 58); if (b % 8 === 6) vur(t, 0.2, 62); }
+          else if (P.nabiz === 'dortnala' && Math.floor(b / 8) % 2 === 0) { vur(t, 0.2, 80); vur(t + v / 3, 0.12, 80); vur(t + (2 * v) / 3, 0.16, 80); }
+        }
+        sonraki += v; vn++;
+      }
+    }
+    function bitir() {
+      nesil++;
+      clearInterval(zam); zam = null;
+      if (!ctx) return;
+      const simdi = ctx.currentTime, calis = ctx.state === 'running';
+      for (const [g, dugum] of [[bus, null], [kayit, kayitKaynak]]) {
+        if (!g) continue;
+        g.gain.cancelScheduledValues(simdi); g.gain.setTargetAtTime(0, simdi, 0.5);
+        const s = g === bus ? surekli : [dugum];
+        setTimeout(() => { s.forEach((n) => { try { n.stop(); } catch { /* yok say */ } }); try { g.disconnect(); } catch { /* yok say */ } }, calis ? 3500 : 0);
+      }
+      bus = null; surekli = []; P = null; kayit = null; kayitKaynak = null;
+    }
+    const tampon = new Map(); // id → çözülmüş müzik (bir oturumda yeniden indirilmez)
+    async function kayitYukle(w, benim) {
+      try {
+        let b = tampon.get(w.id);
+        if (!b) {
+          const r = await fetch(`${KOK}muzik/${w.id}.mp3`);
+          if (!r.ok) throw new Error(String(r.status));
+          const ham = await r.arrayBuffer();
+          b = await new Promise((tamam, hata) => ctx.decodeAudioData(ham, tamam, hata));
+          tampon.clear(); tampon.set(w.id, b);
+        }
+        if (benim !== nesil || !ctx) return;
+        const g = ctx.createGain(); g.gain.value = 0; g.connect(cikis);
+        const k = ctx.createBufferSource(); k.buffer = b; k.connect(g); k.start();
+        kayit = g; kayitKaynak = k;
+        seviye();
+      } catch { /* kayıt gelmezse üretilen ezgi sürer */ }
+    }
+    return {
+      /* oynatıcıdaki ilk dokunuşta çağrılır: tarayıcı sesi ancak kullanıcı dokununca açar */
+      baslat(w) {
+        if (!kur()) return;
+        bitir();
+        const benim = nesil;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const h = HIKAYE_MUZIK[w.id] || { d: 'huzun' };
+        P = Object.assign({}, DUYGU[h.d] || DUYGU.huzun, h);
+        faz = 'giris'; bas = false;
+        if (w.muzik) kayitYukle(w, benim);
+        else { bus = yeniBus(); sonraki = ctx.currentTime + 0.2; vn = 0; an = 0; adim = 4; neyBitis = 0; surekliKur(); zam = setInterval(planla, 200); planla(); }
+        seviye();
+      },
+      faz(f) { if (f !== faz) { faz = f; seviye(); } },
+      bastir(b) { if (b !== bas) { bas = b; seviye(); } },
+      duraklat() { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); },
+      devam() { if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {}); },
+      bitir,
+      ac(b) { acik = b; yaz(MUZIK_ACIK, b); seviye(); },
+      get acik() { return acik; },
+      durum() { return { ctx: ctx && ctx.state, kayit: !!kayit, ezgi: !!bus, faz, acik }; },
+    };
+  })();
+
+  /* ---------------------------------------------------------------- oynatıcı */
+  let O = null; // açık oynatıcının durumu
+  const R = {}; // oynatıcının ögeleri
+
+  /* bölümler: aynı sahnede süren anlatım ya da şiir (ilerleme çubuğundaki çentikler) */
+  function bolumler(w) {
+    const L = [];
+    w.k.forEach((c, i) => {
+      const faz = c[1] === 's' || c[1] === 'd' ? 'siir' : 'anlatim';
+      const s = L[L.length - 1];
+      if (!s || s.faz !== faz || (faz === 'anlatim' && s.sahne !== c[2])) L.push({ bas: c[0], i, sahne: c[2], faz });
+    });
+    return L;
+  }
+  const etiket = (w, b) => (b.faz === 'siir' ? `Özgün şiir: ${w.siir}` : `Sahne ${b.sahne + 1}: ${w.sahne[b.sahne]}`);
+  function ipucu(t) { // t anındaki altyazı satırının sırası
+    const k = O.w.k;
+    let a = 0, b = k.length - 1;
+    if (t < k[0][0]) return 0;
+    while (a < b) { const m = (a + b + 1) >> 1; if (k[m][0] <= t) a = m; else b = m - 1; }
+    return a;
+  }
+
+  function oynaticiKur() {
+    if (R.kok) return;
+    const kok = el('div', 'sh-oyn');
+    kok.hidden = true;
+    kok.setAttribute('role', 'dialog');
+    kok.setAttribute('aria-modal', 'true');
+    kok.setAttribute('aria-label', 'Sesli hikâye');
+    const perde = el('div', 'sh-perde');
+    perde.append(el('img'), el('img'));
+    perde.querySelectorAll('img').forEach((i) => { i.alt = ''; i.decoding = 'async'; });
+    const ust = el('div', 'sh-ust');
+    const kapat = dugme('sh-d sh-kapat', '', () => geriDon());
+    kapat.innerHTML = svg(IK.kapat); kapat.setAttribute('aria-label', 'Kapat');
+    const baslik = el('div', 'sh-ust-t');
+    baslik.append(el('small'), el('b'));
+    const tam = dugme('sh-d', '', tamEkran);
+    tam.innerHTML = svg(IK.tam); tam.setAttribute('aria-label', 'Tam ekran');
+    ust.append(kapat, baslik, tam);
+    const kart = el('div', 'sh-kart');
+    kart.setAttribute('aria-live', 'polite');
+    const alt = el('p', 'sh-alt');
+    alt.appendChild(el('span'));
+    const kontrol = el('div', 'sh-kontrol');
+    const cubuk = el('div', 'sh-cubuk');
+    const cizgi = el('input', 'sh-ilerle');
+    cizgi.type = 'range'; cizgi.min = '0'; cizgi.max = '1000'; cizgi.value = '0'; cizgi.step = '1';
+    cizgi.setAttribute('aria-label', 'Hikâyede ilerle');
+    cizgi.addEventListener('input', () => { if (!O || !O.au.duration) return; atla((cizgi.value / 1000) * O.au.duration); });
+    const centik = el('div', 'sh-centik');
+    cubuk.append(centik, cizgi);
+    const sira = el('div', 'sh-sira');
+    const zaman = el('span', 'sh-zaman', '0:00');
+    const geri = dugme('sh-d', '', () => bolumAtla(-1));
+    geri.innerHTML = svg(IK.geri); geri.setAttribute('aria-label', 'Önceki sahne');
+    const oyn = dugme('sh-d sh-oynat', '', () => oynat(O && O.au.paused));
+    oyn.innerHTML = svg(IK.oynat); oyn.setAttribute('aria-label', 'Oynat');
+    const ileri = dugme('sh-d', '', () => bolumAtla(1));
+    ileri.innerHTML = svg(IK.ileri); ileri.setAttribute('aria-label', 'Sonraki sahne');
+    const hiz = dugme('sh-d sh-hiz', '1×', () => {
+      const H = [1, 1.15, 1.3, 0.85], s = (H.indexOf(O.hiz) + 1) % H.length;
+      O.hiz = R.hizDeger = H[s]; O.au.playbackRate = O.hiz; hiz.textContent = `${String(O.hiz).replace('.', ',')}×`;
+    });
+    hiz.setAttribute('aria-label', 'Anlatım hızı');
+    const mz = dugme('sh-d sh-mz', '', () => { MZ.ac(!MZ.acik); mz.setAttribute('aria-pressed', String(MZ.acik)); });
+    mz.innerHTML = svg(IK.muzik); mz.setAttribute('aria-label', 'Arka plan müziği');
+    const toplam = el('span', 'sh-zaman sh-toplam', '0:00');
+    sira.append(zaman, geri, oyn, ileri, toplam);
+    const yan = el('div', 'sh-yan');
+    yan.append(hiz, mz);
+    const sahne = el('p', 'sh-sahne');
+    kontrol.append(sahne, cubuk, sira, yan);
+    kok.append(perde, el('div', 'sh-golge'), ust, kart, alt, kontrol);
+    document.body.appendChild(kok);
+    const au = new Audio();
+    au.preload = 'auto';
+    /* olaylar yalnız açık hikâyeye işler (O, ögenin şu an çaldığı hikâyedir) */
+    const benim = () => O && O.au === au && au.src.endsWith(`/${O.w.id}.mp3`);
+    au.addEventListener('play', () => { if (!benim()) return; simge(); cancelAnimationFrame(O.raf); dongu(); });
+    au.addEventListener('pause', () => { if (!benim()) return; simge(); kaldiKaydet(); });
+    au.addEventListener('timeupdate', () => { if (!benim()) return; ciz(); if (Math.floor(au.currentTime) % 5 === 0) kaldiKaydet(); });
+    au.addEventListener('loadedmetadata', () => { if (!benim()) return; R.toplam.textContent = sure(au.duration); if (O.baslaT > 0) { atla(O.baslaT); O.baslaT = 0; } });
+    au.addEventListener('ended', () => { if (!benim()) return; simge(); dinlendiYaz(O.w.id); yaz(KALDI, null); kunye(); });
+    au.addEventListener('error', () => { if (!benim()) return; altyazi('Anlatım yüklenemedi. İnternet bağlantısını kontrol edin.'); });
+    Object.assign(R, { kok, perde, baslik, kart, alt, cizgi, centik, zaman, toplam, oyn, mz, sahne, hiz, au });
+
+    /* dokunulmadıkça düğmeler sönükleşir; ekrana dokununca geri gelir */
+    const uyan = () => { kok.classList.remove('sakin'); clearTimeout(R.sakinT); R.sakinT = setTimeout(() => { if (O && !O.au.paused) kok.classList.add('sakin'); }, 3500); };
+    R.uyan = uyan;
+    kok.addEventListener('pointermove', uyan);
+    kok.addEventListener('pointerdown', uyan);
+    perde.addEventListener('click', () => { if (O && !O.son) oynat(O.au.paused); });
+    kok.addEventListener('keydown', (e) => {
+      if (!O) return;
+      if (e.key === 'Escape') { e.preventDefault(); geriDon(); }
+      else if (e.target.closest('button, input')) return;
+      else if (e.key === ' ' || e.key === 'k') { e.preventDefault(); oynat(O.au.paused); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); atla(O.au.currentTime + 5); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); atla(O.au.currentTime - 5); }
+      uyan();
+    });
+  }
+
+  function perdeDegis(src, v, sn) {
+    const L = R.perde.querySelectorAll('img'), ak = Number(R.perde.dataset.k || 0), yeni = L[ak ^ 1], eski = L[ak];
+    yeni.onload = () => {
+      yeni.classList.remove('kb0', 'kb1', 'kb2', 'kb3');
+      yeni.style.setProperty('--sure', `${sn.toFixed(1)}s`);
+      void yeni.offsetWidth;
+      yeni.classList.add(`kb${v}`, 'gorun');
+      eski.classList.remove('gorun');
+      R.perde.dataset.k = String(ak ^ 1);
+    };
+    yeni.src = src;
+  }
+  function altyazi(m) {
+    if (R.alt.dataset.m === m) return;
+    R.alt.dataset.m = m;
+    const t = (R.altTok = (R.altTok || 0) + 1);
+    R.alt.classList.remove('gorun');
+    setTimeout(() => { if (t !== R.altTok) return; R.alt.firstChild.textContent = m; if (m) R.alt.classList.add('gorun'); }, m ? 180 : 0);
+  }
+  function kartGoster(sinif, ...ic) {
+    R.kart.className = `sh-kart ${sinif} gorun`;
+    R.kart.replaceChildren(...ic);
+  }
+  /* zamanın gerektirdiği sahne, altyazı ve kart */
+  function ciz(zorla) {
+    if (!O) return;
+    const w = O.w, t = O.au.currentTime, d = O.au.duration || w.sure;
+    if (document.activeElement !== R.cizgi) R.cizgi.value = String(Math.round((t / d) * 1000));
+    R.zaman.textContent = sure(t);
+    if (O.son) return;
+    const i = ipucu(t), c = w.k[i];
+    if (i === O.i && !zorla) return;
+    O.i = i;
+    const tur = c[1];
+    /* sahne görseli: sahne değişince yavaş geçiş */
+    const b = O.B.findIndex((x, j) => i >= x.i && (j === O.B.length - 1 || i < O.B[j + 1].i));
+    if (b !== O.b || zorla) {
+      O.b = b;
+      const bol = O.B[b], son = b + 1 < O.B.length ? O.B[b + 1].bas : d;
+      if (bol.sahne !== O.sahne || zorla) {
+        O.sahne = bol.sahne;
+        perdeDegis(gorsel(w, bol.sahne + 1), (bol.sahne + b) % 4, Math.max(8, son - t + 4));
+        if (bol.sahne + 1 < w.sahne.length) { const on = new Image(); on.src = gorsel(w, bol.sahne + 2); }
+      }
+      R.sahne.textContent = etiket(w, bol);
+    }
+    MZ.faz(tur === 'b' ? 'giris' : tur === 'c' ? 'anlatim' : 'siir');
+    if (tur === 'b') {
+      altyazi('');
+      const ic = [el('div', 'sh-k-kat', w.kat), el('h2', '', w.baslik), el('p', 'sh-k-alt', w.alt)];
+      const sun = el('div', 'sh-k-sun');
+      sun.innerHTML = svg(IK.mikrofon);
+      sun.appendChild(el('span', '', 'Ramazan Demirel anlatıyor'));
+      kartGoster('acilis', ...ic, sun);
+    } else if (tur === 'c') {
+      R.kart.classList.remove('gorun');
+      altyazi(c[3]);
+    } else if (tur === 's') {
+      altyazi('');
+      kartGoster('siir', el('div', 'sh-k-kat', 'Özgün şiir · bu hikâye için yazıldı'), el('h2', 'sh-k-siir', c[3]));
+    } else if (tur === 'd') {
+      altyazi('');
+      const L = [];
+      for (let j = i; j >= 0 && w.k[j][1] === 'd' && w.k[j][4] === c[4]; j--) L.unshift(w.k[j][3]);
+      const kutu = el('div', 'sh-dizeler');
+      L.forEach((m, k) => kutu.appendChild(el('p', k === L.length - 1 ? 'yeni' : '', m)));
+      kartGoster('siir', kutu);
+    }
+  }
+  function kunye() {
+    const w = O.w;
+    O.son = true;
+    altyazi('');
+    MZ.faz('son');
+    R.sahne.textContent = 'Künye';
+    const dl = el('dl');
+    const satir = (dt, dd, cls) => { const d = el('div'); d.append(el('dt', '', dt), el('dd', cls || '', dd)); dl.appendChild(d); };
+    if (w.kim) satir(w.kimTur, w.kim);
+    satir(w.ozgun ? 'Hikâye ve uyarlama' : 'Hikâye, araştırma ve uyarlama', 'Ramazan Demirel');
+    if (w.siir) satir('Özgün şiir', w.siir);
+    satir('Anlatım', 'Ramazan Demirel · kendi ses klonu (ElevenLabs), yapay zekâ ile üretildi', 'kucuk');
+    if (w.muzik) satir('Müzik', `${w.muzik.eser}${w.muzik.icra ? ' · ' + w.muzik.icra : ''}`, 'kucuk');
+    else satir('Müzik', 'Hikâyenin duygusuna göre tarayıcıda üretilen ezgi', 'kucuk');
+    const not = el('p', 'sh-k-not', `${w.ozgun ? 'Bu hikâye özgün bir kurgudur.' : 'Belgelenen bilgiler ile rivayetler araştırma dosyasında ayrı tutulur.'} Görseller yapay zekâ ile üretilmiştir ve temsilîdir.${w.muzik ? ` Müzik kaydı Wikimedia Commons'tan (${w.muzik.lisans})${w.muzik.atif ? ': ' + w.muzik.atif : ''}.` : ''}`);
+    const dugmeler = el('div', 'sh-k-dugmeler');
+    dugmeler.appendChild(dugme('sh-k-b', '↺ Yeniden dinle', () => { atla(0); oynat(true); }));
+    const n = sonraki();
+    if (n) {
+      const b = dugme('sh-k-b sh-k-sonraki', '', () => ac(n.id, { kuyruk: O.kuyruk }));
+      b.append(el('small', '', O.kuyruk ? 'Sıradaki · birazdan başlar' : 'Sıradaki'), el('b', '', `${n.baslik} ▶`));
+      dugmeler.appendChild(b);
+      if (O.kuyruk) { clearTimeout(O.sonrakiT); O.sonrakiT = setTimeout(() => { if (O && O.son) ac(n.id, { kuyruk: true }); }, 9000); }
+    }
+    kartGoster('kunye', el('div', 'sh-k-kat', 'KISA HİKÂYELER · Ramazan Demirel'), el('h2', '', w.baslik), dl, not, dugmeler);
+  }
+  function sonraki() {
+    const L = sirali(), i = L.findIndex((x) => x.id === O.w.id);
+    return i >= 0 && i + 1 < L.length ? L[i + 1] : O.kuyruk ? null : L[0];
+  }
+  function atla(t) {
+    if (!O) return;
+    const d = O.au.duration || O.w.sure;
+    t = Math.max(0, Math.min(d - 0.05, t));
+    if (O.son && t < d - 0.5) { O.son = false; clearTimeout(O.sonrakiT); R.kart.classList.remove('gorun'); }
+    O.au.currentTime = t;
+    ciz(true);
+  }
+  function bolumAtla(y) {
+    if (!O) return;
+    const t = O.au.currentTime;
+    let b = O.B.findIndex((x, j) => j === O.B.length - 1 || O.B[j + 1].bas > t + 0.01);
+    if (y < 0 && t - O.B[b].bas > 2.5) y = 0; // bölümün ortasındaysa önce başına döner
+    b = Math.max(0, Math.min(O.B.length - 1, b + y));
+    atla(O.B[b].bas + 0.05);
+  }
+  function oynat(ac_) {
+    if (!O) return;
+    if (ac_) {
+      if (O.son) atla(0);
+      if (!O.muzikBasladi) { O.muzikBasladi = true; MZ.baslat(O.w); }
+      MZ.devam();
+      O.au.play().catch(() => { simge(); });
+    } else { O.au.pause(); MZ.duraklat(); }
+  }
+  function simge() {
+    if (!O) return;
+    const calis = !O.au.paused;
+    R.oyn.innerHTML = svg(calis ? IK.dur : IK.oynat);
+    R.oyn.setAttribute('aria-label', calis ? 'Duraklat' : 'Oynat');
+    R.kok.classList.toggle('duraklat', !calis);
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = calis ? 'playing' : 'paused';
+    if (calis) R.uyan(); else R.kok.classList.remove('sakin');
+  }
+  function dongu() {
+    if (!O) return;
+    ciz();
+    if (!O.au.paused) O.raf = requestAnimationFrame(dongu);
+  }
+  function oturumBilgisi(w) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      const ms = navigator.mediaSession;
+      ms.metadata = new MediaMetadata({ title: w.baslik, artist: 'Ramazan Demirel', album: 'Sesli Hikâyeler', artwork: [{ src: new URL(kapak(w), location.href).href, sizes: '720x405', type: 'image/jpeg' }] });
+      ms.setActionHandler('play', () => oynat(true));
+      ms.setActionHandler('pause', () => oynat(false));
+      ms.setActionHandler('previoustrack', () => bolumAtla(-1));
+      ms.setActionHandler('nexttrack', () => bolumAtla(1));
+      ms.setActionHandler('seekto', (e) => atla(e.seekTime));
+    } catch { /* desteklemeyen tarayıcı */ }
+  }
+
+  /** Hikâyeyi tam ekran oynatıcıda açar; dokunuşla çağrıldığı için ses hemen başlar */
+  function ac(id, { kuyruk = false, t = 0 } = {}) {
+    const w = bul(id);
+    if (!w) return;
+    oynaticiKur();
+    birak();
+    if (window.AnahtarMuzik && window.AnahtarMuzik.stop) window.AnahtarMuzik.stop();
+    if (window.AnahtarSeslendir) window.AnahtarSeslendir.dur();
+    /* tek ses ögesi: iPhone'da bir kez dokunuşla açılan öge sıradaki hikâyeyi de kendiliğinden çalabilir */
+    const au = R.au;
+    O = { w, au, B: bolumler(w), i: -1, b: -1, sahne: -1, son: false, kuyruk, hiz: R.hizDeger || 1, muzikBasladi: false, baslaT: t };
+    au.src = `${KOK}ses/${w.id}.mp3`;
+    au.playbackRate = O.hiz;
+    R.baslik.firstChild.textContent = w.kat;
+    R.baslik.lastChild.textContent = w.baslik;
+    R.toplam.textContent = sure(w.sure);
+    R.hiz.textContent = `${String(O.hiz).replace('.', ',')}×`;
+    R.mz.setAttribute('aria-pressed', String(MZ.acik));
+    R.centik.replaceChildren(...O.B.map((b) => { const i = el('i'); i.style.left = `${(b.bas / w.sure) * 100}%`; return i; }));
+    R.kart.className = 'sh-kart';
+    R.alt.dataset.m = '';
+    if (R.kok.hidden) {
+      R.kok.hidden = false;
+      document.documentElement.classList.add('sh-acik');
+      try { if (!(history.state && history.state.sesli)) history.pushState({ sesli: true }, ''); } catch { /* yok say */ }
+      R.kok.tabIndex = -1;
+      R.kok.focus({ preventScroll: true });
+    }
+    oturumBilgisi(w);
+    ciz(true);
+    oynat(true);
+  }
+  function kaldiKaydet() {
+    if (!O || O.son) return;
+    const t = O.au.currentTime;
+    if (t > 8 && t < (O.au.duration || O.w.sure) - 10) yaz(KALDI, { id: O.w.id, t: Math.round(t) });
+  }
+  function birak() {
+    if (!O) return;
+    kaldiKaydet();
+    clearTimeout(O.sonrakiT);
+    cancelAnimationFrame(O.raf);
+    O = null; // ses ögesinin olayları artık bu hikâyeye işlemez
+    try { R.au.pause(); } catch { /* yok say */ }
+    MZ.bitir();
+  }
+  function kapat() {
+    if (!R.kok || R.kok.hidden) return;
+    birak();
+    R.kok.hidden = true;
+    document.documentElement.classList.remove('sh-acik');
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch { /* yok say */ }
+    if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = null; } catch { /* yok say */ } }
+    yenile();
+  }
+  function geriDon() { if (history.state && history.state.sesli) history.back(); else kapat(); }
+  function tamEkran() {
+    const k = R.kok;
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else (k.requestFullscreen || k.webkitRequestFullscreen || (() => {})).call(k);
+    } catch { /* yok say */ }
+  }
+  window.addEventListener('popstate', () => { if (R.kok && !R.kok.hidden) kapat(); });
+
+  /* ---------------------------------------------------------------- vitrin (Hikâyeler bölümündeki kutu) */
+  function sirali() {
+    const V = veri(), on = ILK.map(bul).filter(Boolean);
+    return on.concat(V.filter((w) => !ILK.includes(w.id)));
+  }
+  const ozet = () => { const V = veri(); return { hikaye: V.length, dakika: Math.round(V.reduce((t, w) => t + w.sure, 0) / 60) }; };
+  let vitrinKutusu = null;
+  function kart(w, sinif = 'sh-kartk') {
+    const b = dugme(sinif, '', () => ac(w.id));
+    const r = el('span', 'sh-kartk-r');
+    const img = el('img');
+    img.src = kapak(w); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    r.appendChild(img);
+    if (dinlendi().has(w.id)) r.appendChild(el('span', 'sh-dinlendi', '✓ Dinlendi'));
+    r.appendChild(el('span', 'sh-sure', sure(w.sure)));
+    const y = el('span', 'sh-kartk-y');
+    y.append(el('b', '', w.baslik), el('small', '', w.alt));
+    b.append(r, y);
+    b.setAttribute('aria-label', `${w.baslik}: ${w.alt}. ${dakika(w.sure)} dakika, dinle`);
+    return b;
+  }
+  function vitrin() {
+    const kok = el('section', 'sh-vitrin');
+    vitrinKutusu = kok;
+    vitrinCiz();
+    return kok;
+  }
+  function vitrinCiz() {
+    const kok = vitrinKutusu;
+    if (!kok) return;
+    const V = veri();
+    if (!V.length) { kok.replaceChildren(el('p', 'hk-say', 'Hikâyeler yükleniyor…')); return; }
+    const L = sirali(), d = dinlendi(), k = oku(KALDI, null), kw = k && bul(k.id);
+    const one = kw || L.find((w) => !d.has(w.id)) || L[0];
+    /* öne çıkan: kaldığın hikâye ya da sıradaki dinlenmemiş */
+    const kap = dugme('sh-one', '', () => ac(one.id, { t: kw ? k.t : 0 }));
+    const img = el('img');
+    img.src = gorsel(one, 1); img.alt = ''; img.decoding = 'async';
+    const y = el('span', 'sh-one-y');
+    y.append(el('small', '', kw ? `Kaldığın yerden · ${sure(k.t)} / ${sure(kw.sure)}` : `${one.kat} · Ramazan anlatıyor`), el('b', '', one.baslik), el('i', '', one.alt));
+    const oyn = el('span', 'sh-one-oyn');
+    oyn.innerHTML = svg(IK.oynat);
+    oyn.appendChild(el('span', '', kw ? 'Sürdür' : 'Dinle'));
+    kap.append(img, y, oyn);
+    kap.setAttribute('aria-label', `${kw ? 'Kaldığın yerden sürdür' : 'Dinle'}: ${one.baslik}`);
+    const ust = el('div', 'sh-ust-bilgi');
+    const o = ozet();
+    ust.append(el('p', '', `${o.hikaye} hikâye · ${o.dakika} dakika · özgün şiirleriyle`));
+    const hep = dugme('sh-mini', '▶ Hepsini art arda', () => ac(L[0].id, { kuyruk: true }));
+    ust.appendChild(hep);
+    const raflar = [['İlk yayın sırası', 'Kanalın kimliğini kuran ilk beş bölüm', ILK.map(bul).filter(Boolean)]];
+    for (const kat of Object.keys(KAT_ACIK)) { const l = V.filter((w) => w.kat === kat); if (l.length) raflar.push([kat, KAT_ACIK[kat], l]); }
+    const ogeler = raflar.map(([ad, acik, l]) => {
+      const s = el('section', 'sh-raf');
+      const bas = el('div', 'sh-raf-bas');
+      bas.append(el('h4', '', ad), el('small', '', `${acik} · ${l.length}`));
+      const serit = el('div', 'sh-serit');
+      l.forEach((w) => serit.appendChild(kart(w)));
+      s.append(bas, serit);
+      return s;
+    });
+    const not = el('p', 'sh-not', 'Anlatım: Ramazan Demirel’in kendi ses klonu (ElevenLabs), yapay zekâ ile üretildi. Görseller yapay zekâ ile üretildi. Müzikler Wikimedia Commons’tan (kamu malı, CC0, CC BY); her hikâyenin künyesinde yazar.');
+    kok.replaceChildren(kap, ust, ...ogeler, not);
+  }
+  function yenile() { if (vitrinKutusu && vitrinKutusu.isConnected) vitrinCiz(); }
+
+  return Object.freeze({ vitrin, yenile, ozet, ac, kapat, durum: () => (O ? { id: O.w.id, t: O.au.currentTime, calis: !O.au.paused, i: O.i, son: O.son, muzik: MZ.durum() } : null) });
+})();

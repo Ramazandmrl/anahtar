@@ -1,6 +1,7 @@
 /*
  * Anahtar · Hikâyeler
- * Dört başlık, sayılarıyla: Günlük Hikâyeler (yılın her gününe bir hikâye, gunluk.js), Samuray Hikâyeleri
+ * Sesli Hikâyeler (sesli.js: 25 hikâye, Ramazan'ın sesiyle) ile başlıklar, sayılarıyla:
+ * Günlük Hikâyeler (yılın her gününe bir hikâye, gunluk.js), Samuray Hikâyeleri
  * (samuray.js), Çöp Adam Oyunu (oyun.js) ve Özdeyişler (ozdeyis.js). Her bölüme doğrudan dokunulup girilir.
  * Günlük hikâyeler türlerine, aylara ve mevsimlere göre bulunur; her biri bölüm bölüm oynayan sahne ve müzikle açılır.
  * Ayrıca açılış takvimindeki sahne simgeleri ile tarih yerine kullanılan kısa benzetmeli ifadeler burada üretilir.
@@ -251,6 +252,7 @@ window.AnahtarHikaye = (() => {
   const SEKME_ANAHTARI = 'anahtar.hikaye.sekme';
   const SEKMELER = [
     ['kisa', 'Kısa Hikâyeler', 'Kısa', '<path d="M4 6.500h16V20H4ZM4 6.500 6 3l3 3.500L11.500 3l3 3.500L17 3l3 3.500M10 10.500l5 2.800-5 2.700Z"/>'],
+    ['sesli', 'Sesli Hikâyeler', 'Sesli', '<path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13h2.500v6H5a1 1 0 0 1-1-1ZM20 13h-2.500v6H19a1 1 0 0 0 1-1Z"/>'],
     ['hikaye', 'Günlük Hikâyeler', 'Günlük', '<path d="M3 5.500c3-1.500 6-1 9 1.500v13c-3-2.500-6-3-9-1.500ZM21 5.500c-3-1.500-6-1-9 1.500v13c3-2.500 6-3 9-1.500Z"/>'],
     ['samuray', 'Samuray Hikâyeleri', 'Samuray', '<path d="M2.500 13.500 12 5.500l9.500 8c-5 1.800-14 1.800-19 0ZM4 20.500l15-3.500M16.500 15.500l1.200 3.800"/>'],
     ['oyun', 'Çöp Adam Oyunu', 'Oyun', '<path d="M7 7h10a5 5 0 0 1 5 5v1.500a3.500 3.500 0 0 1-6.300 2.100L15 14.500H9l-.7 1.100A3.500 3.500 0 0 1 2 13.500V12a5 5 0 0 1 5-5ZM7 9.500v4M5 11.500h4M16 10.500h.01M18 12.500h.01"/>'],
@@ -303,6 +305,8 @@ window.AnahtarHikaye = (() => {
     const liste = gunler();
     const kh = window.AnahtarKisa && window.AnahtarKisa.ozet();
     if (kh) yaz('kisa', `İçerik stüdyosu · ${kh.eser} eser · ${kh.kategori} kategori`);
+    const sh = window.AnahtarSesli && window.AnahtarSesli.ozet();
+    if (sh) yaz('sesli', `Ramazan anlatıyor · ${sh.hikaye} hikâye · ${sh.dakika} dakika`);
     yaz('hikaye', `${liste.length} hikâye · ${sayi(bolumSayisi(liste))} bölüm`);
     const sm = window.AnahtarSamuray && window.AnahtarSamuray.ozet();
     if (sm) yaz('samuray', `${sm.yolculuk} yolculuk · ${sm.zor} zor an`);
@@ -461,8 +465,8 @@ window.AnahtarHikaye = (() => {
     hedef.textContent = '';
     sayilar();
     if (pano.sekme === 'ozdeyis') { if (window.AnahtarOzdeyis) window.AnahtarOzdeyis.ciz(hedef); return; }
-    if (pano.sekme === 'kisa' || pano.sekme === 'samuray' || pano.sekme === 'oyun') {
-      const m = { kisa: window.AnahtarKisa, samuray: window.AnahtarSamuray, oyun: window.AnahtarOyun }[pano.sekme];
+    if (pano.sekme === 'kisa' || pano.sekme === 'sesli' || pano.sekme === 'samuray' || pano.sekme === 'oyun') {
+      const m = { kisa: window.AnahtarKisa, sesli: window.AnahtarSesli, samuray: window.AnahtarSamuray, oyun: window.AnahtarOyun }[pano.sekme];
       hedef.appendChild(m ? m.vitrin() : el('p', 'hk-say', 'Hazırlanıyor…'));
       return;
     }
