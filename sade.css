@@ -1007,3 +1007,20 @@ dialog.sheet.bt-form-sheet[data-tur="gelir"] { border-top-color: #2f9e44; }
 .bt-form-sheet .row.between { position: sticky; bottom: 0; z-index: 1; margin: 0 -20px -20px; padding: 10px 20px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--card); }
 .bt-form-sheet .row.between .btn.primary { flex: 1; min-height: 48px; margin-left: auto; font-size: 1rem; font-weight: 700; }
 .bt-form-sheet .row.between .btn.danger { flex: none; margin-right: 10px; }
+
+/* ---- v48 · Soyağacı: haritada yer kartı ayrıntıları (sayılar, ilçeler, soyadları, meslekler) ---- */
+.soy-yer-ozet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 0; }
+.soy-yer-ozet div { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 6px 8px; border-radius: 12px; background: #1f3f9a; color: #fff; text-align: center; }
+.soy-yer-ozet div:nth-child(2) { background: #c8322b; }
+.soy-yer-ozet div:nth-child(3) { background: #7a4a21; }
+.soy-yer-ozet b { font: 700 1.5rem/1 var(--serif); font-variant-numeric: tabular-nums; }
+.soy-yer-ozet span { font-size: .74rem; font-weight: 600; }
+.soy-yer-ozet div.bos { opacity: .5; }
+.soy-yer-satir { margin: 10px 0 0; color: #4a3420; font-size: .84rem; line-height: 1.4; }
+.soy-yer-etiketler { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 0; }
+.soy-yer-etiketler b { flex-basis: 100%; color: #7a4a21; font-size: .78rem; font-weight: 600; }
+.soy-yer-etiketler span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(122, 74, 33, .3); background: #fff; color: #2b2114; font-size: .82rem; }
+.soy-yer-etiketler i { color: #c8322b; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* v48 · kişi kartı: kayıtlı eşi anne ya da baba olarak tek dokunuşla bağlama */
+.soy-ekle > div + span { margin-top: 12px; }
+.soy-kart .soy-cip.bagla { border-color: #17969a; background: rgba(23, 150, 154, .14); color: #0d5f62; font-weight: 600; }

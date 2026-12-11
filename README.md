@@ -185,6 +185,14 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - **Sesli anlatım:** Kişinin özeti artık kısa bir yaşam öyküsü gibi kurulur ("1930 yılında Adıyaman'da doğdu…"). Yaşayanlar için şimdiki zaman ("yaşıyor", "evli"), vefat edenler için geçmiş zaman ("yaşadı", "evliydi", "çocuğu oldu") kullanılır. Kişi için yazılan **not** öykünün sonuna eklenir. Metin cümle cümle okunur; cihazda birden çok Türkçe ses varsa en iyisi seçilir. Ses yine yalnız cihazın kendi sesidir, adlar dışarı gitmez.
 - **Hızlı giriş:** Soyağacı'nın üst sırasında yeni bir başlıktır. Üç kısa adımla kişi eklenir: **adı** yazılır, **kiminle ilişkili** olduğu açılır listeden seçilir, **yakınlığı** (annesi, babası, eşi, oğlu, kızı, kardeşi) seçilir. Kişi bu kadarıyla ağaca eklenir, pencere sıradaki kişi için açık kalır. Doğum tarihi, yer, not gibi ayrıntılar sonra kişinin kartındaki "Düzenle" ile doldurulur.
 
+### v48: Soyağacında ince dallı 3B ağaç, haritada yer ayrıntıları, anne ve babanın birlikte görünmesi
+
+- **Kendi soy ağacı (kişi kartı):** Yukarı doğru dallanmada bir atanın yalnız kendisi değil **eşi de** görünür: kişiye yalnız babası bağlıysa babasının eşi (annesi), yalnız annesi bağlıysa annesinin eşi de çizilir.
+- **Anne ya da baba bağlama:** Kişinin annesi (ya da babası) boşsa ve kayıtlı ebeveyninin eşi ağaçta varsa, kartın altında **"… annesi olarak bağla"** düğmesi çıkar; tek dokunuşla bağlanır, yeni kişi açılmaz. Bağlanınca akrabalık adı, anlatım ve "kendisinden sonra" sayıları da düzelir.
+- **Kardeşler birlikte bağlanır:** Bir kişinin kartından annesi (ya da babası) eklendiğinde, öbür ebeveynin o hanesi boş öbür çocukları da aynı kişiye bağlanır (ebeveynin ilk eşi ise).
+- **3B maket:** Gövde ve dallar inceldi, yapraklar kaldırıldı. Kişiye dokununca ondan sonra gelenlere uzanan dallar ailesinin renginde öne çıkar, ötekiler solar; bakış kişinin dallanmasını kartın boş bıraktığı alana sığdırır. Üstteki "ağaç %N yeşil" yazısı "kayıtlar %N dolu" oldu.
+- **Harita:** Yere dokununca açılan kart ayrıntılıdır: bölge ve Şambayat'a kuş uçuşu uzaklık; kaç kişi yaşıyor, kaçı orada doğdu, kaçı vefat etti; en büyük ve en küçük; ilçelere göre yaşayanlar; orada doğup başka yerde yaşayanlar; soyadları ve meslekler.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
@@ -286,7 +294,7 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `journal.js` | Açılış başlığı, giriş ekranındaki samuray açılışı (v40) ve hikâye takvimi |
 | `takvim.js` | Takvim penceresi, hatırlatmalar, uyarılar ve simgedeki sayı |
 | `hizli.js` | Hızlı Bilgi: kartvizitler, fatura bilgileri, IBAN, seçim ve paylaşım |
-| `soy.js` | Soyağacı (v41; v43'te maket görünümü; v44'te kuşak tablosu, kişinin kendi soyu ve Türkiye haritası; v45'te akrabalık, Kişiler listesi, bölge renkli harita ve yolculuk; v46'da aile renkleri, sesli özet, il / ilçe / not; v47'de kendinden sonra gelenler, çekirdek aile kutuları, dikey tablo): üç boyutlu ağaç, kabartma harita zemini, ad etiketleri, kişi kartı ve formu |
+| `soy.js` | Soyağacı (v41; v43'te maket görünümü; v44'te kuşak tablosu, kişinin kendi soyu ve Türkiye haritası; v45'te akrabalık, Kişiler listesi, bölge renkli harita ve yolculuk; v46'da aile renkleri, sesli özet, il / ilçe / not; v47'de kendinden sonra gelenler, çekirdek aile kutuları, dikey tablo, hızlı giriş; v48'de ince dallı 3B ağaç ve haritada yer ayrıntıları): üç boyutlu ağaç, kabartma harita zemini, ad etiketleri, kişi kartı ve formu |
 | `butce.js` | Kişisel Bütçe (v41): gelir, gider, kalemler ve fatura fotoğrafından hızlı gider |
 | `liste.js` | Şirket bilgileri ve IBAN'ların Excel görünümünde önizlemesi, kopyalama ve `.xlsx` çıktısı |
 | `post.js` | Kartvizit görselleri (tuvalde, cihazda çizilir) ve e-postaya yapışan renkli kartvizit |
