@@ -1024,3 +1024,29 @@ dialog.sheet.bt-form-sheet[data-tur="gelir"] { border-top-color: #2f9e44; }
 /* v48 · kişi kartı: kayıtlı eşi anne ya da baba olarak tek dokunuşla bağlama */
 .soy-ekle > div + span { margin-top: 12px; }
 .soy-kart .soy-cip.bagla { border-color: #17969a; background: rgba(23, 150, 154, .14); color: #0d5f62; font-weight: 600; }
+/* ---- v49 · Soyağacı: eksik bilgi listesi ve işareti, eşlerde bağlanmamış çocuk uyarısı, yer kartında akrabalık sıradüzeni ---- */
+.soy-liste-ust .soy-eksik-dugme { flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; border-color: #ffb347; background: linear-gradient(135deg, #f08a24, #d9480f); }
+.soy-eksik-dugme i { min-width: 24px; padding: 1px 7px; border-radius: 999px; background: #fff; color: #b33a06; font: 700 .78rem/1.5 system-ui, "Segoe UI", sans-serif; font-style: normal; text-align: center; }
+.soy-eksik-dugme[aria-pressed="true"] { border-color: #f2c14e; background: #f2c14e; color: #2a2210; }
+.soy-eksik-im { margin-left: 7px; padding: 1px 7px; border-radius: 999px; background: #f08a24; color: #fff; font: 700 .62rem/1.5 system-ui, "Segoe UI", sans-serif; font-style: normal; vertical-align: 1px; }
+.soy-satir-yazi small.soy-eksik-ne { color: #ffd9a8; font-weight: 600; }
+.soy-liste.eksik .soy-liste-bas { visibility: hidden; }
+.soy-hucre.eksik::after { content: ""; position: absolute; right: 5px; top: 5px; width: 9px; height: 9px; border: 2px solid #fff; border-radius: 50%; background: #f08a24; }
+.soy-eksik-kutu { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 8px 8px 8px 12px; border: 1px solid #f08a24; border-radius: 14px; background: rgba(240, 138, 36, .14); color: #7a3a05; font: 600 .84rem/1.35 system-ui, "Segoe UI", sans-serif; }
+.soy-eksik-kutu span { flex: 1; min-width: 0; }
+.soy-eksik-kutu .btn { flex: none; min-height: 34px; padding: 4px 14px; border-color: #d9480f; background: #d9480f; color: #fff; }
+.soy-h-eksik { align-self: stretch; border-color: #d9480f; color: #b33a06; font-weight: 600; }
+.soy-kopuk { margin: 0 0 12px; padding: 10px 12px 12px; border: 1px solid #c8322b; border-radius: 14px; background: rgba(200, 50, 43, .09); color: #4a1512; }
+.soy-kopuk b { display: block; font: 600 .86rem/1.4 system-ui, "Segoe UI", sans-serif; }
+.soy-kopuk p { margin: 5px 0 9px; font: 500 .84rem/1.4 system-ui, "Segoe UI", sans-serif; }
+.soy-kopuk .btn { width: 100%; min-height: 38px; }
+.soy-yer-soy, .soy-yer-soy ul { margin: 0; padding: 0; list-style: none; }
+.soy-yer-soy > li { padding: 8px 0; border-top: 1px solid rgba(28, 36, 64, .14); }
+.soy-yer-soy > li:first-child { border-top: 0; padding-top: 2px; }
+.soy-yer-soy ul { margin: 6px 0 0 11px; padding-left: 12px; border-left: 2px solid rgba(122, 74, 33, .45); }
+.soy-yer-soy ul li { margin-top: 6px; }
+.soy-yer-dal { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; }
+.soy-yer-dal em { color: #7a4a21; font: 600 .72rem system-ui, "Segoe UI", sans-serif; font-style: normal; }
+.soy-yer-dal i { color: #c8322b; font: 600 .72rem system-ui, "Segoe UI", sans-serif; font-style: normal; }
+.soy-yer-dal .grup, .soy-yer-dal .kisi { display: inline-flex; align-items: center; gap: 5px; }
+.soy-yer-dal .kisi small { color: #1f3f9a; font: 600 .72rem system-ui, "Segoe UI", sans-serif; }

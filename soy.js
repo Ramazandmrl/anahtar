@@ -991,9 +991,13 @@ window.AnahtarSoy = (() => {
     $('soy-ben').addEventListener('click', () => { const b = ben(); if (b) sec(b.id); });
     $('soy-herkes').addEventListener('click', () => listeAc(!$('soy-liste').classList.contains('acik')));
     $('soy-ara').addEventListener('input', listeCiz);
-    $('soy-coklu').addEventListener('click', () => { dokundu(); coklu = !coklu; if (!coklu) secilenler = []; listeCiz(); cokluIsaretle(); });
+    $('soy-coklu').addEventListener('click', () => { dokundu(); coklu = !coklu; eksikGor = false; if (!coklu) secilenler = []; listeCiz(); cokluIsaretle(); });
     /* v47: Kişiler listesinde çekirdek aile kutuları · tabloda Yatay / Dikey */
-    $('soy-aile').addEventListener('click', () => { dokundu(); aileGor = !aileGor; $('soy-liste-ic').scrollTop = 0; listeCiz(); });
+    $('soy-aile').addEventListener('click', () => { dokundu(); aileGor = !aileGor; eksikGor = false; $('soy-liste-ic').scrollTop = 0; listeCiz(); });
+    /* v49: bilgisi eksik kişiler · hızlı girişten eksikler listesine geçiş */
+    $('soy-eksik').addEventListener('click', () => { dokundu(); eksikGor = !eksikGor; if (eksikGor) { aileGor = false; coklu = false; secilenler = []; cokluIsaretle(); } $('soy-liste-ic').scrollTop = 0; listeCiz(); });
+    $('soy-h-eksik').addEventListener('click', () => { $('dlg-soy-hizli').close(); eksikAc(); });
+    $('dlg-soy-kisi').addEventListener('close', () => { if (form) eksikAkis = false; });
     const yonYaz = () => { $('soy-yon-y').setAttribute('aria-pressed', String(!tabloYon)); $('soy-yon-d').setAttribute('aria-pressed', String(!!tabloYon)); };
     yonYaz();
     for (const [id, dik] of [['soy-yon-y', false], ['soy-yon-d', true]]) $(id).addEventListener('click', () => {
@@ -1047,7 +1051,7 @@ window.AnahtarSoy = (() => {
      kuşaklar sağa doğru ilerler (telefonun boyuna daha iyi oturur). Hesap tek eksen çiftiyle yapılır:
      a = kardeşlerin dizildiği eksen, b = kuşak ekseni; yatayda (a, b) = (x, y), dikeyde (a, b) = (y, x). */
   const HW = 152, HH = 58, HG = 18, KG = 24, AGB = 70, SH = 128;
-  const DIKEY = 'basamak'; // Dikey düğmesinin açtığı düzen: 'basamak' (alt alta, içeri girintili) ya da 'sutun' (kuşaklar yan yana sütun)
+  const DIKEY = 'sutun'; // v49: Dikey sağa doğru dallanır (kök solda, kuşaklar sütun sütun sağa); 'basamak' denemelik kalır · Dikey düğmesinin açtığı düzen: 'basamak' (alt alta, içeri girintili) ya da 'sutun' (kuşaklar yan yana sütun)
   let tabloYon = ''; // '' = yatay
   try { const y = localStorage.getItem('soy-tablo-yon'); tabloYon = y === 'dikey' ? DIKEY : y === 'sutun' || y === 'basamak' ? y : ''; } catch { /* okunamıyor */ }
   function tabloDuzen(o, anaId, sol, ken, dik) {
@@ -1159,7 +1163,7 @@ window.AnahtarSoy = (() => {
   const SVGNS = 'http://www.w3.org/2000/svg';
   const svgEl = (ad, oz) => { const e = document.createElementNS(SVGNS, ad); for (const k in oz) e.setAttribute(k, oz[k]); return e; };
   function hucre(k) {
-    const b = dugme(`soy-hucre${k.c ? ' c-' + k.c : ''}${k.vt ? ' vefat' : ''}${k.ben ? ' ben' : ''}${k.id === secili ? ' secili' : ''}${secilenler.includes(k.id) ? ' coklu' : ''}`, '', () => { if (performance.now() - surukleme > 350) sec(k.id); });
+    const b = dugme(`soy-hucre${k.c ? ' c-' + k.c : ''}${k.vt ? ' vefat' : ''}${k.ben ? ' ben' : ''}${k.id === secili ? ' secili' : ''}${secilenler.includes(k.id) ? ' coklu' : ''}${eksigi(k).length ? ' eksik' : ''}`, '', () => { if (performance.now() - surukleme > 350) sec(k.id); });
     b.dataset.id = k.id;
     b.setAttribute('aria-label', `${tamAd(k)}${yillar(k) ? ', ' + yillar(k) : ''}. Kendi soyunu ve bilgilerini aç`);
     const y = el('span', 'soy-hucre-yazi');
@@ -1787,6 +1791,31 @@ window.AnahtarSoy = (() => {
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * f) * Math.cos(b.lat * f) * Math.sin(dLon / 2) ** 2;
     return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)) / 5) * 5;
   };
+  /* v49 · yer kartı: orada yaşayanların akrabalık sıradüzeni. Buradaki en büyükler üstte, eşleri yanında; çocukları ve
+     torunları içeri girintili. Anne babası başka yerde olan kişi kendi satırında başlar, kimin çocuğu olduğu yazılır. */
+  function yerSoyu(hepsi) {
+    const S = new Set(hepsi.map((k) => k.id)), gorulen = new Set(), ul = el('ul', 'soy-yer-soy'), b0 = ben();
+    const evlat = (c) => (c.c === 'e' ? 'oğlu' : c.c === 'k' ? 'kızı' : 'çocuğu');
+    const kisi = (k) => { const s = el('span', 'kisi'); s.appendChild(cip(k)); const y = k.ben ? 'Ben' : b0 ? yakinlik(k) : ''; if (y) s.appendChild(el('small', '', y)); return s; };
+    const dal = (k, kap, bag) => {
+      if (gorulen.has(k.id)) return;
+      gorulen.add(k.id);
+      const li = el('li'), sat = el('div', 'soy-yer-dal'), cift = [k];
+      const grup = (on, x) => { const g = el('span', 'grup'); if (on) g.appendChild(on); g.appendChild(kisi(x)); return g; };
+      sat.appendChild(grup(bag ? el('em', '', bag) : null, k));
+      for (const e of esler(k)) if (S.has(e.id) && !gorulen.has(e.id)) { gorulen.add(e.id); cift.push(e); sat.appendChild(grup(el('i', '', 'eşi'), e)); }
+      li.appendChild(sat);
+      const co = [], var2 = new Set();
+      for (const p of cift) for (const c of cocuklar(p.id)) if (S.has(c.id) && !gorulen.has(c.id) && !var2.has(c.id)) { var2.add(c.id); co.push(c); }
+      if (co.length) { const alt = el('ul'); for (const c of co.sort(yasSirasi)) dal(c, alt, evlat(c)); if (alt.children.length) li.appendChild(alt); }
+      kap.appendChild(li);
+    };
+    const disBag = (k) => { const p = K.get(k.baba) || K.get(k.anne); return p ? `${adIlgi(p.ad || tamAd(p))} ${evlat(k)}` : ''; };
+    /* kökler: anne babası burada olmayanlar; evlilikle gelen eş, eşinin satırında durur */
+    for (const k of hepsi) { if (S.has(k.anne) || S.has(k.baba)) continue; if (esler(k).some((e) => S.has(e.id) && (S.has(e.anne) || S.has(e.baba)))) continue; dal(k, ul, disBag(k)); }
+    for (const k of hepsi) dal(k, ul, disBag(k));
+    return ul;
+  }
   const sayim = (liste, al) => { const m = new Map(); for (const k of liste) { const a = al(k); if (a) m.set(a, (m.get(a) || 0) + 1); } return [...m].sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0], 'tr')); };
   function yerKarti(kutu, n) {
     const kapat = dugme('soy-kapat', '×', () => { seciliYer = null; haritaIsaretle(); kartCiz(); kirli = true; });
@@ -1814,6 +1843,8 @@ window.AnahtarSoy = (() => {
       const yasli = sag.filter((k) => yasi(k) != null);
       if (yasli.length > 1) { const a = yasli[0], z = yasli[yasli.length - 1]; kutu.appendChild(el('p', 'soy-yer-satir', `En büyükleri ${tamAd(a)} (${yasi(a)} yaşında), en küçükleri ${tamAd(z)} (${yasi(z)} yaşında).`)); }
     }
+    const soylu = !dis && hepsi.length > 1;
+    if (soylu) kutu.append(el('h4', 'soy-alt-baslik', 'Akrabalık sırasıyla'), yerSoyu(hepsi));
     const dl = el('dl', 'soy-yakinlar');
     const sira = (ad, liste, yan) => {
       if (!liste.length) return;
@@ -1829,8 +1860,8 @@ window.AnahtarSoy = (() => {
         for (const [ilce, adet] of ilceler) sira(`${ilce} (${adet})`, sag.filter((k) => (k.ilce || '').trim() === ilce));
         const yok = sag.filter((k) => !(k.ilce || '').trim());
         sira(`İlçesi yazılmamış (${yok.length})`, yok);
-      } else sira('Burada yaşayanlar', sag);
-      sira('Burada yaşamış, vefat edenler', olmus, (k) => yillar(k));
+      } else if (!soylu) sira('Burada yaşayanlar', sag);
+      if (!soylu) sira('Burada yaşamış, vefat edenler', olmus, (k) => yillar(k));
       sira('Burada doğup başka yerde yaşayanlar', n.dogan.map((id) => K.get(id)).filter(Boolean).sort(yasSirasi), (k) => k.il || k.yer);
     }
     if (dl.children.length) kutu.appendChild(dl);
@@ -1951,6 +1982,9 @@ window.AnahtarSoy = (() => {
   /* kilitlenince hiçbir ad, fotoğraf ya da çizim kalmaz */
   function temizle() {
     hizliSil();
+    eksikGor = false; eksikAkis = false;
+    for (const id of ['soy-eksik', 'soy-h-eksik']) { $(id).textContent = 'Eksikleri tamamla'; $(id).hidden = true; }
+    $('soy-liste').classList.remove('eksik');
     if ($('dlg-soy-kisi').open) $('dlg-soy-kisi').close();
     if ($('dlg-soy').open) $('dlg-soy').close();
     cancelAnimationFrame(kare); kare = 0;
@@ -2076,6 +2110,27 @@ window.AnahtarSoy = (() => {
         sonra.append(ac, ayr);
       } else sonra.appendChild(el('p', 'soy-sonra-yok', 'Kendisinden sonra kayıtlı kimse yok.'));
       kutu.append(sonra);
+      /* v49 · eşlerin "kendisinden sonra" sayısı tutmuyorsa nedeni: eşlerden birine bağlı olup öbürüne bağlanmamış çocuklar.
+         Tek eşli çiftte, öbür ebeveyn hanesi boş çocuklar adlarıyla gösterilir ve tek dokunuşla bağlanır. */
+      {
+        const kopuk = (p, q) => (p.es.length === 1 && p.es[0] === q.id ? cocuklar(p.id).filter((x) => x.id !== q.id && x.anne !== q.id && x.baba !== q.id && !K.has(x.anne === p.id ? x.baba : x.anne)) : []);
+        const bagKutu = (var_, yok, L, yazi, dugmeAd) => {
+          const d = el('div', 'soy-kopuk');
+          d.append(el('b', '', yazi), el('p', '', kisaAdlar(L) + '.'), dugme('btn primary', dugmeAd, async () => {
+            if (!api.acik()) return;
+            api.dokun();
+            try { await api.topluYaz(L.map((x) => kayit({ ...x, [x.anne === var_.id ? 'baba' : 'anne']: yok.id }))); yenile(); sec(k.id); api.bildir(`${L.length} çocuk ${tamAd(yok)} ile bağlandı`); } catch { api.bildir('Bağlanamadı.'); }
+          }));
+          kutu.appendChild(d);
+        };
+        for (const e of esler(k)) {
+          const bana = kopuk(e, k), ona = kopuk(k, e);
+          if (bana.length) bagKutu(e, k, bana, `Eşi ${tamAd(e)} üzerinden kayıtlı ${bana.length} çocuk bu kişiye bağlı değil; sayıların farkı bundan.`, `${bana.length} çocuğu ${k.ad || tamAd(k)} ile de bağla`);
+          if (ona.length) bagKutu(k, e, ona, `${ona.length} çocuğu eşi ${tamAd(e)} ile bağlı değil; eşlerin sayıları bu yüzden farklı çıkar.`, `${ona.length} çocuğu ${e.ad || tamAd(e)} ile de bağla`);
+        }
+      }
+      /* v49 · eksik bilgi: kartta işaret ve tamamlama düğmesi */
+      { const eks = eksigi(k); if (eks.length) { const d = el('div', 'soy-eksik-kutu'); d.append(el('span', '', 'Eksik bilgi: ' + eks.join(', ')), dugme('btn', 'Tamamla', () => formAc({ tur: 'duzenle', kisi: k }))); kutu.appendChild(d); } }
       /* kendi soyu: bu kişiden dallanan ayrı bir ağaç */
       soy = soyKutusu(k);
       if (soy) kutu.append(el('h4', 'soy-alt-baslik', 'Kendi soy ağacı'), soy.kutu);
@@ -2146,24 +2201,31 @@ window.AnahtarSoy = (() => {
     l.classList.toggle('acik', acik);
     l.hidden = !acik;
     $('soy-herkes').setAttribute('aria-expanded', String(acik));
+    if (!acik) eksikGor = false;
     if (acik) { $('soy-ara').value = ''; listeCiz(); }
   }
   function listeCiz() {
     const q = duz($('soy-ara').value);
-    const liste = [...K.values()].filter((k) => !q || duz(tamAd(k)).includes(q)).sort(yasSirasi);
+    const eksikSayi = eksikler().length;
+    if (eksikGor && !eksikSayi) eksikGor = false;
+    const liste = [...K.values()].filter((k) => (!q || duz(tamAd(k)).includes(q)) && (!eksikGor || eksigi(k).length)).sort(yasSirasi);
+    { const b = $('soy-eksik'); b.hidden = !eksikSayi; b.textContent = 'Eksikleri tamamla'; b.appendChild(el('i', '', String(eksikSayi))); b.setAttribute('aria-pressed', String(eksikGor)); b.setAttribute('aria-label', `Eksikleri tamamla: bilgisi eksik ${eksikSayi} kişi`); }
     const kutu = $('soy-liste-ic');
     kutu.replaceChildren();
     $('soy-coklu').setAttribute('aria-pressed', String(coklu));
     $('soy-aile').setAttribute('aria-pressed', String(aileGor));
-    $('soy-liste-not').textContent = coklu ? 'Akrabalığını görmek istediğin kişilere dokun (en çok 6 kişi).' : aileGor ? 'Her kutu bir çekirdek aile: anne, baba ve çocukları. Kişiye dokun: yeri gösterilir.' : 'En yaşlıdan gence. Kişiye dokun: yeri gösterilir.';
+    $('soy-liste-not').textContent = eksikGor ? 'Bilgisi eksik kişiler. Kişiye dokun: eksiğini tamamla; tamamlanınca listeden çıkar.' : coklu ? 'Akrabalığını görmek istediğin kişilere dokun (en çok 6 kişi).' : aileGor ? 'Her kutu bir çekirdek aile: anne, baba ve çocukları. Kişiye dokun: yeri gösterilir.' : 'En yaşlıdan gence. Kişiye dokun: yeri gösterilir.';
     /* v47: iki sayı sütunu: Yaş ve Çocuğu (kendisinden sonra gelen çocuk, torun… toplamı) */
     const satir = (k, i, sira, rol) => {
-      const secik = secilenler.includes(k.id), yas = yasi(k), sn = sonrakiler(k.id).toplam;
-      const b = dugme(`soy-satir${k.c ? ' c-' + k.c : ''}${k.vt ? ' vefat' : ''}${secik ? ' secik' : ''}`, '', () => { if (coklu) cokluDokun(k.id); else { listeAc(false); sec(k.id); } });
+      const secik = secilenler.includes(k.id), yas = yasi(k), sn = sonrakiler(k.id).toplam, eks = eksigi(k);
+      const b = dugme(`soy-satir${k.c ? ' c-' + k.c : ''}${k.vt ? ' vefat' : ''}${secik ? ' secik' : ''}`, '', () => { if (coklu) cokluDokun(k.id); else if (eksikGor) { listeAc(false); sec(k.id); eksikAkis = true; formAc({ tur: 'duzenle', kisi: k }); } else { listeAc(false); sec(k.id); } });
       if (coklu) b.setAttribute('aria-pressed', String(secik));
       b.setAttribute('aria-label', `${tamAd(k)}${rol ? ', ' + rol : ''}${yas != null && yas >= 0 ? ', ' + yas + ' yaşında' : ''}, kendisinden sonra ${sn} kişi`);
       const y = el('span', 'soy-satir-yazi');
-      y.append(el('b', '', tamAd(k)), el('small', '', [rol, tarihYaz(k.dt) || 'doğum tarihi yok', k.vt ? `vefat ${tarihYaz(k.vt)}`.trim() : (k.il || k.yer)].filter(Boolean).join(' · ')));
+      const adi = el('b', '', tamAd(k));
+      if (eks.length) { const im = el('i', 'soy-eksik-im', 'eksik'); im.title = 'Eksik: ' + eks.join(', '); adi.appendChild(im); }
+      y.append(adi, eksikGor ? el('small', 'soy-eksik-ne', 'Eksik: ' + eks.join(', ')) : el('small', '', [rol, tarihYaz(k.dt) || 'doğum tarihi yok', k.vt ? `vefat ${tarihYaz(k.vt)}`.trim() : (k.il || k.yer)].filter(Boolean).join(' · ')));
+      if (eks.length) b.setAttribute('aria-label', b.getAttribute('aria-label') + ', eksik: ' + eks.join(', '));
       /* v46: listede ad kısaltması yok; solda çekirdek ailenin rengi (fotoğraf varsa fotoğraf) durur */
       const iz2 = k.f ? rozet(k, 'kucuk') : el('i', 'soy-renk');
       if (!k.f && aileRengi(k.id)) iz2.style.setProperty('--c', aileRengi(k.id));
@@ -2173,7 +2235,7 @@ window.AnahtarSoy = (() => {
       return b;
     };
     let adet = 0;
-    if (aileGor) {
+    if (aileGor && !eksikGor) {
       /* çekirdek aile kutuları: her aile kendi renginde bir çerçevede; kendi ailesini kuran çocuk iki kutuda da görünür */
       for (const a of aileler()) {
         const uyeler = [...a.buyukler, ...a.cocuk];
@@ -2189,10 +2251,15 @@ window.AnahtarSoy = (() => {
       }
     } else liste.forEach((k, i) => { kutu.appendChild(satir(k, i, i + 1, '')); adet++; });
     if (!adet) kutu.appendChild(el('p', 'soy-liste-bos', 'Eşleşen kişi yok.'));
+    $('soy-liste').classList.toggle('eksik', eksikGor);
     iliskiCiz();
   }
   /* çekirdek aileler: dal grupları (anne, baba) ve çocukları; en yaşlı aileden gence */
-  let aileGor = false;
+  let aileGor = false, eksikGor = false;
+  /* v49 · eksik bilgi: soyadı, doğum tarihi ya da cinsiyeti yazılmamış kişiler (hızlı girişle eklenenler böyle başlar) */
+  const eksigi = (k) => [!k.soyad && 'soyadı', !k.dt && 'doğum tarihi', !cinsi(k) && 'cinsiyeti'].filter(Boolean);
+  const eksikler = () => [...K.values()].filter((k) => eksigi(k).length).sort(yasSirasi);
+  function eksikAc() { if (!K.size) return; aileGor = false; coklu = false; secilenler = []; eksikGor = true; listeAc(true); cokluIsaretle(); }
   function aileler() {
     if (!A) return [];
     const { G, kopru } = A, L = [];
@@ -2362,7 +2429,7 @@ window.AnahtarSoy = (() => {
   function sesKapat() { sesSus(); sesYol(false); if (AC) { try { AC.close(); } catch { /* kapalı */ } AC = null; } }
 
   // ---------------------------------------------------------------- kişi formu
-  let form = null; // { tur, kisi (ilgili kişi), f (fotoğraf), id (düzenlenen) }
+  let form = null, eksikAkis = false; // { tur, kisi (ilgili kişi), f (fotoğraf), id (düzenlenen) } · eksikAkis: kayıttan sonra eksikler listesine dönülür
   const BASLIK = { ben: 'Önce kendini ekle', anne: 'annesini ekle', baba: 'babasını ekle', es: 'eşini ekle', cocuk: 'çocuğunu ekle', kardes: 'kardeşini ekle' };
   function formAc(o) {
     if (!api.acik()) return;
@@ -2465,6 +2532,7 @@ window.AnahtarSoy = (() => {
       if (tur !== 'duzenle') butunu(false); // ağaç büyüdü: önce bütünü, sonra yeni kişi
       sec(yeni.id);
       api.bildir(tur === 'duzenle' ? 'Kaydedildi' : `${tamAd(yeni)} ağaca eklendi`);
+      if (eksikAkis) { eksikAkis = false; if (eksikler().length) eksikAc(); else api.bildir('Eksik bilgi kalmadı'); }
     } catch { $('soy-form-hata').textContent = 'Kaydedilemedi.'; }
   }
   /* silme iki dokunuşladır; kişi silinince öbür kayıtlardaki bağları da kaldırılır */
@@ -2516,6 +2584,7 @@ window.AnahtarSoy = (() => {
     const k = K.get($('soy-h-kim').value), ad = str($('soy-h-ad').value) || str($('soy-h-soyad').value);
     $('soy-h-2').hidden = HZ < 2; $('soy-h-3').hidden = HZ < 3 || !k;
     $('soy-h-ileri').textContent = HZ >= 3 && k ? 'Ağaca ekle' : 'İleri';
+    { const n = eksikler().length, b = $('soy-h-eksik'); b.hidden = !n; b.textContent = `Eksikleri tamamla (${n})`; }
     const kutu = $('soy-h-bag');
     kutu.replaceChildren();
     if (HZ < 3 || !k) return;
@@ -2556,7 +2625,7 @@ window.AnahtarSoy = (() => {
     hizliKisiler(); $('soy-h-kim').value = k.id;
     $('soy-h-ad').value = ''; $('soy-h-soyad').value = '';
     HZ = 1; hzSecim = -1;
-    $('soy-h-not').textContent = `${yeniAd}, ${adIlgi(tamAd(k))} ${bag} olarak eklendi. Sıradaki kişiyi yazabilirsin; işin bittiyse “Bitti”.`;
+    $('soy-h-not').textContent = `${yeniAd}, ${adIlgi(tamAd(k))} ${bag} olarak eklendi ve eksikler listesine alındı. Sıradaki kişiyi yazabilirsin; işin bittiyse “Bitti”.`;
     hizliCiz();
     $('soy-h-ad').focus();
   }

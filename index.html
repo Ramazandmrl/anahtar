@@ -1295,6 +1295,7 @@
         <input type="search" id="soy-ara" placeholder="Kişi ara" autocomplete="off" aria-label="Kişi ara">
         <button type="button" class="soy-coklu" id="soy-aile" aria-pressed="false">Çekirdek aile</button>
         <button type="button" class="soy-coklu" id="soy-coklu" aria-pressed="false">Çoklu seç</button>
+        <button type="button" class="soy-coklu soy-eksik-dugme" id="soy-eksik" aria-pressed="false" hidden>Eksikleri tamamla</button>
       </div>
       <p class="soy-liste-not" id="soy-liste-not"></p>
       <!-- v47: sağdaki iki sayının anlamı: yaş ve kendisinden sonra gelenlerin sayısı -->
@@ -1375,6 +1376,7 @@
       </li>
     </ol>
     <p class="error" id="soy-h-hata" aria-live="assertive"></p>
+    <button type="button" class="btn soy-h-eksik" id="soy-h-eksik" hidden>Eksikleri tamamla</button>
     <div class="row between">
       <button type="button" class="btn" data-close>Bitti</button>
       <button type="submit" class="btn primary" id="soy-h-ileri">İleri</button>

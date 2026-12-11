@@ -193,6 +193,13 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - **3B maket:** Gövde ve dallar inceldi, yapraklar kaldırıldı. Kişiye dokununca ondan sonra gelenlere uzanan dallar ailesinin renginde öne çıkar, ötekiler solar; bakış kişinin dallanmasını kartın boş bıraktığı alana sığdırır. Üstteki "ağaç %N yeşil" yazısı "kayıtlar %N dolu" oldu.
 - **Harita:** Yere dokununca açılan kart ayrıntılıdır: bölge ve Şambayat'a kuş uçuşu uzaklık; kaç kişi yaşıyor, kaçı orada doğdu, kaçı vefat etti; en büyük ve en küçük; ilçelere göre yaşayanlar; orada doğup başka yerde yaşayanlar; soyadları ve meslekler.
 
+### v49: Soyağacında sağa dallanan dikey tablo, eksikleri tamamla, eşlerde bağlanmamış çocuklar, il kartında akrabalık sırası
+
+- **Tablo · Dikey:** Dikey görünüm artık sağa doğru dallanır: kök solda durur, her kuşak bir sütun sağa açılır, kardeşler alt alta sıralanır.
+- **Eksikleri tamamla:** Soyadı, doğum tarihi ya da cinsiyeti yazılmamış kişiler tabloda turuncu bir nokta, Kişiler listesinde "eksik" etiketi, kartlarında "Eksik bilgi" satırı taşır. Kişiler listesindeki **Eksikleri tamamla** düğmesi yalnız bu kişileri gösterir; kişiye dokununca bilgi formu açılır, kaydedince sıradaki eksiğe dönülür. Hızlı girişle eklenen kişi kendiliğinden bu listeye girer; Hızlı giriş penceresinde de aynı düğme vardır.
+- **Eşlerde bağlanmamış çocuklar:** Eşlerin "kendisinden sonra" sayıları tutmuyorsa nedeni kartta yazar: eşlerden birine bağlı olup öbürüne bağlanmamış çocuklar adlarıyla gösterilir ve tek düğmeyle hepsi bağlanır (yalnız tek eşli çiftlerde önerilir).
+- **Harita · yer kartı:** İl ya da ilçe kartında orada yaşayanlar **akrabalık sırasıyla** görünür: en büyükler üstte, eşleri yanında, çocukları ve torunları içeri girintili; her kişinin yanında bana göre yakınlığı yazar.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
