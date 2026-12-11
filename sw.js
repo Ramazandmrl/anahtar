@@ -1,7 +1,7 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
 // Strateji: önce ağ (güncellemeler hemen gelsin); ağ yoksa ya da site dosyayı veremiyorsa (404, 5xx) önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v50';
+const CACHE = 'anahtar-v51';
 // Okuma motoru (ocr/): ilk kullanımda indirilir, uygulama güncellense de yeniden inmez.
 // ocr/ klasöründeki dosyalar değişirse bu adın sonundaki sayı artırılmalı.
 const OCR_CACHE = 'anahtar-ocr-1';
@@ -10,7 +10,7 @@ const OCR_CACHE = 'anahtar-ocr-1';
 const YAZI_CACHE = 'anahtar-yazi-1';
 // Samuray hikâyelerinin sesleri (ses/samuray/): ilk dinlemede saklanır, sonra internetsiz de çalar.
 // Klasördeki bir ses değişirse bu adın sonundaki sayı artırılmalı.
-const SAMURAY_CACHE = 'anahtar-samuray-1';
+const SAMURAY_CACHE = 'anahtar-samuray-2';
 const SHELL = [
   './', 'index.html', 'style.css', 'sade.css', 'app.js', 'tema.js',
   'karakter.js', 'onyuz.js', 'hayvanlar.js', 'dekor.js', 'esyalar.js', 'sahne.js', 'muzik.js', 'doga.js', 'besteci.js', 'bolumler.js', 'gunluk.js', 'ses.js', 'seslendir.js', 'ozdeyis.js', 'oyun.js', 'samuray-kayit.js', 'samuray-ses.js', 'samuray.js', 'soy.js', 'butce.js', 'kisa-tarih.js', 'kisa-ask.js', 'kisa-roman.js', 'kisa-siir.js', 'kisa-ozgun.js', 'kisa-video.js', 'kisa.js', 'hikaye.js','journal.js', 'xlsx.js', 'aktar.js', 'post.js', 'pdf.js', 'yasal.js', 'hizli.js', 'liste.js', 'dosya.js', 'foto.js', 'ocr.js', 'not.js', 'ogle.js', 'takvim.js','sor.js', 'serit.js', 'spotify.js', 'personel.js', 'yazi.js', 'yazi-isci.js', 'yazi/transformers.min.js',
@@ -25,7 +25,8 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== OCR_CACHE && k !== YAZI_CACHE && k !== SAMURAY_CACHE).map((k) => caches.delete(k))))
+      // yalnızca bu uygulamanın eski önbellekleri silinir; aynı adresteki başka uygulamalarınkine dokunulmaz
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('anahtar-') && k !== CACHE && k !== OCR_CACHE && k !== YAZI_CACHE && k !== SAMURAY_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
