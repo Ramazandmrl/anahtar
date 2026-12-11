@@ -200,6 +200,14 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - **Eşlerde bağlanmamış çocuklar:** Eşlerin "kendisinden sonra" sayıları tutmuyorsa nedeni kartta yazar: eşlerden birine bağlı olup öbürüne bağlanmamış çocuklar adlarıyla gösterilir ve tek düğmeyle hepsi bağlanır (yalnız tek eşli çiftlerde önerilir).
 - **Harita · yer kartı:** İl ya da ilçe kartında orada yaşayanlar **akrabalık sırasıyla** görünür: en büyükler üstte, eşleri yanında, çocukları ve torunları içeri girintili; her kişinin yanında bana göre yakınlığı yazar.
 
+### v50: Soyağacında Şambayat’ın hikâyesi, tam ekran kişi kartı, Ayar ve anahtar roller
+
+- **Şambayat’ın hikâyesi:** Haritadaki düğmeden ya da kök yerin kartından açılır. Sekiz kısa durak vardır; her dokunuşta bir durak ilerler ve her durağın kendi çizimi görünür. Çizimler kodla çizilir, indirilen görsel yoktur. "Dinle" cihazın kendi Türkçe sesiyle okur. Metin Vikipedi ve DergiPark'taki yayınlardan özetlenmiştir; adın Şam Bayadı obasından geldiği eski yer adı kayıtlarına dayanır, kesin bir belge değildir ve son durakta böyle yazar.
+- **Kişi kartı:** Kart kaydırılırken ad ve künye üstte sabit kalır. "Tam ekran" kartı bütün ekrana açar; orada yaş, çocuk, soyundan gelen ve kardeş sayıları, yaşam öyküsü ve kendisinden sonra gelenler açık görünür.
+- **Ayar:** Araç çubuğundaki "Ben" düğmesinin yerini "Ayar" aldı; "Beni göster" artık oradadır.
+- **Anahtar roller:** Ayar penceresinde seçilen kişiye anahtar rol verilir (kayıt şifreli kasada durur). Anahtar kişinin kendi ağacı ayrıca açılır: tablo, maket ve yakınlıklar onun gözünden kurulur; evlilikle gelen birinin anne, baba ve kardeşleri böylece onun ağacı olarak görünür. Üstteki şerit kimin ağacına bakıldığını gösterir, "Kendi ağacıma dön" geri getirir.
+
+- **Soy Ağacım uygulamasına taşıma.** Soyağacı › Ayar içinde “Soy Ağacım uygulamasına taşı” bölümü var. Soyağacındaki bütün kişiler, o anda belirlenen parolayla şifrelenmiş tek bir dosyaya yazılır (PBKDF2-SHA256 310 000 tur, AES-GCM 256). Dosya bağımsız Soy Ağacım uygulamasında “Yedekten yükle” ile açılır. Parola hiçbir yere kaydedilmez; kasadaki kayıtlar silinmez. Bu sürümden sonra soyağacı geliştirmeleri bağımsız uygulamada sürer.
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

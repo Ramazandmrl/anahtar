@@ -1259,15 +1259,17 @@
     <button type="button" class="soy-kisiler" id="soy-herkes" aria-expanded="false" aria-controls="soy-liste" hidden>Kişiler</button>
     <!-- v47: Hızlı giriş: ad, kiminle ilişkili, yakınlığı; ayrıntılar sonra doldurulur -->
     <button type="button" class="soy-hizli" id="soy-hizli" aria-haspopup="dialog" hidden>Hızlı giriş</button>
-    <!-- yakınlaştırma tekerlek ya da iki parmakladır; Tüm, Ben, Renk ve Tam sayfa burada durur -->
+    <!-- yakınlaştırma tekerlek ya da iki parmakladır; Tüm, Ayar, Renk ve Tam sayfa burada durur -->
     <span class="soy-islem">
       <button type="button" id="soy-tum" aria-label="Bütün ağacı göster">Tüm</button>
-      <button type="button" id="soy-ben" hidden>Ben</button>
+      <button type="button" id="soy-ayar" aria-haspopup="dialog" aria-pressed="false" hidden>Ayar</button>
       <button type="button" id="soy-tema" aria-label="Tablo rengini değiştir">Renk</button>
       <button type="button" id="soy-ses" aria-pressed="true">Ses</button>
       <button type="button" id="soy-tam" aria-pressed="false">Tam sayfa</button>
     </span>
   </div>
+  <!-- v50: anahtar rol verilen kişinin ağacı açıkken görünür -->
+  <div class="soy-bakis" id="soy-bakis" hidden><span id="soy-bakis-yazi"></span><button type="button" id="soy-bakis-don">Kendi ağacıma dön</button></div>
   <div class="soy-sahne g-tablo">
     <!-- tablo: kuşaklar yatay şeritlerdir, soy aşağıya doğru dallanır · v47: Dikey'de kuşaklar sütundur, kardeşler alt alta dizilir -->
     <div class="soy-tablo" id="soy-tablo" role="group" aria-label="Kuşak tablosu: sürükleyince kayar, kişiye dokununca kendi soyu açılır"><div class="soy-tablo-ic" id="soy-tablo-ic"></div></div>
@@ -1282,6 +1284,7 @@
     <div class="soy-harita" id="soy-harita" hidden>
       <canvas id="soy-harita-tuval" aria-hidden="true"></canvas>
       <div class="soy-yerler" id="soy-yerler" role="group" aria-label="Haritadaki yerler: yere dokununca orada yaşayanlar açılır"></div>
+      <button type="button" class="soy-hk-ac" id="soy-hk-ac">Şambayat’ın hikâyesi</button>
     </div>
     <svg class="soy-bag yok" id="soy-bag" aria-hidden="true"><path class="sis"/><path class="oz"/></svg>
     <p class="soy-ipucu" id="soy-ipucu"></p>
@@ -1382,6 +1385,50 @@
       <button type="submit" class="btn primary" id="soy-h-ileri">İleri</button>
     </div>
   </form>
+</dialog>
+<!-- Soyağacı · Şambayat’ın hikâyesi (v50): sekiz kısa durak; çizimler soy.js içinde kodla çizilir, indirilen görsel yoktur -->
+<!-- Soyağacı · Ayar (v50): "Beni göster" ve Anahtar roller -->
+<dialog id="dlg-soy-ayar" class="sheet soy-form-sheet soy-ayar-sheet" aria-labelledby="soy-ay-baslik">
+  <div class="stack">
+    <div class="sheet-head">
+      <h2 id="soy-ay-baslik">Soyağacı ayarı</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="row soy-ay-ust">
+      <button type="button" class="btn" id="soy-ay-ben">Beni göster</button>
+      <button type="button" class="btn primary" id="soy-ay-don" hidden>Kendi ağacıma dön</button>
+    </div>
+    <h3 class="soy-ay-alt">Anahtar roller</h3>
+    <p class="soy-h-not">Anahtar rol verdiğin kişinin kendi ağacı ayrıca açılır: tablo, maket ve yakınlıklar onun gözünden kurulur. Evlilikle gelen birinin annesini, babasını ve kardeşlerini kartından ekledikçe onun ağacı da büyür.</p>
+    <ul class="soy-ay-liste" id="soy-ay-liste"></ul>
+    <label class="soy-ay-sec">Yeni anahtar kişi<select id="soy-ay-kim"></select></label>
+    <button type="button" class="btn primary" id="soy-ay-ver">Yetkilendir</button>
+    <!-- v50: bağımsız Soyağacı uygulamasına taşıma: kayıtlar parolayla şifrelenmiş tek dosyaya yazılır -->
+    <h3 class="soy-ay-alt">Soy Ağacım uygulamasına taşı</h3>
+    <p class="soy-h-not">Soyağacındaki bütün kişiler, belirlediğin parolayla şifrelenmiş tek bir dosyaya yazılır. Dosyayı Soy Ağacım uygulamasında “Yedekten yükle” ile açarsın. Parolayı unutursan dosya açılamaz. Buradaki kayıtlar silinmez.</p>
+    <div class="soy-iki">
+      <label>Aktarma parolası<input type="password" id="soy-ay-p1" autocomplete="new-password" maxlength="64" placeholder="en az 8 karakter"></label>
+      <label>Parola (tekrar)<input type="password" id="soy-ay-p2" autocomplete="new-password" maxlength="64"></label>
+    </div>
+    <p class="error" id="soy-ay-hata" aria-live="assertive"></p>
+    <button type="button" class="btn primary" id="soy-ay-aktar">Dosyaya aktar</button>
+  </div>
+</dialog>
+<dialog id="dlg-soy-hikaye" class="sheet soy-form-sheet soy-hk-sheet" aria-labelledby="soy-hk-baslik">
+  <div class="stack">
+    <div class="sheet-head">
+      <h2 id="soy-hk-baslik">Şambayat’ın hikâyesi</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="soy-hk-sahne" id="soy-hk-sahne"></div>
+    <ol class="soy-hk-noktalar" id="soy-hk-noktalar"></ol>
+    <div class="soy-hk-yazi" id="soy-hk-yazi" aria-live="polite"></div>
+    <div class="row between soy-hk-eylem">
+      <button type="button" class="btn" id="soy-hk-geri">Geri</button>
+      <button type="button" class="btn" id="soy-hk-dinle">Dinle</button>
+      <button type="button" class="btn primary" id="soy-hk-ileri">İleri</button>
+    </div>
+  </div>
 </dialog>
 <!-- Kişisel Bütçe (v41): Hızlı Bilgi › Benim’den açılır; gelir, gider ve fatura fotoğrafından hızlı gider -->
 <dialog id="dlg-butce" class="bt-pencere" aria-labelledby="bt-baslik">
