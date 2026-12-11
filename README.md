@@ -164,6 +164,18 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - **Harita:** Yedi coğrafi bölge ayrı renktedir. Yaklaşınca il sınırları, il adları, ana nehirler, göller, dağlar ve Adıyaman ilçeleri belirir (il sınırları il merkezlerine göre yaklaşık bir bölmedir; nehirler ve dağlar kabaca çizilmiştir, harita verisi yüklenmez). Kişi seçilince harita **doğduğu yere** odaklanır, sonra büyüyerek **yaşadığı yere** gider; kişinin işareti aynı yolu izler.
 - **Bayat damgası:** Giriş yapıldıktan sonra damganın sağ altında ağaçtaki kişi sayısı yazar; kilitlenince silinir.
 
+### v46: Soyağacında aile renkleri, sesli özet, yavaş yolculuk, il / ilçe / not
+
+- **Üst sıra:** Telefonda iki düzgün satırdır, düğmeler taşmaz. **Tam sayfa / Küçült** düğmelerin yerini değiştirmez; o an ortada ne görünüyorsa ve ne kadar yakınsa öyle kalır. Yeni **Ses** düğmesi sesi açıp kapatır (seçim hatırlanır).
+- **Tarih:** Her yerde aynı biçimde yazılır: **gg.aa.yyyy** (12.06.1987). Formda yalnız rakam yazmak yeter (12061987), noktalar kendiliğinden konur; yalnız yıl (1987) da yazılabilir. Olmayan bir tarih (31.02) kaydedilmez.
+- **Form:** "Yaşadığı yer" ikiye ayrıldı: **Yaşadığı il** (81 ilden öneri gelir) ve **İlçe**. Yeni **Not** alanı vardır (600 harfe kadar). Eski kayıtlardaki "Bornova, İzmir" yazısı kendiliğinden il ve ilçeye ayrılır.
+- **Çekirdek aile renkleri:** Anne, baba ve çocukları aynı renk tonundadır. Kendi ailesini kuran kişinin kutusu, geldiği ailenin renginden kurduğu ailenin rengine geçer; çizgiler de ailenin rengindedir. Kadın-erkek ayrımı kutunun çerçevesinde kalır. Yedi renk Bayat renklerinden seçilmiştir (al, turkuaz, kehribar, gök mavisi, altın, çimen, mor).
+- **Kişi kartı:** Başlık gök mavisinden ailenin rengine geçer; yazılar kitap yazısıyla, ara başlıklar eğik yazıyla. "Kendi soy ağacı" artık yalnız anne babayı değil, kayıtlı **bütün ataları** gösterir. Not, kartın altında ayrı bir kutuda durur.
+- **Kişiler listesi:** Ad kısaltmaları kaldırıldı; satırın başında ailenin renginde ince bir şerit vardır.
+- **Harita:** Bölge renkleri Bayat tonlarına çekildi. Kıyıda köpük, akan nehirler, süzülen bulutlar, salınan yapraklar ve kökte atan bir ışık vardır (saniyede yaklaşık 20 kare; cihazda "hareketi azalt" açıksa hiçbiri oynamaz). **Yolculuk** yavaşladı: yol beyaz zemin üstünde al kesiklerle çizilir, gidilen kısım altın rengiyle parlar; işaretin üstünde kişinin **adı** ve "nereden → nereye" yazar. Kişi kartından "Haritada göster" denince kart küçülür, harita Şambayat'a yaklaşır, sonra yükselip doğum yerine, oradan yaşadığı yere gider; varınca kart geri açılır.
+- **Ses:** Kişi kartındaki **Dinle** kişiyi özetler (doğum tarihi ve yeri, yaşı, yaşadığı yer, mesleği, anne babası, eşi, çocukları, notu). **Çoklu seç** ile birden çok kişi seçilince aralarındaki akrabalık sesli söylenir. Yolculukta hafif bir rüzgâr ve varışta iki notalık bir çıngırak duyulur (ses dosyası yoktur, tarayıcıda üretilir). Konuşma **yalnız cihazın kendi Türkçe sesiyle** yapılır; internet üzerinden çalışan sesler, adlar cihazdan çıkmasın diye kullanılmaz (cihazda yerel Türkçe ses yoksa bir uyarı görünür).
+- **Bayat damgası:** Kişi sayısı artık kırmızı değil, koyu zemin üstünde altın rengiyle, göze batmadan durur.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
@@ -265,7 +277,7 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `journal.js` | Açılış başlığı, giriş ekranındaki samuray açılışı (v40) ve hikâye takvimi |
 | `takvim.js` | Takvim penceresi, hatırlatmalar, uyarılar ve simgedeki sayı |
 | `hizli.js` | Hızlı Bilgi: kartvizitler, fatura bilgileri, IBAN, seçim ve paylaşım |
-| `soy.js` | Soyağacı (v41; v43'te maket görünümü; v44'te kuşak tablosu, kişinin kendi soyu ve Türkiye haritası; v45'te akrabalık, Kişiler listesi, bölge renkli harita ve yolculuk): üç boyutlu ağaç, kabartma harita zemini, ad etiketleri, kişi kartı ve formu |
+| `soy.js` | Soyağacı (v41; v43'te maket görünümü; v44'te kuşak tablosu, kişinin kendi soyu ve Türkiye haritası; v45'te akrabalık, Kişiler listesi, bölge renkli harita ve yolculuk; v46'da aile renkleri, sesli özet, il / ilçe / not): üç boyutlu ağaç, kabartma harita zemini, ad etiketleri, kişi kartı ve formu |
 | `butce.js` | Kişisel Bütçe (v41): gelir, gider, kalemler ve fatura fotoğrafından hızlı gider |
 | `liste.js` | Şirket bilgileri ve IBAN'ların Excel görünümünde önizlemesi, kopyalama ve `.xlsx` çıktısı |
 | `post.js` | Kartvizit görselleri (tuvalde, cihazda çizilir) ve e-postaya yapışan renkli kartvizit |

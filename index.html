@@ -1262,6 +1262,7 @@
       <button type="button" id="soy-tum" aria-label="Bütün ağacı göster">Tüm</button>
       <button type="button" id="soy-ben" hidden>Ben</button>
       <button type="button" id="soy-tema" aria-label="Tablo rengini değiştir">Renk</button>
+      <button type="button" id="soy-ses" aria-pressed="true">Ses</button>
       <button type="button" id="soy-tam" aria-pressed="false">Tam sayfa</button>
     </span>
   </div>
@@ -1313,11 +1314,17 @@
       <label>Doğum tarihi<input type="text" id="soy-f-dt" autocomplete="off" inputmode="numeric" placeholder="gg.aa.yyyy ya da yalnız yıl" maxlength="10"></label>
       <label>Doğum yeri<input type="text" id="soy-f-dy" autocomplete="off" autocapitalize="words" maxlength="60"></label>
     </div>
+    <!-- v46: yaşadığı yer iki ayrı alan; il adları listeden de seçilebilir -->
     <div class="soy-iki">
-      <label>Yaşadığı yer (ilçe, il)<input type="text" id="soy-f-yer" autocomplete="off" autocapitalize="words" maxlength="60" placeholder="Örnek: Bornova, İzmir"></label>
-      <label>Mesleği<input type="text" id="soy-f-is" autocomplete="off" maxlength="60"></label>
+      <label>Yaşadığı il<input type="text" id="soy-f-il" list="soy-iller" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="Örnek: İzmir"></label>
+      <label>İlçe<input type="text" id="soy-f-ilce" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="Örnek: Bornova"></label>
     </div>
-    <label>Vefat tarihi (varsa)<input type="text" id="soy-f-vt" autocomplete="off" inputmode="numeric" placeholder="gg.aa.yyyy ya da yalnız yıl" maxlength="10"></label>
+    <datalist id="soy-iller"></datalist>
+    <div class="soy-iki">
+      <label>Mesleği<input type="text" id="soy-f-is" autocomplete="off" maxlength="60"></label>
+      <label>Vefat tarihi (varsa)<input type="text" id="soy-f-vt" autocomplete="off" inputmode="numeric" placeholder="gg.aa.yyyy ya da yalnız yıl" maxlength="10"></label>
+    </div>
+    <label>Not<textarea id="soy-f-not" rows="3" maxlength="600" autocomplete="off" placeholder="Bu kişiyle ilgili hatırlamak istediklerin"></textarea></label>
     <label id="soy-f-diger-satir" hidden>Öbür ebeveyn<select id="soy-f-diger"></select></label>
     <div class="soy-foto">
       <span class="soy-foto-on" id="soy-foto-on"></span>
