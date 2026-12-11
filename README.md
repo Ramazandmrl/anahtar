@@ -176,6 +176,15 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - **Ses:** Kişi kartındaki **Dinle** kişiyi özetler (doğum tarihi ve yeri, yaşı, yaşadığı yer, mesleği, anne babası, eşi, çocukları, notu). **Çoklu seç** ile birden çok kişi seçilince aralarındaki akrabalık sesli söylenir. Yolculukta hafif bir rüzgâr ve varışta iki notalık bir çıngırak duyulur (ses dosyası yoktur, tarayıcıda üretilir). Konuşma **yalnız cihazın kendi Türkçe sesiyle** yapılır; internet üzerinden çalışan sesler, adlar cihazdan çıkmasın diye kullanılmaz (cihazda yerel Türkçe ses yoksa bir uyarı görünür).
 - **Bayat damgası:** Kişi sayısı artık kırmızı değil, koyu zemin üstünde altın rengiyle, göze batmadan durur.
 
+### v47: Soyağacında kendinden sonra gelenler, çekirdek aile kutuları, dikey tablo, yeni anlatım, hızlı giriş
+
+- **Kişi kartı:** Başlığın altında **"Kendisinden sonra N kişi"** yazar: çocukları, torunları, torunlarının çocukları… hepsinin toplamı (evlilikle gelenler sayılmaz). Dokununca kuşak kuşak kimler olduğu açılır; adlara dokununca o kişinin kartına geçilir.
+- **Kişiler listesi:** Her satırın sağında iki sayı vardır; başlıkları **Yaş** ve **Çocuğu**. İkincisi, o kişiden sonra gelenlerin (çocuk, torun…) toplamıdır.
+- **Çekirdek aile:** Listenin üstündeki düğme herkesi çekirdek ailelere ayırır. Her aile (anne, baba, çocukları) kendi renginde bir çerçevenin içindedir; başlığında çocuk sayısı ve "kendilerinden sonra N kişi" yazar. Kendi ailesini kuran çocuk iki kutuda da görünür. Aile renkleri artık yedi aileye kadar birbirinden ayrıdır.
+- **Tablo: Yatay / Dikey:** Tablo görünümünde iki seçenek vardır (seçim hatırlanır). **Yatay** eski düzendir: kardeşler yan yana, kuşaklar aşağıya doğru. **Dikey**de her aile bir satırdır, çocuklar ana babalarının altında bir basamak içeride durur; ağaç dar ve uzundur, telefonda yana kaydırmadan yukarıdan aşağıya okunur.
+- **Sesli anlatım:** Kişinin özeti artık kısa bir yaşam öyküsü gibi kurulur ("1930 yılında Adıyaman'da doğdu…"). Yaşayanlar için şimdiki zaman ("yaşıyor", "evli"), vefat edenler için geçmiş zaman ("yaşadı", "evliydi", "çocuğu oldu") kullanılır. Kişi için yazılan **not** öykünün sonuna eklenir. Metin cümle cümle okunur; cihazda birden çok Türkçe ses varsa en iyisi seçilir. Ses yine yalnız cihazın kendi sesidir, adlar dışarı gitmez.
+- **Hızlı giriş:** Soyağacı'nın üst sırasında yeni bir başlıktır. Üç kısa adımla kişi eklenir: **adı** yazılır, **kiminle ilişkili** olduğu açılır listeden seçilir, **yakınlığı** (annesi, babası, eşi, oğlu, kızı, kardeşi) seçilir. Kişi bu kadarıyla ağaca eklenir, pencere sıradaki kişi için açık kalır. Doğum tarihi, yer, not gibi ayrıntılar sonra kişinin kartındaki "Düzenle" ile doldurulur.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
@@ -277,7 +286,7 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `journal.js` | Açılış başlığı, giriş ekranındaki samuray açılışı (v40) ve hikâye takvimi |
 | `takvim.js` | Takvim penceresi, hatırlatmalar, uyarılar ve simgedeki sayı |
 | `hizli.js` | Hızlı Bilgi: kartvizitler, fatura bilgileri, IBAN, seçim ve paylaşım |
-| `soy.js` | Soyağacı (v41; v43'te maket görünümü; v44'te kuşak tablosu, kişinin kendi soyu ve Türkiye haritası; v45'te akrabalık, Kişiler listesi, bölge renkli harita ve yolculuk; v46'da aile renkleri, sesli özet, il / ilçe / not): üç boyutlu ağaç, kabartma harita zemini, ad etiketleri, kişi kartı ve formu |
+| `soy.js` | Soyağacı (v41; v43'te maket görünümü; v44'te kuşak tablosu, kişinin kendi soyu ve Türkiye haritası; v45'te akrabalık, Kişiler listesi, bölge renkli harita ve yolculuk; v46'da aile renkleri, sesli özet, il / ilçe / not; v47'de kendinden sonra gelenler, çekirdek aile kutuları, dikey tablo): üç boyutlu ağaç, kabartma harita zemini, ad etiketleri, kişi kartı ve formu |
 | `butce.js` | Kişisel Bütçe (v41): gelir, gider, kalemler ve fatura fotoğrafından hızlı gider |
 | `liste.js` | Şirket bilgileri ve IBAN'ların Excel görünümünde önizlemesi, kopyalama ve `.xlsx` çıktısı |
 | `post.js` | Kartvizit görselleri (tuvalde, cihazda çizilir) ve e-postaya yapışan renkli kartvizit |

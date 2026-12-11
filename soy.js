@@ -187,6 +187,25 @@ window.AnahtarSoy = (() => {
   const dogumNo = (k) => { const d = gun(k.dt); return d ? d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() : (yil(k.dt) || 9999) * 10000; };
   const yasSirasi = (a, b) => dogumNo(a) - dogumNo(b) || tamAd(a).localeCompare(tamAd(b), 'tr');
   const cocuklar = (id) => [...K.values()].filter((k) => k.anne === id || k.baba === id).sort(yasSirasi);
+  /* v47 · kendinden sonra gelenler: çocuklar, torunlar, onların çocukları… kuşak kuşak (evlilikle gelenler sayılmaz) */
+  let SOY = new Map();
+  function sonrakiler(id) {
+    if (SOY.has(id)) return SOY.get(id);
+    const kat = [], gorulen = new Set([id]);
+    let sira = [id];
+    while (sira.length && kat.length < 40) {
+      const yeni = [];
+      for (const p of sira) for (const c of cocuklar(p)) if (!gorulen.has(c.id)) { gorulen.add(c.id); yeni.push(c); }
+      if (!yeni.length) break;
+      kat.push(yeni.sort(yasSirasi)); sira = yeni.map((c) => c.id);
+    }
+    const o = { kat, toplam: kat.reduce((s, x) => s + x.length, 0) };
+    SOY.set(id, o);
+    return o;
+  }
+  const KAT_AD = ['Çocukları', 'Torunları', 'Torunlarının çocukları', 'Torunlarının torunları'], KAT_KISA = ['çocuk', 'torun', 'torun çocuğu', 'torunun torunu'];
+  const katAdi = (i) => KAT_AD[i] || `${i + 1}. kuşaktan torunları`;
+  const sonraOzet = (o) => o.kat.map((x, i) => `${x.length} ${KAT_KISA[i] || (i + 1) + '. kuşak torun'}`).join(', ');
   const kardesler = (k) => [...K.values()].filter((x) => x.id !== k.id && ((k.anne && x.anne === k.anne) || (k.baba && x.baba === k.baba))).sort(yasSirasi);
   const esler = (k) => k.es.map((id) => K.get(id)).filter(Boolean);
   const ben = () => [...K.values()].find((k) => k.ben) || null;
@@ -399,7 +418,7 @@ window.AnahtarSoy = (() => {
     return { G, grup, kopru, kusak, enAz, enCok };
   }
   function kur() {
-    A = null; KZ = 1; HK = 1; RENK = new Map();
+    A = null; KZ = 1; HK = 1; RENK = new Map(); SOY = new Map();
     const o = gruplar(null, ben());
     if (!o) return;
     const { G, grup, kopru, kusak, enAz, enCok } = o, b = ben() || K.get(G[0].capa);
@@ -475,12 +494,16 @@ window.AnahtarSoy = (() => {
     if (!A) return;
     const { G, kopru } = A, N = AILE_R.length, no = new Map();
     const aile = (g) => g.cocuk.length > 0 || g.kisiler.length > 1 || kopru.some((q) => q.kimden === g.no);
+    /* v47: her aileye, ana babasının renginden farklı ve o ana dek en az kullanılmış renk verilir:
+       yedi aileye kadar herkesin rengi ayrıdır (çekirdek aile kutuları birbirine karışmaz) */
+    const say = new Array(N).fill(0);
+    const renkSec = (yasak, tercih) => { let en = -1; for (let i = 0; i < N; i++) { const c = (tercih + i) % N; if (c !== yasak && (en < 0 || say[c] < say[en])) en = c; } say[en]++; return en; };
     const gez = (g, renk) => {
       no.set(g.no, renk);
       let j = 0;
-      for (const c of g.cocuk) { const x = G[c]; if (aile(x)) gez(x, (renk + 1 + (j++ % (N - 1))) % N); }
+      for (const c of g.cocuk) { const x = G[c]; if (aile(x)) gez(x, renkSec(renk, (renk + 1 + (j++ % (N - 1))) % N)); }
     };
-    G.filter((g) => g.ust < 0).forEach((g, i) => gez(g, (i * 3) % N));
+    G.filter((g) => g.ust < 0).forEach((g, i) => gez(g, aile(g) ? renkSec(-1, (i * 3) % N) : (i * 3) % N));
     for (const g of G) for (const id of g.kisiler) {
       let alt = no.has(g.no) ? no.get(g.no) : -1, ust = -1;
       if (id === g.capa && g.ust >= 0) ust = no.get(G[g.ust].no);
@@ -973,8 +996,24 @@ window.AnahtarSoy = (() => {
     $('soy-herkes').addEventListener('click', () => listeAc(!$('soy-liste').classList.contains('acik')));
     $('soy-ara').addEventListener('input', listeCiz);
     $('soy-coklu').addEventListener('click', () => { dokundu(); coklu = !coklu; if (!coklu) secilenler = []; listeCiz(); cokluIsaretle(); });
+    /* v47: Kişiler listesinde çekirdek aile kutuları · tabloda Yatay / Dikey */
+    $('soy-aile').addEventListener('click', () => { dokundu(); aileGor = !aileGor; $('soy-liste-ic').scrollTop = 0; listeCiz(); });
+    const yonYaz = () => { $('soy-yon-y').setAttribute('aria-pressed', String(!tabloYon)); $('soy-yon-d').setAttribute('aria-pressed', String(!!tabloYon)); };
+    yonYaz();
+    for (const [id, dik] of [['soy-yon-y', false], ['soy-yon-d', true]]) $(id).addEventListener('click', () => {
+      dokundu();
+      if (!!tabloYon === dik) return;
+      tabloYon = dik ? DIKEY : '';
+      try { localStorage.setItem('soy-tablo-yon', dik ? 'dikey' : 'yatay'); } catch { /* saklanamıyor */ }
+      yonYaz(); tabloCiz(); tabloSigdir(false, true);
+      if (secili) { kartCiz(); tabloOdak(secili); }
+    });
     $('soy-tema').addEventListener('click', () => { dokundu(); temaAyarla(TEMALAR[(TEMALAR.indexOf(tema) + 1) % TEMALAR.length]); if (api) api.bildir(`Tablo rengi: ${TEMA_AD[tema]}`); });
     $('soy-basla').addEventListener('click', () => formAc({ tur: 'ben' }));
+    $('soy-hizli').addEventListener('click', hizliAc);
+    $('soy-h-form').addEventListener('submit', (e) => { e.preventDefault(); hizliIleri(); });
+    $('soy-h-kim').addEventListener('change', () => { if ($('soy-h-kim').value && HZ >= 2) HZ = 3; hzSecim = -1; $('soy-h-hata').textContent = ''; hizliCiz(); });
+    $('soy-h-ad').addEventListener('input', () => { if (HZ >= 3) hizliCiz(); });
     $('dlg-soy').addEventListener('close', kapandi);
     $('soy-form').addEventListener('submit', (e) => { e.preventDefault(); kaydet(); });
     $('soy-foto-sec').addEventListener('click', () => $('soy-foto-dosya').click());
@@ -1007,19 +1046,27 @@ window.AnahtarSoy = (() => {
     return { w: Math.max(120, acik && !dar ? W - kart.offsetWidth - 24 : W), h: Math.max(100, acik && dar ? H - kart.offsetHeight - 16 : H) };
   }
 
-  // ---- tablo düzeni: her çift bir kutu grubudur; çocuklar bir alt şeritte, ana babalarının altında durur
+  // ---- tablo düzeni: her çift bir kutu grubudur; çocuklar bir sonraki şeritte, ana babalarının hizasında durur
+  /* v47 · iki yön: Yatay'da kardeşler yan yana dizilir, kuşaklar aşağıya iner; Dikey'de kardeşler alt alta dizilir,
+     kuşaklar sağa doğru ilerler (telefonun boyuna daha iyi oturur). Hesap tek eksen çiftiyle yapılır:
+     a = kardeşlerin dizildiği eksen, b = kuşak ekseni; yatayda (a, b) = (x, y), dikeyde (a, b) = (y, x). */
   const HW = 152, HH = 58, HG = 18, KG = 24, AGB = 70, SH = 128;
-  function tabloDuzen(o, anaId, sol, ken) {
+  const DIKEY = 'basamak'; // Dikey düğmesinin açtığı düzen: 'basamak' (alt alta, içeri girintili) ya da 'sutun' (kuşaklar yan yana sütun)
+  let tabloYon = ''; // '' = yatay
+  try { const y = localStorage.getItem('soy-tablo-yon'); tabloYon = y === 'dikey' ? DIKEY : y === 'sutun' || y === 'basamak' ? y : ''; } catch { /* okunamıyor */ }
+  function tabloDuzen(o, anaId, sol, ken, dik) {
     const { G, grup, kopru, kusak, enAz } = o;
-    const kendi = (g) => g.kisiler.length * HW + (g.kisiler.length - 1) * HG;
+    const U = dik ? HH : HW, V = dik ? HW : HH, kg = dik ? 16 : KG, agb = dik ? 46 : AGB, S = dik ? HW + 78 : SH;
+    const P = (a, b) => (dik ? `${b} ${a}` : `${a} ${b}`);
+    const kendi = (g) => g.kisiler.length * U + (g.kisiler.length - 1) * HG;
     const tw = new Map(), cx = new Map();
-    const olc = (n) => { let alt = 0; G[n].cocuk.forEach((c, i) => { alt += olc(c) + (i ? KG : 0); }); const w = Math.max(kendi(G[n]), alt); tw.set(n, w); return w; };
+    const olc = (n) => { let alt = 0; G[n].cocuk.forEach((c, i) => { alt += olc(c) + (i ? kg : 0); }); const w = Math.max(kendi(G[n]), alt); tw.set(n, w); return w; };
     const koy = (n, x0) => {
       const g = G[n], w = tw.get(n);
       let alt = 0;
-      g.cocuk.forEach((c, i) => { alt += tw.get(c) + (i ? KG : 0); });
+      g.cocuk.forEach((c, i) => { alt += tw.get(c) + (i ? kg : 0); });
       let x = x0 + (w - alt) / 2;
-      for (const c of g.cocuk) { koy(c, x); x += tw.get(c) + KG; }
+      for (const c of g.cocuk) { koy(c, x); x += tw.get(c) + kg; }
       const orta = g.cocuk.length ? (cx.get(g.cocuk[0]) + cx.get(g.cocuk[g.cocuk.length - 1])) / 2 : x0 + w / 2;
       cx.set(n, sinirla(orta, x0 + kendi(g) / 2, x0 + w - kendi(g) / 2));
     };
@@ -1030,7 +1077,7 @@ window.AnahtarSoy = (() => {
     const x0lar = new Map([[ana, 0]]);
     koy(ana, 0);
     /* evlilikle bağlı öbür soylar, bağlandıkları kişinin durduğu yana dizilir */
-    let solUc = -AGB, sagUc = tw.get(ana) + AGB;
+    let solUc = -agb, sagUc = tw.get(ana) + agb;
     for (const r of kokler.filter((x) => x !== ana).sort((p, q) => tw.get(q) - tw.get(p))) {
       let solda = false;
       for (const q of kopru) {
@@ -1042,35 +1089,77 @@ window.AnahtarSoy = (() => {
       }
       const x0 = solda ? solUc - tw.get(r) : sagUc;
       koy(r, x0); x0lar.set(r, x0);
-      if (solda) solUc = x0 - AGB; else sagUc = x0 + tw.get(r) + AGB;
+      if (solda) solUc = x0 - agb; else sagUc = x0 + tw.get(r) + agb;
     }
     const kaydir = sol - Math.min(...x0lar.values());
-    const gy = (g) => ken + (kusak.get(g.capa) - enAz) * SH, yer = new Map(), yollar = [];
-    let maxX = 0, maxK = 0;
+    const gb = (g) => ken + (kusak.get(g.capa) - enAz) * S, yer = new Map(), ab = new Map(), yollar = [];
+    let maxA = 0, maxK = 0;
     for (const g of G) {
-      const x0 = cx.get(g.no) + kaydir - kendi(g) / 2, y = gy(g);
-      g.kisiler.forEach((id, i) => yer.set(id, [x0 + i * (HW + HG), y]));
-      maxX = Math.max(maxX, x0 + kendi(g)); maxK = Math.max(maxK, kusak.get(g.capa) - enAz);
+      const a0 = cx.get(g.no) + kaydir - kendi(g) / 2, b = gb(g);
+      g.kisiler.forEach((id, i) => { const a = a0 + i * (U + HG); ab.set(id, a); yer.set(id, dik ? [b, a] : [a, b]); });
+      maxA = Math.max(maxA, a0 + kendi(g)); maxK = Math.max(maxK, kusak.get(g.capa) - enAz);
     }
     for (const g of G) {
-      const y = gy(g);
-      for (let i = 1; i < g.kisiler.length; i++) { const x = yer.get(g.kisiler[i])[0]; yollar.push({ tur: 'es', d: `M${x - HG} ${y + HH / 2}H${x}`, yx: x - HG / 2, yy: y + HH / 2 }); }
+      const b = gb(g);
+      for (let i = 1; i < g.kisiler.length; i++) {
+        const a = ab.get(g.kisiler[i]), ya = a - HG / 2, yb = b + V / 2;
+        yollar.push({ tur: 'es', d: `M${P(a - HG, yb)}L${P(a, yb)}`, yx: dik ? yb : ya, yy: dik ? ya : yb });
+      }
       const ur = RENK.get(g.capa); // dal, çocuğun geldiği ailenin rengindedir
       if (g.ust >= 0) {
-        const p = G[g.ust], px = cx.get(p.no) + kaydir, py = gy(p) + HH, ax = yer.get(g.capa)[0] + HW / 2, my = y - (SH - HH) / 2;
-        const r = Math.min(14, Math.abs(ax - px) / 2), yon = ax > px ? 1 : -1; // köşeler yuvarlak: dal gibi kıvrılır
-        yollar.push({ tur: 'dal', renk: ur && ur.ust >= 0 ? AILE_R[ur.ust] : '', d: r < 1 ? `M${px} ${py}V${y}` : `M${px} ${py}V${my - r}Q${px} ${my} ${px + yon * r} ${my}H${ax - yon * r}Q${ax} ${my} ${ax} ${my + r}V${y}` });
+        const p = G[g.ust], pa = cx.get(p.no) + kaydir, pb = gb(p) + V, ca = ab.get(g.capa) + U / 2, mb = b - (S - V) / 2;
+        const r = Math.min(14, Math.abs(ca - pa) / 2), yon = ca > pa ? 1 : -1; // köşeler yuvarlak: dal gibi kıvrılır
+        yollar.push({ tur: 'dal', renk: ur && ur.ust >= 0 ? AILE_R[ur.ust] : '', d: r < 1 ? `M${P(pa, pb)}L${P(pa, b)}` : `M${P(pa, pb)}L${P(pa, mb - r)}Q${P(pa, mb)} ${P(pa + yon * r, mb)}L${P(ca - yon * r, mb)}Q${P(ca, mb)} ${P(ca, mb + r)}L${P(ca, b)}` });
       }
     }
     for (const q of kopru) {
-      const p = G[q.kimden], px = cx.get(p.no) + kaydir, py = gy(p) + HH, [kx, ky] = yer.get(q.kisi), ax = kx + HW / 2;
+      const p = G[q.kimden], pa = cx.get(p.no) + kaydir, pb = gb(p) + V, ca = ab.get(q.kisi) + U / 2, kb = gb(G[q.kime]);
       const br = RENK.get(q.kisi);
-      yollar.push({ tur: 'bag', renk: br && br.ust >= 0 ? AILE_R[br.ust] : '', d: `M${px} ${py}C${px} ${py + 48},${ax} ${ky - 48},${ax} ${ky}` });
+      yollar.push({ tur: 'bag', renk: br && br.ust >= 0 ? AILE_R[br.ust] : '', d: `M${P(pa, pb)}C${P(pa, pb + 48)},${P(ca, kb - 48)},${P(ca, kb)}` });
     }
     const satirlar = [];
-    for (let n = 0; n <= maxK; n++) satirlar.push({ n, y: ken + n * SH });
-    return { w: maxX + ken, h: ken * 2 + maxK * SH + HH, yer, yollar, satirlar };
+    for (let n = 0; n <= maxK; n++) satirlar.push({ n, y: ken + n * S });
+    const boyA = maxA + ken, boyB = ken * 2 + maxK * S + V;
+    return { w: dik ? boyB : boyA, h: dik ? boyA : boyB, yer, yollar, satirlar, dik: !!dik, halkaDik: !!dik, S, V };
   }
+  /* v47 · basamaklı düzen: her aile bir satırdır, çocuklar ana babalarının altında bir basamak içeride durur.
+     Ağaç dar ve uzundur: telefonda yana kaydırmadan, yukarıdan aşağıya okunur. */
+  function tabloBasamak(o, anaId, sol, ken) {
+    const { G, grup, kopru, kusak, enAz } = o, GIR = 34, AR = 14, AGB2 = 30;
+    const yer = new Map(), yollar = [], gx = new Map(), gy = new Map(), son = new Map();
+    const sira = (g) => [g.capa, ...g.kisiler.filter((id) => id !== g.capa)]; // dal soyun çocuğuna iner: o başta, eşi yanında
+    const kokOf = (n) => { let i = 0; while (G[n].ust >= 0 && i++ < G.length) n = G[n].ust; return n; };
+    const kokler = G.filter((g) => g.ust < 0).map((g) => g.no);
+    const ana = kokOf(grup.has(anaId) ? grup.get(anaId) : kokler[0]);
+    let y = ken, maxX = 0, maxK = 0;
+    const koy = (n) => {
+      const g = G[n], d = kusak.get(g.capa) - enAz, x = sol + d * GIR, L = sira(g);
+      gx.set(n, x); gy.set(n, y);
+      L.forEach((id, i) => { yer.set(id, [x + i * (HW + HG), y]); if (i) yollar.push({ tur: 'es', d: `M${x + i * (HW + HG) - HG} ${y + HH / 2}H${x + i * (HW + HG)}`, yx: x + i * (HW + HG) - HG / 2, yy: y + HH / 2 }); });
+      son.set(n, x + L.length * (HW + HG) - HG);
+      maxX = Math.max(maxX, son.get(n)); maxK = Math.max(maxK, d);
+      y += HH + AR;
+      for (const c of g.cocuk) koy(c);
+    };
+    for (const r of [ana, ...kokler.filter((x) => x !== ana)]) { koy(r); y += AGB2; }
+    for (const g of G) if (g.ust >= 0) {
+      const ur = RENK.get(g.capa), tx = gx.get(g.ust) + 16, py = gy.get(g.ust) + HH, cx = gx.get(g.no), cy = gy.get(g.no) + HH / 2, r = Math.min(10, (cx - tx) / 2);
+      yollar.push({ tur: 'dal', renk: ur && ur.ust >= 0 ? AILE_R[ur.ust] : '', d: r < 1 ? `M${tx} ${py}V${cy}` : `M${tx} ${py}V${cy - r}Q${tx} ${cy} ${tx + r} ${cy}H${cx}` });
+    }
+    /* evlilikle gelen kişinin kendi ana babası başka bir kökte durur: bağ sağ kenardan dolanır */
+    for (const q of kopru) {
+      const p = yer.get(q.kisi), br = RENK.get(q.kisi);
+      if (!p || !gy.has(q.kimden)) continue;
+      const px = son.get(q.kimden), py = gy.get(q.kimden) + HH / 2, sonda = p[0] + HW >= son.get(q.kime) - 1;
+      const tx = sonda ? p[0] + HW : p[0] + HW / 2, ty = sonda ? p[1] + HH / 2 : p[1], dis = Math.max(px, tx) + 46;
+      yollar.push({ tur: 'bag', renk: br && br.ust >= 0 ? AILE_R[br.ust] : '', d: sonda ? `M${px} ${py}C${dis} ${py},${dis} ${ty},${tx} ${ty}` : `M${px} ${py}C${px + 46} ${py},${tx} ${ty - 56},${tx} ${ty}` });
+      maxX = Math.max(maxX, dis - 10);
+    }
+    const satirlar = [];
+    for (let n = 0; n <= maxK; n++) satirlar.push({ n, y: sol + n * GIR });
+    return { w: maxX + ken, h: y - AGB2 + ken, yer, yollar, satirlar, dik: true, bas: true, S: GIR, V: GIR - 16 };
+  }
+  const tabloYap = (o, anaId, kucuk2) => (tabloYon === 'basamak' ? tabloBasamak(o, anaId, kucuk2 ? 10 : 18, kucuk2 ? 10 : 46) : tabloDuzen(o, anaId, kucuk2 ? 10 : tabloYon ? 78 : 96, kucuk2 ? 10 : 46, !!tabloYon));
   const SVGNS = 'http://www.w3.org/2000/svg';
   const svgEl = (ad, oz) => { const e = document.createElementNS(SVGNS, ad); for (const k in oz) e.setAttribute(k, oz[k]); return e; };
   function hucre(k) {
@@ -1087,22 +1176,23 @@ window.AnahtarSoy = (() => {
     kap.replaceChildren();
     kap.style.width = d.w + 'px'; kap.style.height = d.h + 'px';
     if (serit) for (const s of d.satirlar) {
-      const r = el('div', `soy-serit k${s.n % 6}${s.n % 2 ? ' tek' : ''}`);
-      r.style.top = (s.y - (SH - HH) / 2) + 'px'; r.style.height = SH + 'px';
-      r.appendChild(el('span', '', `${s.n + 1}. kuşak`));
+      const r = el('div', `soy-serit k${s.n % 6}${s.n % 2 ? ' tek' : ''}${d.dik ? ' dik' : ''}${d.bas ? ' bas' : ''}`);
+      if (d.dik) { r.style.left = (s.y - (d.S - d.V) / 2) + 'px'; r.style.width = d.S + 'px'; }
+      else { r.style.top = (s.y - (d.S - d.V) / 2) + 'px'; r.style.height = d.S + 'px'; }
+      r.appendChild(el('span', '', d.bas ? `${s.n + 1}.` : `${s.n + 1}. kuşak`));
       kap.appendChild(r);
     }
     const svg = svgEl('svg', { width: d.w, height: d.h, viewBox: `0 0 ${d.w} ${d.h}`, class: 'soy-cizgi', 'aria-hidden': 'true' });
     for (const y of d.yollar) if (y.tur !== 'es') svg.appendChild(svgEl('path', { d: y.d, class: 'alt' })); // açık bir hale: renkli dal her artalanda okunur
     for (const y of d.yollar) { const p = svgEl('path', { d: y.d, class: y.tur }); if (y.renk) p.style.stroke = y.renk; svg.appendChild(p); }
-    for (const y of d.yollar) if (y.tur === 'es') for (const dx of [-3.2, 3.2]) svg.appendChild(svgEl('circle', { cx: y.yx + dx, cy: y.yy, r: 4.8, class: 'yuzuk' })); // evlilik: iç içe iki halka
+    for (const y of d.yollar) if (y.tur === 'es') for (const dx of [-3.2, 3.2]) svg.appendChild(svgEl('circle', { cx: y.yx + (d.halkaDik ? 0 : dx), cy: y.yy + (d.halkaDik ? dx : 0), r: 4.8, class: 'yuzuk' })); // evlilik: iç içe iki halka
     kap.appendChild(svg);
     for (const [id, [x, y]] of d.yer) { const b = hucre(K.get(id)); b.style.left = x + 'px'; b.style.top = y + 'px'; kap.appendChild(b); }
   }
   let TD = null; // ana tablonun düzeni
   const TT = { x: 0, y: 0, s: 1 }, TH2 = { x: 0, y: 0, s: 1 };
   function tabloCiz() {
-    TD = A ? tabloDuzen(A, (ben() || {}).id, 96, 46) : null;
+    TD = A ? tabloYap(A, (ben() || {}).id, false) : null;
     if (!TD) { $('soy-tablo-ic').replaceChildren(); return; }
     tabloKur($('soy-tablo-ic'), TD, true);
     $('soy-tablo').classList.toggle('odakli', !!secili);
@@ -1111,7 +1201,12 @@ window.AnahtarSoy = (() => {
     if (!TD) return;
     const a = bosAlan(), b = ben(), p = b && TD.yer.get(b.id);
     let s = sinirla(Math.min(a.w / TD.w, a.h / TD.h) * 0.96, 0.04, 1.3), mx = TD.w / 2, my = TD.h / 2;
-    if (!tum && s < 0.72) { // sığmıyorsa okunur boyda, benim çevrem ortada
+    if (!tum && TD.bas) { // basamaklı düzen ene sığdırılır: yalnız aşağı kaydırılır
+      s = sinirla(a.w / TD.w * 0.97, 0.55, 1.05);
+      const yx = a.w / 2 / s, yy = a.h / 2 / s;
+      if (TD.w * s > a.w) mx = sinirla(p ? p[0] + HW / 2 : mx, yx, TD.w - yx);
+      if (TD.h * s > a.h) my = sinirla(p ? p[1] + HH / 2 : my, yy, TD.h - yy);
+    } else if (!tum && s < 0.72) { // sığmıyorsa okunur boyda, benim çevrem ortada
       s = 0.72;
       const yx = a.w / 2 / s, yy = a.h / 2 / s;
       if (TD.w * s > a.w) mx = sinirla(p ? p[0] + HW / 2 : mx, yx, TD.w - yx);
@@ -1157,7 +1252,7 @@ window.AnahtarSoy = (() => {
     if (S.size < 2) return null;
     const o = gruplar(S, k);
     if (!o) return null;
-    const d = tabloDuzen(o, k.id, 10, 10), olcek = 0.76;
+    const d = tabloYap(o, k.id, true), olcek = 0.76;
     const kutu = el('div', 'soy-soy'), dis = el('div', 'soy-soy-dis'), ic = el('div', 'soy-tablo-ic mini');
     tabloKur(ic, d, false);
     dis.style.width = Math.ceil(d.w * olcek) + 'px'; dis.style.height = Math.ceil(d.h * olcek) + 'px';
@@ -1802,9 +1897,11 @@ window.AnahtarSoy = (() => {
     parmak.clear(); yolcuSil(); sesKapat();
     $('dlg-soy').classList.remove('tam'); $('soy-tam').setAttribute('aria-pressed', 'false'); $('soy-tam').textContent = 'Tam sayfa';
     if ($('dlg-soy-kisi').open) $('dlg-soy-kisi').close();
+    if ($('dlg-soy-hizli').open) $('dlg-soy-hizli').close();
   }
   /* kilitlenince hiçbir ad, fotoğraf ya da çizim kalmaz */
   function temizle() {
+    hizliSil();
     if ($('dlg-soy-kisi').open) $('dlg-soy-kisi').close();
     if ($('dlg-soy').open) $('dlg-soy').close();
     cancelAnimationFrame(kare); kare = 0;
@@ -1829,6 +1926,7 @@ window.AnahtarSoy = (() => {
     $('soy-adet').setAttribute('aria-label', `Ağaçta ${K.size} kişi var`);
     $('soy-ben').hidden = !ben();
     $('soy-herkes').hidden = K.size < 2;
+    $('soy-hizli').hidden = K.size < 1;
     $('soy-herkes').replaceChildren(document.createTextNode('Kişiler'), el('b', '', String(K.size)));
     rozetYaz();
   }
@@ -1912,6 +2010,22 @@ window.AnahtarSoy = (() => {
       bas.append(kapat, yol, kim, kus);
       bas.addEventListener('click', (e) => { if (kutu.classList.contains('kucuk') && !e.target.closest('button')) { yolcuDur(); kartBuyut(); } });
       kutu.append(bas);
+      /* v47: kendisinden sonra gelenler: toplam sayı; dokununca kuşak kuşak kimler olduğu açılır */
+      const sn = sonrakiler(k.id), sonra = el('div', 'soy-sonra');
+      if (sn.toplam) {
+        const ayr = el('dl', 'soy-yakinlar soy-sonra-liste');
+        ayr.hidden = true;
+        sn.kat.forEach((L, i) => { const dd = el('dd'); for (const x of L) dd.appendChild(cip(x)); ayr.append(el('dt', '', `${katAdi(i)} (${L.length})`), dd); });
+        const ac = dugme('soy-sonra-ac', '', () => { const a = ac.getAttribute('aria-expanded') !== 'true'; ac.setAttribute('aria-expanded', String(a)); ayr.hidden = !a; });
+        ac.setAttribute('aria-expanded', 'false');
+        const yazi2 = el('span', '');
+        const alt = el('small', '', sonraOzet(sn));
+        alt.appendChild(el('i', '', ' · kimler olduğunu görmek için dokun'));
+        yazi2.append(el('strong', '', `Kendisinden sonra ${sn.toplam} kişi`), alt);
+        ac.append(el('b', '', String(sn.toplam)), yazi2);
+        sonra.append(ac, ayr);
+      } else sonra.appendChild(el('p', 'soy-sonra-yok', 'Kendisinden sonra kayıtlı kimse yok.'));
+      kutu.append(sonra);
       /* kendi soyu: bu kişiden dallanan ayrı bir ağaç */
       soy = soyKutusu(k);
       if (soy) kutu.append(el('h4', 'soy-alt-baslik', 'Kendi soy ağacı'), soy.kutu);
@@ -1977,23 +2091,58 @@ window.AnahtarSoy = (() => {
     const kutu = $('soy-liste-ic');
     kutu.replaceChildren();
     $('soy-coklu').setAttribute('aria-pressed', String(coklu));
-    $('soy-liste-not').textContent = coklu ? 'Akrabalığını görmek istediğin kişilere dokun (en çok 6 kişi).' : 'En yaşlıdan gence. Kişiye dokun: yeri gösterilir.';
-    liste.forEach((k, i) => {
-      const secik = secilenler.includes(k.id), yas = yasi(k);
+    $('soy-aile').setAttribute('aria-pressed', String(aileGor));
+    $('soy-liste-not').textContent = coklu ? 'Akrabalığını görmek istediğin kişilere dokun (en çok 6 kişi).' : aileGor ? 'Her kutu bir çekirdek aile: anne, baba ve çocukları. Kişiye dokun: yeri gösterilir.' : 'En yaşlıdan gence. Kişiye dokun: yeri gösterilir.';
+    /* v47: iki sayı sütunu: Yaş ve Çocuğu (kendisinden sonra gelen çocuk, torun… toplamı) */
+    const satir = (k, i, sira, rol) => {
+      const secik = secilenler.includes(k.id), yas = yasi(k), sn = sonrakiler(k.id).toplam;
       const b = dugme(`soy-satir${k.c ? ' c-' + k.c : ''}${k.vt ? ' vefat' : ''}${secik ? ' secik' : ''}`, '', () => { if (coklu) cokluDokun(k.id); else { listeAc(false); sec(k.id); } });
       if (coklu) b.setAttribute('aria-pressed', String(secik));
+      b.setAttribute('aria-label', `${tamAd(k)}${rol ? ', ' + rol : ''}${yas != null && yas >= 0 ? ', ' + yas + ' yaşında' : ''}, kendisinden sonra ${sn} kişi`);
       const y = el('span', 'soy-satir-yazi');
-      y.append(el('b', '', tamAd(k)), el('small', '', [tarihYaz(k.dt) || 'doğum tarihi yok', k.vt ? `vefat ${tarihYaz(k.vt)}`.trim() : (k.il || k.yer)].filter(Boolean).join(' · ')));
+      y.append(el('b', '', tamAd(k)), el('small', '', [rol, tarihYaz(k.dt) || 'doğum tarihi yok', k.vt ? `vefat ${tarihYaz(k.vt)}`.trim() : (k.il || k.yer)].filter(Boolean).join(' · ')));
       /* v46: listede ad kısaltması yok; solda çekirdek ailenin rengi (fotoğraf varsa fotoğraf) durur */
       const iz2 = k.f ? rozet(k, 'kucuk') : el('i', 'soy-renk');
       if (!k.f && aileRengi(k.id)) iz2.style.setProperty('--c', aileRengi(k.id));
-      b.append(el('i', 'soy-sira', String(i + 1)), iz2, y);
-      if (yas != null && yas >= 0) b.appendChild(el('em', 'soy-yas', String(yas)));
+      if (sira) b.appendChild(el('i', 'soy-sira', String(sira)));
+      b.append(iz2, y, el('em', 'soy-yas' + (yas != null && yas >= 0 ? '' : ' bos'), yas != null && yas >= 0 ? String(yas) : '–'), el('em', 'soy-soyu' + (sn ? '' : ' bos'), sn ? String(sn) : '–'));
       b.style.setProperty('--n', String(Math.min(i, 16)));
-      kutu.appendChild(b);
-    });
-    if (!liste.length) kutu.appendChild(el('p', 'soy-liste-bos', 'Eşleşen kişi yok.'));
+      return b;
+    };
+    let adet = 0;
+    if (aileGor) {
+      /* çekirdek aile kutuları: her aile kendi renginde bir çerçevede; kendi ailesini kuran çocuk iki kutuda da görünür */
+      for (const a of aileler()) {
+        const uyeler = [...a.buyukler, ...a.cocuk];
+        if (q && !uyeler.some((k) => duz(tamAd(k)).includes(q))) continue;
+        const kap = el('section', 'soy-aile'), bas = el('header', ''), erkek = a.buyukler.find((k) => k.c === 'e') || a.buyukler[0];
+        kap.style.setProperty('--c', a.renk);
+        const ad = a.buyukler.length > 1 || a.cocuk.length ? `${a.buyukler.map((k) => k.ad || tamAd(k)).join(' ve ')}${erkek.soyad ? ' ' + erkek.soyad : ''} ailesi` : tamAd(erkek);
+        bas.append(el('b', '', ad), el('small', '', `${a.cocuk.length ? a.cocuk.length + ' çocuk' : 'çocuk kaydı yok'} · kendilerinden sonra ${a.sonra} kişi`));
+        kap.appendChild(bas);
+        for (const k of a.buyukler) kap.appendChild(satir(k, adet++, 0, a.cocuk.length ? (k.c === 'e' ? 'baba' : k.c === 'k' ? 'anne' : 'eş') : (a.buyukler.length > 1 ? 'eş' : '')));
+        for (const k of a.cocuk) kap.appendChild(satir(k, adet++, 0, k.c === 'e' ? 'oğlu' : k.c === 'k' ? 'kızı' : 'çocuğu'));
+        kutu.appendChild(kap);
+      }
+    } else liste.forEach((k, i) => { kutu.appendChild(satir(k, i, i + 1, '')); adet++; });
+    if (!adet) kutu.appendChild(el('p', 'soy-liste-bos', 'Eşleşen kişi yok.'));
     iliskiCiz();
+  }
+  /* çekirdek aileler: dal grupları (anne, baba) ve çocukları; en yaşlı aileden gence */
+  let aileGor = false;
+  function aileler() {
+    if (!A) return [];
+    const { G, kopru } = A, L = [];
+    for (const g of G) {
+      const cocuk = [...new Set([...g.cocuk.map((c) => G[c].capa), ...kopru.filter((q) => q.kimden === g.no).map((q) => q.kisi)])].map((id) => K.get(id)).filter(Boolean).sort(yasSirasi);
+      const buyukler = g.kisiler.map((id) => K.get(id)).filter(Boolean);
+      if (!buyukler.length) continue;
+      if (!cocuk.length && buyukler.length < 2 && (g.ust >= 0 || kopru.some((q) => q.kisi === g.capa))) continue; // yalnız bir ailenin çocuğu: ana babasının kutusunda görünür
+      const r = RENK.get(g.capa), sonra = new Set();
+      for (const b of buyukler) for (const kat of sonrakiler(b.id).kat) for (const x of kat) sonra.add(x.id);
+      L.push({ buyukler, cocuk, renk: AILE_R[r && r.alt >= 0 ? r.alt : r && r.ust >= 0 ? r.ust : 0], sonra: sonra.size, yas: Math.min(...buyukler.map(dogumNo)) });
+    }
+    return L.sort((a, b) => a.yas - b.yas);
   }
   function cokluDokun(id) {
     const i = secilenler.indexOf(id);
@@ -2044,38 +2193,64 @@ window.AnahtarSoy = (() => {
   try { if (localStorage.getItem('soy-ses') === '0') sesAcik = false; } catch { /* okunamıyor */ }
   function soyle(metin, zorla) {
     if (!SS || !metin || (!sesAcik && !zorla)) return false;
-    const hepsi = SS.getVoices(), tr = hepsi.filter((x) => /^tr([-_]|$)/i.test(x.lang)), ses = tr.find((x) => x.localService) || null;
+    /* v47: cihazda birden çok yerel Türkçe ses varsa en iyisi seçilir (gelişmiş / doğal sesler öne alınır);
+       metin cümle cümle okunur: aralarda kısa bir nefes olur, uzun metin yarıda kesilmez */
+    const hepsi = SS.getVoices(), tr = hepsi.filter((x) => /^tr([-_]|$)/i.test(x.lang));
+    const puan = (x) => (/enhanced|premium|geli[sş]mi[sş]|natural|neural|do[gğ]al/i.test(x.name) ? 4 : 0) + (/google|microsoft|apple|siri/i.test(x.name) ? 1 : 0) + (x.default ? 0.5 : 0) - (/compact|eloquence|espeak/i.test(x.name) ? 3 : 0);
+    const ses = tr.filter((x) => x.localService).sort((a, b) => puan(b) - puan(a))[0] || null;
     if (hepsi.length && !ses) {
       if (zorla && api) api.bildir(tr.length ? 'Bu cihazdaki Türkçe ses internet üzerinden çalışıyor; adlar dışarı gitmesin diye kullanılmıyor.' : 'Bu cihazda Türkçe ses yüklü değil.');
       return false;
     }
     SS.cancel();
-    const u = new SpeechSynthesisUtterance(metin);
-    u.lang = 'tr-TR'; u.rate = 0.95;
-    if (ses) u.voice = ses;
-    SS.speak(u);
+    const L = Array.isArray(metin) ? metin : (metin.match(/[^.!?…]+[.!?…]*/g) || [metin]);
+    for (const s of L) {
+      const c = String(s).trim();
+      if (!c) continue;
+      const u = new SpeechSynthesisUtterance(c);
+      u.lang = 'tr-TR'; u.rate = 0.92; u.pitch = 1;
+      if (ses) u.voice = ses;
+      SS.speak(u);
+    }
     return true;
   }
   const sesKonusuyor = () => !!SS && (SS.speaking || SS.pending);
   function sesSus() { if (SS) SS.cancel(); }
   const adlar = (L) => { const a = L.map(tamAd); return a.length > 1 ? a.slice(0, -1).join(', ') + ' ve ' + a[a.length - 1] : a[0]; };
-  /* kişiyi özetleyen cümleler: ek gerektirmeyen yalın kalıplar (ad nasıl biterse bitsin doğru okunur) */
-  function kisiMetni(k) {
-    const c = [tamAd(k) + '.'], y = yakinlik(k), yas = yasi(k), an = K.get(k.anne), ba = K.get(k.baba), es = esler(k), co = cocuklar(k.id);
-    if (y && y !== 'Ben') c.push(`Bana göre: ${y}.`);
-    if (k.dt) c.push(`Doğum tarihi ${tarihSoz(k.dt)}.`);
-    if (k.dy) c.push(`Doğum yeri ${k.dy}.`);
-    if (k.vt) c.push(`Vefat tarihi ${tarihSoz(k.vt)}.` + (yas != null && yas >= 0 ? ` ${yas} yaşında vefat etti.` : ''));
-    else if (yas != null && yas >= 0) c.push(`${yas} yaşında.`);
-    if (k.il) c.push(`Yaşadığı yer ${[k.il, k.ilce].filter(Boolean).join(', ')}.`);
-    if (k.is) c.push(`Mesleği ${k.is}.`);
+  /* v47 · anlatım: kişinin kısa yaşam öyküsü, Türkçe eklerle kurulur ("1987'de", "Gaziantep'te", "İzmir'in Bornova
+     ilçesinde"). Yaşayan için şimdiki zaman ("yaşıyor", "evli"), vefat eden için geçmiş zaman ("yaşadı", "evliydi")
+     kullanılır; yazılan not öykünün sonuna eklenir. */
+  const SERT = /[fstkçşhp]$/, kucuk = (s) => s.toLocaleLowerCase('tr'), kalin = (s) => 'aıou'.includes(sonUnlu(s));
+  const BIRLER = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], ONLAR = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+  const sayiSonu = (n) => (n % 10 ? BIRLER[n % 10] : n % 100 ? ONLAR[(n % 100) / 10] : n % 1000 ? 'yüz' : n ? 'bin' : 'sıfır');
+  /* ekin uyacağı söyleniş: sonu rakamsa rakamın okunuşu ("1987" → "yedi"), değilse sözün kendisi */
+  const okunus = (s) => { const m = /(\d+)\s*$/.exec(s); return kucuk(m ? sayiSonu(+m[1]) : s.trim()); };
+  const TAMLAMA = /(başı|ağzı|pınarı|ovası|kalesi|hisarı|köprüsü|dağı|kocaeli|kırklareli)$/; // "Gölbaşı'nda", "Kocaeli'nde"
+  const de = (s) => { const o = okunus(s), n = TAMLAMA.test(o); return `${s.trim()}'${n ? 'n' : ''}${!n && SERT.test(o) ? 't' : 'd'}${kalin(o) ? 'a' : 'e'}`; };
+  const nin = (s) => { const o = okunus(s); return `${s.trim()}'${unluyleBiter(o) ? 'n' : ''}${unlu4(o)}n`; };
+  const idi = (s) => { const o = kucuk(s.trim()); return s.trim() + (unluyleBiter(o) ? 'y' : '') + (SERT.test(o) ? 't' : 'd') + unlu4(o); };
+  const tarihDe = (s) => (gun(s) ? de(tarihSoz(s)) : yil(s) ? `${yil(s)} yılında` : '');
+  const yerDe = (il, ilce) => (il && ilce ? `${nin(il)} ${ilce.trim()} ilçesinde` : de(il || ilce));
+  const kisaAdlar = (L) => { const a = L.map((x) => x.ad || tamAd(x)); return a.length > 1 ? a.slice(0, -1).join(', ') + ' ve ' + a[a.length - 1] : a[0]; };
+  function kisiCumleleri(k) {
+    const c = [], y = yakinlik(k), yas = yasi(k), yasVar = yas != null && yas >= 0, an = K.get(k.anne), ba = K.get(k.baba), es = esler(k), co = cocuklar(k.id), sn = sonrakiler(k.id), oldu = !!k.vt;
+    c.push(y && y !== 'Ben' ? `${tamAd(k)}, ${kucuk(y)}.` : `${tamAd(k)}.`);
+    const dogum = [tarihDe(k.dt), k.dy ? de(k.dy) : ''].filter(Boolean).join(' ');
+    if (dogum) c.push(`${dogum} doğdu.`);
+    if (oldu) { const v = [tarihDe(k.vt), yasVar ? `${yas} yaşında` : ''].filter(Boolean).join(', '); c.push(v ? `${v} vefat etti.` : 'Vefat etti.'); }
+    else if (yasVar) c.push(`Şimdi ${yas} yaşında.`);
+    if (k.il || k.ilce) c.push(oldu ? (k.il && !k.ilce && k.dy && duz(k.dy) === duz(k.il) ? `Ömrünü ${de(k.il)} geçirdi.` : `${yerDe(k.il, k.ilce)} yaşadı.`) : `${yerDe(k.il, k.ilce)} yaşıyor.`);
+    if (k.is) { const is = /^.[a-zçğıöşü]/.test(k.is) ? kucuk(k.is.charAt(0)) + k.is.slice(1) : k.is; c.push(oldu ? `Mesleği ${idi(is)}.` : `Mesleği ${is.trim()}.`); }
     if (an && ba) c.push(`Annesi ${tamAd(an)}, babası ${tamAd(ba)}.`); else if (an) c.push(`Annesi ${tamAd(an)}.`); else if (ba) c.push(`Babası ${tamAd(ba)}.`);
-    if (es.length) c.push(`${es.length > 1 ? 'Eşleri' : 'Eşi'} ${adlar(es)}.`);
-    if (co.length) c.push(`${co.length} çocuğu var: ${adlar(co)}.`);
-    if (k.not) c.push(`Not: ${k.not}`);
-    return c.join(' ');
+    if (es.length > 1) c.push(`Eşleri ${adlar(es)}.`);
+    else if (es.length) c.push(oldu ? `${tamAd(es[0])} ile evliydi.` : es[0].vt ? `Eşi ${tamAd(es[0])} vefat etti.` : `${tamAd(es[0])} ile evli.`);
+    if (co.length) c.push(`${co.length} çocuğu ${oldu ? 'oldu' : 'var'}: ${kisaAdlar(co)}.`);
+    if (sn.kat.length > 1) c.push(oldu ? `Ardında ${sn.toplam} kişilik bir soy bıraktı: ${sonraOzet(sn)}.` : `Soyundan toplam ${sn.toplam} kişi geliyor: ${sonraOzet(sn)}.`);
+    if (k.not) { const n = k.not.replace(/\s+/g, ' ').trim(); c.push(`Hakkında yazılan not: ${n}${/[.!?…]$/.test(n) ? '' : '.'}`); }
+    return c;
   }
-  function kisiOku(k) { if (api) api.dokun(); if (!SS) { if (api) api.bildir('Bu cihaz sesli okumayı desteklemiyor.'); return; } soyle(kisiMetni(k), true); }
+  const kisiMetni = (k) => kisiCumleleri(k).join(' ');
+  function kisiOku(k) { if (api) api.dokun(); if (!SS) { if (api) api.bildir('Bu cihaz sesli okumayı desteklemiyor.'); return; } soyle(kisiCumleleri(k), true); }
   /* çoklu seçimde: seçilenlerin akrabalığı sesli söylenir (üç kişiye kadar iki yönden, daha çoğunda tek yönden) */
   function akrabaMetni() {
     const S = secilenler.map((id) => K.get(id)).filter(Boolean), c = [];
@@ -2119,7 +2294,7 @@ window.AnahtarSoy = (() => {
     if (!sesAcik || !k) return;
     const a = sesBagi();
     if (a) { try { cin(a, [587.33, 880], 0.06); } catch { /* ses verilemedi */ } }
-    setTimeout(() => { if (secili === k.id && K.has(k.id)) soyle([tamAd(k) + '.', k.dy ? `Doğum yeri ${k.dy}.` : '', k.il ? `Yaşadığı yer ${[k.il, k.ilce].filter(Boolean).join(', ')}.` : ''].filter(Boolean).join(' ')); }, 600);
+    setTimeout(() => { if (secili === k.id && K.has(k.id)) soyle([tamAd(k) + '.', [k.dy ? `${de(k.dy)} doğdu` : '', k.il || k.ilce ? `${yerDe(k.il, k.ilce)} ${k.vt ? 'yaşadı' : 'yaşıyor'}` : ''].filter(Boolean).join(', ') + '.'].filter((x) => x.length > 1)); }, 600);
   }
   function sesKapat() { sesSus(); sesYol(false); if (AC) { try { AC.close(); } catch { /* kapalı */ } AC = null; } }
 
@@ -2246,7 +2421,85 @@ window.AnahtarSoy = (() => {
     } catch { $('soy-form-hata').textContent = 'Silinemedi.'; }
   }
 
-  function baslat(verilen) { api = verilen; }
-  bagla();
+  /* v47 · Hızlı giriş: üç kısa adım (ad → kiminle ilişkili → yakınlığı). Kişi bu kadarıyla ağaca eklenir;
+     doğum tarihi, yer, not gibi ayrıntılar sonra kartındaki "Düzenle" ile doldurulur. Kayıt, kişi formuyla aynı
+     yoldan (kaydet) geçer: anne, baba, eş ve çocuk bağları tek yerde kurulur. */
+  let HZ = 1; // hangi adımdayız
+  const HZ_BAG = [['anne', 'k', 'Annesi'], ['baba', 'e', 'Babası'], ['es', '', 'Eşi'], ['cocuk', 'e', 'Oğlu'], ['cocuk', 'k', 'Kızı'], ['kardes', 'e', 'Erkek kardeşi'], ['kardes', 'k', 'Kız kardeşi']];
+  let hzSecim = -1;
+  function hizliKisiler() {
+    const s = $('soy-h-kim'), eski = s.value, bos = el('option', '', 'Kişi seç…');
+    bos.value = '';
+    s.replaceChildren(bos, ...[...K.values()].sort((a, b) => tamAd(a).localeCompare(tamAd(b), 'tr')).map((k) => { const o = el('option', '', tamAd(k) + (yil(k.dt) ? ` (${yil(k.dt)})` : '')); o.value = k.id; return o; }));
+    s.value = K.has(eski) ? eski : '';
+  }
+  function hizliAc() {
+    if (!api.acik() || !K.size) return;
+    api.dokun();
+    $('soy-h-form').reset(); hizliKisiler();
+    $('soy-h-kim').value = K.has(secili) ? secili : '';
+    HZ = 1; hzSecim = -1;
+    $('soy-h-not').textContent = 'Yalnız adını, kiminle ilişkili olduğunu ve yakınlığını gir; ayrıntıları sonra kartındaki “Düzenle” ile doldurursun.';
+    $('soy-h-hata').textContent = '';
+    hizliCiz();
+    $('dlg-soy-hizli').showModal();
+    $('soy-h-ad').focus();
+  }
+  function hizliCiz() {
+    const k = K.get($('soy-h-kim').value), ad = str($('soy-h-ad').value) || str($('soy-h-soyad').value);
+    $('soy-h-2').hidden = HZ < 2; $('soy-h-3').hidden = HZ < 3 || !k;
+    $('soy-h-ileri').textContent = HZ >= 3 && k ? 'Ağaca ekle' : 'İleri';
+    const kutu = $('soy-h-bag');
+    kutu.replaceChildren();
+    if (HZ < 3 || !k) return;
+    $('soy-h-soru').textContent = `${ad || 'Bu kişi'}, ${adIlgi(tamAd(k))} nesi?`;
+    const yok = [];
+    HZ_BAG.forEach(([tur, , yazi], i) => {
+      const olmaz = (tur === 'anne' && k.anne) || (tur === 'baba' && k.baba) || (tur === 'kardes' && !k.anne && !k.baba);
+      if (olmaz) { if (hzSecim === i) hzSecim = -1; if (tur !== 'kardes') yok.push(tur === 'anne' ? 'annesi' : 'babası'); return; }
+      const b = dugme('soy-cip', yazi, () => { hzSecim = i; $('soy-h-hata').textContent = ''; hizliCiz(); });
+      b.setAttribute('aria-pressed', String(hzSecim === i));
+      kutu.appendChild(b);
+    });
+    $('soy-h-bag-not').textContent = [yok.length ? `${yok.join(' ve ')[0].toLocaleUpperCase('tr')}${yok.join(' ve ').slice(1)} zaten kayıtlı.` : '', !k.anne && !k.baba ? 'Kardeş eklemek için önce annesi ya da babası eklenmeli.' : ''].filter(Boolean).join(' ');
+  }
+  async function hizliIleri() {
+    if (!api.acik()) return;
+    api.dokun();
+    const hata = $('soy-h-hata'), ad = str($('soy-h-ad').value), soyad = str($('soy-h-soyad').value), k = K.get($('soy-h-kim').value);
+    hata.textContent = '';
+    if (!ad && !soyad) { HZ = 1; hizliCiz(); hata.textContent = 'Önce adını yaz.'; $('soy-h-ad').focus(); return; }
+    if (HZ < 2) { HZ = k ? 3 : 2; hizliCiz(); (k ? $('soy-h-bag').querySelector('button') || $('soy-h-kim') : $('soy-h-kim')).focus(); return; }
+    if (!k) { HZ = 2; hizliCiz(); hata.textContent = 'Kiminle ilişkili olduğunu seç.'; $('soy-h-kim').focus(); return; }
+    if (HZ < 3) { HZ = 3; hizliCiz(); return; }
+    if (hzSecim < 0) { hata.textContent = 'Yakınlığını seç.'; return; }
+    const [tur, c] = HZ_BAG[hzSecim];
+    /* kişi formunun alanları doldurulur ve aynı kayıt yolu kullanılır */
+    $('soy-form').reset(); $('soy-f-diger').replaceChildren();
+    form = { tur, kisi: k.id, f: '', id: '' };
+    $('soy-f-ad').value = ad;
+    $('soy-f-soyad').value = soyad || (tur === 'cocuk' || tur === 'kardes' || tur === 'baba' ? k.soyad : '');
+    const cins = tur === 'es' ? (k.c === 'e' ? 'k' : k.c === 'k' ? 'e' : '') : c;
+    for (const r of document.querySelectorAll('input[name="soy-f-c"]')) r.checked = r.value === cins;
+    $('soy-form-hata').textContent = '';
+    await kaydet();
+    if (form) { form = null; hata.textContent = $('soy-form-hata').textContent || 'Kaydedilemedi.'; return; }
+    const yeniAd = [ad, $('soy-f-soyad').value].filter(Boolean).join(' '), bag = HZ_BAG[hzSecim][2].toLocaleLowerCase('tr');
+    $('soy-form').reset();
+    hizliKisiler(); $('soy-h-kim').value = k.id;
+    $('soy-h-ad').value = ''; $('soy-h-soyad').value = '';
+    HZ = 1; hzSecim = -1;
+    $('soy-h-not').textContent = `${yeniAd}, ${adIlgi(tamAd(k))} ${bag} olarak eklendi. Sıradaki kişiyi yazabilirsin; işin bittiyse “Bitti”.`;
+    hizliCiz();
+    $('soy-h-ad').focus();
+  }
+  function hizliSil() {
+    if ($('dlg-soy-hizli').open) $('dlg-soy-hizli').close();
+    $('soy-h-form').reset(); $('soy-h-kim').replaceChildren(); $('soy-h-bag').replaceChildren();
+    for (const id of ['soy-h-not', 'soy-h-hata', 'soy-h-soru', 'soy-h-bag-not']) $(id).textContent = '';
+    HZ = 1; hzSecim = -1;
+  }
+
+  function baslat(verilen) { api = verilen; }  bagla();
   return Object.freeze({ baslat, ac, temizle, rozet: rozetYaz });
 })();

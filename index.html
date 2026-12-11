@@ -1257,6 +1257,8 @@
     <button type="button" id="soy-g-maket" aria-pressed="false">3B maket</button>
     <button type="button" id="soy-g-harita" aria-pressed="false">Harita</button>
     <button type="button" class="soy-kisiler" id="soy-herkes" aria-expanded="false" aria-controls="soy-liste" hidden>Kişiler</button>
+    <!-- v47: Hızlı giriş: ad, kiminle ilişkili, yakınlığı; ayrıntılar sonra doldurulur -->
+    <button type="button" class="soy-hizli" id="soy-hizli" aria-haspopup="dialog" hidden>Hızlı giriş</button>
     <!-- yakınlaştırma tekerlek ya da iki parmakladır; Tüm, Ben, Renk ve Tam sayfa burada durur -->
     <span class="soy-islem">
       <button type="button" id="soy-tum" aria-label="Bütün ağacı göster">Tüm</button>
@@ -1267,8 +1269,12 @@
     </span>
   </div>
   <div class="soy-sahne g-tablo">
-    <!-- tablo: kuşaklar yatay şeritlerdir, soy aşağıya doğru dallanır -->
+    <!-- tablo: kuşaklar yatay şeritlerdir, soy aşağıya doğru dallanır · v47: Dikey'de kuşaklar sütundur, kardeşler alt alta dizilir -->
     <div class="soy-tablo" id="soy-tablo" role="group" aria-label="Kuşak tablosu: sürükleyince kayar, kişiye dokununca kendi soyu açılır"><div class="soy-tablo-ic" id="soy-tablo-ic"></div></div>
+    <div class="soy-yon" id="soy-yon" role="group" aria-label="Tablo yönü">
+      <button type="button" id="soy-yon-y" aria-pressed="true">Yatay</button>
+      <button type="button" id="soy-yon-d" aria-pressed="false">Dikey</button>
+    </div>
     <canvas id="soy-tuval" aria-hidden="true" hidden></canvas>
     <!-- v43: kişiler dalların ucunda birer düğmedir; ağaç maketi arkada döner -->
     <div class="soy-etiketler" id="soy-etiketler" role="group" aria-label="Ağaçtaki kişiler: sürükleyince ağaç döner, kişiye dokununca kartı açılır" hidden></div>
@@ -1287,9 +1293,12 @@
     <div class="soy-liste" id="soy-liste" hidden>
       <div class="soy-liste-ust">
         <input type="search" id="soy-ara" placeholder="Kişi ara" autocomplete="off" aria-label="Kişi ara">
+        <button type="button" class="soy-coklu" id="soy-aile" aria-pressed="false">Çekirdek aile</button>
         <button type="button" class="soy-coklu" id="soy-coklu" aria-pressed="false">Çoklu seç</button>
       </div>
       <p class="soy-liste-not" id="soy-liste-not"></p>
+      <!-- v47: sağdaki iki sayının anlamı: yaş ve kendisinden sonra gelenlerin sayısı -->
+      <p class="soy-liste-bas" aria-hidden="true"><span>Yaş</span><span>Çocuğu</span></p>
       <div class="soy-liste-ic" id="soy-liste-ic"></div>
       <div class="soy-iliski" id="soy-iliski" aria-live="polite" hidden></div>
     </div>
@@ -1336,6 +1345,39 @@
     <div class="row between">
       <button type="button" class="btn danger" id="soy-sil" hidden>Kişiyi sil</button>
       <button type="submit" class="btn primary" id="soy-kaydet">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+<!-- Soyağacı · Hızlı giriş (v47): üç kısa adım; doğum tarihi, yer, not gibi ayrıntılar sonra kişinin kartından doldurulur -->
+<dialog id="dlg-soy-hizli" class="sheet soy-form-sheet soy-hizli-sheet" aria-labelledby="soy-h-baslik">
+  <form id="soy-h-form" class="stack" novalidate>
+    <div class="sheet-head">
+      <h2 id="soy-h-baslik">Hızlı giriş</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="soy-h-not" id="soy-h-not" aria-live="polite"></p>
+    <ol class="soy-h-adimlar">
+      <li id="soy-h-1">
+        <b>Adını yaz</b>
+        <div class="soy-iki">
+          <label>Ad<input type="text" id="soy-h-ad" autocomplete="off" autocapitalize="words" maxlength="60"></label>
+          <label>Soyad<input type="text" id="soy-h-soyad" autocomplete="off" autocapitalize="words" maxlength="60" placeholder="boş kalabilir"></label>
+        </div>
+      </li>
+      <li id="soy-h-2" hidden>
+        <b>Kiminle ilişkili?</b>
+        <label><span class="sr-only">İlişkilendirilecek kişi</span><select id="soy-h-kim"></select></label>
+      </li>
+      <li id="soy-h-3" hidden>
+        <b id="soy-h-soru">Yakınlığı</b>
+        <div class="soy-h-bag" id="soy-h-bag" role="group" aria-labelledby="soy-h-soru"></div>
+        <small id="soy-h-bag-not"></small>
+      </li>
+    </ol>
+    <p class="error" id="soy-h-hata" aria-live="assertive"></p>
+    <div class="row between">
+      <button type="button" class="btn" data-close>Bitti</button>
+      <button type="submit" class="btn primary" id="soy-h-ileri">İleri</button>
     </div>
   </form>
 </dialog>
