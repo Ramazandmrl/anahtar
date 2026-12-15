@@ -229,6 +229,11 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - **Arama:** Telefonda arama kutusuna yazarken RaDe düğme sırası kutunun üstüne biniyordu. Artık arama ekranın en üstünde sabit durur, düğme sırası hemen altındadır.
 - **Sesli Hikâyeler dikey:** Dik tutulan telefonda sahneler ekranı boydan doldurur; 129 sahnenin her biri için kadraj elle seçildi (`sesli.js` › `KADRAJ`) ve kamera sahnenin konusunda yavaşça kayar. Vitrinde öne çıkan hikâye 4:5, kartlar 9:16 afiştir. Telefon yan çevrilince ve bilgisayarda görseller eskisi gibi yatay görünür. Görsel dosyaları değişmedi.
 
+### v54: Yeni sürüm telefona hemen gelir
+
+- GitHub Pages dosyaları tarayıcıda 10 dakika saklatır; yeni sürüm yayınlandıktan sonra açılan uygulama bu yüzden bir süre eski dosyaları gösterebiliyordu. Servis çalışanı artık sayfa ve kod dosyalarını her açılışta siteye sorar, değişmeyen dosya yeniden inmez.
+- Yeni sürüm arka planda inince giriş ekranı kendini yeniler; kasa açıksa dokunulmaz, kilitlenince yenilenir.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

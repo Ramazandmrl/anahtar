@@ -1,7 +1,7 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
 // Strateji: önce ağ (güncellemeler hemen gelsin); ağ yoksa ya da site dosyayı veremiyorsa (404, 5xx) önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v53';
+const CACHE = 'anahtar-v54';
 // Okuma motoru (ocr/): ilk kullanımda indirilir, uygulama güncellense de yeniden inmez.
 // ocr/ klasöründeki dosyalar değişirse bu adın sonundaki sayı artırılmalı.
 const OCR_CACHE = 'anahtar-ocr-1';
@@ -19,7 +19,7 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -58,7 +58,10 @@ self.addEventListener('fetch', (e) => {
   const yol = new URL(req.url).pathname;
   if (yol.includes('/yazi/') && !yol.endsWith('/yazi/transformers.min.js')) return;
   const motor = new URL(req.url).pathname.includes('/ocr/'); // okuma motoru: önce önbellek
-  const agdan = () => fetch(req).then((res) => {
+  // GitHub Pages dosyaları tarayıcıya "10 dakika sakla" diye verir; kod ve sayfa dosyaları her açılışta siteye sorulur
+  // (değişmediyse yeniden inmez), böylece yeni sürüm beklemeden gelir
+  const taze = req.mode === 'navigate' || /\.(js|css|html|webmanifest)$/.test(yol);
+  const agdan = () => (taze ? fetch(req, { cache: 'no-cache' }) : fetch(req)).then((res) => {
     if (res.ok) {
       const copy = res.clone();
       caches.open(motor ? OCR_CACHE : CACHE).then((c) => c.put(req, copy));

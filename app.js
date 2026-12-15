@@ -563,6 +563,7 @@
     if (window.AnahtarPersonel) window.AnahtarPersonel.temizle();
     if (window.AnahtarYasal) window.AnahtarYasal.temizle();
     show('lock');
+    surumYenile(); // kasa açıkken yeni sürüm indiyse şimdi geçilir
     $('unlock-pw').focus();
   }
 
@@ -1974,6 +1975,26 @@
     addEventListener('focus', uzakDegisimi);
   }
 
+  /* Yeni sürüm: arka planda inen sürüm açık ekranı kendiliğinden değiştirmez. Giriş ekranındayken sayfa yenilenir;
+     kasa açıksa dokunulmaz, kilitlenince yenilenir. Uygulamaya dönünce de yeni sürüm var mı diye bakılır. */
+  let yeniSurum = false;
+  function surumYenile() {
+    if (!yeniSurum) return;
+    setTimeout(() => { if (yeniSurum && !unlocked() && !$('screen-lock').hidden && !$('unlock-pw').value) { yeniSurum = false; location.reload(); } }, 1200);
+  }
+  function surumIzle() {
+    const sw = navigator.serviceWorker;
+    if (sw.controller) sw.addEventListener('controllerchange', () => { yeniSurum = true; surumYenile(); });
+    sw.register('sw.js').then((kayit) => {
+      let son = Date.now();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        surumYenile();
+        if (Date.now() - son > 60000) { son = Date.now(); kayit.update().catch(() => {}); }
+      });
+    }).catch(() => {});
+  }
+
   function init() {
     if (!window.isSecureContext || !crypto.subtle) {
       document.body.textContent = 'Bu uygulama yalnızca HTTPS (ya da localhost) üzerinden çalışır.';
@@ -1984,7 +2005,7 @@
     let hasVault = false;
     try { hasVault = isEnvelope(JSON.parse(localStorage.getItem(LS_VAULT))); } catch { hasVault = false; }
     if (hasVault) { show('lock'); $('unlock-pw').focus(); } else { show('setup'); }
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) surumIzle();
   }
 
   init();
