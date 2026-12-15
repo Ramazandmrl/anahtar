@@ -21,6 +21,44 @@ window.AnahtarSesli = (() => {
   };
   const gorsel = (w, n) => `${KOK}gorsel/${w.id}-${n}.jpg`;
   const kapak = (w) => `${KOK}kapak/${w.id}.jpg`;
+  /* Dikey kadraj: görseller yatay (16:9) olduğundan dik ekranda dar bir dilimi görünür; hangi dilimin görüneceği her sahne için
+     elle seçildi. [kapağın odağı, sahne sahne "başlangıç-bitiş"]: kadraj ortasının görsel genişliğindeki yeri (%). */
+  const KADRAJ = {
+    'anlatamiyorum': [58, '25-68 50-85 38-50 40-60 40-64'],
+    'anna-karenina': [62, '22-72 50-54 44-50 36-60 45-73'],
+    'bir-babanin-sessizligi': [32, '28-50 28-78 25-68 42-60 45-60'],
+    'bulbul': [52, '40-66 55-88 48-54 18-42 35-76 18-64 30-78'],
+    'erlkonig': [50, '42-55 44-48 46-52 20-48 45-52'],
+    'eski-bir-fotograf': [50, '40-56 40-88 52-74 50-56 32-72'],
+    'fatih-sultan-mehmet': [50, '40-52 25-62 30-68 30-60 44-52'],
+    'heathcliff': [64, '30-64 32-58 42-76 38-70 52-58'],
+    'heloise-ve-abelard': [30, '26-62 36-64 42-74 50-64 40-60'],
+    'istasyondaki-adam': [72, '30-76 32-66 38-64 24-64 33-70'],
+    'jean-valjean': [40, '50-39 20-82 33-66 12-53 40-54'],
+    'leyla-ile-mecnun': [50, '38-62 24-60 58-72 54-41 45-62'],
+    'marcus-aurelius': [55, '18-61 45-66 42-54 34-51 30-60'],
+    'napolyon-bonapart': [32, '28-50 45-62 30-41 14-42 22-44'],
+    'raif-efendi': [40, '38-64 38-62 28-62 37-62 40-66'],
+    'raskolnikov': [50, '46-54 30-50 19-80 38-70 28-66'],
+    'romeo-ve-juliet': [50, '36-72 32-78 28-74 24-44 30-58'],
+    'sah-cihan-ve-mumtaz-mahal': [48, '41-56 30-39 34-60 24-62 34-66'],
+    'sessiz-gemi': [40, '30-62 40-62 52-68 40-50 37-66 30-60 30-53'],
+    'sokrates': [34, '32-72 44-72 52-42 56-45 24-38'],
+    'son-mektup': [33, '32-78 46-66 40-70 42-62 34-78'],
+    'sonbaharda-bir-aksam': [28, '22-52 22-52 46-30 36-62 30-55'],
+    'su-kasidesi': [40, '22-75 48-57 49-50 46-50 42-47'],
+    'tristan-ve-isolde': [28, '24-62 36-56 56-60 20-64 34-70'],
+    'yunus-emre': [40, '50-41 42-58 50-60 38-60 34-62'],
+  };
+  const odak = (w) => (KADRAJ[w.id] || [50])[0];
+  const kadraj = (w, n) => { const k = KADRAJ[w.id], s = k && k[1].split(' ')[n]; return s ? s.split('-').map(Number) : [50, 50]; };
+  const dikeyVitrin = () => window.matchMedia('(max-width: 760px)').matches;
+  /* kapakta odağı kutunun ortasına getirir; oran: kutunun en/boy oranı */
+  function kapakYeri(img, w, oran) {
+    if (!dikeyVitrin()) return;
+    const c = (oran * 9) / 16;
+    img.style.objectPosition = `${Math.max(0, Math.min(100, ((odak(w) / 100 - c / 2) / (1 - c)) * 100)).toFixed(1)}% 50%`;
+  }
   const sure = (s) => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const dakika = (s) => Math.max(1, Math.round(s / 60));
 
@@ -344,11 +382,25 @@ window.AnahtarSesli = (() => {
     });
   }
 
-  function perdeDegis(src, v, sn) {
+  /* dik ekranda görselin kayacağı yeri piksel olarak verir; ekran dönünce yeniden hesaplanır */
+  function kadrajla(img) {
+    const en = R.perde.clientWidth, boy = R.perde.clientHeight, W = (boy * 16) / 9, dik = en < boy;
+    R.perde.classList.toggle('dik', dik);
+    if (!dik || !img.dataset.k) return;
+    const [a, b] = img.dataset.k.split('-').map(Number);
+    const x = (f) => `${Math.round(Math.max(en - W, Math.min(0, en / 2 - (f / 100) * W)))}px`;
+    img.style.setProperty('--x0', x(a));
+    img.style.setProperty('--x1', x(b));
+    img.style.setProperty('--od', `${b}%`);
+  }
+  window.addEventListener('resize', () => { if (O) R.perde.querySelectorAll('img').forEach(kadrajla); });
+  function perdeDegis(src, v, sn, k) {
     const L = R.perde.querySelectorAll('img'), ak = Number(R.perde.dataset.k || 0), yeni = L[ak ^ 1], eski = L[ak];
     yeni.onload = () => {
       yeni.classList.remove('kb0', 'kb1', 'kb2', 'kb3');
       yeni.style.setProperty('--sure', `${sn.toFixed(1)}s`);
+      yeni.dataset.k = k.join('-');
+      kadrajla(yeni);
       void yeni.offsetWidth;
       yeni.classList.add(`kb${v}`, 'gorun');
       eski.classList.remove('gorun');
@@ -385,7 +437,7 @@ window.AnahtarSesli = (() => {
       const bol = O.B[b], son = b + 1 < O.B.length ? O.B[b + 1].bas : d;
       if (bol.sahne !== O.sahne || zorla) {
         O.sahne = bol.sahne;
-        perdeDegis(gorsel(w, bol.sahne + 1), (bol.sahne + b) % 4, Math.max(8, son - t + 4));
+        perdeDegis(gorsel(w, bol.sahne + 1), (bol.sahne + b) % 4, Math.max(8, son - t + 4), kadraj(w, bol.sahne));
         if (bol.sahne + 1 < w.sahne.length) { const on = new Image(); on.src = gorsel(w, bol.sahne + 2); }
       }
       R.sahne.textContent = etiket(w, bol);
@@ -571,7 +623,9 @@ window.AnahtarSesli = (() => {
     const b = dugme(sinif, '', () => ac(w.id));
     const r = el('span', 'sh-kartk-r');
     const img = el('img');
-    img.src = kapak(w); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    img.loading = 'lazy'; img.decoding = 'async'; img.alt = '';
+    img.src = dikeyVitrin() ? gorsel(w, 1) : kapak(w); // dikey afişte küçük kapak bulanık kalır
+    kapakYeri(img, w, 9 / 16);
     r.appendChild(img);
     if (dinlendi().has(w.id)) r.appendChild(el('span', 'sh-dinlendi', '✓ Dinlendi'));
     r.appendChild(el('span', 'sh-sure', sure(w.sure)));
@@ -598,6 +652,7 @@ window.AnahtarSesli = (() => {
     const kap = dugme('sh-one', '', () => ac(one.id, { t: kw ? k.t : 0 }));
     const img = el('img');
     img.src = gorsel(one, 1); img.alt = ''; img.decoding = 'async';
+    kapakYeri(img, one, 4 / 5);
     const y = el('span', 'sh-one-y');
     y.append(el('small', '', kw ? `Kaldığın yerden · ${sure(k.t)} / ${sure(kw.sure)}` : `${one.kat} · Ramazan anlatıyor`), el('b', '', one.baslik), el('i', '', one.alt));
     const oyn = el('span', 'sh-one-oyn');
