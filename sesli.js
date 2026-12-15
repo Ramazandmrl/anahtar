@@ -21,37 +21,15 @@ window.AnahtarSesli = (() => {
   };
   const gorsel = (w, n) => `${KOK}gorsel/${w.id}-${n}.jpg`;
   const kapak = (w) => `${KOK}kapak/${w.id}.jpg`;
-  /* Dikey kadraj: görseller yatay (16:9) olduğundan dik ekranda dar bir dilimi görünür; hangi dilimin görüneceği her sahne için
-     elle seçildi. [kapağın odağı, sahne sahne "başlangıç-bitiş"]: kadraj ortasının görsel genişliğindeki yeri (%). */
-  const KADRAJ = {
-    'anlatamiyorum': [58, '25-68 50-85 38-50 40-60 40-64'],
-    'anna-karenina': [62, '22-72 50-54 44-50 36-60 45-73'],
-    'bir-babanin-sessizligi': [32, '28-50 28-78 25-68 42-60 45-60'],
-    'bulbul': [52, '40-66 55-88 48-54 18-42 35-76 18-64 30-78'],
-    'erlkonig': [50, '42-55 44-48 46-52 20-48 45-52'],
-    'eski-bir-fotograf': [50, '40-56 40-88 52-74 50-56 32-72'],
-    'fatih-sultan-mehmet': [50, '40-52 25-62 30-68 30-60 44-52'],
-    'heathcliff': [64, '30-64 32-58 42-76 38-70 52-58'],
-    'heloise-ve-abelard': [30, '26-62 36-64 42-74 50-64 40-60'],
-    'istasyondaki-adam': [72, '30-76 32-66 38-64 24-64 33-70'],
-    'jean-valjean': [40, '50-39 20-82 33-66 12-53 40-54'],
-    'leyla-ile-mecnun': [50, '38-62 24-60 58-72 54-41 45-62'],
-    'marcus-aurelius': [55, '18-61 45-66 42-54 34-51 30-60'],
-    'napolyon-bonapart': [32, '28-50 45-62 30-41 14-42 22-44'],
-    'raif-efendi': [40, '38-64 38-62 28-62 37-62 40-66'],
-    'raskolnikov': [50, '46-54 30-50 19-80 38-70 28-66'],
-    'romeo-ve-juliet': [50, '36-72 32-78 28-74 24-44 30-58'],
-    'sah-cihan-ve-mumtaz-mahal': [48, '41-56 30-39 34-60 24-62 34-66'],
-    'sessiz-gemi': [40, '30-62 40-62 52-68 40-50 37-66 30-60 30-53'],
-    'sokrates': [34, '32-72 44-72 52-42 56-45 24-38'],
-    'son-mektup': [33, '32-78 46-66 40-70 42-62 34-78'],
-    'sonbaharda-bir-aksam': [28, '22-52 22-52 46-30 36-62 30-55'],
-    'su-kasidesi': [40, '22-75 48-57 49-50 46-50 42-47'],
-    'tristan-ve-isolde': [28, '24-62 36-56 56-60 20-64 34-70'],
-    'yunus-emre': [40, '50-41 42-58 50-60 38-60 34-62'],
+  /* Dikey afiş ve kartlarda yatay kapağın hangi yeri ortalanacak: odağın görsel genişliğindeki yeri (%), hikâye hikâye seçildi. */
+  const KAPAK_ODAK = {
+    'anlatamiyorum': 58, 'anna-karenina': 62, 'bir-babanin-sessizligi': 32, 'bulbul': 52, 'erlkonig': 50,
+    'eski-bir-fotograf': 50, 'fatih-sultan-mehmet': 50, 'heathcliff': 64, 'heloise-ve-abelard': 30, 'istasyondaki-adam': 72,
+    'jean-valjean': 40, 'leyla-ile-mecnun': 50, 'marcus-aurelius': 55, 'napolyon-bonapart': 32, 'raif-efendi': 40,
+    'raskolnikov': 50, 'romeo-ve-juliet': 50, 'sah-cihan-ve-mumtaz-mahal': 48, 'sessiz-gemi': 40, 'sokrates': 34,
+    'son-mektup': 33, 'sonbaharda-bir-aksam': 28, 'su-kasidesi': 40, 'tristan-ve-isolde': 28, 'yunus-emre': 40,
   };
-  const odak = (w) => (KADRAJ[w.id] || [50])[0];
-  const kadraj = (w, n) => { const k = KADRAJ[w.id], s = k && k[1].split(' ')[n]; return s ? s.split('-').map(Number) : [50, 50]; };
+  const odak = (w) => (w.id in KAPAK_ODAK ? KAPAK_ODAK[w.id] : 50);
   const dikeyVitrin = () => window.matchMedia('(max-width: 760px)').matches;
   /* kapakta odağı kutunun ortasına getirir; oran: kutunun en/boy oranı */
   function kapakYeri(img, w, oran) {
@@ -310,6 +288,9 @@ window.AnahtarSesli = (() => {
     const perde = el('div', 'sh-perde');
     perde.append(el('img'), el('img'));
     perde.querySelectorAll('img').forEach((i) => { i.alt = ''; i.decoding = 'async'; });
+    const arka = el('div', 'sh-arka'); // dik ekranda görselin çevresini dolduran bulanık zemin
+    arka.append(el('img'), el('img'));
+    arka.querySelectorAll('img').forEach((i) => { i.alt = ''; });
     const ust = el('div', 'sh-ust');
     const kapat = dugme('sh-d sh-kapat', '', () => geriDon());
     kapat.innerHTML = svg(IK.kapat); kapat.setAttribute('aria-label', 'Kapat');
@@ -351,7 +332,7 @@ window.AnahtarSesli = (() => {
     yan.append(hiz, mz);
     const sahne = el('p', 'sh-sahne');
     kontrol.append(sahne, cubuk, sira, yan);
-    kok.append(perde, el('div', 'sh-golge'), ust, kart, alt, kontrol);
+    kok.append(arka, perde, el('div', 'sh-golge'), ust, kart, alt, kontrol);
     document.body.appendChild(kok);
     const au = new Audio();
     au.preload = 'auto';
@@ -363,7 +344,7 @@ window.AnahtarSesli = (() => {
     au.addEventListener('loadedmetadata', () => { if (!benim()) return; R.toplam.textContent = sure(au.duration); if (O.baslaT > 0) { atla(O.baslaT); O.baslaT = 0; } });
     au.addEventListener('ended', () => { if (!benim()) return; simge(); dinlendiYaz(O.w.id); yaz(KALDI, null); kunye(); });
     au.addEventListener('error', () => { if (!benim()) return; altyazi('Anlatım yüklenemedi. İnternet bağlantısını kontrol edin.'); });
-    Object.assign(R, { kok, perde, baslik, kart, alt, cizgi, centik, zaman, toplam, oyn, mz, sahne, hiz, au });
+    Object.assign(R, { kok, perde, arka, ust, tam, kontrol, baslik, kart, alt, cizgi, centik, zaman, toplam, oyn, mz, sahne, hiz, au });
 
     /* dokunulmadıkça düğmeler sönükleşir; ekrana dokununca geri gelir */
     const uyan = () => { kok.classList.remove('sakin'); clearTimeout(R.sakinT); R.sakinT = setTimeout(() => { if (O && !O.au.paused) kok.classList.add('sakin'); }, 3500); };
@@ -382,28 +363,31 @@ window.AnahtarSesli = (() => {
     });
   }
 
-  /* dik ekranda görselin kayacağı yeri piksel olarak verir; ekran dönünce yeniden hesaplanır */
-  function kadrajla(img) {
-    const en = R.perde.clientWidth, boy = R.perde.clientHeight, W = (boy * 16) / 9, dik = en < boy;
-    R.perde.classList.toggle('dik', dik);
-    if (!dik || !img.dataset.k) return;
-    const [a, b] = img.dataset.k.split('-').map(Number);
-    const x = (f) => `${Math.round(Math.max(en - W, Math.min(0, en / 2 - (f / 100) * W)))}px`;
-    img.style.setProperty('--x0', x(a));
-    img.style.setProperty('--x1', x(b));
-    img.style.setProperty('--od', `${b}%`);
+  /* Dik ekran: sahnenin tamamı görünür (kesilmez); üstü ve altı aynı sahnenin bulanık haliyle dolar, altyazı görselin altına gelir.
+     Görselin yeri burada hesaplanır; ekran dönünce ya da tam ekrana geçince yeniden çağrılır. */
+  function yerlestir() {
+    const en = R.kok.clientWidth, boy = R.kok.clientHeight, g = (en * 9) / 16;
+    const dik = en < boy && boy - g >= 300; // üstte başlık, altta altyazı ve düğmeler için yer
+    R.kok.classList.toggle('dikey', dik);
+    if (!dik) return;
+    const kh = R.kontrol.offsetHeight, yazi = en > 520 ? 300 : 206; // altta altyazı, hikâye adı ve şiir için kalacak yer
+    const ust = Math.round(Math.max(R.ust.offsetHeight + 4, Math.min(boy * 0.3, boy - g - kh - yazi)));
+    R.kok.style.setProperty('--k-boy', `${kh}px`);
+    R.kok.style.setProperty('--g-ust', `${ust}px`);
+    R.kok.style.setProperty('--g-alt', `${Math.round(ust + g)}px`);
   }
-  window.addEventListener('resize', () => { if (O) R.perde.querySelectorAll('img').forEach(kadrajla); });
-  function perdeDegis(src, v, sn, k) {
-    const L = R.perde.querySelectorAll('img'), ak = Number(R.perde.dataset.k || 0), yeni = L[ak ^ 1], eski = L[ak];
+  window.addEventListener('resize', () => { if (!O) return; if (window.innerWidth > window.innerHeight) yanCevir(false); else yerlestir(); });
+  function perdeDegis(src, v, sn) {
+    const L = R.perde.querySelectorAll('img'), A = R.arka.querySelectorAll('img'), ak = Number(R.perde.dataset.k || 0), yeni = L[ak ^ 1], eski = L[ak];
     yeni.onload = () => {
       yeni.classList.remove('kb0', 'kb1', 'kb2', 'kb3');
       yeni.style.setProperty('--sure', `${sn.toFixed(1)}s`);
-      yeni.dataset.k = k.join('-');
-      kadrajla(yeni);
+      A[ak ^ 1].src = src;
       void yeni.offsetWidth;
       yeni.classList.add(`kb${v}`, 'gorun');
       eski.classList.remove('gorun');
+      A[ak ^ 1].classList.add('gorun');
+      A[ak].classList.remove('gorun');
       R.perde.dataset.k = String(ak ^ 1);
     };
     yeni.src = src;
@@ -437,7 +421,7 @@ window.AnahtarSesli = (() => {
       const bol = O.B[b], son = b + 1 < O.B.length ? O.B[b + 1].bas : d;
       if (bol.sahne !== O.sahne || zorla) {
         O.sahne = bol.sahne;
-        perdeDegis(gorsel(w, bol.sahne + 1), (bol.sahne + b) % 4, Math.max(8, son - t + 4), kadraj(w, bol.sahne));
+        perdeDegis(gorsel(w, bol.sahne + 1), (bol.sahne + b) % 4, Math.max(8, son - t + 4));
         if (bol.sahne + 1 < w.sahne.length) { const on = new Image(); on.src = gorsel(w, bol.sahne + 2); }
       }
       R.sahne.textContent = etiket(w, bol);
@@ -567,7 +551,7 @@ window.AnahtarSesli = (() => {
     R.mz.setAttribute('aria-pressed', String(MZ.acik));
     R.centik.replaceChildren(...O.B.map((b) => { const i = el('i'); i.style.left = `${(b.bas / w.sure) * 100}%`; return i; }));
     R.kart.className = 'sh-kart';
-    R.alt.dataset.m = '';
+    altyazi(''); // önceki hikâyenin altyazısı kalmasın
     if (R.kok.hidden) {
       R.kok.hidden = false;
       document.documentElement.classList.add('sh-acik');
@@ -575,6 +559,7 @@ window.AnahtarSesli = (() => {
       R.kok.tabIndex = -1;
       R.kok.focus({ preventScroll: true });
     }
+    yerlestir();
     oturumBilgisi(w);
     ciz(true);
     oynat(true);
@@ -597,14 +582,22 @@ window.AnahtarSesli = (() => {
     if (!R.kok || R.kok.hidden) return;
     birak();
     R.kok.hidden = true;
+    yanCevir(false);
     document.documentElement.classList.remove('sh-acik');
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch { /* yok say */ }
     if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = null; } catch { /* yok say */ } }
     yenile();
   }
   function geriDon() { if (history.state && history.state.sesli) history.back(); else kapat(); }
+  /* iPhone'da sayfalar için tam ekran yoktur; dik tutulan telefonda düğme oynatıcıyı yan çevirir, yatay sahne ekranı doldurur */
+  function yanCevir(ac) {
+    R.kok.classList.toggle('yan', ac);
+    R.tam.setAttribute('aria-label', ac ? 'Tam ekrandan çık' : 'Tam ekran');
+    if (O) yerlestir();
+  }
   function tamEkran() {
-    const k = R.kok;
+    const k = R.kok, yan = k.classList.contains('yan');
+    if (yan || (window.innerWidth < window.innerHeight && window.matchMedia('(pointer: coarse)').matches)) { yanCevir(!yan); return; }
     try {
       if (document.fullscreenElement) document.exitFullscreen();
       else (k.requestFullscreen || k.webkitRequestFullscreen || (() => {})).call(k);

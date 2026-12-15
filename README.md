@@ -227,12 +227,18 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 ### v53: Telefonda arama ve dikey Sesli Hikâyeler
 
 - **Arama:** Telefonda arama kutusuna yazarken RaDe düğme sırası kutunun üstüne biniyordu. Artık arama ekranın en üstünde sabit durur, düğme sırası hemen altındadır.
-- **Sesli Hikâyeler dikey:** Dik tutulan telefonda sahneler ekranı boydan doldurur; 129 sahnenin her biri için kadraj elle seçildi (`sesli.js` › `KADRAJ`) ve kamera sahnenin konusunda yavaşça kayar. Vitrinde öne çıkan hikâye 4:5, kartlar 9:16 afiştir. Telefon yan çevrilince ve bilgisayarda görseller eskisi gibi yatay görünür. Görsel dosyaları değişmedi.
+- **Sesli Hikâyeler dikey:** Dik tutulan telefonda sahneler ekranı boydan dolduruyordu (v55’te değişti). Vitrinde öne çıkan hikâye 4:5, kartlar 9:16 afiştir. Telefon yan çevrilince ve bilgisayarda görseller eskisi gibi yatay görünür. Görsel dosyaları değişmedi.
 
 ### v54: Yeni sürüm telefona hemen gelir
 
 - GitHub Pages dosyaları tarayıcıda 10 dakika saklatır; yeni sürüm yayınlandıktan sonra açılan uygulama bu yüzden bir süre eski dosyaları gösterebiliyordu. Servis çalışanı artık sayfa ve kod dosyalarını her açılışta siteye sorar, değişmeyen dosya yeniden inmez.
 - Yeni sürüm arka planda inince giriş ekranı kendini yeniler; kasa açıksa dokunulmaz, kilitlenince yenilenir.
+
+### v55: Dik ekranda sahnenin tamamı
+
+- Sesli Hikâyeler'de telefon dik tutulurken sahne artık kesilmez: görselin tamamı ekran genişliğinde durur, üstü ve altı aynı sahnenin bulanık haliyle dolar, altyazı, hikâye adı ve şiirler görselin altına gelir.
+- Tam ekran düğmesi dik tutulan telefonda oynatıcıyı yan çevirir (iPhone sayfalara tam ekran izni vermez); yeniden basınca eski haline döner. Bilgisayarda tarayıcının tam ekranı açılır.
+- Bir hikâyeden ötekine geçince önceki hikâyenin altyazısı artık ekranda kalmaz.
 
 ### Hikâyeler nasıl kuruluyor?
 
