@@ -1109,3 +1109,36 @@ dialog.sheet.soy-ayar-sheet { border-top-color: #c8322b; }
 .soy-ay-liste .yazi small { color: #a3241a; font-size: .74rem; }
 .soy-ay-liste .btn { flex: none; min-height: 34px; padding: 5px 11px; font-size: .78rem; }
 .soy-ay-sec { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: .86rem; }
+
+/* ============================================================
+   v56 · AÇILIŞTA SESLİ HİKÂYE: giriş ve ana ekranda "Sonbaharda Bir Akşam"ın sahneleri geçer (sesli.js › afis)
+   Görsel kesilmez; çevresini aynı sahnenin bulanık hali doldurur. Ölçüleri sesli.js verir.
+   ============================================================ */
+.sa { position: absolute; inset: 0; overflow: hidden; background: #17110d; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sa img { position: absolute; opacity: 0; transition: opacity 1.4s ease; }
+.sa img.gorun { opacity: 1; }
+.sa-arka { position: absolute; inset: 0; }
+/* küçük çizilip büyütülür: bulanıklaştırma telefonu yormaz */
+.sa-arka img { left: 50%; top: 50%; width: 25%; height: 25%; object-fit: cover; filter: blur(7px) brightness(.55) saturate(1.15); transform: translate(-50%, -50%) scale(4.7); }
+.sa-ic { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.sa-resim { position: relative; flex: none; overflow: hidden; box-shadow: 0 14px 40px rgba(0, 0, 0, .5); }
+.sa-resim img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sa-yazi { flex: none; padding: 12px 15px; border-radius: 16px; background: rgba(22, 14, 10, .72); }
+.sa-yazi > b { display: block; font: 700 1.3rem/1.15 var(--serif); }
+.sa-yazi > p { display: grid; align-items: start; min-height: 2.7em; margin: 4px 0 0; color: #f3dcb8; font: italic 500 .95rem/1.35 var(--serif); }
+.sa-alt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.sa-nokta { display: flex; gap: 5px; }
+.sa-nokta i { width: 18px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .35); transition: background .6s; }
+.sa-nokta i.on { background: #f2af44; }
+.sa-dinle { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 17px 0 12px; border: 0; border-radius: 999px; background: #f2af44; color: #2b1a0c; font: 800 .92rem/1 system-ui, "Segoe UI", sans-serif; cursor: pointer; }
+.sa-dinle svg { width: 20px; height: 20px; }
+.sa-dinle:active { transform: scale(.97); }
+.sa.yazisiz .sa-yazi { visibility: hidden; position: absolute; }
+/* bölüm açıkken üstteki ince şerit: yalnız sahne */
+.sa.serit .sa-ic { display: none; }
+.sa.serit .sa-arka img { width: 100%; height: 100%; filter: brightness(.8); transform: translate(-50%, -50%); }
+@media (min-width: 761px) { .sa-resim { border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) { .sa img { transition: none; } }
+body.sesli-ev #banner > .banner-dugmeler { display: none; }
+/* telefonda giriş ekranındaki bildirim şifre kutusunu örtmesin: kartın üstünde durur */
+@media (max-width: 760px) { body.journal-open .toast { bottom: calc(206px + env(safe-area-inset-bottom, 0px)); } }

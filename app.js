@@ -490,13 +490,33 @@
     document.body.classList.remove('ym-open', 'ym-sunum', 'stories-open');
     delete document.body.dataset.mod;
     document.body.classList.add('ev');
-    /* ana ekranda bir samuray hikâyesi kendiliğinden oynar; düğmeleri: ses, sonraki perde, tam ekran */
-    if (window.AnahtarSamuray) {
+    /* ana ekranda da giriş ekranındaki hikâye durur (sesli.js › afis); kurulamazsa samuray hikâyesi oynar: düğmeleri ses, sonraki perde, tam ekran */
+    const afis = !!window.AnahtarSesli && window.AnahtarSesli.afis({ yuva: $('evSamuray'), alan: afisYeri });
+    document.body.classList.toggle('sesli-ev', afis);
+    if (!afis && window.AnahtarSamuray) {
       window.AnahtarSamuray.evBasla({ yuva: $('evSamuray'), ses: $('ev-ses'), ileri: $('ev-ileri'), tam: $('banner-izle') });
       window.AnahtarSamuray.evDuraklat(false);
     }
     window.scrollTo(0, 0);
     ustOlc();
+  }
+  /* ana ekrandaki hikâyenin sığacağı yer: üstteki simgelerin altından sahnenin altına */
+  function afisYeri() {
+    const b = $('banner').getBoundingClientRect(), u = document.querySelector('#banner > .banner-brand').getBoundingClientRect();
+    return { left: b.left, width: b.width, top: u.bottom + 10, bottom: b.bottom - 12 };
+  }
+  /* Hikâye bitince “Diğer hikâyeler”: Hikâyeler bölümünün Sesli sekmesi. Kilitliyken önce şifre istenir, girince açılır. */
+  function hikayelereGit() {
+    if (!unlocked()) {
+      S.hikayeIste = true;
+      toast('Şifreni gir, hikâyeler açılsın');
+      if (!$('screen-lock').hidden) $('unlock-pw').focus();
+      return;
+    }
+    S.hikayeIste = false;
+    setMode('hikayeler');
+    if (window.AnahtarHikaye) window.AnahtarHikaye.sekmeAc('sesli');
+    window.scrollTo(0, 0);
   }
   /* Bölüm düğmeleri: açık bölümün düğmesi kapatır (ana ekrana döner). Kişiler ya da şifre listesi açıkken
      Hızlı Bilgi düğmesi önce Hızlı Bilgi'ye döndürür. */
@@ -576,6 +596,7 @@
     show('main');
     setMode(MODES[0]); // Hızlı Bilgi hazırlanır
     evAc(); // girişte ana ekran: sahne büyük, bölümler kapalı
+    if (S.hikayeIste) hikayelereGit();
     if (window.AnahtarTakvim) window.AnahtarTakvim.girildi(); // bekleyen hatırlatma varsa uyarır
     if (window.AnahtarSerit) window.AnahtarSerit.girildi();
     refreshSyncChip();
@@ -1838,6 +1859,7 @@
 
     // Diğer Şifreler ve Kişiler (Hızlı Bilgi'nin alt görünümleri)
     $('sec-back').addEventListener('click', closeSection);
+    addEventListener('sesli:kapandi', (e) => { if (e.detail.diger) hikayelereGit(); surumYenile(); });
     addEventListener('popstate', (ev) => {
       if (!unlocked()) return;
       const sec = (ev.state && ev.state.bolum) || null;
@@ -1977,10 +1999,10 @@
 
   /* Yeni sürüm: arka planda inen sürüm açık ekranı kendiliğinden değiştirmez. Giriş ekranındayken sayfa yenilenir;
      kasa açıksa dokunulmaz, kilitlenince yenilenir. Uygulamaya dönünce de yeni sürüm var mı diye bakılır. */
-  let yeniSurum = false;
+  let yeniSurum = false; // hikâye dinlenirken de yenilenmez, kapanınca yenilenir
   function surumYenile() {
     if (!yeniSurum) return;
-    setTimeout(() => { if (yeniSurum && !unlocked() && !$('screen-lock').hidden && !$('unlock-pw').value) { yeniSurum = false; location.reload(); } }, 1200);
+    setTimeout(() => { if (yeniSurum && !unlocked() && !S.hikayeIste && !(window.AnahtarSesli && window.AnahtarSesli.durum()) && !$('screen-lock').hidden && !$('unlock-pw').value) { yeniSurum = false; location.reload(); } }, 1200);
   }
   function surumIzle() {
     const sw = navigator.serviceWorker;

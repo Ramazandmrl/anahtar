@@ -466,7 +466,8 @@ window.AnahtarSesli = (() => {
     const not = el('p', 'sh-k-not', `${w.ozgun ? 'Bu hikâye özgün bir kurgudur.' : 'Belgelenen bilgiler ile rivayetler araştırma dosyasında ayrı tutulur.'} Görseller yapay zekâ ile üretilmiştir ve temsilîdir.${w.muzik ? ` Müzik kaydı Wikimedia Commons'tan (${w.muzik.lisans})${w.muzik.atif ? ': ' + w.muzik.atif : ''}.` : ''}`);
     const dugmeler = el('div', 'sh-k-dugmeler');
     dugmeler.appendChild(dugme('sh-k-b', '↺ Yeniden dinle', () => { atla(0); oynat(true); }));
-    const n = sonraki();
+    dugmeler.appendChild(dugme(`sh-k-b${O.acilis ? ' sh-k-sonraki' : ''}`, 'Diğer hikâyeler', () => { R.diger = true; geriDon(); })); // app.js Hikâyeler bölümünü açar
+    const n = O.acilis ? null : sonraki(); // açılış ekranından gelindiyse tek yol: diğer hikâyeler
     if (n) {
       const b = dugme('sh-k-b sh-k-sonraki', '', () => ac(n.id, { kuyruk: O.kuyruk }));
       b.append(el('small', '', O.kuyruk ? 'Sıradaki · birazdan başlar' : 'Sıradaki'), el('b', '', `${n.baslik} ▶`));
@@ -532,7 +533,7 @@ window.AnahtarSesli = (() => {
   }
 
   /** Hikâyeyi tam ekran oynatıcıda açar; dokunuşla çağrıldığı için ses hemen başlar */
-  function ac(id, { kuyruk = false, t = 0 } = {}) {
+  function ac(id, { kuyruk = false, t = 0, acilis = false } = {}) {
     const w = bul(id);
     if (!w) return;
     oynaticiKur();
@@ -541,7 +542,7 @@ window.AnahtarSesli = (() => {
     if (window.AnahtarSeslendir) window.AnahtarSeslendir.dur();
     /* tek ses ögesi: iPhone'da bir kez dokunuşla açılan öge sıradaki hikâyeyi de kendiliğinden çalabilir */
     const au = R.au;
-    O = { w, au, B: bolumler(w), i: -1, b: -1, sahne: -1, son: false, kuyruk, hiz: R.hizDeger || 1, muzikBasladi: false, baslaT: t };
+    O = { w, au, B: bolumler(w), i: -1, b: -1, sahne: -1, son: false, kuyruk, acilis, hiz: R.hizDeger || 1, muzikBasladi: false, baslaT: t };
     au.src = `${KOK}ses/${w.id}.mp3`;
     au.playbackRate = O.hiz;
     R.baslik.firstChild.textContent = w.kat;
@@ -587,6 +588,10 @@ window.AnahtarSesli = (() => {
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch { /* yok say */ }
     if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = null; } catch { /* yok say */ } }
     yenile();
+    afisYazisi();
+    const diger = !!R.diger;
+    R.diger = false;
+    setTimeout(() => window.dispatchEvent(new CustomEvent('sesli:kapandi', { detail: { diger } })), 0);
   }
   function geriDon() { if (history.state && history.state.sesli) history.back(); else kapat(); }
   /* iPhone'da sayfalar için tam ekran yoktur; dik tutulan telefonda düğme oynatıcıyı yan çevirir, yatay sahne ekranı doldurur */
@@ -674,5 +679,95 @@ window.AnahtarSesli = (() => {
   }
   function yenile() { if (vitrinKutusu && vitrinKutusu.isConnected) vitrinCiz(); }
 
-  return Object.freeze({ vitrin, yenile, ozet, ac, kapat, durum: () => (O ? { id: O.w.id, t: O.au.currentTime, calis: !O.au.paused, i: O.i, son: O.son, muzik: MZ.durum() } : null) });
+  /* ---------------------------------------------------------------- açılış: giriş ve ana ekranda duran hikâye
+     Seçili hikâyenin sahneleri sessizce sırayla geçer; dokununca hikâye oynatıcıda açılır. Kilitliyken de görünür:
+     kasadan hiçbir şey okumaz. Tek kutudur, giriş ekranı ile ana ekran arasında taşınır. */
+  const AFIS = {
+    id: 'sonbaharda-bir-aksam',
+    yazi: [ // sahne sahne, hikâyenin kendi cümleleri
+      'İstanbul, bir ekim akşamı. Yağmur yeni dinmiş, Moda sahilinde ıslak yapraklar.',
+      'İki yabancı aynı bankta yalnızca kırk dakika oturdu.',
+      '“Karşı kıyı hep oradadır. Sen göremesen bile.”',
+      '“Bunu martılara değil, sana bıraktım,” der.',
+      'Yıllar sonra Elif, aynı bankta, gözleri dolmuş genç bir yabancıya rastlar.',
+    ],
+  };
+  const AFIS_SURE = 7000;
+  let A = null;
+  function afisKur(w) {
+    const kok = el('div', 'sa'), arka = el('div', 'sa-arka'), cerceve = el('div', 'sa-resim'), yazi = el('div', 'sa-yazi');
+    for (const k of [arka, cerceve]) { k.append(el('img'), el('img')); k.querySelectorAll('img').forEach((i) => { i.alt = ''; i.decoding = 'async'; }); }
+    const alt = el('div', 'sa-alt'), noktalar = el('span', 'sa-nokta'), dinle = dugme('sa-dinle', '', () => {});
+    noktalar.setAttribute('aria-hidden', 'true');
+    noktalar.append(...w.sahne.map(() => el('i')));
+    alt.append(noktalar, dinle);
+    const cumle = el('p');
+    yazi.append(el('b', '', w.baslik), cumle, alt);
+    const ic = el('div', 'sa-ic');
+    ic.append(cerceve, yazi);
+    kok.append(arka, ic);
+    kok.addEventListener('click', () => { const k = oku(KALDI, null); ac(w.id, { acilis: true, t: k && k.id === w.id ? k.t : 0 }); }); // düğme de resim de açar
+    A = { w, kok, arka, ic, cerceve, yazi, cumle, noktalar, dinle, n: 0, yuz: 0, alan: null, zaman: 0 };
+    A.goz = new ResizeObserver(afisOlc);
+    afisYazisi();
+    afisGoster(0);
+  }
+  function afisYazisi() {
+    if (!A) return;
+    const k = oku(KALDI, null), surer = !!k && k.id === A.w.id;
+    A.dinle.innerHTML = svg(IK.oynat);
+    A.dinle.appendChild(el('span', '', surer ? 'Sürdür' : 'Dinle'));
+    A.dinle.setAttribute('aria-label', `${surer ? 'Kaldığın yerden sürdür' : 'Dinle'}: ${A.w.baslik}, sesli hikâye`);
+  }
+  function afisGoster(n) {
+    const a = A, src = gorsel(a.w, n + 1), on = new Image();
+    on.onload = () => {
+      if (A !== a) return;
+      a.n = n; a.yuz ^= 1;
+      for (const k of [a.arka, a.cerceve]) { const L = k.children; L[a.yuz].src = src; L[a.yuz].classList.add('gorun'); L[a.yuz ^ 1].classList.remove('gorun'); }
+      a.cumle.textContent = AFIS.yazi[n] || a.w.alt;
+      [...a.noktalar.children].forEach((i, j) => i.classList.toggle('on', j === n));
+      afisOlc();
+    };
+    on.src = src; // yüklenmezse (çevrimdışı) ekrandaki sahne kalır
+  }
+  /* görsel kesilmeden sığdırılır: telefonda ekran genişliğinde, yer daralınca (klavye, ilk kurulum) küçülür, yazı gizlenir */
+  function afisOlc() {
+    const y = A && A.kok.parentNode;
+    if (!y) return;
+    const K = y.getBoundingClientRect(), serit = K.height < 200; // bir bölüm açık: sahne üstte ince şerit
+    A.kok.classList.toggle('serit', serit);
+    if (serit || !K.width) return;
+    const a = A.alan(), tel = K.width <= 760, gen = tel ? K.width : a.width, boy = Math.max(0, a.bottom - a.top);
+    A.ic.style.left = `${tel ? 0 : a.left - K.left}px`;
+    A.ic.style.top = `${a.top - K.top}px`;
+    A.ic.style.width = `${gen}px`;
+    A.ic.style.height = `${boy}px`;
+    const yaziBoy = A.yazi.offsetHeight + 14, sigar = boy >= yaziBoy + 110;
+    A.kok.classList.toggle('yazisiz', !sigar);
+    const w = Math.floor(Math.min(gen, 960, ((sigar ? boy - yaziBoy : boy) * 16) / 9));
+    A.cerceve.style.width = `${w}px`;
+    A.cerceve.style.height = `${Math.round((w * 9) / 16)}px`;
+    A.yazi.style.width = `${tel ? gen - 28 : Math.max(w, 420)}px`;
+  }
+  function afisIlerle() {
+    if (document.hidden || O || A.kok.classList.contains('serit') || !A.kok.offsetParent) return;
+    afisGoster((A.n + 1) % A.w.sahne.length);
+  }
+  /** o: { yuva, alan, izle } · yuva: içine çizilecek kutu, alan(): görsel ve yazının sığacağı yer (ekran dikdörtgeni), izle: boyu değişince yeniden ölçülecek ögeler */
+  function afis(o) {
+    const w = bul(AFIS.id);
+    if (!w || !o || !o.yuva || !window.ResizeObserver) return false;
+    if (!A) afisKur(w);
+    A.alan = o.alan;
+    if (A.kok.parentNode !== o.yuva) o.yuva.replaceChildren(A.kok);
+    A.goz.disconnect();
+    for (const x of [o.yuva, ...(o.izle || [])]) A.goz.observe(x);
+    afisOlc();
+    clearInterval(A.zaman);
+    A.zaman = setInterval(afisIlerle, AFIS_SURE);
+    return true;
+  }
+
+  return Object.freeze({ afis, vitrin, yenile, ozet, ac, kapat, durum: () => (O ? { id: O.w.id, t: O.au.currentTime, calis: !O.au.paused, i: O.i, son: O.son, muzik: MZ.durum() } : null) });
 })();

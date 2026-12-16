@@ -240,6 +240,13 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Tam ekran düğmesi dik tutulan telefonda oynatıcıyı yan çevirir (iPhone sayfalara tam ekran izni vermez); yeniden basınca eski haline döner. Bilgisayarda tarayıcının tam ekranı açılır.
 - Bir hikâyeden ötekine geçince önceki hikâyenin altyazısı artık ekranda kalmaz.
 
+### v56: Açılışta “Sonbaharda Bir Akşam”
+
+- Giriş ekranında ve ana ekranda samuray hikâyesinin yerini “Sonbaharda Bir Akşam” aldı: beş sahnesi sessizce sırayla geçer, görseller kesilmez. Resme ya da “Dinle”ye dokununca hikâye oynatıcıda açılır. Şifre girmeden de dinlenir; kasadan hiçbir şey okunmaz.
+- Hikâye bitince künyede “Diğer hikâyeler” düğmesi vardır: Hikâyeler › Sesli bölümünü açar. Uygulama kilitliyse önce şifre istenir, girince oraya gider.
+- Açılıştaki hikâye `sesli.js` › `AFIS` içinde seçilir. Samuray hikâyeleri Hikâyeler › Samuray bölümünde durur.
+- Hikâye dinlenirken gelen yeni sürüm ekranı yenilemez, hikâye kapanınca yenilenir.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

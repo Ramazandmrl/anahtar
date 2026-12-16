@@ -488,13 +488,17 @@ window.AnahtarHikaye = (() => {
     grid.append(sekmeCubugu(), el('p', 'hk-sekme-alt'), el('div', 'hk-bolum'));
     bolumCiz();
   }
+  function sekmeAc(id) {
+    if (!SEKMELER.some(([s]) => s === id)) return;
+    pano.sekme = id;
+    try { localStorage.setItem(SEKME_ANAHTARI, id); } catch { /* yok say */ }
+    bolumCiz();
+  }
   function panoTiklandi(e) {
     const b = (s) => e.target.closest(s);
     let x;
     if ((x = b('[data-sekme]'))) {
-      pano.sekme = x.dataset.sekme;
-      try { localStorage.setItem(SEKME_ANAHTARI, pano.sekme); } catch { /* yok say */ }
-      bolumCiz();
+      sekmeAc(x.dataset.sekme);
     } else if ((x = b('[data-day]'))) {
       const bol = b('[data-bolum]');
       open(x.dataset.day, { tam: !!b('[data-tam]'), bolum: bol ? Number(bol.dataset.bolum) : 0 });
@@ -778,5 +782,5 @@ window.AnahtarHikaye = (() => {
   }
   bind();
 
-  return { LIST, icon, render, open, close, sayilar, tarih, gunTarihi, hikayeTarihi, benzetme, seasonOf };
+  return { LIST, icon, render, sekmeAc, open, close, sayilar, tarih, gunTarihi, hikayeTarihi, benzetme, seasonOf };
 })();

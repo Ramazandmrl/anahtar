@@ -298,15 +298,19 @@ window.AnahtarJournal = (() => {
   }
   bindIzle();
 
-  /* Giriş (şifre) ekranının arkası (v40): ana ekrandaki samuray hikâyesi burada da kendiliğinden oynar; sahne tüm
-     ekrana yayılır, giriş kartının kapladığı yer kadar zemin boş kalır. samuray.js yoksa gencin sahnesi kurulur. */
+  /* Giriş (şifre) ekranının arkası (v56): “Sonbaharda Bir Akşam”ın sahneleri geçer, dokununca hikâye açılır (sesli.js › afis).
+     sesli.js yoksa samuray hikâyesi (v40), o da yoksa gencin sahnesi kurulur. */
   function girisSahnesi() {
-    const sm = window.AnahtarSamuray, ekran = $('screen-auth'), yuva = $('sceneSlotAuth');
+    const sm = window.AnahtarSamuray, ekran = $('screen-auth'), yuva = $('sceneSlotAuth'), yer = $('jrStage'), sh = window.AnahtarSesli;
+    const koyu = () => {
+      SC().pause();
+      ekran.classList.add('samuray');
+      ekran.dataset.part = 'gece'; // koyu sahnenin üstünde başlık açık renk yazılır
+      $('jr-izle').hidden = true;
+    };
+    if (sh && sh.afis && sh.afis({ yuva, izle: [yer], alan: () => yer.getBoundingClientRect() })) { koyu(); return; }
     if (!sm || !sm.girisBasla) { SC().mount(yuva, { stage: $('jrStage'), host: ekran }); return; }
-    SC().pause();
-    ekran.classList.add('samuray');
-    ekran.dataset.part = 'gece'; // koyu sahnenin üstünde başlık açık renk yazılır
-    $('jr-izle').hidden = true;
+    koyu();
     sm.girisBasla({ yuva, alt: () => yuva.getBoundingClientRect().bottom - $('jrStage').getBoundingClientRect().bottom });
   }
   /** Açılış ekranı görünür olduğunda: sahne tüm ekrana yayılır, samuray hikâyesi oynar. */
