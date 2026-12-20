@@ -2733,10 +2733,7 @@ dialog.sheet.xl-sheet > .sheet-head { flex: none; padding-top: 14px; }
 .sh-k-alt { margin: 0 auto; max-width: 30ch; color: rgba(255, 255, 255, .9); font: italic 500 clamp(1rem, 3.6vw, 1.45rem)/1.35 var(--serif); text-shadow: 0 2px 14px rgba(0, 0, 0, .7); }
 .sh-k-sun { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; padding: 7px 13px; border-radius: 999px; background: rgba(0, 0, 0, .38); color: #f6e3c4; font: 700 .82rem/1 system-ui, "Segoe UI", sans-serif; }
 .sh-k-sun svg { width: 17px; height: 17px; }
-.sh-kart.siir, .sh-kart.kunye { background: rgba(12, 8, 5, .58); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.sh-k-siir { font-style: italic; }
-.sh-dizeler p { margin: .3em 0; color: rgba(255, 255, 255, .62); font: italic 500 clamp(1.05rem, 3.9vw, 1.55rem)/1.4 var(--serif); transition: color .6s; }
-.sh-dizeler p.yeni { color: #fff; }
+.sh-kart.kunye { background: rgba(12, 8, 5, .58); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .sh-kart.kunye h2 { font-size: clamp(1.8rem, 6vw, 3rem); }
 .sh-kart dl { display: grid; gap: 8px; margin: 14px auto 10px; max-width: 520px; text-align: left; }
 .sh-kart dl div { display: grid; grid-template-columns: minmax(110px, 34%) 1fr; gap: 10px; }
@@ -2752,6 +2749,18 @@ dialog.sheet.xl-sheet > .sheet-head { flex: none; padding-top: 14px; }
 .sh-alt { position: absolute; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); width: min(94vw, 900px); margin: 0; text-align: center; opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity .35s, transform .35s; }
 .sh-alt.gorun { opacity: 1; transform: translate(-50%, 0); }
 .sh-alt span { padding: .12em .45em; border-radius: 8px; background: rgba(0, 0, 0, .46); font: 600 clamp(1.02rem, 3.6vw, 1.6rem)/1.5 var(--serif); text-shadow: 0 2px 10px rgba(0, 0, 0, .8); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* şiir şeridi: dizeler görselin üstüne kart açmaz; altta dar bir şeritte en çok iki dize durur (sesli.js altyazi) */
+.sh-alt.dize { left: 0; right: 0; width: -moz-fit-content; width: fit-content; max-width: min(92%, 36rem); margin: 0 auto; padding: 7px 16px 8px; border-radius: 14px; background: rgba(12, 8, 5, .62); transform: translateY(8px); transition: opacity .35s, transform .35s, bottom .5s ease; }
+.sh-alt.dize.gorun { transform: none; }
+/* düğmeler sönünce şerit ekranın en altına iner: görselin ortası açık kalır */
+.sh-oyn.sakin:not(.dikey) .sh-alt.dize { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+.sh-alt.dize span { display: block; padding: 0; border-radius: 0; background: none; font: italic 500 clamp(.95rem, 3.5vw, 1.3rem)/1.38 var(--serif); text-wrap: balance; }
+.sh-alt.dize .eski { color: rgba(255, 255, 255, .6); }
+.sh-alt.dize .yeni { animation: sh-dize .5s ease both; }
+.sh-alt.dize .kat { color: #f1cf9a; font: 800 .68rem/1.4 system-ui, "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: uppercase; text-shadow: none; }
+.sh-alt.dize .ad { font-weight: 700; font-size: clamp(1.1rem, 4.2vw, 1.6rem); }
+@keyframes sh-dize { from { opacity: 0; transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .sh-alt.dize .yeni { animation: none; } }
 .sh-kontrol { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: "sahne sahne sahne" "cubuk cubuk cubuk" ". sira yan"; align-items: center; gap: 6px 10px; padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px)); transition: opacity .5s; }
 .sh-sahne { grid-area: sahne; margin: 0; overflow: hidden; color: rgba(255, 255, 255, .78); font: 700 .74rem/1.2 system-ui, "Segoe UI", sans-serif; text-overflow: ellipsis; white-space: nowrap; }
 .sh-cubuk { grid-area: cubuk; position: relative; height: 22px; }
@@ -2773,13 +2782,15 @@ dialog.sheet.xl-sheet > .sheet-head { flex: none; padding-top: 14px; }
   .sh-oynat { width: 52px; height: 52px; }
 }
 .sh-oyn.dikey .sh-alt { top: calc(var(--g-alt) + 24px); bottom: auto; }
-.sh-oyn.dikey .sh-kart.acilis, .sh-oyn.dikey .sh-kart.siir { top: calc(var(--g-alt) + 10px); max-height: calc(100% - var(--g-alt) - var(--k-boy, 150px) - 14px); padding: 12px 16px; transform: translate(-50%, 8px); }
-.sh-oyn.dikey .sh-kart.acilis.gorun, .sh-oyn.dikey .sh-kart.siir.gorun { transform: translate(-50%, 0); }
+.sh-oyn.dikey .sh-kart.acilis { top: calc(var(--g-alt) + 10px); max-height: calc(100% - var(--g-alt) - var(--k-boy, 150px) - 14px); padding: 12px 16px; transform: translate(-50%, 8px); }
+.sh-oyn.dikey .sh-kart.acilis.gorun { transform: translate(-50%, 0); }
 /* yan çevrilmiş oynatıcı (dik telefonda tam ekran düğmesi): çentik payları da çevrilir */
 .sh-oyn.yan { inset: 0 auto auto 100%; width: 100dvh; height: 100dvw; transform: rotate(90deg); transform-origin: 0 0; }
 .sh-oyn.yan .sh-ust { padding: 10px calc(12px + env(safe-area-inset-bottom, 0px)) 10px calc(12px + env(safe-area-inset-top, 0px)); }
 .sh-oyn.yan .sh-kontrol { grid-template-columns: 1fr auto 1fr; grid-template-areas: "sahne sahne sahne" "cubuk cubuk cubuk" ". sira yan"; padding: 8px calc(14px + env(safe-area-inset-bottom, 0px)) 12px calc(14px + env(safe-area-inset-top, 0px)); }
 .sh-oyn.yan .sh-alt { bottom: 124px; width: 80%; }
+.sh-oyn.yan .sh-alt.dize { width: fit-content; max-width: 72%; }
+.sh-oyn.yan.sakin .sh-alt.dize { bottom: 20px; }
 .sh-oyn.yan .sh-kart { width: min(80%, 760px); max-height: 66dvw; }
 .sh-oyn.yan .sh-kart.kunye { top: 54px; display: flex; flex-direction: column; max-height: calc(100% - 54px - 112px); padding: 12px 20px; transform: translate(-50%, 0); }
 .sh-oyn.yan .sh-kart.kunye > .sh-k-kat, .sh-oyn.yan .sh-kart.kunye > h2 { order: -2; }

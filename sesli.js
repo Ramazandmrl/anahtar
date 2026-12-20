@@ -55,6 +55,8 @@ window.AnahtarSesli = (() => {
   const KALDI = 'anahtar.sesli.kaldi', DINLENDI = 'anahtar.sesli.dinlendi', MUZIK_ACIK = 'anahtar.sesli.muzik', GORUNUM = 'anahtar.sesli.gorunum';
   const oku = (k, v) => { try { const x = JSON.parse(localStorage.getItem(k)); return x === null ? v : x; } catch { return v; } };
   const yaz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* yok say */ } };
+  /* çalışmanın eklendiği gün (gg.aa.yyyy): tarihler izle-veri.js'te durur, izle.js okur; o dosyalar yoksa boş döner */
+  const eklendi = (id) => (window.RadeIzle && window.RadeIzle.tarih ? window.RadeIzle.tarih(id) : '');
   const dinlendi = () => new Set(oku(DINLENDI, []));
   function dinlendiYaz(id) { const s = dinlendi(); s.add(id); yaz(DINLENDI, [...s]); }
 
@@ -385,12 +387,20 @@ window.AnahtarSesli = (() => {
     };
     yeni.src = src;
   }
-  function altyazi(m) {
-    if (R.alt.dataset.m === m) return;
-    R.alt.dataset.m = m;
+  /* m: düz altyazı metni ya da şiir şeridinin satırları [[metin, sınıf], …]. Şiir, görselin üstüne kart açmaz: altta dar bir şeritte en çok iki dize durur. */
+  function altyazi(m, sinif = '') {
+    const S = Array.isArray(m) ? m : m ? [[m, '']] : [], iz = `${sinif}|${S.map((x) => x[0]).join('\n')}`;
+    if (R.alt.dataset.m === iz) return;
+    R.alt.dataset.m = iz;
     const t = (R.altTok = (R.altTok || 0) + 1);
+    const yaz = () => {
+      if (t !== R.altTok) return;
+      R.alt.className = `sh-alt${sinif ? ' ' + sinif : ''}${S.length ? ' gorun' : ''}`;
+      R.alt.replaceChildren(...(S.length ? S : [['', '']]).map(([y, c]) => el('span', c, y)));
+    };
+    if (sinif && S.length && R.alt.classList.contains(sinif) && R.alt.classList.contains('gorun')) { yaz(); return; } // şiir şeridi açıkken dize sönmeden değişir
     R.alt.classList.remove('gorun');
-    setTimeout(() => { if (t !== R.altTok) return; R.alt.firstChild.textContent = m; if (m) R.alt.classList.add('gorun'); }, m ? 180 : 0);
+    setTimeout(yaz, S.length ? 180 : 0);
   }
   function kartGoster(sinif, ...ic) {
     R.kart.className = `sh-kart ${sinif} gorun`;
@@ -420,7 +430,10 @@ window.AnahtarSesli = (() => {
       R.sahne.textContent = etiket(w, bol);
     }
     MZ.faz(tur === 'b' ? 'giris' : tur === 'c' ? 'anlatim' : 'siir');
-    if (tur === 'b') {
+    if (tur === 'b' && w.asil) { // şiirde açılış da alttaki şeritte: görselin üstü boş kalır
+      R.kart.classList.remove('gorun');
+      altyazi([[`Şiir · ${w.kim}`, 'kat'], [w.baslik, 'ad'], ['Ramazan Demirel okuyor', 'eski']], 'dize');
+    } else if (tur === 'b') {
       altyazi('');
       const ic = [el('div', 'sh-k-kat', w.kat), el('h2', '', w.baslik), el('p', 'sh-k-alt', w.alt)];
       const sun = el('div', 'sh-k-sun');
@@ -431,15 +444,13 @@ window.AnahtarSesli = (() => {
       R.kart.classList.remove('gorun');
       altyazi(c[3]);
     } else if (tur === 's') {
-      altyazi('');
-      kartGoster('siir', el('div', 'sh-k-kat', w.asil ? `Şiir · ${w.kim}` : 'Özgün şiir · bu hikâye için yazıldı'), el('h2', 'sh-k-siir', c[3]));
+      R.kart.classList.remove('gorun');
+      altyazi([[w.asil ? `Şiir · ${w.kim}` : 'Özgün şiir · bu hikâye için yazıldı', 'kat'], [c[3], 'ad']], 'dize');
     } else if (tur === 'd') {
-      altyazi('');
-      const L = [];
-      for (let j = i; j >= 0 && w.k[j][1] === 'd' && w.k[j][4] === c[4]; j--) L.unshift(w.k[j][3]);
-      const kutu = el('div', 'sh-dizeler');
-      L.forEach((m, k) => kutu.appendChild(el('p', k === L.length - 1 ? 'yeni' : '', m)));
-      kartGoster('siir', kutu);
+      R.kart.classList.remove('gorun');
+      let n = 0; // dizenin kıtadaki sırası: çift sıradaki dize, bir önceki dizeyle birlikte görünür
+      for (let j = i - 1; j >= 0 && w.k[j][1] === 'd' && w.k[j][4] === c[4]; j--) n++;
+      altyazi(n % 2 ? [[w.k[i - 1][3], 'eski'], [c[3], 'yeni']] : [[c[3], 'yeni']], 'dize');
     }
   }
   function kunye() {
@@ -457,6 +468,7 @@ window.AnahtarSesli = (() => {
     satir('Anlatım', 'Ramazan Demirel · kendi ses klonu (ElevenLabs), yapay zekâ ile üretildi', 'kucuk');
     if (w.muzik) satir('Müzik', `${w.muzik.eser}${w.muzik.icra ? ' · ' + w.muzik.icra : ''}`, 'kucuk');
     else satir('Müzik', 'Hikâyenin duygusuna göre tarayıcıda üretilen ezgi', 'kucuk');
+    if (eklendi(w.id)) satir('Eklendi', eklendi(w.id), 'kucuk');
     const not = el('p', 'sh-k-not', `${w.asil ? 'Şiir, şairinin dizeleriyle değiştirilmeden okunur.' : w.ozgun ? 'Bu hikâye özgün bir kurgudur.' : 'Belgelenen bilgiler ile rivayetler araştırma dosyasında ayrı tutulur.'} Görseller yapay zekâ ile üretilmiştir ve temsilîdir.${w.muzik ? ` Müzik kaydı Wikimedia Commons'tan (${w.muzik.lisans})${w.muzik.atif ? ': ' + w.muzik.atif : ''}.` : ''}`);
     const dugmeler = el('div', 'sh-k-dugmeler');
     dugmeler.appendChild(dugme('sh-k-b', '↺ Yeniden dinle', () => { atla(0); oynat(true); }));
@@ -635,6 +647,7 @@ window.AnahtarSesli = (() => {
     if (dinlendi().has(w.id)) r.appendChild(el('span', 'sh-dinlendi', '✓'));
     const y = el('span', 'sh-kk-y');
     y.append(el('b', '', w.baslik), el('small', '', w.alt));
+    if (eklendi(w.id)) y.appendChild(el('time', 'sh-kk-t', eklendi(w.id)));
     b.append(r, y);
     return b;
   }
@@ -901,5 +914,5 @@ window.AnahtarSesli = (() => {
     return true;
   }
 
-  return Object.freeze({ afis, vitrin, yenile, ozet, ac, kapat, menu, secici, mesgul: () => !!O || !!SEC, durum: () => (O ? { id: O.w.id, t: O.au.currentTime, calis: !O.au.paused, i: O.i, son: O.son, muzik: MZ.durum() } : null) });
+  return Object.freeze({ afis, vitrin, yenile, ozet, ac, kapat, menu, secici, dinlenenler: () => [...dinlendi()], kaldi: () => oku(KALDI, null), mesgul: () => !!O || !!SEC, durum: () => (O ? { id: O.w.id, t: O.au.currentTime, calis: !O.au.paused, i: O.i, son: O.son, muzik: MZ.durum() } : null) });
 })();

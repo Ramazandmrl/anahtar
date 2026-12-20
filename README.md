@@ -259,6 +259,14 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - **Tüm eserler sayfası:** `izle.html` şifre istemeden açılır; en yeni çalışmalar, videolar (kodla çizilmiş kısa filmler) ve bütün sesli hikâyelerle şiirler tek sayfadadır. Uygulamada Gmail simgesinin yanındaki turuncu ▶ aynı içeriği tam ekran açar (sayfa değişmez, kasa açık kalır); oradaki “Bağlantı” sayfanın kendisini yeni sekmede açar. Liste `izle-veri.js` dosyasındadır: yeni bir çalışma eklenince “Yeni eklenenler” sırasının başına yazılır. Videolar `sesli/video/` klasöründedir ve çevrimdışı önbelleğe alınmaz.
 - Günlük Hikâyeler: liste aşağı kaydırılmışken açılan hikâyede sahnenin ekran dışına kayması düzeltildi. Dik tutulan telefonda “Tam ekran” hikâyeyi yan çevirir, yatay sahne ekranı doldurur. Listede ve bugünün afişinde başlıklar büyüdü, her hikâyenin özeti görünür.
 
+### v58: Şiirlerde dar yazı şeridi, sinema görünümlü tüm eserler sayfası, eklenme tarihleri
+
+- **Şiirler:** Dizeler artık resmin üstüne kart olarak binmez. Resmin altında dar bir şeritte, en çok iki dize birden görünür; şiirin adı ve şairi de aynı şeritte açılır. Hikâyelerin içindeki özgün şiirler de böyle gösterilir.
+- **Tüm eserler sayfası (`izle.html`) ve uygulamadaki ▶ penceresi:** Koyu, sıcak “sinema” görünümü. En son eklenen çalışma büyük afiştedir; altında numaralı şeritler sırayla gelir: Yeni eklenenler, Filmler, Şiirler, Roman Kahramanları, Şiirlerin Hikâyeleri, Büyük Aşklar, Tarihî Şahsiyetler, Özgün Kısa Hikâyeler. Telefonda şeritler yana kayar, geniş ekranda alt alta dizilir.
+- Sayfada “Hepsini sırayla izle”, her şeritte “Sırayla”, “Seç” ile dokunma sırasına göre “Bunları izle”, yarıda kalan hikâye için “Sürdür” ve dinlenenlerde ✓ işareti vardır. Filmler ayrı açılır; sırayla izlemeye ve seçime girmez.
+- **Eklenme tarihi:** Her çalışmanın eklendiği gün (gg.aa.yyyy) sayfadaki kartlarda, uygulamadaki Sesli Hikâyeler kartlarında ve hikâye sonundaki künyede yazar. Tarihler `izle-veri.js` › `eklenme` listesinden gelir; yeni çalışma eklenince en üste yeni bir tarih satırı açılır.
+- Bilgisayarda tüm eserler sayfasından açılan oynatıcının dar kalması düzeltildi; ekranın tamamını kaplar.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
@@ -348,7 +356,7 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `karakter.js`, `onyuz.js` | Eklemli karakterler (yandan; önden ve arkadan yürüyüş) |
 | `dekor.js`, `hayvanlar.js`, `esyalar.js` | Mekânlar, hayvanlar, eşyalar ve hikâye insanları |
 | `bolumler.js`, `gunluk.js` | Hikâye bölümleri ve yılın günlerine göre kurgu |
-| `izle.html`, `izle.js`, `izle-veri.js` | Tüm eserler sayfası (v57): şifresiz tek sayfa ve uygulamadaki ▶ penceresi; yeni eklenenler ve videoların listesi |
+| `izle.html`, `izle.js`, `izle-veri.js` | Tüm eserler sayfası (v57, v58’de sinema görünümü): şifresiz tek sayfa ve uygulamadaki ▶ penceresi; videoların listesi ve eklenme tarihleri |
 | `sesli.js`, `sesli-veri.js`, `sesli/` | Sesli Hikâyeler (v52): vitrin ve tam ekran oynatıcı; hikâye ve şiirlerin altyazı zamanları ve künyeleri; anlatım, müzik, sahne görselleri ve kapaklar |
 | `hikaye.js` | Hikâyeler ekranı (altı başlık, bugünün afişi, kaldığın yer, süzülen tek liste), oynatıcı ve benzetmeli tarih |
 | `kisa.js`, `kisa-video.js` | Kısa Hikâyeler stüdyosu: kütüphane ve beş üretim adımı; videonun cihazda birleştirilmesi |

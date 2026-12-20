@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#1b1e4c">
-  <title>RaDe · Hikâyeler, şiirler ve videolar</title>
+  <meta name="theme-color" content="#1a0f08">
+  <title>RaDe · Hikâyeler, şiirler ve filmler</title>
   <meta name="description" content="Ramazan Demirel anlatıyor: sesli hikâyeler, şiirler ve kısa filmler tek sayfada.">
   <link rel="icon" href="icons/dost.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/dost-apple-180.png">
@@ -14,19 +14,17 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="sade.css">
 </head>
-<body class="iz-govde">
-  <!-- Hikâyeler bölümündeki bütün yapıtlar tek sayfada. Şifre istemez; kasadan hiçbir şey okumaz. -->
+<body class="iz-govde iz-koyu">
+  <!-- Hikâyeler bölümündeki bütün yapıtlar tek sayfada, sinema görünümünde. Şifre istemez; kasadan hiçbir şey okumaz. -->
   <header class="iz-ust">
-    <img src="icons/dost.svg" alt="" class="iz-logo">
+    <img src="img/damga.svg" alt="" class="iz-logo">
     <div class="iz-ust-y">
-      <h1>Hikâyeler</h1>
-      <p id="iz-ozet"></p>
+      <h1>Hikâyeler, Şiirler, Filmler</h1>
+      <p id="iz-ozet">Ramazan Demirel anlatıyor</p>
     </div>
-    <button type="button" class="icon-btn tema-btn iz-tema" data-tema-dugme aria-label="Gece görünümüne geç"><svg class="i t-ay" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="i t-gunes" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M5.2 18.8 7 17M17 7l1.8-1.8"/></g></svg></button>
     <a class="iz-uyg" href="./">RaDe’yi aç</a>
   </header>
   <main id="iz-ana" class="iz-ana"></main>
-  <footer class="iz-alt">Hikâye, uyarlama ve anlatım: Ramazan Demirel. Anlatım kendi ses klonuyla (ElevenLabs), görseller yapay zekâ ile üretildi; videolar kodla çizildi.</footer>
   <script defer src="sesli-veri.js"></script>
   <script defer src="sesli.js"></script>
   <script defer src="izle-veri.js"></script>
