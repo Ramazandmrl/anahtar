@@ -273,6 +273,10 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - **Filmler:** Sayfa bir yapıt geçmişi gibi çalışır. Filmler `izle-veri.js` › `videolar` listesindeki `grup` adına göre alt başlıklara ayrılır (Kodla çizilen filmler, Ra dizisi, Dikey kısa filmler). Filmlerde görünen tarih, filmin yapıldığı gündür.
 - **Yeni şiirler:** On üç şiir daha anlatımıyla eklendi; hepsi Şiirler başlığında ve Sesli Hikâyeler’in Şiirler rafındadır.
 
+### v60: Yeni simge
+
+- Uygulamanın simgesi değişti: mavi zeminde altın Bayat damgası ve her harfi farklı renkte RaDe yazısı. Ana ekran, tarayıcı sekmesi, giriş ekranı ve ana ekranın üst köşesi aynı simgeyi gösterir. Eski simge dosyaları (`icons/dost*`, `icons/portre.svg`) klasörde durur, artık kullanılmaz.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
@@ -284,7 +288,7 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 
 ## Simge
 
-Akşam karanlığında hikâyedeki genç ayakta, boz kurt yanında oturuyor; ikisi de bize bakıyor. Ana ekran simgesinde üstlerinde ışık saçan **Bayat boyu damgası** vardır. Uygulamanın içinde damga simgenin hemen yanında, dışarıda durur. Damga, Yazıcıoğlu'na göre (XV. yüzyıl) çizilen biçimden uyarlanmıştır; kaynak: [TDV İslâm Ansiklopedisi, "Bayat"](https://islamansiklopedisi.org.tr/bayat). Aynı maddede Kâşgarlı Mahmud ve Reşîdüddin'e göre farklı biçimler de gösterilir.
+v60’tan beri simge `icons/rade-mavi*` dosyalarıdır: mavi zeminde altın Bayat damgası ve renkli RaDe yazısı. Önceki simge şöyleydi: Akşam karanlığında hikâyedeki genç ayakta, boz kurt yanında oturuyor; ikisi de bize bakıyor. Ana ekran simgesinde üstlerinde ışık saçan **Bayat boyu damgası** vardır. Uygulamanın içinde damga simgenin hemen yanında, dışarıda durur. Damga, Yazıcıoğlu'na göre (XV. yüzyıl) çizilen biçimden uyarlanmıştır; kaynak: [TDV İslâm Ansiklopedisi, "Bayat"](https://islamansiklopedisi.org.tr/bayat). Aynı maddede Kâşgarlı Mahmud ve Reşîdüddin'e göre farklı biçimler de gösterilir.
 
 ## Şifre üretici
 

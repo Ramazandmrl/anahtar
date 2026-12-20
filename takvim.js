@@ -168,7 +168,7 @@
       bildirilen.add(k);
       if (gonder) {
         navigator.serviceWorker.ready
-          .then((kayit) => kayit.showNotification('Hatırlatman var', { body: `Saat ${r.s} · görmek için RaDe’yi aç`, tag: `anahtar-${k}`, icon: 'icons/dost-192.png' }))
+          .then((kayit) => kayit.showNotification('Hatırlatman var', { body: `Saat ${r.s} · görmek için RaDe’yi aç`, tag: `anahtar-${k}`, icon: 'icons/rade-mavi-192.png' }))
           .catch(() => {});
       }
     }

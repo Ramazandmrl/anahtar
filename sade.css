@@ -1382,3 +1382,6 @@ body.sesli-ev #banner > .banner-dugmeler { display: none; }
   .ust-izgara .icon-btn { width: 36px; min-width: 36px; padding-inline: 0; }
   .ust-izgara .topbar-actions { gap: 0; }
 }
+
+/* v60: yeni RaDe simgesi kendi köşe yuvarlağıyla durur */
+#banner .banner-icon, body.ev #banner .banner-icon, .jr-logo { border-radius: 21%; }
