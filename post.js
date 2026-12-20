@@ -95,10 +95,10 @@
     ];
   }
 
-  /* RaDe imzası yalnızca şahsi kartvizitte kullanılır; önceden yüklenir ki kopyalama dokunuşla aynı anda yapılabilsin */
+  /* RaDe simgesi yalnızca şahsi kartvizitte kullanılır; önceden yüklenir ki kopyalama dokunuşla aynı anda yapılabilsin */
   const imza = new Image();
-  imza.src = 'img/rade-koyu.svg';
-  const imzaCiz = (c, x, y, w) => { if (imza.complete && imza.naturalWidth) c.drawImage(imza, x, y, w, w * 84 / 196); };
+  imza.src = 'icons/rade-mavi-512.png';
+  const imzaCiz = (c, x, y, w) => { const k = w * 84 / 196; if (imza.complete && imza.naturalWidth) c.drawImage(imza, x + w - k, y, k, k); }; // kare simge, eski yazının sağ kenarına yaslı
 
   // ---------------------------------------------------------------- temel çizim
   function yol(c, x, y, w, h, r) {

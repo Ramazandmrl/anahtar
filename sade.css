@@ -1385,3 +1385,23 @@ body.sesli-ev #banner > .banner-dugmeler { display: none; }
 
 /* v60: yeni RaDe simgesi kendi köşe yuvarlağıyla durur */
 #banner .banner-icon, body.ev #banner .banner-icon, .jr-logo { border-radius: 21%; }
+
+/* ============================================================
+   v61: ayrı duran Bayat damgası kalktı; işini RaDe simgesi görür.
+   RaDe yazısının durduğu her yerde de aynı simge durur.
+   ============================================================ */
+.ikon-d { position: relative; display: block; padding: 0; border: 0; border-radius: 21%; background: none; line-height: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ikon-d:active, .jr-damga-d:active { transform: scale(.94); }
+.ikon-d:focus-visible, .jr-damga-d:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.jr-damga-d { border-radius: 21%; }
+.ikon-d .banner-icon, .jr-damga-d .jr-logo { display: block; }
+#banner .banner-icon { width: 36px; height: 36px; }
+body.ev #banner .banner-icon { width: 46px; height: 46px; }
+.journal .jr-logo { width: 50px; height: 50px; }
+.rade-imza { width: 44px; height: 44px; border-radius: 21%; box-shadow: 0 3px 10px rgba(0, 0, 0, .22); }
+.brand-rade, #screen-main .brand-rade { width: auto; height: 34px; margin: 0; border-radius: 21%; }
+.empty-sign { width: 84px; height: 84px; border-radius: 21%; }
+.hb-v-sign { height: 30px; border-radius: 21%; }
+.soy-damga { border-radius: 21%; filter: none; }
+.iz-logo { padding: 0; border-radius: 21%; background: none; }
+@media (max-width: 359px) { .brand-rade, #screen-main .brand-rade { height: 28px; } }

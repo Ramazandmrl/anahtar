@@ -511,7 +511,7 @@
     metin.appendChild(el('b', 'hb-v-name', a.ad));
     if (a.unvan) metin.appendChild(el('span', 'hb-v-title', a.unvan));
     if (a.sirket) metin.appendChild(el('span', 'hb-v-company', a.sirket));
-    const imza = el('img', 'hb-v-sign'); imza.src = 'img/rade.svg'; imza.alt = 'RaDe';
+    const imza = el('img', 'hb-v-sign'); imza.src = 'icons/rade-mavi-192.png'; imza.alt = 'RaDe';
     const ac = dugme('hb-v-open', 'Kartvizitimi önizle', () => kisiOnizle(r));
     ac.append(el('span', 'hb-v-mono', basHarfler(a.ad)), metin);
     ust.append(ac, imza, onizleDugmesi('Kartvizitimi önizle', () => kisiOnizle(r)));

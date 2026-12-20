@@ -277,6 +277,12 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 
 - Uygulamanın simgesi değişti: mavi zeminde altın Bayat damgası ve her harfi farklı renkte RaDe yazısı. Ana ekran, tarayıcı sekmesi, giriş ekranı ve ana ekranın üst köşesi aynı simgeyi gösterir. Eski simge dosyaları (`icons/dost*`, `icons/portre.svg`) klasörde durur, artık kullanılmaz.
 
+### v61: Damganın yerinde simge
+
+- Simgenin yanında ayrı duran Bayat damgası kalktı. Damganın yaptığı işi artık simgenin kendisi yapar: giriş ekranında dokununca sesli hikâyelerin izleme penceresi açılır, ana ekranda dokununca Soyağacı açılır (kişi sayısı simgenin köşesinde durur).
+- RaDe yazısının durduğu yerlerde de aynı simge durur: alttaki düğme sırasının başı, giriş ve ilk kurulum kartı, boş liste, kartvizit satırı, paylaşılan kartvizit görseli, Soyağacı penceresinin başlığı ve tüm eserler sayfasının başlığı.
+- Soyağacının kendi çizimindeki damga (ağacın kökü ve tablonun arka planı) yerinde durur; o, simge değil ağacın parçasıdır.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
@@ -402,5 +408,5 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `yazi.js`, `yazi-isci.js`, `yazi/` | Ses kaydını cihazda yazıya çevirme: Whisper base modeli, transformers.js ve ONNX Runtime (Apache 2.0 / MIT; ayrıntı `yazi/NOTICE.txt`). Büyük model dosyası 25 MB sınırı için üç parçadır |
 | `ym/` | Şirketsel programı (tek dosya): Kurumsal Merkez, arama, yasal takvim, sunum ve dışa aktarma |
 | `sw.js` | Çevrimdışı çalışma; site dosya veremezse (404, 5xx) kurulu uygulama kayıtlı kopyasıyla açılır |
-| `manifest.webmanifest`, `icons/` | Uygulama olarak kurulum ve simgeler (`dost-*`, `portre`) |
+| `manifest.webmanifest`, `icons/` | Uygulama olarak kurulum ve simgeler (`rade-mavi*`; eski `dost-*`, `portre` kullanılmaz) |
 | `img/` | RaDe el yazısı imzası, bölümlerin süslü yazıları, Bayat damgası ve gün batımı başlık resmi (özgün çizim) |

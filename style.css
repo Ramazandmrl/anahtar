@@ -1191,7 +1191,6 @@ body.stories-open .banner-izle { top: auto; bottom: 8px; }
 :root[data-tema="koyu"] .hb-co-add .hb-co-ic { background: rgba(255, 255, 255, .08); }
 :root[data-tema="koyu"] .pt-onizleme { background: #2a2a44; }
 :root[data-tema="koyu"] .dx-table th { background: #2a2a48; }
-:root[data-tema="koyu"] .empty-sign, :root[data-tema="koyu"] .rade-imza { content: url("img/rade.svg"); }
 /* giriş ekranı: cam kartlar koyulaşır, takvim yaprağı loş bir kâğıt gibi kalır */
 :root[data-tema="koyu"] .journal { --text: #eeecf7; --muted: #bdb9d4; --line: rgba(255, 255, 255, .16); --field: rgba(40, 40, 70, .85); --glass: rgba(24, 24, 46, .84); }
 :root[data-tema="koyu"] .journal input { background: rgba(40, 40, 70, .85); }
