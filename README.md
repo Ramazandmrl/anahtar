@@ -283,6 +283,13 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - RaDe yazısının durduğu yerlerde de aynı simge durur: alttaki düğme sırasının başı, giriş ve ilk kurulum kartı, boş liste, kartvizit satırı, paylaşılan kartvizit görseli, Soyağacı penceresinin başlığı ve tüm eserler sayfasının başlığı.
 - Soyağacının kendi çizimindeki damga (ağacın kökü ve tablonun arka planı) yerinde durur; o, simge değil ağacın parçasıdır.
 
+### v62: Tek üst sıra
+
+- Ekranın üstündeki arka plan resmi, onun üstündeki simge ve hava çubuğu kalktı. Bütün düğmeler ekranın en üstünde tek sırada durur: RaDe simgesi, eşitleme, takvim, Spotify, Gmail, ▶; sağda sıcaklık, Claude’a sor, kapasite pili, görünüm, ayarlar, kilit.
+- Hava durumu yalnızca derece olarak görünür; dokununca şehir, hava, tarih ve saat yazısı açılır. Şehir seçilmemişse termometre görünür, dokununca Ayarlar açılır.
+- Ana ekranda hikâye ön izlemesi yoktur; bütün hikâyelere, şiirlere ve filmlere ▶ düğmesi götürür. ▶ simgenin renklerindedir (mavi zemin, altın üçgen). Ön izlemeyi geri getirmek için `app.js` içindeki `EV_HIKAYE` açılır.
+- Soyağacının ana ekrandaki bağlantısı ve kişi sayısı şimdilik kaldırıldı; pencere ve kayıtlar yerinde durur.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

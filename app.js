@@ -490,20 +490,23 @@
     document.body.classList.remove('ym-open', 'ym-sunum', 'stories-open');
     delete document.body.dataset.mod;
     document.body.classList.add('ev');
-    /* ana ekranda da giriş ekranındaki hikâye durur (sesli.js › afis); kurulamazsa samuray hikâyesi oynar: düğmeleri ses, sonraki perde, tam ekran */
-    const afis = !!window.AnahtarSesli && window.AnahtarSesli.afis({ yuva: $('evSamuray'), alan: afisYeri });
+    /* v62: ana ekranda hikâye ön izlemesi yoktur; hikâyelere üst sıradaki ▶ götürür. EV_HIKAYE açılırsa giriş ekranındaki hikâye
+       burada da durur (sesli.js › afis); kurulamazsa samuray hikâyesi oynar: düğmeleri ses, sonraki perde, tam ekran */
+    const afis = EV_HIKAYE && !!window.AnahtarSesli && window.AnahtarSesli.afis({ yuva: $('evSamuray'), alan: afisYeri });
     document.body.classList.toggle('sesli-ev', afis);
-    if (!afis && window.AnahtarSamuray) {
+    document.body.classList.toggle('ev-sade', !EV_HIKAYE);
+    if (EV_HIKAYE && !afis && window.AnahtarSamuray) {
       window.AnahtarSamuray.evBasla({ yuva: $('evSamuray'), ses: $('ev-ses'), ileri: $('ev-ileri'), tam: $('banner-izle') });
       window.AnahtarSamuray.evDuraklat(false);
     }
     window.scrollTo(0, 0);
     ustOlc();
   }
-  /* ana ekrandaki hikâyenin sığacağı yer: üstteki simgelerin altından sahnenin altına */
+  /* ana ekrandaki hikâyenin sığacağı yer: sahnenin üstünden altına (ikon sırası sahnenin üstündedir) */
+  const EV_HIKAYE = false;
   function afisYeri() {
-    const b = $('banner').getBoundingClientRect(), u = document.querySelector('#banner > .banner-brand').getBoundingClientRect();
-    return { left: b.left, width: b.width, top: u.bottom + 10, bottom: b.bottom - 12 };
+    const b = $('banner').getBoundingClientRect();
+    return { left: b.left, width: b.width, top: b.top + 10, bottom: b.bottom - 12 };
   }
   /* Hikâye bitince “Diğer hikâyeler”: Hikâyeler bölümünün Sesli sekmesi. Kilitliyken şifre istenmez: hikâye listesi açılır (sesli.js › secici). */
   function hikayelereGit() {

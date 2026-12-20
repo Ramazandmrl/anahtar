@@ -1,5 +1,5 @@
-/* Anahtar · Üst şerit: solda hava sıcaklığı, saat ve günün tarihi (takvimin üstünde); ortada Spotify ve altında
-   Gmail; sağda uygulamanın kapasite pili (Kilitle'nin üstünde). Hava, Ayarlar'da seçilen şehir için Open-Meteo'dan
+/* Anahtar · Üst sıra: sıcaklık (dokununca şehir, hava, tarih ve saat yazısı açılır), Spotify, Gmail, ▶ ve
+   uygulamanın kapasite pili; hepsi ekranın en üstündeki tek ikon sırasındadır. Hava, Ayarlar'da seçilen şehir için Open-Meteo'dan
    alınır; başka bilgi gönderilmez. Bu dosyada gerçek bilgi yoktur. */
 (() => {
   'use strict';
@@ -40,7 +40,8 @@
     const gece = new Date().getHours() < 6 || new Date().getHours() >= 19;
     const yuz = havaVeri ? havaYuzu(havaVeri.code, gece) : ['🌡️', ''];
     $('ds-ikon').textContent = yuz[0];
-    $('ds-derece').textContent = sehir ? derece() || '—°' : 'Şehir seç';
+    $('ds-derece').textContent = sehir ? derece() || '—°' : '';
+    $('ds-hava').classList.toggle('sehirsiz', !sehir); // şehir yokken yalnız termometre görünür
     $('ds-hava').setAttribute('aria-label', sehir ? `${sehir.name}: ${derece()} ${yuz[1]}. Saat ${$('ds-saat').textContent}, ${$('ds-tarih').textContent}` : 'Hava için şehir seç');
   }
   async function havaAl(zorla) {
@@ -55,7 +56,9 @@
     if (!sehir) { api.ayarHava(); return; }
     havaAl(true).then(() => {
       const y = havaVeri ? havaYuzu(havaVeri.code, false) : null;
-      api.bildir(y ? `${sehir.name}: ${derece()} · ${y[1]}` : 'Hava bilgisi alınamadı; internet bağlantını kontrol et.', 4500);
+      saatCiz();
+      const an = `${$('ds-tarih').textContent}, ${$('ds-saat').textContent}`;
+      api.bildir(y ? `${sehir.name}: ${derece()} · ${y[1]} · ${an}` : `Hava bilgisi alınamadı; internet bağlantını kontrol et. ${an}`, 6000);
     });
   }
 

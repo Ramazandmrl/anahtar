@@ -187,24 +187,8 @@
   <!-- v36 düzeni: açılışta sahne ekranı doldurur; altında ikon sırası ve en altta dört bölüm düğmesi durur. Bir düğmeye
        basınca bölüm yukarı açılır, sahne üstte ince bir şeride küçülür; aynı düğme kapatır.
        v37: sahnede bir samuray hikâyesi kendiliğinden oynar (samuray.js, evSamuray kutusuna çizer). -->
-  <div class="banner" id="banner">
-    <div class="ev-samuray" id="evSamuray"></div>
-    <!-- sahnenin üstünde: hava, saat, tarih · Claude'a sor · kapasite pili -->
-    <div class="ev-durum">
-      <button type="button" class="ds-hava" id="ds-hava" title="Hava, saat ve tarih"><span class="ds-ikon" id="ds-ikon" aria-hidden="true">🌡️</span><b id="ds-derece">—°</b><span class="ds-zaman"><b class="ds-saat" id="ds-saat">--:--</b><small id="ds-tarih"></small></span></button>
-      <button type="button" class="icon-btn tk-ac ust-sor" id="ust-sor" aria-label="Claude’a sor" title="Claude’a sor (seçili yazı kendiliğinden gelir)"><svg class="i" aria-hidden="true"><use href="#i-sor"/></svg></button>
-      <button type="button" class="ds-pil" id="ds-pil" aria-label="Kapasite"><span class="pil" aria-hidden="true"><i id="ds-pil-dolu"></i></span></button>
-    </div>
-    <div class="banner-brand"><button type="button" class="ikon-d" id="soy-ac" data-soy-ac aria-label="Soyağacını aç" title="Soyağacı"><img src="icons/rade-mavi-192.png" alt="RaDe" class="banner-icon"><span class="damga-adet" id="soy-ac-adet"></span></button></div>
-    <!-- hikâye düğmeleri yalnızca ana ekranda (sahne büyükken) görünür: ses, sonraki perde, tam ekran -->
-    <div class="banner-dugmeler">
-      <button type="button" class="izle-btn ev-yalniz" id="ev-ses" aria-pressed="false"><svg class="i s-kapali" aria-hidden="true"><use href="#i-mute"/></svg><svg class="i s-acik" aria-hidden="true"><use href="#i-sound"/></svg><span>Sesi aç</span></button>
-      <button type="button" class="izle-btn ev-yalniz" id="ev-ileri"><span>Sonraki perde</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-      <button type="button" class="izle-btn ev-yalniz banner-izle" id="banner-izle" aria-label="Hikâyeyi tam ekran aç"><svg class="i" aria-hidden="true"><use href="#i-ekran"/></svg>Tam ekran</button>
-    </div>
-  </div>
   <header class="topbar">
-    <!-- ikon sırası: RaDe, eşitleme, takvim, Spotify, Gmail, ▶ tüm hikâyeler; sağda görünüm, ayarlar, kilit -->
+    <!-- tek üst sıra: RaDe, eşitleme, takvim, Spotify, Gmail, ▶ tüm hikâyeler; sağda sıcaklık, Claude’a sor, kapasite pili, görünüm, ayarlar, kilit -->
     <div class="ust-izgara">
       <div class="brand"><img src="icons/rade-mavi-192.png" alt="RaDe" class="brand-rade">
         <button type="button" class="chip" id="sync-status" title="Senkronizasyon">—</button>
@@ -216,12 +200,25 @@
         <button type="button" class="ds-dis ds-izle" id="ds-izle" aria-label="Tüm hikâyeleri, şiirleri ve videoları izle" title="Hikâyeler, şiirler ve videolar: hepsi tek sayfada"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5l10 6.5-10 6.5z"/></svg></button>
       </div>
       <div class="topbar-actions">
+        <!-- sıcaklık: dokununca şehir, hava, tarih ve saat yazısı açılır; şehir seçilmemişse Ayarlar açılır -->
+        <button type="button" class="ds-hava" id="ds-hava" title="Hava durumu"><span class="ds-ikon" id="ds-ikon" aria-hidden="true">🌡️</span><b id="ds-derece">—°</b><span class="ds-zaman"><b class="ds-saat" id="ds-saat">--:--</b><small id="ds-tarih"></small></span></button>
+        <button type="button" class="icon-btn tk-ac ust-sor" id="ust-sor" aria-label="Claude’a sor" title="Claude’a sor (seçili yazı kendiliğinden gelir)"><svg class="i" aria-hidden="true"><use href="#i-sor"/></svg></button>
+        <button type="button" class="ds-pil" id="ds-pil" aria-label="Kapasite"><span class="pil" aria-hidden="true"><i id="ds-pil-dolu"></i></span></button>
         <button type="button" class="icon-btn tema-btn" data-tema-dugme aria-label="Gece görünümüne geç"><svg class="i t-ay"><use href="#i-moon"/></svg><svg class="i t-gunes"><use href="#i-sun"/></svg></button>
         <button type="button" class="icon-btn" id="btn-settings" title="Ayarlar" aria-label="Ayarlar"><svg class="i"><use href="#i-gear"/></svg></button>
         <button type="button" class="icon-btn" id="btn-lock" title="Kilitle" aria-label="Kilitle"><svg class="i"><use href="#i-door"/></svg></button>
       </div>
     </div>
   </header>
+  <div class="banner" id="banner">
+    <div class="ev-samuray" id="evSamuray"></div>
+    <!-- hikâye düğmeleri yalnızca ana ekranda (sahne büyükken) görünür: ses, sonraki perde, tam ekran -->
+    <div class="banner-dugmeler">
+      <button type="button" class="izle-btn ev-yalniz" id="ev-ses" aria-pressed="false"><svg class="i s-kapali" aria-hidden="true"><use href="#i-mute"/></svg><svg class="i s-acik" aria-hidden="true"><use href="#i-sound"/></svg><span>Sesi aç</span></button>
+      <button type="button" class="izle-btn ev-yalniz" id="ev-ileri"><span>Sonraki perde</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <button type="button" class="izle-btn ev-yalniz banner-izle" id="banner-izle" aria-label="Hikâyeyi tam ekran aç"><svg class="i" aria-hidden="true"><use href="#i-ekran"/></svg>Tam ekran</button>
+    </div>
+  </div>
   <!-- dört bölüm düğmesi ekranın altında sabit durur: basınca bölüm açılır, aynı düğmeye yeniden basınca kapanır -->
   <nav class="modes" role="tablist" aria-label="Bölümler">
     <button type="button" class="mode" data-mode="hizli" role="tab" aria-selected="false">
@@ -1237,7 +1234,7 @@
 </div>
 
 <!-- ============ SOYAĞACI (v41) ============
-     Ana ekrandaki RaDe simgesine dokununca açılır. Üç boyutlu ağaç Şambayat haritasının üstünde durur; kişiler şifreli kayıtlardır. -->
+     v62’den beri ana ekranda bağlantısı yoktur (şimdilik kaldırıldı); pencere ve kodu yerinde durur. Üç boyutlu ağaç Şambayat haritasının üstünde durur; kişiler şifreli kayıtlardır. -->
 <dialog id="dlg-soy" class="soy-pencere" aria-labelledby="soy-baslik">
   <div class="soy-ust">
     <img src="icons/rade-mavi-192.png" alt="" class="soy-damga">

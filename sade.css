@@ -1405,3 +1405,35 @@ body.ev #banner .banner-icon { width: 46px; height: 46px; }
 .soy-damga { border-radius: 21%; filter: none; }
 .iz-logo { padding: 0; border-radius: 21%; background: none; }
 @media (max-width: 359px) { .brand-rade, #screen-main .brand-rade { height: 28px; } }
+
+/* ============================================================
+   v62: tek üst sıra. Arka plan sahnesi, üstteki simge ve hava çubuğu kalktı;
+   sıcaklık, Claude’a sor ve pil ikon sırasına girdi; sıra ekranın en üstünde durur.
+   ============================================================ */
+:root { --serit-yuk: 0px; }
+@media (min-width: 761px) { :root { --serit-yuk: 0px; } }
+#banner, body.ev #banner { position: relative; top: auto; }
+body:not(.ev) #banner, body.ev-sade #banner { display: none; }
+#screen-main .topbar { top: 0; padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px; }
+@media (max-width: 760px) { body.ara-acik #screen-main .topbar { padding-top: 6px; } }
+#screen-main .ust-izgara { --k: clamp(24px, calc((100vw - 42px) / 12.6), 38px); gap: 2px; max-width: 980px; margin: 0 auto; }
+#screen-main .ust-izgara > .brand, #screen-main .ust-izgara > .topbar-actions { flex: none; display: flex; align-items: center; gap: clamp(1px, .5vw, 8px); min-width: 0; }
+#screen-main .ust-izgara .brand-rade { width: var(--k); height: var(--k); margin: 0; border-radius: 21%; }
+#screen-main .ust-izgara .icon-btn, #screen-main .ust-izgara .ds-dis, #screen-main .ust-izgara .ds-pil { flex: none; width: var(--k); min-width: 0; height: var(--k); margin: 0; padding: 0; }
+#screen-main .ust-izgara .i { width: calc(var(--k) * .64); height: calc(var(--k) * .64); }
+#screen-main .ust-izgara .ds-spotify .i { width: calc(var(--k) * .72); height: calc(var(--k) * .72); }
+#screen-main .ust-izgara #sync-status { width: calc(var(--k) - 5px); height: calc(var(--k) - 5px); margin: 0 3px; background-size: 68%; background-repeat: no-repeat; background-position: center; }
+#screen-main .ust-izgara #sync-status.yazili::before { bottom: auto; top: calc(100% + 9px); }
+/* sıcaklık: yalnız derece; şehir seçilmemişse yalnız termometre */
+#screen-main .ust-izgara .ds-hava { flex: none; justify-content: center; gap: 0; min-width: var(--k); min-height: 0; height: var(--k); margin: 0; padding: 0 1px; border-radius: 10px; }
+#screen-main .ust-izgara .ds-hava b { font-size: clamp(.8rem, 3.5vw, 1rem); }
+#screen-main .ust-izgara .ds-zaman { display: none; }
+#screen-main .ust-izgara .ds-hava:not(.sehirsiz) .ds-ikon { display: none; }
+#screen-main .ust-izgara .ds-hava:focus-visible, #screen-main .ust-izgara .ds-pil:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+#screen-main .ust-izgara .ds-pil { justify-content: center; padding-right: 4px; }
+#screen-main .ust-izgara .pil { width: calc(var(--k) * .7); height: calc(var(--k) * .38); }
+#screen-main .ust-izgara .pil::after { top: calc(50% - 2.5px); }
+/* ▶: RaDe simgesinin renkleri (mavi zemin, altın üçgen) */
+.ds-izle { background: linear-gradient(135deg, #1579e6, #0d3e7c); color: #f8cf55; box-shadow: 0 0 0 1.5px #e3b548, 0 3px 10px rgba(12, 8, 40, .35); }
+/* ana ekranda sahne yokken boş alan gece rengiyle dolar */
+body.ev #screen-main { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
