@@ -1,6 +1,6 @@
 /*
  * Anahtar · Sesli Hikâyeler
- * Kısa Hikâyeler stüdyosunun 25 hikâyesi, Ramazan'ın kendi sesiyle (ElevenLabs ses klonu, "yapay zekâ ile üretildi").
+ * Hikâyeler Ramazan'ın kendi sesiyle (ElevenLabs ses klonu, "yapay zekâ ile üretildi").
  * Her hikâye: sahne görselleri (yavaş kamera hareketiyle), anlatım, sese oturan altyazı, özgün şiir ve arka plan müziği.
  * Veri: sesli-veri.js (AnahtarSesliVeri). Dosyalar: sesli/ses, sesli/gorsel, sesli/kapak, sesli/muzik.
  * Müzik dosyası olmayan hikâyelerde müzik tarayıcıda (Web Audio) hikâyenin duygusuna göre üretilir.
@@ -11,32 +11,16 @@ window.AnahtarSesli = (() => {
   const veri = () => window.AnahtarSesliVeri || [];
   const bul = (id) => veri().find((w) => w.id === id);
   const KOK = 'sesli/';
-  const ILK = ['bulbul', 'sessiz-gemi', 'fatih-sultan-mehmet', 'leyla-ile-mecnun', 'bir-babanin-sessizligi'];
   const KAT_ACIK = {
     'Tarihî Şahsiyetler': 'Tarihe yön veren insanların iç dünyası',
     'Büyük Aşklar': 'Yüzyıllardır anlatılan sevdalar',
     'Roman Kahramanları': 'Unutulmaz karakterlerin hikâyeleri',
     'Şiirlerin Hikâyeleri': 'Şiirin arkasındaki duygu ve hikâye',
+    'Şiirler': 'Sevilen şiirler, sakin bir sesle',
     'Özgün Kısa Hikâyeler': 'Bu kanal için yazılmış yeni hikâyeler',
   };
   const gorsel = (w, n) => `${KOK}gorsel/${w.id}-${n}.jpg`;
   const kapak = (w) => `${KOK}kapak/${w.id}.jpg`;
-  /* Dikey afiş ve kartlarda yatay kapağın hangi yeri ortalanacak: odağın görsel genişliğindeki yeri (%), hikâye hikâye seçildi. */
-  const KAPAK_ODAK = {
-    'anlatamiyorum': 58, 'anna-karenina': 62, 'bir-babanin-sessizligi': 32, 'bulbul': 52, 'erlkonig': 50,
-    'eski-bir-fotograf': 50, 'fatih-sultan-mehmet': 50, 'heathcliff': 64, 'heloise-ve-abelard': 30, 'istasyondaki-adam': 72,
-    'jean-valjean': 40, 'leyla-ile-mecnun': 50, 'marcus-aurelius': 55, 'napolyon-bonapart': 32, 'raif-efendi': 40,
-    'raskolnikov': 50, 'romeo-ve-juliet': 50, 'sah-cihan-ve-mumtaz-mahal': 48, 'sessiz-gemi': 40, 'sokrates': 34,
-    'son-mektup': 33, 'sonbaharda-bir-aksam': 28, 'su-kasidesi': 40, 'tristan-ve-isolde': 28, 'yunus-emre': 40,
-  };
-  const odak = (w) => (w.id in KAPAK_ODAK ? KAPAK_ODAK[w.id] : 50);
-  const dikeyVitrin = () => window.matchMedia('(max-width: 760px)').matches;
-  /* kapakta odağı kutunun ortasına getirir; oran: kutunun en/boy oranı */
-  function kapakYeri(img, w, oran) {
-    if (!dikeyVitrin()) return;
-    const c = (oran * 9) / 16;
-    img.style.objectPosition = `${Math.max(0, Math.min(100, ((odak(w) / 100 - c / 2) / (1 - c)) * 100)).toFixed(1)}% 50%`;
-  }
   const sure = (s) => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const dakika = (s) => Math.max(1, Math.round(s / 60));
 
@@ -59,13 +43,16 @@ window.AnahtarSesli = (() => {
     geri: '<path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/>',
     ileri: '<path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/>',
     kapat: '<path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>',
+    sonraki: '<path d="M4 6l7 6-7 6zM12 6l7 6-7 6z" fill="currentColor"/><path d="M21 6v12" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
+    izgara: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor"/>',
+    liste: '<path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
     tam: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     muzik: '<path d="M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/>',
     mikrofon: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/>',
   };
 
   /* ---------------------------------------------------------------- yerel kayıt: kaldığın yer ve dinlenenler (yalnız bu cihazda) */
-  const KALDI = 'anahtar.sesli.kaldi', DINLENDI = 'anahtar.sesli.dinlendi', MUZIK_ACIK = 'anahtar.sesli.muzik';
+  const KALDI = 'anahtar.sesli.kaldi', DINLENDI = 'anahtar.sesli.dinlendi', MUZIK_ACIK = 'anahtar.sesli.muzik', GORUNUM = 'anahtar.sesli.gorunum';
   const oku = (k, v) => { try { const x = JSON.parse(localStorage.getItem(k)); return x === null ? v : x; } catch { return v; } };
   const yaz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* yok say */ } };
   const dinlendi = () => new Set(oku(DINLENDI, []));
@@ -93,6 +80,9 @@ window.AnahtarSesli = (() => {
     'romeo-ve-juliet': { d: 'romantik' }, 'heloise-ve-abelard': { d: 'romantik', olcek: 'dorian', kok: 48, pad: 'triangle' }, 'tristan-ve-isolde': { d: 'romantik', kok: 45, doku: 'deniz' },
     'raif-efendi': { d: 'huzun', kok: 52 }, 'jean-valjean': { d: 'umut' }, 'anna-karenina': { d: 'huzun', kok: 47 }, 'heathcliff': { d: 'huzun', kok: 43, parlak: 650, doku: 'ruzgar' },
     'raskolnikov': { d: 'gerilim' }, 'anlatamiyorum': { d: 'huzun', kok: 50 }, 'erlkonig': { d: 'dortnala' }, 'son-mektup': { d: 'huzun', kok: 48 },
+    'edmond-dantes': { d: 'epik', kok: 43, doku: 'deniz' }, 'don-kisot': { d: 'umut', kok: 47, melodi: 'arp' }, 'sydney-carton': { d: 'huzun', kok: 43 }, 'jane-eyre': { d: 'romantik', kok: 48, doku: 'ruzgar' }, 'muhsin-celebi': { d: 'osmanliEpik', kok: 48 },
+    'siir-askin-aldi-benden-beni': { d: 'tasavvuf', kok: 47 }, 'siir-elif': { d: 'huzun', kok: 50, melodi: 'arp' }, 'siir-otme-bulbul': { d: 'hicaz', kok: 48 }, 'siir-avsar-elleri': { d: 'osmanliEpik', kok: 45 }, 'siir-beni-candan-usandirdi': { d: 'hicaz', kok: 52 },
+    'siir-canakkale-sehitlerine': { d: 'epik', kok: 43 }, 'siir-merdiven': { d: 'huzun', kok: 47 }, 'siir-istanbulu-dinliyorum': { d: 'sicak', kok: 45, doku: 'deniz' }, 'siir-benden-selam-olsun': { d: 'dortnala', kok: 45 }, 'siir-gel-gor-beni': { d: 'tasavvuf', kok: 50, doku: 'ruzgar' }, 'siir-vara-vara-vardim': { d: 'huzun', kok: 48, doku: 'ruzgar' },
     'istasyondaki-adam': { d: 'huzun' }, 'bir-babanin-sessizligi': { d: 'sicak' }, 'eski-bir-fotograf': { d: 'huzun', kok: 50, melodi: 'kutu' }, 'sonbaharda-bir-aksam': { d: 'huzun', kok: 45 },
   };
   const MZ = (() => {
@@ -265,11 +255,12 @@ window.AnahtarSesli = (() => {
     w.k.forEach((c, i) => {
       const faz = c[1] === 's' || c[1] === 'd' ? 'siir' : 'anlatim';
       const s = L[L.length - 1];
-      if (!s || s.faz !== faz || (faz === 'anlatim' && s.sahne !== c[2])) L.push({ bas: c[0], i, sahne: c[2], faz });
+      // asıl şiirlerde (Şiirler bölümü) görsel şiir boyunca da değişir; hikâyelerin özgün şiiri tek bölümdür
+      if (!s || s.faz !== faz || ((faz === 'anlatim' || w.asil) && s.sahne !== c[2])) L.push({ bas: c[0], i, sahne: c[2], faz });
     });
     return L;
   }
-  const etiket = (w, b) => (b.faz === 'siir' ? `Özgün şiir: ${w.siir}` : `Sahne ${b.sahne + 1}: ${w.sahne[b.sahne]}`);
+  const etiket = (w, b) => (b.faz === 'siir' ? `${w.asil ? 'Şiir' : 'Özgün şiir'}: ${w.siir}` : `Sahne ${b.sahne + 1}: ${w.sahne[b.sahne]}`);
   function ipucu(t) { // t anındaki altyazı satırının sırası
     const k = O.w.k;
     let a = 0, b = k.length - 1;
@@ -298,7 +289,9 @@ window.AnahtarSesli = (() => {
     baslik.append(el('small'), el('b'));
     const tam = dugme('sh-d', '', tamEkran);
     tam.innerHTML = svg(IK.tam); tam.setAttribute('aria-label', 'Tam ekran');
-    ust.append(kapat, baslik, tam);
+    const sonr = dugme('sh-sonr', 'Sonraki', () => { const n = O && komsu(1); if (n) ac(n.id, { liste: O.liste, acilis: O.acilis }); }); // sıradaki hikâyeye geçer
+    sonr.insertAdjacentHTML('beforeend', svg(IK.sonraki));
+    ust.append(kapat, baslik, sonr, tam);
     const kart = el('div', 'sh-kart');
     kart.setAttribute('aria-live', 'polite');
     const alt = el('p', 'sh-alt');
@@ -344,7 +337,7 @@ window.AnahtarSesli = (() => {
     au.addEventListener('loadedmetadata', () => { if (!benim()) return; R.toplam.textContent = sure(au.duration); if (O.baslaT > 0) { atla(O.baslaT); O.baslaT = 0; } });
     au.addEventListener('ended', () => { if (!benim()) return; simge(); dinlendiYaz(O.w.id); yaz(KALDI, null); kunye(); });
     au.addEventListener('error', () => { if (!benim()) return; altyazi('Anlatım yüklenemedi. İnternet bağlantısını kontrol edin.'); });
-    Object.assign(R, { kok, perde, arka, ust, tam, kontrol, baslik, kart, alt, cizgi, centik, zaman, toplam, oyn, mz, sahne, hiz, au });
+    Object.assign(R, { kok, perde, arka, ust, tam, sonr, kontrol, baslik, kart, alt, cizgi, centik, zaman, toplam, oyn, mz, sahne, hiz, au });
 
     /* dokunulmadıkça düğmeler sönükleşir; ekrana dokununca geri gelir */
     const uyan = () => { kok.classList.remove('sakin'); clearTimeout(R.sakinT); R.sakinT = setTimeout(() => { if (O && !O.au.paused) kok.classList.add('sakin'); }, 3500); };
@@ -439,7 +432,7 @@ window.AnahtarSesli = (() => {
       altyazi(c[3]);
     } else if (tur === 's') {
       altyazi('');
-      kartGoster('siir', el('div', 'sh-k-kat', 'Özgün şiir · bu hikâye için yazıldı'), el('h2', 'sh-k-siir', c[3]));
+      kartGoster('siir', el('div', 'sh-k-kat', w.asil ? `Şiir · ${w.kim}` : 'Özgün şiir · bu hikâye için yazıldı'), el('h2', 'sh-k-siir', c[3]));
     } else if (tur === 'd') {
       altyazi('');
       const L = [];
@@ -458,27 +451,31 @@ window.AnahtarSesli = (() => {
     const dl = el('dl');
     const satir = (dt, dd, cls) => { const d = el('div'); d.append(el('dt', '', dt), el('dd', cls || '', dd)); dl.appendChild(d); };
     if (w.kim) satir(w.kimTur, w.kim);
-    satir(w.ozgun ? 'Hikâye ve uyarlama' : 'Hikâye, araştırma ve uyarlama', 'Ramazan Demirel');
-    if (w.siir) satir('Özgün şiir', w.siir);
+    if (w.asil) satir('Sunuş', 'Ramazan Demirel');
+    else satir(w.ozgun ? 'Hikâye ve uyarlama' : 'Hikâye, araştırma ve uyarlama', 'Ramazan Demirel');
+    if (w.siir && !w.asil) satir('Özgün şiir', w.siir);
     satir('Anlatım', 'Ramazan Demirel · kendi ses klonu (ElevenLabs), yapay zekâ ile üretildi', 'kucuk');
     if (w.muzik) satir('Müzik', `${w.muzik.eser}${w.muzik.icra ? ' · ' + w.muzik.icra : ''}`, 'kucuk');
     else satir('Müzik', 'Hikâyenin duygusuna göre tarayıcıda üretilen ezgi', 'kucuk');
-    const not = el('p', 'sh-k-not', `${w.ozgun ? 'Bu hikâye özgün bir kurgudur.' : 'Belgelenen bilgiler ile rivayetler araştırma dosyasında ayrı tutulur.'} Görseller yapay zekâ ile üretilmiştir ve temsilîdir.${w.muzik ? ` Müzik kaydı Wikimedia Commons'tan (${w.muzik.lisans})${w.muzik.atif ? ': ' + w.muzik.atif : ''}.` : ''}`);
+    const not = el('p', 'sh-k-not', `${w.asil ? 'Şiir, şairinin dizeleriyle değiştirilmeden okunur.' : w.ozgun ? 'Bu hikâye özgün bir kurgudur.' : 'Belgelenen bilgiler ile rivayetler araştırma dosyasında ayrı tutulur.'} Görseller yapay zekâ ile üretilmiştir ve temsilîdir.${w.muzik ? ` Müzik kaydı Wikimedia Commons'tan (${w.muzik.lisans})${w.muzik.atif ? ': ' + w.muzik.atif : ''}.` : ''}`);
     const dugmeler = el('div', 'sh-k-dugmeler');
     dugmeler.appendChild(dugme('sh-k-b', '↺ Yeniden dinle', () => { atla(0); oynat(true); }));
-    dugmeler.appendChild(dugme(`sh-k-b${O.acilis ? ' sh-k-sonraki' : ''}`, 'Diğer hikâyeler', () => { R.diger = true; geriDon(); })); // app.js Hikâyeler bölümünü açar
-    const n = O.acilis ? null : sonraki(); // açılış ekranından gelindiyse tek yol: diğer hikâyeler
+    const n = komsu(1), o = O;
+    dugmeler.appendChild(dugme(`sh-k-b${n ? '' : ' sh-k-sonraki'}`, 'Diğer hikâyeler', () => { R.diger = true; geriDon(); })); // kilitliyken hikâye listesi, değilse Hikâyeler bölümü (app.js)
     if (n) {
-      const b = dugme('sh-k-b sh-k-sonraki', '', () => ac(n.id, { kuyruk: O.kuyruk }));
-      b.append(el('small', '', O.kuyruk ? 'Sıradaki · birazdan başlar' : 'Sıradaki'), el('b', '', `${n.baslik} ▶`));
+      const gec = () => ac(n.id, { liste: o.liste, acilis: o.acilis });
+      const b = dugme('sh-k-b sh-k-sonraki', '', gec);
+      b.append(el('small', '', o.liste ? 'Sıradaki · birazdan başlar' : 'Sıradaki'), el('b', '', `${n.baslik} ▶`));
       dugmeler.appendChild(b);
-      if (O.kuyruk) { clearTimeout(O.sonrakiT); O.sonrakiT = setTimeout(() => { if (O && O.son) ac(n.id, { kuyruk: true }); }, 9000); }
+      if (o.liste) { clearTimeout(o.sonrakiT); o.sonrakiT = setTimeout(() => { if (O === o && o.son) gec(); }, 9000); } // sırayla izlerken kendiliğinden geçer
     }
-    kartGoster('kunye', el('div', 'sh-k-kat', 'KISA HİKÂYELER · Ramazan Demirel'), el('h2', '', w.baslik), dl, not, dugmeler);
+    kartGoster('kunye', el('div', 'sh-k-kat', 'SESLİ HİKÂYELER · Ramazan Demirel'), el('h2', '', w.baslik), dl, not, dugmeler);
   }
-  function sonraki() {
-    const L = sirali(), i = L.findIndex((x) => x.id === O.w.id);
-    return i >= 0 && i + 1 < L.length ? L[i + 1] : O.kuyruk ? null : L[0];
+  /* y: +1 sonraki, -1 önceki hikâye. Sıra: seçilen liste (bitince durur) ya da tüm hikâyeler (başa döner) */
+  function komsu(y) {
+    const L = O.liste || sirali().map((w) => w.id), n = L.length, i = L.indexOf(O.w.id), j = i + y;
+    if (i < 0) return bul(L[0]);
+    return j >= 0 && j < n ? bul(L[j]) : O.liste ? null : bul(L[(j + n) % n]);
   }
   function atla(t) {
     if (!O) return;
@@ -533,7 +530,7 @@ window.AnahtarSesli = (() => {
   }
 
   /** Hikâyeyi tam ekran oynatıcıda açar; dokunuşla çağrıldığı için ses hemen başlar */
-  function ac(id, { kuyruk = false, t = 0, acilis = false } = {}) {
+  function ac(id, { liste = null, t = 0, acilis = false } = {}) {
     const w = bul(id);
     if (!w) return;
     oynaticiKur();
@@ -542,10 +539,13 @@ window.AnahtarSesli = (() => {
     if (window.AnahtarSeslendir) window.AnahtarSeslendir.dur();
     /* tek ses ögesi: iPhone'da bir kez dokunuşla açılan öge sıradaki hikâyeyi de kendiliğinden çalabilir */
     const au = R.au;
-    O = { w, au, B: bolumler(w), i: -1, b: -1, sahne: -1, son: false, kuyruk, acilis, hiz: R.hizDeger || 1, muzikBasladi: false, baslaT: t };
+    O = { w, au, B: bolumler(w), i: -1, b: -1, sahne: -1, son: false, liste, acilis, hiz: R.hizDeger || 1, muzikBasladi: false, baslaT: t };
     au.src = `${KOK}ses/${w.id}.mp3`;
     au.playbackRate = O.hiz;
-    R.baslik.firstChild.textContent = w.kat;
+    R.baslik.firstChild.textContent = liste ? `${liste.indexOf(w.id) + 1}/${liste.length} · ${w.kat}` : w.kat;
+    const sn = komsu(1);
+    R.sonr.hidden = !sn;
+    if (sn) R.sonr.setAttribute('aria-label', `Sonraki hikâye: ${sn.baslik}`);
     R.baslik.lastChild.textContent = w.baslik;
     R.toplam.textContent = sure(w.sure);
     R.hiz.textContent = `${String(O.hiz).replace('.', ',')}×`;
@@ -608,76 +608,207 @@ window.AnahtarSesli = (() => {
       else (k.requestFullscreen || k.webkitRequestFullscreen || (() => {})).call(k);
     } catch { /* yok say */ }
   }
-  window.addEventListener('popstate', () => { if (R.kok && !R.kok.hidden) kapat(); });
+  window.addEventListener('popstate', () => { if (R.kok && !R.kok.hidden) kapat(); else seciciKapat(); });
 
-  /* ---------------------------------------------------------------- vitrin (Hikâyeler bölümündeki kutu) */
-  function sirali() {
-    const V = veri(), on = ILK.map(bul).filter(Boolean);
-    return on.concat(V.filter((w) => !ILK.includes(w.id)));
+  /* ---------------------------------------------------------------- vitrin: bütün hikâyeler küçük kartlarla; sırayla ya da seçerek izlenir
+     Hikâyeler bölümünde ve (kilitliyken) giriş ekranındaki listede aynı kutu kullanılır; her kutunun kendi süzgeci ve seçimi vardır. */
+  const KAT_KISA = { 'Tarihî Şahsiyetler': 'Tarih', 'Büyük Aşklar': 'Aşk', 'Roman Kahramanları': 'Roman', 'Şiirlerin Hikâyeleri': 'Şiir hikâyesi', 'Şiirler': 'Şiir', 'Özgün Kısa Hikâyeler': 'Özgün' };
+  function katlar() { // bölümler: bilinen sırayla, veride olan yeni bölümler sonda
+    const V = veri(), K = Object.keys(KAT_ACIK);
+    return K.filter((k) => V.some((w) => w.kat === k)).concat([...new Set(V.map((w) => w.kat))].filter((k) => !K.includes(k)));
   }
+  function sirali() { const V = veri(); return katlar().flatMap((k) => V.filter((w) => w.kat === k)); }
+  const toplamDk = (l) => dakika(l.reduce((t, w) => t + w.sure, 0));
   const ozet = () => { const V = veri(); return { hikaye: V.length, dakika: Math.round(V.reduce((t, w) => t + w.sure, 0) / 60) }; };
-  let vitrinKutusu = null;
-  function kart(w, sinif = 'sh-kartk') {
-    const b = dugme(sinif, '', () => ac(w.id));
-    const r = el('span', 'sh-kartk-r');
-    const img = el('img');
-    img.loading = 'lazy'; img.decoding = 'async'; img.alt = '';
-    img.src = dikeyVitrin() ? gorsel(w, 1) : kapak(w); // dikey afişte küçük kapak bulanık kalır
-    kapakYeri(img, w, 9 / 16);
-    r.appendChild(img);
-    if (dinlendi().has(w.id)) r.appendChild(el('span', 'sh-dinlendi', '✓ Dinlendi'));
-    r.appendChild(el('span', 'sh-sure', sure(w.sure)));
-    const y = el('span', 'sh-kartk-y');
+  const vitrinler = new Set();
+  function kart(w, D) {
+    const b = dugme('sh-kk', '', () => {
+      if (!D.sec) { ac(w.id, { acilis: D.acilis }); return; }
+      const i = D.sec.indexOf(w.id);
+      if (i >= 0) D.sec.splice(i, 1); else D.sec.push(w.id); // dokunma sırası izleme sırasıdır
+      secimYaz(D);
+    });
+    b.dataset.id = w.id;
+    const r = el('span', 'sh-kk-r'), img = el('img');
+    img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.src = kapak(w);
+    r.append(img, el('span', 'sh-sure', sure(w.sure)), el('i', 'sh-kk-sec'));
+    if (dinlendi().has(w.id)) r.appendChild(el('span', 'sh-dinlendi', '✓'));
+    const y = el('span', 'sh-kk-y');
     y.append(el('b', '', w.baslik), el('small', '', w.alt));
     b.append(r, y);
-    b.setAttribute('aria-label', `${w.baslik}: ${w.alt}. ${dakika(w.sure)} dakika, dinle`);
     return b;
   }
-  function vitrin() {
+  /* seçim: kartlardaki sıra numaraları ve alttaki "Bunları izle" çubuğu; kartlar yeniden çizilmez */
+  function secimYaz(D) {
+    const sec = D.sec;
+    D.kok.classList.toggle('secim', !!sec);
+    for (const b of D.kok.querySelectorAll('.sh-kk')) {
+      const w = bul(b.dataset.id), i = sec ? sec.indexOf(w.id) : -1;
+      b.classList.toggle('secili', i >= 0);
+      b.querySelector('.sh-kk-sec').textContent = i >= 0 ? String(i + 1) : '';
+      if (sec) b.setAttribute('aria-pressed', String(i >= 0)); else b.removeAttribute('aria-pressed');
+      b.setAttribute('aria-label', `${w.baslik}: ${w.alt}. ${dakika(w.sure)} dakika${sec ? '' : ', dinle'}`);
+    }
+    D.secb.textContent = sec ? 'Vazgeç' : 'Seç';
+    D.secb.setAttribute('aria-pressed', String(!!sec));
+    D.cubuk.hidden = !sec;
+    if (!sec) return;
+    D.cubukYazi.textContent = sec.length ? `${sec.length} hikâye · ${toplamDk(sec.map(bul))} dakika` : 'İzlemek istediklerine sırayla dokun';
+    D.cubukOyn.disabled = !sec.length;
+  }
+  /** o.acilis: giriş ekranındaki liste (bitince "Diğer hikâyeler" yine bu listeye döner) */
+  function vitrin(o = {}) {
     const kok = el('section', 'sh-vitrin');
-    vitrinKutusu = kok;
-    vitrinCiz();
+    kok._d = { kok, kat: '', sec: null, acilis: !!o.acilis };
+    vitrinler.add(kok);
+    vitrinCiz(kok);
     return kok;
   }
-  function vitrinCiz() {
-    const kok = vitrinKutusu;
-    if (!kok) return;
-    const V = veri();
+  function vitrinCiz(kok) {
+    const D = kok._d, V = veri();
     if (!V.length) { kok.replaceChildren(el('p', 'hk-say', 'Hikâyeler yükleniyor…')); return; }
-    const L = sirali(), d = dinlendi(), k = oku(KALDI, null), kw = k && bul(k.id);
-    const one = kw || L.find((w) => !d.has(w.id)) || L[0];
-    /* öne çıkan: kaldığın hikâye ya da sıradaki dinlenmemiş */
-    const kap = dugme('sh-one', '', () => ac(one.id, { t: kw ? k.t : 0 }));
-    const img = el('img');
-    img.src = gorsel(one, 1); img.alt = ''; img.decoding = 'async';
-    kapakYeri(img, one, 4 / 5);
-    const y = el('span', 'sh-one-y');
-    y.append(el('small', '', kw ? `Kaldığın yerden · ${sure(k.t)} / ${sure(kw.sure)}` : `${one.kat} · Ramazan anlatıyor`), el('b', '', one.baslik), el('i', '', one.alt));
-    const oyn = el('span', 'sh-one-oyn');
-    oyn.innerHTML = svg(IK.oynat);
-    oyn.appendChild(el('span', '', kw ? 'Sürdür' : 'Dinle'));
-    kap.append(img, y, oyn);
-    kap.setAttribute('aria-label', `${kw ? 'Kaldığın yerden sürdür' : 'Dinle'}: ${one.baslik}`);
-    const ust = el('div', 'sh-ust-bilgi');
-    const o = ozet();
-    ust.append(el('p', '', `${o.hikaye} hikâye · ${o.dakika} dakika · özgün şiirleriyle`));
-    const hep = dugme('sh-mini', '▶ Hepsini art arda', () => ac(L[0].id, { kuyruk: true }));
-    ust.appendChild(hep);
-    const raflar = [['İlk yayın sırası', 'Kanalın kimliğini kuran ilk beş bölüm', ILK.map(bul).filter(Boolean)]];
-    for (const kat of Object.keys(KAT_ACIK)) { const l = V.filter((w) => w.kat === kat); if (l.length) raflar.push([kat, KAT_ACIK[kat], l]); }
-    const ogeler = raflar.map(([ad, acik, l]) => {
-      const s = el('section', 'sh-raf');
-      const bas = el('div', 'sh-raf-bas');
-      bas.append(el('h4', '', ad), el('small', '', `${acik} · ${l.length}`));
-      const serit = el('div', 'sh-serit');
-      l.forEach((w) => serit.appendChild(kart(w)));
-      s.append(bas, serit);
-      return s;
-    });
+    const K = katlar();
+    if (!K.includes(D.kat)) D.kat = '';
+    if (D.sec) D.sec = D.sec.filter(bul);
+    const L = sirali().filter((w) => !D.kat || w.kat === D.kat);
+    const cal = (l) => { if (l.length) ac(l[0].id, { liste: l.map((w) => w.id), acilis: D.acilis }); };
+    const satirMi = oku(GORUNUM, 'izgara') === 'liste';
+    kok.classList.toggle('liste', satirMi);
+    /* üst sıra: sırayla izle · seçerek izle · görünüm */
+    const bas = el('div', 'sh-bas');
+    const hepsi = dugme('sh-hepsi', '', () => cal(L));
+    hepsi.innerHTML = svg(IK.oynat);
+    const hy = el('span');
+    hy.append(el('b', '', D.kat ? 'Bu bölümü sırayla izle' : 'Hepsini sırayla izle'), el('small', '', `${L.length} hikâye · ${toplamDk(L)} dakika`));
+    hepsi.appendChild(hy);
+    D.secb = dugme('sh-secb', 'Seç', () => { D.sec = D.sec ? null : []; secimYaz(D); });
+    const gor = dugme('sh-gor', '', () => { yaz(GORUNUM, satirMi ? 'izgara' : 'liste'); yenile(); });
+    gor.innerHTML = svg(satirMi ? IK.izgara : IK.liste);
+    gor.setAttribute('aria-label', satirMi ? 'Küçük kartlarla göster' : 'Liste olarak göster');
+    bas.append(hepsi, D.secb, gor);
+    const cipler = el('div', 'sh-cipler');
+    cipler.setAttribute('role', 'group');
+    cipler.setAttribute('aria-label', 'Bölüm');
+    for (const k of ['', ...K]) {
+      const c = dugme('sh-cip' + (D.kat === k ? ' on' : ''), k ? KAT_KISA[k] || k : 'Tümü', () => { D.kat = k; vitrinCiz(kok); });
+      c.setAttribute('aria-pressed', String(D.kat === k));
+      cipler.appendChild(c);
+    }
+    const ogeler = [bas, cipler];
+    const k = oku(KALDI, null), kw = k && bul(k.id);
+    if (kw) { // yarıda kalan hikâye
+      const s = dugme('sh-surdur', '', () => ac(kw.id, { t: k.t, acilis: D.acilis }));
+      const img = el('img'), y = el('span', 'sh-surdur-y'), git = el('span', 'sh-surdur-git', 'Sürdür');
+      img.alt = ''; img.decoding = 'async'; img.src = kapak(kw);
+      y.append(el('small', '', `Kaldığın yerden · ${sure(k.t)} / ${sure(kw.sure)}`), el('b', '', kw.baslik));
+      s.append(img, y, git);
+      ogeler.push(s);
+    }
+    for (const kat of K) {
+      const l = L.filter((w) => w.kat === kat);
+      if (!l.length) continue;
+      const s = el('section', 'sh-raf'), rb = el('div', 'sh-raf-bas'), y = el('span');
+      y.append(el('h4', '', kat), el('small', '', KAT_ACIK[kat] || ''));
+      rb.appendChild(y);
+      if (!D.kat) {
+        const ro = dugme('sh-raf-oyn', '', () => cal(l));
+        ro.innerHTML = svg(IK.oynat);
+        ro.appendChild(el('span', '', `Sırayla · ${l.length}`));
+        ro.setAttribute('aria-label', `${kat}: ${l.length} hikâyeyi sırayla izle`);
+        rb.appendChild(ro);
+      }
+      const iz = el('div', 'sh-izgara');
+      l.forEach((w) => iz.appendChild(kart(w, D)));
+      s.append(rb, iz);
+      ogeler.push(s);
+    }
+    D.cubuk = el('div', 'sh-secim');
+    D.cubukYazi = el('span');
+    D.cubukOyn = dugme('sh-secim-oyn', '', () => { const l = D.sec.map(bul); D.sec = null; secimYaz(D); cal(l); });
+    D.cubukOyn.innerHTML = svg(IK.oynat);
+    D.cubukOyn.appendChild(el('span', '', 'Bunları izle'));
+    D.cubuk.append(D.cubukYazi, D.cubukOyn);
     const not = el('p', 'sh-not', 'Anlatım: Ramazan Demirel’in kendi ses klonu (ElevenLabs), yapay zekâ ile üretildi. Görseller yapay zekâ ile üretildi. Müzikler Wikimedia Commons’tan (kamu malı, CC0, CC BY); her hikâyenin künyesinde yazar.');
-    kok.replaceChildren(kap, ust, ...ogeler, not);
+    kok.replaceChildren(...ogeler, not, D.cubuk);
+    secimYaz(D);
   }
-  function yenile() { if (vitrinKutusu && vitrinKutusu.isConnected) vitrinCiz(); }
+  function yenile() {
+    for (const k of [...vitrinler]) {
+      if (k.isConnected) { k._d.goruldu = true; vitrinCiz(k); } else if (k._d.goruldu) vitrinler.delete(k);
+    }
+  }
+
+  /* ---------------------------------------------------------------- giriş ekranı: şifre girmeden izleme
+     Bayat damgasına dokununca küçük pencere açılır: bu hikâyeyi izle · hepsini sırayla izle · listeden seç.
+     Liste tam ekran açılır; kasadan hiçbir şey okumaz. */
+  let SEC = null, MENU = null;
+  function secici() {
+    menuKapat();
+    if (SEC || !veri().length) return;
+    const kok = el('div', 'sa-sec'), ust = el('div', 'sa-sec-ust'), t = el('span'), o = ozet();
+    kok.setAttribute('role', 'dialog');
+    kok.setAttribute('aria-modal', 'true');
+    kok.setAttribute('aria-label', 'Sesli hikâyeler');
+    const geri = dugme('sa-sec-geri', '', () => { if (history.state && history.state.sesliSec) history.back(); else seciciKapat(); });
+    geri.innerHTML = svg(IK.kapat);
+    geri.appendChild(el('span', '', 'Geri'));
+    t.append(el('b', '', 'Sesli Hikâyeler'), el('small', '', `Ramazan anlatıyor · ${o.hikaye} hikâye · ${o.dakika} dakika`));
+    ust.append(geri, t);
+    kok.append(ust, vitrin({ acilis: true }));
+    kok.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !O) { e.preventDefault(); geri.click(); } });
+    document.body.appendChild(kok);
+    SEC = kok;
+    try { history.pushState({ sesliSec: true }, ''); } catch { /* yok say */ }
+    geri.focus({ preventScroll: true });
+  }
+  function seciciKapat() {
+    if (!SEC) return;
+    vitrinler.delete(SEC.querySelector('.sh-vitrin'));
+    SEC.remove();
+    SEC = null;
+  }
+  function menuKapat() {
+    if (!MENU) return;
+    document.removeEventListener('pointerdown', MENU.dis, true);
+    document.removeEventListener('keydown', MENU.tus, true);
+    MENU.cap.setAttribute('aria-expanded', 'false');
+    MENU.kok.remove();
+    MENU = null;
+  }
+  /** cap: dokunulan düğme (giriş ekranındaki damga); pencere onun altında açılır, yeniden dokununca kapanır */
+  function menu(cap) {
+    if (MENU) { menuKapat(); return; }
+    const w = bul(AFIS.id), V = sirali();
+    if (!w || !cap) return;
+    const kok = el('div', 'sa-menu'), o = ozet();
+    kok.setAttribute('role', 'menu');
+    kok.setAttribute('aria-label', 'Sesli hikâyeler');
+    const satir = (ik, ad, alt, fn) => {
+      const b = dugme('sa-menu-b', '', () => { menuKapat(); fn(); });
+      b.setAttribute('role', 'menuitem');
+      b.innerHTML = svg(ik);
+      const y = el('span');
+      y.append(el('b', '', ad), el('small', '', alt));
+      b.appendChild(y);
+      kok.appendChild(b);
+    };
+    satir(IK.oynat, 'Bu hikâyeyi izle', `${w.baslik} · ${dakika(w.sure)} dakika`, afisAc);
+    satir(IK.sonraki, 'Hepsini sırayla izle', `${o.hikaye} hikâye · ${o.dakika} dakika`, () => { const L = [w.id, ...V.map((x) => x.id).filter((id) => id !== w.id)]; ac(w.id, { liste: L, acilis: true }); });
+    satir(IK.liste, 'Hikâye seç', 'Listeden seç; istersen birkaçını art arda izle', secici);
+    document.body.appendChild(kok);
+    const r = cap.getBoundingClientRect();
+    kok.style.top = `${Math.round(r.bottom + 8)}px`;
+    kok.style.left = `${Math.round(Math.max(10, Math.min(r.left, window.innerWidth - kok.offsetWidth - 10)))}px`;
+    cap.setAttribute('aria-expanded', 'true');
+    MENU = {
+      kok, cap,
+      dis: (e) => { if (!kok.contains(e.target) && !cap.contains(e.target)) menuKapat(); },
+      tus: (e) => { if (e.key === 'Escape') { menuKapat(); cap.focus(); } },
+    };
+    document.addEventListener('pointerdown', MENU.dis, true);
+    document.addEventListener('keydown', MENU.tus, true);
+    kok.querySelector('button').focus({ preventScroll: true });
+  }
 
   /* ---------------------------------------------------------------- açılış: giriş ve ana ekranda duran hikâye
      Seçili hikâyenin sahneleri sessizce sırayla geçer; dokununca hikâye oynatıcıda açılır. Kilitliyken de görünür:
@@ -706,12 +837,13 @@ window.AnahtarSesli = (() => {
     const ic = el('div', 'sa-ic');
     ic.append(cerceve, yazi);
     kok.append(arka, ic);
-    kok.addEventListener('click', () => { const k = oku(KALDI, null); ac(w.id, { acilis: true, t: k && k.id === w.id ? k.t : 0 }); }); // düğme de resim de açar
+    kok.addEventListener('click', afisAc); // düğme de resim de açar
     A = { w, kok, arka, ic, cerceve, yazi, cumle, noktalar, dinle, n: 0, yuz: 0, alan: null, zaman: 0 };
     A.goz = new ResizeObserver(afisOlc);
     afisYazisi();
     afisGoster(0);
   }
+  function afisAc() { const w = bul(AFIS.id), k = oku(KALDI, null); if (w) ac(w.id, { acilis: true, t: k && k.id === w.id ? k.t : 0 }); }
   function afisYazisi() {
     if (!A) return;
     const k = oku(KALDI, null), surer = !!k && k.id === A.w.id;
@@ -769,5 +901,5 @@ window.AnahtarSesli = (() => {
     return true;
   }
 
-  return Object.freeze({ afis, vitrin, yenile, ozet, ac, kapat, durum: () => (O ? { id: O.w.id, t: O.au.currentTime, calis: !O.au.paused, i: O.i, son: O.son, muzik: MZ.durum() } : null) });
+  return Object.freeze({ afis, vitrin, yenile, ozet, ac, kapat, menu, secici, mesgul: () => !!O || !!SEC, durum: () => (O ? { id: O.w.id, t: O.au.currentTime, calis: !O.au.paused, i: O.i, son: O.son, muzik: MZ.durum() } : null) });
 })();

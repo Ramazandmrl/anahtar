@@ -218,7 +218,7 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 
 ### v52: Sesli Hikâyeler
 
-- **Yeni kutu:** Hikâyeler bölümünde **Sesli Hikâyeler**: Kısa Hikâyeler kanalının 25 hikâyesi; görsel, Ramazan'ın anlatımı, altyazı, özgün şiir ve müzikle tam ekran izlenir (ayrıntı yukarıda, Bölümler › Hikâyeler).
+- **Yeni kutu:** Hikâyeler bölümünde **Sesli Hikâyeler**: Kısa Hikâyeler kanalının hikâyeleri (v52’de 25, v57’den beri şiirlerle birlikte daha fazla); görsel, Ramazan'ın anlatımı, altyazı, özgün şiir ve müzikle tam ekran izlenir (ayrıntı yukarıda, Bölümler › Hikâyeler).
 - **Anlatım:** 25 hikâyenin tamamı [ElevenLabs](https://elevenlabs.io) ile, Ramazan'ın kendi ses klonuyla üretildi; yapay zekâ ile üretilmiştir ve künyede böyle yazar. Ses düzeyleri eşitlendi (anlatım −18, müzik −24 LUFS).
 - **Altyazı zamanları:** Her cümle ve dize, kayıttaki duraklamalara oturtuldu (`hikaye-sesleri/kisa-hikayeler/kur.js`, ffmpeg ile; sonuç `sesli-veri.js`).
 - **Dosyalar:** `sesli/ses/` (anlatımlar, 54 MB), `sesli/muzik/` (20 kayıt, anlatım süresine kısaltılmış, 32 MB), `sesli/gorsel/` (129 sahne görseli, 1280 piksel) ve `sesli/kapak/`. Sesler dinlerken internetten gelir; görseller görüldükçe saklanır.
@@ -246,6 +246,18 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Hikâye bitince künyede “Diğer hikâyeler” düğmesi vardır: Hikâyeler › Sesli bölümünü açar. Uygulama kilitliyse önce şifre istenir, girince oraya gider.
 - Açılıştaki hikâye `sesli.js` › `AFIS` içinde seçilir. Samuray hikâyeleri Hikâyeler › Samuray bölümünde durur.
 - Hikâye dinlenirken gelen yeni sürüm ekranı yenilemez, hikâye kapanınca yenilenir.
+
+### v57: Sesli hikâyelerde sırayla ve seçerek izleme
+
+- Hikâyeler › Sesli: bütün hikâyeler küçük kartlarla tek ekranda (telefonda üçlü sıra; sağ üstteki düğme liste görünümüne çevirir). Üstte “Hepsini sırayla izle”, her bölümün başında “Sırayla”, “Seç” ile birkaç hikâyeyi dokunma sırasıyla seçip “Bunları izle”.
+- Oynatıcının üstünde “Sonraki”: sıradaki hikâyeye geçer. Sırayla izlerken hikâye bitince sıradaki kendiliğinden başlar.
+- Giriş ekranında Bayat damgasına dokununca küçük pencere açılır: bu hikâyeyi izle · hepsini sırayla izle · hikâye seç. Hepsi şifre girmeden çalışır; kasadan hiçbir şey okunmaz. Kilitliyken “Diğer hikâyeler” de bu listeyi açar.
+- “Kısa Hikâyeler” (eser stüdyosu) bölümü kaldırıldı: `kisa*.js` artık yüklenmez. Cihazdaki eski stüdyo kayıtlarına dokunulmaz.
+- **Yeni hikâyeler:** Roman Kahramanları bölümüne beş hikâye eklendi: Edmond Dantès, Don Kişot, Sydney Carton, Jane Eyre ve Muhsin Çelebi (Pembe İncili Kaftan). Her birinde beş sahne ve hikâye için yazılmış özgün bir şiir var.
+- **Yeni bölüm, Şiirler:** Sevilen şiirler şairinin dizeleriyle, değiştirilmeden ve sakin bir sesle okunur: Yunus Emre, Karacaoğlan, Pir Sultan Abdal, Dadaloğlu, Fuzûlî, Mehmet Âkif Ersoy (Çanakkale Şehitlerine, son bölüm), Ahmet Haşim ve Orhan Veli (İstanbul’u Dinliyorum). Şairlerin hepsi 70 yıldan uzun süre önce ölmüştür. Künyede şair, “Sunuş” ve anlatım yazar; bu şiirler “özgün şiir” diye gösterilmez. Metinlerin kaynakları `hikaye-sesleri/siirler/KAYNAKLAR.md` dosyasındadır (depoda yoktur).
+- **Sahne görselleri 1920 piksel:** Bilgisayarda tam ekranda net görünür (önce 1280 pikseldi).
+- **Tüm eserler sayfası:** `izle.html` şifre istemeden açılır; en yeni çalışmalar, videolar (kodla çizilmiş kısa filmler) ve bütün sesli hikâyelerle şiirler tek sayfadadır. Uygulamada Gmail simgesinin yanındaki turuncu ▶ aynı içeriği tam ekran açar (sayfa değişmez, kasa açık kalır); oradaki “Bağlantı” sayfanın kendisini yeni sekmede açar. Liste `izle-veri.js` dosyasındadır: yeni bir çalışma eklenince “Yeni eklenenler” sırasının başına yazılır. Videolar `sesli/video/` klasöründedir ve çevrimdışı önbelleğe alınmaz.
+- Günlük Hikâyeler: liste aşağı kaydırılmışken açılan hikâyede sahnenin ekran dışına kayması düzeltildi. Dik tutulan telefonda “Tam ekran” hikâyeyi yan çevirir, yatay sahne ekranı doldurur. Listede ve bugünün afişinde başlıklar büyüdü, her hikâyenin özeti görünür.
 
 ### Hikâyeler nasıl kuruluyor?
 
@@ -336,7 +348,8 @@ Bu uygulama bir web uygulaması olduğu için başka uygulamaların ya da sitele
 | `karakter.js`, `onyuz.js` | Eklemli karakterler (yandan; önden ve arkadan yürüyüş) |
 | `dekor.js`, `hayvanlar.js`, `esyalar.js` | Mekânlar, hayvanlar, eşyalar ve hikâye insanları |
 | `bolumler.js`, `gunluk.js` | Hikâye bölümleri ve yılın günlerine göre kurgu |
-| `sesli.js`, `sesli-veri.js`, `sesli/` | Sesli Hikâyeler (v52): vitrin ve tam ekran oynatıcı; 25 hikâyenin altyazı zamanları ve künyeleri; anlatım, müzik, sahne görselleri ve kapaklar |
+| `izle.html`, `izle.js`, `izle-veri.js` | Tüm eserler sayfası (v57): şifresiz tek sayfa ve uygulamadaki ▶ penceresi; yeni eklenenler ve videoların listesi |
+| `sesli.js`, `sesli-veri.js`, `sesli/` | Sesli Hikâyeler (v52): vitrin ve tam ekran oynatıcı; hikâye ve şiirlerin altyazı zamanları ve künyeleri; anlatım, müzik, sahne görselleri ve kapaklar |
 | `hikaye.js` | Hikâyeler ekranı (altı başlık, bugünün afişi, kaldığın yer, süzülen tek liste), oynatıcı ve benzetmeli tarih |
 | `kisa.js`, `kisa-video.js` | Kısa Hikâyeler stüdyosu: kütüphane ve beş üretim adımı; videonun cihazda birleştirilmesi |
 | `kisa-tarih.js`, `kisa-ask.js`, `kisa-roman.js`, `kisa-siir.js`, `kisa-ozgun.js` | 25 başlangıç eseri: metinler, şiirler, arka plan, üretim komutları ve telif notları |

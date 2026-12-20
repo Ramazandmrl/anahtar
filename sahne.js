@@ -1044,7 +1044,10 @@ window.AnahtarSahne = (() => {
   /** Görünen alanı hesaplar: genç, sahne bölgesinin ortasında ve ayakları altta durur. */
   function layout(force) {
     if (!S.svg || !S.slot) return;
-    const box = S.slot.getBoundingClientRect();
+    /* tam ekranda yan çevrilen hikâye (hikaye.js): ekrandaki ölçüler 90° dönüktür, sahnenin kendi eksenine çevrilir */
+    const yan = !!S.host && S.host.classList.contains('yan'), vw = window.innerWidth;
+    const olc = (e) => { const b = e.getBoundingClientRect(); return yan ? { left: b.top, top: vw - b.right, right: b.bottom, bottom: vw - b.left, width: b.height, height: b.width } : b; };
+    const box = olc(S.slot);
     const W = Math.round(box.width), H = Math.round(box.height);
     if (!W || !H) return;
     let view;
@@ -1054,8 +1057,10 @@ window.AnahtarSahne = (() => {
       const k = (H - pad) / tall, w = W / k;
       view = { k, x: MX - w / 2, y: 278 - H / k, w, h: H / k, stageTop: 278 - tall, stageHalf: Math.min(w / 2, 220) };
     } else {
-      const r = S.stage.getBoundingClientRect();
-      const top = r.top - box.top + (window.scrollY || 0), bottom = r.bottom - box.top + (window.scrollY || 0);
+      const r = olc(S.stage);
+      /* hikâye penceresi ekrana sabittir: arkadaki sayfa ne kadar kaydırılmış olursa olsun sahne yerinde durur */
+      const kay = S.host && getComputedStyle(S.host).position === 'fixed' ? 0 : window.scrollY || 0;
+      const top = r.top - box.top + kay, bottom = r.bottom - box.top + kay;
       const sh = Math.max(150, bottom - top), sw = r.width;
       const k = Math.max(0.8, Math.min(2.7, sh / 186, sw / (sw > 600 ? 378 : 304)));
       const feet = bottom - Math.max(14, 22 * k), cx = r.left - box.left + sw / 2;

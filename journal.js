@@ -308,7 +308,11 @@ window.AnahtarJournal = (() => {
       ekran.dataset.part = 'gece'; // koyu sahnenin üstünde başlık açık renk yazılır
       $('jr-izle').hidden = true;
     };
-    if (sh && sh.afis && sh.afis({ yuva, izle: [yer], alan: () => yer.getBoundingClientRect() })) { koyu(); return; }
+    if (sh && sh.afis && sh.afis({ yuva, izle: [yer], alan: () => yer.getBoundingClientRect() })) {
+      koyu();
+      if (!girisSahnesi.bagli) { girisSahnesi.bagli = true; $('jr-damga').addEventListener('click', (e) => sh.menu(e.currentTarget)); } // damga: izleme seçenekleri
+      return;
+    }
     if (!sm || !sm.girisBasla) { SC().mount(yuva, { stage: $('jrStage'), host: ekran }); return; }
     koyu();
     sm.girisBasla({ yuva, alt: () => yuva.getBoundingClientRect().bottom - $('jrStage').getBoundingClientRect().bottom });

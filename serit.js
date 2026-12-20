@@ -185,6 +185,7 @@
     $('ds-pil').addEventListener('click', pilAc);
     $('pil-guncelle').addEventListener('click', pilGuncelle);
     $('ds-gmail').addEventListener('click', gmailAc);
+    $('ds-izle').addEventListener('click', () => { if (window.RadeIzle) window.RadeIzle.ac(); }); // tüm hikâyeler, şiirler ve videolar
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') yenile(); });
   }
 

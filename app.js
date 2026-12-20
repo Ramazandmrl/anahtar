@@ -505,15 +505,9 @@
     const b = $('banner').getBoundingClientRect(), u = document.querySelector('#banner > .banner-brand').getBoundingClientRect();
     return { left: b.left, width: b.width, top: u.bottom + 10, bottom: b.bottom - 12 };
   }
-  /* Hikâye bitince “Diğer hikâyeler”: Hikâyeler bölümünün Sesli sekmesi. Kilitliyken önce şifre istenir, girince açılır. */
+  /* Hikâye bitince “Diğer hikâyeler”: Hikâyeler bölümünün Sesli sekmesi. Kilitliyken şifre istenmez: hikâye listesi açılır (sesli.js › secici). */
   function hikayelereGit() {
-    if (!unlocked()) {
-      S.hikayeIste = true;
-      toast('Şifreni gir, hikâyeler açılsın');
-      if (!$('screen-lock').hidden) $('unlock-pw').focus();
-      return;
-    }
-    S.hikayeIste = false;
+    if (!unlocked()) { window.AnahtarSesli.secici(); return; }
     setMode('hikayeler');
     if (window.AnahtarHikaye) window.AnahtarHikaye.sekmeAc('sesli');
     window.scrollTo(0, 0);
@@ -557,7 +551,6 @@
     if (window.AnahtarSamuray) window.AnahtarSamuray.temizle();
     if (window.AnahtarSoy) window.AnahtarSoy.temizle(); // soyağacı: adlar, fotoğraflar ve çizim silinir
     if (window.AnahtarButce) window.AnahtarButce.temizle(); // kişisel bütçe: tutarlar ve form silinir
-    if (window.AnahtarKisa) window.AnahtarKisa.temizle(); // süren kayıt ve video durur
     if (window.AnahtarSeslendir) window.AnahtarSeslendir.dur();
     unloadFrame();
     document.body.classList.remove('ym-sunum'); // Şirketsel sunumu açıkken kilitlenirse
@@ -596,7 +589,6 @@
     show('main');
     setMode(MODES[0]); // Hızlı Bilgi hazırlanır
     evAc(); // girişte ana ekran: sahne büyük, bölümler kapalı
-    if (S.hikayeIste) hikayelereGit();
     if (window.AnahtarTakvim) window.AnahtarTakvim.girildi(); // bekleyen hatırlatma varsa uyarır
     if (window.AnahtarSerit) window.AnahtarSerit.girildi();
     refreshSyncChip();
@@ -702,7 +694,6 @@
     if (S.mode === 'hikayeler' && window.AnahtarOzdeyis) window.AnahtarOzdeyis.yenile();
     if (S.mode === 'hikayeler' && window.AnahtarHikaye) window.AnahtarHikaye.sayilar();
     if (S.mode === 'hikayeler' && window.AnahtarSamuray) window.AnahtarSamuray.yenile();
-    if (S.mode === 'hikayeler' && window.AnahtarKisa) window.AnahtarKisa.yenile();
     if (window.AnahtarTakvim) window.AnahtarTakvim.ciz();
     if (window.AnahtarPersonel) window.AnahtarPersonel.ciz();
     if (window.AnahtarYasal) window.AnahtarYasal.ciz(); // açık yasal rakam penceresi yenilenir
@@ -963,18 +954,6 @@
         sil: removeExtra,
         bildir: toast,
         dokun: touch,
-      }));
-    }
-    /* Kısa Hikâyeler stüdyosu: seçimler "hb-kh-<eser>" kayıtlarıdır; görsel, ses ve video cihaz anahtarıyla şifrelenir */
-    if (window.AnahtarKisa) {
-      window.AnahtarKisa.baslat(Object.freeze({
-        acik: unlocked,
-        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-kh-')) : []),
-        yaz: upsertExtra,
-        bildir: toast,
-        dokun: touch,
-        kopyala: copyForShare,
-        cihazAnahtari: deviceKey,
       }));
     }
     /* Yasal Rakamlar: elle güncellenen rakamlar "hb-ys-<yıl>" kayıtlarıdır */
@@ -1999,10 +1978,10 @@
 
   /* Yeni sürüm: arka planda inen sürüm açık ekranı kendiliğinden değiştirmez. Giriş ekranındayken sayfa yenilenir;
      kasa açıksa dokunulmaz, kilitlenince yenilenir. Uygulamaya dönünce de yeni sürüm var mı diye bakılır. */
-  let yeniSurum = false; // hikâye dinlenirken de yenilenmez, kapanınca yenilenir
+  let yeniSurum = false; // hikâye dinlenirken ya da hikâye listesi açıkken yenilenmez, kapanınca yenilenir
   function surumYenile() {
     if (!yeniSurum) return;
-    setTimeout(() => { if (yeniSurum && !unlocked() && !S.hikayeIste && !(window.AnahtarSesli && window.AnahtarSesli.durum()) && !$('screen-lock').hidden && !$('unlock-pw').value) { yeniSurum = false; location.reload(); } }, 1200);
+    setTimeout(() => { if (yeniSurum && !unlocked() && !(window.AnahtarSesli && window.AnahtarSesli.mesgul()) && !$('screen-lock').hidden && !$('unlock-pw').value) { yeniSurum = false; location.reload(); } }, 1200);
   }
   function surumIzle() {
     const sw = navigator.serviceWorker;

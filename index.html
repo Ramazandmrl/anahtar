@@ -90,7 +90,7 @@
   <div class="scene-back" id="sceneSlotAuth"></div>
   <div class="jr">
     <header class="jr-top">
-      <div class="jr-brand"><img src="icons/portre.svg" alt="RaDe" class="jr-logo"><img src="img/damga.svg" alt="Bayat boyu damgası" class="jr-damga"></div>
+      <div class="jr-brand"><img src="icons/portre.svg" alt="RaDe" class="jr-logo"><button type="button" class="jr-damga-d" id="jr-damga" aria-haspopup="menu" aria-expanded="false" aria-label="Sesli hikâyeler: izleme seçenekleri"><img src="img/damga.svg" alt="" class="jr-damga"><span class="jr-damga-oyn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span></button></div>
       <div class="jr-date"><span id="jrDate">—</span><small id="jrWeek">—</small></div>
       <button type="button" class="tema-btn jr-tema" data-tema-dugme aria-label="Gece görünümüne geç"><svg class="i t-ay"><use href="#i-moon"/></svg><svg class="i t-gunes"><use href="#i-sun"/></svg></button>
     </header>
@@ -204,7 +204,7 @@
     </div>
   </div>
   <header class="topbar">
-    <!-- ikon sırası: RaDe, eşitleme, takvim, Spotify, Gmail; sağda görünüm, ayarlar, kilit -->
+    <!-- ikon sırası: RaDe, eşitleme, takvim, Spotify, Gmail, ▶ tüm hikâyeler; sağda görünüm, ayarlar, kilit -->
     <div class="ust-izgara">
       <div class="brand"><img src="img/rade.svg" alt="RaDe" class="brand-rade">
         <button type="button" class="chip" id="sync-status" title="Senkronizasyon">—</button>
@@ -212,6 +212,8 @@
         <button type="button" class="icon-btn tk-ac" id="tk-ac" aria-label="Takvimi aç" title="Takvim ve hatırlatmalar"><svg class="i" aria-hidden="true"><use href="#i-ajanda"/></svg><span class="tk-ac-sayi" id="tk-ac-sayi" aria-hidden="true" hidden></span></button>
         <button type="button" class="ds-dis ds-spotify" id="ds-spotify" aria-label="Spotify" title="Spotify: müziklerim"><svg class="i" aria-hidden="true"><use href="#i-spotify"/></svg></button>
         <button type="button" class="ds-dis ds-gmail" id="ds-gmail" aria-label="Gmail’i aç" title="Gmail’i aç"><svg class="i" aria-hidden="true"><use href="#i-gmail"/></svg></button>
+        <!-- tüm hikâyeler, şiirler ve videolar: tek sayfa (izle.html ile aynı içerik), tam ekran açılır -->
+        <button type="button" class="ds-dis ds-izle" id="ds-izle" aria-label="Tüm hikâyeleri, şiirleri ve videoları izle" title="Hikâyeler, şiirler ve videolar: hepsi tek sayfada"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5l10 6.5-10 6.5z"/></svg></button>
       </div>
       <div class="topbar-actions">
         <button type="button" class="icon-btn tema-btn" data-tema-dugme aria-label="Gece görünümüne geç"><svg class="i t-ay"><use href="#i-moon"/></svg><svg class="i t-gunes"><use href="#i-sun"/></svg></button>
@@ -1226,15 +1228,6 @@
   <div id="ys-govde"></div>
 </dialog>
 
-<!-- ============ KISA HİKÂYELER: eser stüdyosu (kisa.js) ============ -->
-<dialog id="dlg-kisa" class="sheet kh-sheet" aria-labelledby="kh-baslik">
-  <div class="sheet-head kh-head">
-    <div><p class="pt-ust" id="kh-ust"></p><h2 id="kh-baslik"></h2><p class="muted small" id="kh-kim"></p></div>
-    <button type="button" class="icon-btn" data-close aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
-  </div>
-  <div class="kh-adimlar" id="kh-adimlar" role="tablist" aria-label="Üretim adımları"></div>
-  <div id="kh-govde" class="kh-govde"></div>
-</dialog>
 
 <!-- uzun basınca çıkan menü -->
 <div class="bas-menu" id="bas-menu" role="menu" hidden>
@@ -1494,15 +1487,10 @@
 <script defer src="samuray.js"></script>
 <script defer src="soy.js"></script>
 <script defer src="butce.js"></script>
-<script defer src="kisa-tarih.js"></script>
-<script defer src="kisa-ask.js"></script>
-<script defer src="kisa-roman.js"></script>
-<script defer src="kisa-siir.js"></script>
-<script defer src="kisa-ozgun.js"></script>
-<script defer src="kisa-video.js"></script>
-<script defer src="kisa.js"></script>
 <script defer src="sesli-veri.js"></script>
 <script defer src="sesli.js"></script>
+<script defer src="izle-veri.js"></script>
+<script defer src="izle.js"></script>
 <script defer src="hikaye.js"></script>
 <script defer src="journal.js"></script>
 <script defer src="xlsx.js"></script>
