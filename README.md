@@ -267,6 +267,12 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - **Eklenme tarihi:** Her çalışmanın eklendiği gün (gg.aa.yyyy) sayfadaki kartlarda, uygulamadaki Sesli Hikâyeler kartlarında ve hikâye sonundaki künyede yazar. Tarihler `izle-veri.js` › `eklenme` listesinden gelir; yeni çalışma eklenince en üste yeni bir tarih satırı açılır.
 - Bilgisayarda tüm eserler sayfasından açılan oynatıcının dar kalması düzeltildi; ekranın tamamını kaplar.
 
+### v59: Başlık düğmeli tüm eserler sayfası, filmler, on üç yeni şiir
+
+- **Tüm eserler sayfası (`izle.html`) ve uygulamadaki ▶ penceresi:** Büyük afiş ve yana kayan şeritler kalktı. Üstte başlık düğmeleri durur: Tümü, Yeni eklenenler, Filmler, Şiirler, Hikâyeler. Bir düğmeye basınca o başlığın bütün çalışmaları alt başlıklarıyla, numaralı ve alt alta gelir; “Tümü” hepsini gösterir. Bir çalışmadan dönünce ya da sayfa yenilenince son açılan başlık açık kalır. Telefonda kartlar iki, geniş ekranda üç ya da dört sütundur.
+- **Filmler:** Sayfa bir yapıt geçmişi gibi çalışır. Filmler `izle-veri.js` › `videolar` listesindeki `grup` adına göre alt başlıklara ayrılır (Kodla çizilen filmler, Ra dizisi, Dikey kısa filmler). Filmlerde görünen tarih, filmin yapıldığı gündür.
+- **Yeni şiirler:** On üç şiir daha anlatımıyla eklendi; hepsi Şiirler başlığında ve Sesli Hikâyeler’in Şiirler rafındadır.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
