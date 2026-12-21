@@ -293,7 +293,10 @@ window.AnahtarSesli = (() => {
     tam.innerHTML = svg(IK.tam); tam.setAttribute('aria-label', 'Tam ekran');
     const sonr = dugme('sh-sonr', 'Sonraki', () => { const n = O && komsu(1); if (n) ac(n.id, { liste: O.liste, acilis: O.acilis }); }); // sıradaki hikâyeye geçer
     sonr.insertAdjacentHTML('beforeend', svg(IK.sonraki));
-    ust.append(kapat, baslik, sonr, tam);
+    const onc = dugme('sh-sonr sh-onc', '', () => { const n = O && komsu(-1); if (n) ac(n.id, { liste: O.liste, acilis: O.acilis }); }); // v63: önceki hikâyeye döner
+    onc.innerHTML = svg(IK.sonraki);
+    onc.appendChild(el('span', '', 'Önceki'));
+    ust.append(kapat, baslik, onc, sonr, tam);
     const kart = el('div', 'sh-kart');
     kart.setAttribute('aria-live', 'polite');
     const alt = el('p', 'sh-alt');
@@ -339,7 +342,7 @@ window.AnahtarSesli = (() => {
     au.addEventListener('loadedmetadata', () => { if (!benim()) return; R.toplam.textContent = sure(au.duration); if (O.baslaT > 0) { atla(O.baslaT); O.baslaT = 0; } });
     au.addEventListener('ended', () => { if (!benim()) return; simge(); dinlendiYaz(O.w.id); yaz(KALDI, null); kunye(); });
     au.addEventListener('error', () => { if (!benim()) return; altyazi('Anlatım yüklenemedi. İnternet bağlantısını kontrol edin.'); });
-    Object.assign(R, { kok, perde, arka, ust, tam, sonr, kontrol, baslik, kart, alt, cizgi, centik, zaman, toplam, oyn, mz, sahne, hiz, au });
+    Object.assign(R, { kok, perde, arka, ust, tam, sonr, onc, kontrol, baslik, kart, alt, cizgi, centik, zaman, toplam, oyn, mz, sahne, hiz, au });
 
     /* dokunulmadıkça düğmeler sönükleşir; ekrana dokununca geri gelir */
     const uyan = () => { kok.classList.remove('sakin'); clearTimeout(R.sakinT); R.sakinT = setTimeout(() => { if (O && !O.au.paused) kok.classList.add('sakin'); }, 3500); };
@@ -558,6 +561,9 @@ window.AnahtarSesli = (() => {
     const sn = komsu(1);
     R.sonr.hidden = !sn;
     if (sn) R.sonr.setAttribute('aria-label', `Sonraki hikâye: ${sn.baslik}`);
+    const on = komsu(-1);
+    R.onc.hidden = !on || on.id === w.id;
+    if (on) R.onc.setAttribute('aria-label', `Önceki hikâye: ${on.baslik}`);
     R.baslik.lastChild.textContent = w.baslik;
     R.toplam.textContent = sure(w.sure);
     R.hiz.textContent = `${String(O.hiz).replace('.', ',')}×`;

@@ -290,6 +290,14 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Ana ekranda hikâye ön izlemesi yoktur; bütün hikâyelere, şiirlere ve filmlere ▶ düğmesi götürür. ▶ simgenin renklerindedir (mavi zemin, altın üçgen). Ön izlemeyi geri getirmek için `app.js` içindeki `EV_HIKAYE` açılır.
 - Soyağacının ana ekrandaki bağlantısı ve kişi sayısı şimdilik kaldırıldı; pencere ve kayıtlar yerinde durur.
 
+### v63: Tüm eserler beyaz zeminde, ▶ sarı-kırmızı
+
+- ▶ düğmesi RaDe sarı-kırmızısında: sarıdan kırmızıya zemin, beyaz üçgen.
+- Tüm eserler penceresi ve izle.html beyaz zeminde açılır. Üstte ayrıntı yok: yalnız başlık adları (Tümü, Yeni eklenenler, Filmler, Şiirler, Hikâyeler); telefonda sığmayanlar ikinci satıra geçer.
+- İzleme seçenekleri büyüdü: Hepsini sırayla izle, Filmleri sırayla izle (biten film kendiliğinden sonrakine geçer), Karışık izle, Seçerek izle.
+- Film penceresinde Önceki/Sonraki film düğmeleri; hikâye oynatıcısında Sonraki'nin yanında Önceki hikâye düğmesi.
+- Yeni filmler: "Açık Kapı" (Montaigne, Denemeler III.12, İstanbul'a uyarlama), Canva'da yapılan "Eve Giden Yol" (4.–7. bölüm) ve "Emanet" (dört bölüm) dizileri. Canva klipleri bölüm bölüm birleştirildi; her film 10 MB'ın altındadır.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
