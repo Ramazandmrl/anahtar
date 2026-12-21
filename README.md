@@ -298,6 +298,15 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Film penceresinde Önceki/Sonraki film düğmeleri; hikâye oynatıcısında Sonraki'nin yanında Önceki hikâye düğmesi.
 - Yeni filmler: "Açık Kapı" (Montaigne, Denemeler III.12, İstanbul'a uyarlama), Canva'da yapılan "Eve Giden Yol" (4.–7. bölüm) ve "Emanet" (dört bölüm) dizileri. Canva klipleri bölüm bölüm birleştirildi; her film 10 MB'ın altındadır.
 
+### v64: Tüm eserler yeniden koyu, sayılar ve küçük ekran
+
+- Tüm eserler penceresi ve izle.html yeniden koyu, sıcak zeminde açılır (v63'ün beyaz zemini kalktı). Başlığın altında toplam eser sayısı ve süresi yazar.
+- Başlıklar tek sırada sayı kutularıdır: üstte eser sayısı, altında ad (Tümü, Yeni, Filmler, Şiirler, Hikâyeler).
+- Üst kısım derli toplu: tek büyük "Hepsini sırayla izle", altında üç küçük düğme (Filmler, Karışık, Seçerek) ve sıralama.
+- Sıralama: Konuya göre (alt başlıklar), En yeni ya da En eski (eklenme gününe göre gruplar). Seçim bu cihazda hatırlanır; "sırayla izle" sayfadaki sırayı izler.
+- Küçük ekran: film penceresinde ve hikâye oynatıcısında "küçük ekranda oynat" düğmesi. Film ya da hikâye köşede küçük pencerede sürer, sayfa kullanılmaya devam eder; büyüt düğmesiyle tam ekrana döner. Tercih sekme açık kaldıkça hatırlanır. Aynı anda tek ses çalar: hikâye açılınca film susar, film açılınca hikâye susar.
+- Uygulamadaki Sesli Hikâyeler bölümünün başında en son yapılan film durur ("Son eser"); dokununca film penceresinde açılır. Bu, izle-veri.js'teki en yeni filmdir; yeni film eklenince kendiliğinden değişir.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

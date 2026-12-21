@@ -49,7 +49,13 @@ window.AnahtarSesli = (() => {
     tam: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     muzik: '<path d="M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/>',
     mikrofon: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/>',
+    kucuk: '<rect x="3" y="4" width="18" height="16" rx="2.500" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11.500" y="11.500" width="7" height="5.500" rx="1.200" fill="currentColor"/>',
+    carpi: '<path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',
   };
+  /* v64: küçük ekran tercihi; Tüm eserler sayfasındaki film penceresiyle ortaktır (izle.js), sekme kapanınca unutulur */
+  const KUCUK = 'rade.kucuk';
+  const kucukMu = () => { try { return sessionStorage.getItem(KUCUK) === '1'; } catch { return false; } };
 
   /* ---------------------------------------------------------------- yerel kayıt: kaldığın yer ve dinlenenler (yalnız bu cihazda) */
   const KALDI = 'anahtar.sesli.kaldi', DINLENDI = 'anahtar.sesli.dinlendi', MUZIK_ACIK = 'anahtar.sesli.muzik', GORUNUM = 'anahtar.sesli.gorunum';
@@ -289,14 +295,16 @@ window.AnahtarSesli = (() => {
     kapat.innerHTML = svg(IK.kapat); kapat.setAttribute('aria-label', 'Kapat');
     const baslik = el('div', 'sh-ust-t');
     baslik.append(el('small'), el('b'));
-    const tam = dugme('sh-d', '', tamEkran);
+    const tam = dugme('sh-d sh-tam', '', tamEkran);
     tam.innerHTML = svg(IK.tam); tam.setAttribute('aria-label', 'Tam ekran');
+    const kb = dugme('sh-d sh-kb', '', () => kucult(!R.kok.classList.contains('kucuk'))); // v64: küçük ekranda oynat / büyüt
+    kb.innerHTML = svg(IK.kucuk); kb.setAttribute('aria-label', 'Küçük ekranda oynat');
     const sonr = dugme('sh-sonr', 'Sonraki', () => { const n = O && komsu(1); if (n) ac(n.id, { liste: O.liste, acilis: O.acilis }); }); // sıradaki hikâyeye geçer
     sonr.insertAdjacentHTML('beforeend', svg(IK.sonraki));
     const onc = dugme('sh-sonr sh-onc', '', () => { const n = O && komsu(-1); if (n) ac(n.id, { liste: O.liste, acilis: O.acilis }); }); // v63: önceki hikâyeye döner
     onc.innerHTML = svg(IK.sonraki);
     onc.appendChild(el('span', '', 'Önceki'));
-    ust.append(kapat, baslik, onc, sonr, tam);
+    ust.append(kapat, baslik, onc, sonr, kb, tam);
     const kart = el('div', 'sh-kart');
     kart.setAttribute('aria-live', 'polite');
     const alt = el('p', 'sh-alt');
@@ -311,11 +319,11 @@ window.AnahtarSesli = (() => {
     cubuk.append(centik, cizgi);
     const sira = el('div', 'sh-sira');
     const zaman = el('span', 'sh-zaman', '0:00');
-    const geri = dugme('sh-d', '', () => bolumAtla(-1));
+    const geri = dugme('sh-d sh-atla', '', () => bolumAtla(-1));
     geri.innerHTML = svg(IK.geri); geri.setAttribute('aria-label', 'Önceki sahne');
     const oyn = dugme('sh-d sh-oynat', '', () => oynat(O && O.au.paused));
     oyn.innerHTML = svg(IK.oynat); oyn.setAttribute('aria-label', 'Oynat');
-    const ileri = dugme('sh-d', '', () => bolumAtla(1));
+    const ileri = dugme('sh-d sh-atla', '', () => bolumAtla(1));
     ileri.innerHTML = svg(IK.ileri); ileri.setAttribute('aria-label', 'Sonraki sahne');
     const hiz = dugme('sh-d sh-hiz', '1×', () => {
       const H = [1, 1.15, 1.3, 0.85], s = (H.indexOf(O.hiz) + 1) % H.length;
@@ -342,7 +350,7 @@ window.AnahtarSesli = (() => {
     au.addEventListener('loadedmetadata', () => { if (!benim()) return; R.toplam.textContent = sure(au.duration); if (O.baslaT > 0) { atla(O.baslaT); O.baslaT = 0; } });
     au.addEventListener('ended', () => { if (!benim()) return; simge(); dinlendiYaz(O.w.id); yaz(KALDI, null); kunye(); });
     au.addEventListener('error', () => { if (!benim()) return; altyazi('Anlatım yüklenemedi. İnternet bağlantısını kontrol edin.'); });
-    Object.assign(R, { kok, perde, arka, ust, tam, sonr, onc, kontrol, baslik, kart, alt, cizgi, centik, zaman, toplam, oyn, mz, sahne, hiz, au });
+    Object.assign(R, { kok, perde, arka, ust, tam, kb, kapatB: kapat, sonr, onc, kontrol, baslik, kart, alt, cizgi, centik, zaman, toplam, oyn, mz, sahne, hiz, au });
 
     /* dokunulmadıkça düğmeler sönükleşir; ekrana dokununca geri gelir */
     const uyan = () => { kok.classList.remove('sakin'); clearTimeout(R.sakinT); R.sakinT = setTimeout(() => { if (O && !O.au.paused) kok.classList.add('sakin'); }, 3500); };
@@ -364,6 +372,7 @@ window.AnahtarSesli = (() => {
   /* Dik ekran: sahnenin tamamı görünür (kesilmez); üstü ve altı aynı sahnenin bulanık haliyle dolar, altyazı görselin altına gelir.
      Görselin yeri burada hesaplanır; ekran dönünce ya da tam ekrana geçince yeniden çağrılır. */
   function yerlestir() {
+    if (R.kok.classList.contains('kucuk')) { R.kok.classList.remove('dikey'); return; } // küçük ekranda sahne pencereyi doldurur
     const en = R.kok.clientWidth, boy = R.kok.clientHeight, g = (en * 9) / 16;
     const dik = en < boy && boy - g >= 300; // üstte başlık, altta altyazı ve düğmeler için yer
     R.kok.classList.toggle('dikey', dik);
@@ -573,11 +582,12 @@ window.AnahtarSesli = (() => {
     altyazi(''); // önceki hikâyenin altyazısı kalmasın
     if (R.kok.hidden) {
       R.kok.hidden = false;
-      document.documentElement.classList.add('sh-acik');
+      kucult(kucukMu(), true);
       try { if (!(history.state && history.state.sesli)) history.pushState({ sesli: true }, ''); } catch { /* yok say */ }
       R.kok.tabIndex = -1;
       R.kok.focus({ preventScroll: true });
     }
+    window.dispatchEvent(new CustomEvent('sesli:acildi', { detail: { id: w.id } })); // Tüm eserler'de açık film varsa susar
     yerlestir();
     oturumBilgisi(w);
     ciz(true);
@@ -601,6 +611,7 @@ window.AnahtarSesli = (() => {
     if (!R.kok || R.kok.hidden) return;
     birak();
     R.kok.hidden = true;
+    R.kok.classList.remove('kucuk');
     yanCevir(false);
     document.documentElement.classList.remove('sh-acik');
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch { /* yok say */ }
@@ -612,6 +623,21 @@ window.AnahtarSesli = (() => {
     setTimeout(() => window.dispatchEvent(new CustomEvent('sesli:kapandi', { detail: { diger } })), 0);
   }
   function geriDon() { if (history.state && history.state.sesli) history.back(); else kapat(); }
+  /** v64: küçük ekran: oynatıcı köşede küçük pencereye iner, arkadaki sayfa kullanılmaya devam eder.
+      ilk: oynatıcı yeni açılıyor (tercih yazılmaz, yalnız uygulanır) */
+  function kucult(k, ilk = false) {
+    if (!R.kok) return;
+    if (k) yanCevir(false);
+    R.kok.classList.toggle('kucuk', k);
+    R.kok.classList.remove('sakin');
+    R.kok.setAttribute('aria-modal', String(!k));
+    document.documentElement.classList.toggle('sh-acik', !k);
+    R.kb.innerHTML = svg(k ? IK.tam : IK.kucuk);
+    R.kb.setAttribute('aria-label', k ? 'Büyüt' : 'Küçük ekranda oynat');
+    R.kapatB.innerHTML = svg(k ? IK.carpi : IK.kapat);
+    if (!ilk) { try { if (k) sessionStorage.setItem(KUCUK, '1'); else sessionStorage.removeItem(KUCUK); } catch { /* yok say */ } }
+    yerlestir();
+  }
   /* iPhone'da sayfalar için tam ekran yoktur; dik tutulan telefonda düğme oynatıcıyı yan çevirir, yatay sahne ekranı doldurur */
   function yanCevir(ac) {
     R.kok.classList.toggle('yan', ac);
@@ -714,6 +740,19 @@ window.AnahtarSesli = (() => {
       cipler.appendChild(c);
     }
     const ogeler = [bas, cipler];
+    /* v64: en son yapılan film bölümün başında durur (izle-veri.js'teki en yeni film); dokununca film penceresinde açılır */
+    const sf = !D.kat && window.RadeIzle && window.RadeIzle.sonFilm ? window.RadeIzle.sonFilm() : null;
+    if (sf) {
+      const s = dugme('sh-yeni' + (sf.dik ? ' dik' : ''), '', () => window.RadeIzle.film(sf.id));
+      const img = el('img'), y = el('span', 'sh-yeni-y'), git = el('span', 'sh-yeni-git');
+      img.alt = ''; img.decoding = 'async'; img.src = sf.kapak;
+      y.append(el('small', '', `Son eser · film${sf.tarih ? ' · ' + sf.tarih : ''}`), el('b', '', sf.baslik), el('i', '', sf.alt));
+      git.innerHTML = svg(IK.oynat);
+      git.appendChild(el('span', '', `İzle · ${sure(sf.sure)}`));
+      s.append(img, y, git);
+      s.setAttribute('aria-label', `Son eser: ${sf.baslik}, film, ${sure(sf.sure)}. İzle`);
+      ogeler.unshift(s);
+    }
     const k = oku(KALDI, null), kw = k && bul(k.id);
     if (kw) { // yarıda kalan hikâye
       const s = dugme('sh-surdur', '', () => ac(kw.id, { t: k.t, acilis: D.acilis }));
