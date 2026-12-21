@@ -307,6 +307,11 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Küçük ekran: film penceresinde ve hikâye oynatıcısında "küçük ekranda oynat" düğmesi. Film ya da hikâye köşede küçük pencerede sürer, sayfa kullanılmaya devam eder; büyüt düğmesiyle tam ekrana döner. Tercih sekme açık kaldıkça hatırlanır. Aynı anda tek ses çalar: hikâye açılınca film susar, film açılınca hikâye susar.
 - Uygulamadaki Sesli Hikâyeler bölümünün başında en son yapılan film durur ("Son eser"); dokununca film penceresinde açılır. Bu, izle-veri.js'teki en yeni filmdir; yeni film eklenince kendiliğinden değişir.
 
+### v65: Açılışta "Sahnenin nefesi"
+
+- Giriş ekranının zemini canlı: o an gösterilen hikâye sahnesinin bulanık hali renkleri doygun olarak yavaşça yaklaşır ve kayar, altın ışık zerreleri aşağıdan yükselir, kenarlar hafifçe kararır. Sahne değişince zemin de değişir. Üç örnek arasından seçildi.
+- Cihazda "hareketi azalt" ayarı açıksa zemin durur.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

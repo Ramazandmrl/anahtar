@@ -1138,7 +1138,24 @@ dialog.sheet.soy-ayar-sheet { border-top-color: #c8322b; }
 .sa.serit .sa-ic { display: none; }
 .sa.serit .sa-arka img { width: 100%; height: 100%; filter: brightness(.8); transform: translate(-50%, -50%); }
 @media (min-width: 761px) { .sa-resim { border-radius: 18px; } }
-@media (prefers-reduced-motion: reduce) { .sa img { transition: none; } }
+/* v65 · "Sahnenin nefesi": açılış zemini canlı. Sahnenin bulanık hali renkleri doygun, yavaşça yaklaşıp kayar;
+   altın ışık zerreleri aşağıdan yükselir, kenarlar hafifçe kararır. Kullanıcı 2026-12-21'de üç örnekten B'yi seçti. */
+.sa:not(.serit) .sa-arka img { filter: blur(8px) brightness(.85) saturate(1.8); animation: sa-nefes 12s ease-in-out infinite alternate; }
+.sa:not(.serit)::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 80% at 50% 45%, transparent 40%, rgba(10, 6, 4, .55)); }
+.sa:not(.serit)::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background-image:
+  radial-gradient(2.5px 2.5px at 12% 80%, rgba(255, 220, 150, .95), transparent),
+  radial-gradient(2px 2px at 30% 60%, rgba(255, 240, 200, .9), transparent),
+  radial-gradient(3px 3px at 52% 90%, rgba(255, 200, 120, .9), transparent),
+  radial-gradient(2px 2px at 70% 70%, rgba(255, 235, 190, .85), transparent),
+  radial-gradient(2.5px 2.5px at 86% 85%, rgba(255, 210, 140, .9), transparent),
+  radial-gradient(2px 2px at 44% 40%, rgba(255, 240, 210, .8), transparent),
+  radial-gradient(3px 3px at 92% 35%, rgba(255, 200, 120, .8), transparent),
+  radial-gradient(2px 2px at 8% 30%, rgba(255, 230, 180, .8), transparent);
+  background-size: 100% 50%; animation: sa-zerre 9s linear infinite; }
+.sa .sa-ic { z-index: 2; }
+@keyframes sa-nefes { from { transform: translate(-50%, -50%) scale(4.7); } to { transform: translate(-46%, -53%) scale(5.4); } }
+@keyframes sa-zerre { from { background-position: 0 0; } to { background-position: 0 -100%; } }
+@media (prefers-reduced-motion: reduce) { .sa img { transition: none; } .sa .sa-arka img, .sa::after { animation: none !important; } }
 body.sesli-ev #banner > .banner-dugmeler { display: none; }
 /* telefonda giriş ekranındaki bildirim şifre kutusunu örtmesin: kartın üstünde durur */
 @media (max-width: 760px) { body.journal-open .toast { bottom: calc(206px + env(safe-area-inset-bottom, 0px)); } }
