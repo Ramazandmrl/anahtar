@@ -329,6 +329,13 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Üstteki "… not takipte" yazısı kalktı; Takipte · N ve Arşiv · N yeterli.
 - Takipte işaretlenen notların çubuğu: Kopyala, Önemli (bir dokunuş önemli, ikincisi çok önemli, üçüncüsü önemi kaldırır), Arşive at, Sil (onaylı, kalıcı).
 
+### v68: Önem sırası kaydet
+
+- Yazı kutusunda soluk örnek yazı yok; kutu boş açılır.
+- Önem sırasında numaralar verilirken liste yerinden oynamaz. Sıralama değişince yanında küçük "Kaydet" ve "Vazgeç" çıkar; Kaydet'e dokununca sıra kaydedilir ve liste o sıraya geçer.
+- Seçilen sıralama (Tarihe göre ya da Önem sırası) cihazda hatırlanır; yeni not eklemek sıralamayı değiştirmez.
+- "Tarihe göre" ve "Önem sırası" ikisi de soluk durur; seçili olanın önünde küçük bir nokta vardır.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
