@@ -577,6 +577,7 @@
     if (window.AnahtarSerit) window.AnahtarSerit.temizle();
     if (window.AnahtarSpotify) window.AnahtarSpotify.temizle(); // çalan müzik de durur
     if (window.AnahtarPersonel) window.AnahtarPersonel.temizle();
+    if (window.AnahtarTakip) window.AnahtarTakip.temizle();
     if (window.AnahtarYasal) window.AnahtarYasal.temizle();
     show('lock');
     surumYenile(); // kasa açıkken yeni sürüm indiyse şimdi geçilir
@@ -699,6 +700,7 @@
     if (S.mode === 'hikayeler' && window.AnahtarSamuray) window.AnahtarSamuray.yenile();
     if (window.AnahtarTakvim) window.AnahtarTakvim.ciz();
     if (window.AnahtarPersonel) window.AnahtarPersonel.ciz();
+    if (window.AnahtarTakip) window.AnahtarTakip.ciz(); // Şirketsel › Notlarım (eşitlemeden gelenler de)
     if (window.AnahtarYasal) window.AnahtarYasal.ciz(); // açık yasal rakam penceresi yenilenir
     if (S.mode === 'sirketler') refreshYmCompanies(); // Şirketsel'deki şirket kartları da güncellenir
   }
@@ -829,7 +831,7 @@
     if (window.AnahtarHizli) {
       window.AnahtarHizli.baslat(Object.freeze({
         acik: unlocked,
-        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-') && !e.id.startsWith('hb-nt-') && !e.id.startsWith('hb-tk-') && !e.id.startsWith('hb-pr-') && !e.id.startsWith('hb-kh-') && !e.id.startsWith('hb-sy-') && !e.id.startsWith('hb-bt-')) : []),
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-') && !e.id.startsWith('hb-nt-') && !e.id.startsWith('hb-tk-') && !e.id.startsWith('hb-pr-') && !e.id.startsWith('hb-kh-') && !e.id.startsWith('hb-sy-') && !e.id.startsWith('hb-bt-') && !e.id.startsWith('hb-tn-')) : []),
         yaz: upsertExtra,
         topluYaz: upsertMany,
         sil: removeExtra,
@@ -911,6 +913,18 @@
         kopyala: copyForShare,
         dokun: touch,
         notEkle: async (n) => { if (window.AnahtarNot) await window.AnahtarNot.ekle(n); },
+      }));
+    }
+    /* Şirketsel › Notlarım: takip notları "hb-tn-…" kayıtlarıdır */
+    if (window.AnahtarTakip) {
+      window.AnahtarTakip.baslat(Object.freeze({
+        acik: unlocked,
+        kayitlar: () => (unlocked() ? S.vault.entries.filter((e) => !e.deleted && e.id.startsWith('hb-tn-')) : []),
+        topluYaz: upsertMany,
+        sil: removeExtra,
+        bildir: toast,
+        kopyala: copyForShare,
+        dokun: touch,
       }));
     }
     /* Özdeyişler: kendi yazdığın sözler "hb-oz-…" kayıtlarıdır */

@@ -312,6 +312,15 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Giriş ekranının zemini canlı: o an gösterilen hikâye sahnesinin bulanık hali renkleri doygun olarak yavaşça yaklaşır ve kayar, altın ışık zerreleri aşağıdan yükselir, kenarlar hafifçe kararır. Sahne değişince zemin de değişir. Üç örnek arasından seçildi.
 - Cihazda "hareketi azalt" ayarı açıksa zemin durur.
 
+### v66: Şirketsel › Notlarım
+
+- Şirketsel'in en başında, Merkez'in solunda "Notlarım" sayfası: takip edilen işlerin kısa notları. Sayfanın tamamı kullanılır.
+- Üstteki kutuya yazıp Enter'a basınca not yeni madde olarak en üste eklenir. "Satır başı" kipinde Enter alt satıra geçer, iki kez Enter notu ekler (kutunun altındaki yazıya dokunarak kip değişir). Çok satırlı yapıştırılan yazı satır satır (satır başı kipinde paragraf paragraf) ayrı notlar olur.
+- Her notun solunda yazıldığı gün durur. Tarihe göre (en yeni üstte) ya da önemine göre (Çok önemli, Önemli, Diğer) sıralanır. Sağdaki düğmeyle önem değişir.
+- Notlar işaretlenince alttaki çubuk: Temize çek (işaretliler yeni bir sayfada numaralı, sade liste olarak açılır; orada düzeltilip kopyalanır), Kopyala, önem ver, Arşive at. Arşivde: takibe geri al ya da kalıcı sil.
+- Nota dokununca yerinde düzenlenir; dışarı dokununca kaydedilir, Esc vazgeçer.
+- Notlar "hb-tn-…" kayıtları olarak şifrelerle aynı şifreli dosyada durur ve cihazlar arasında eşitlenir (`takip.js`).
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
