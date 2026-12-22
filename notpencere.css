@@ -59,11 +59,6 @@ html[data-pencere="notlar"] .npp-bas{position:fixed;top:0;right:0;left:0;z-index
 .npp-yazi{height:25px;width:auto;display:block}
 .npp-baslik{font-weight:600;opacity:.8}
 .npp-say{color:#f0c04a;font-size:11.5px;font-weight:700}
-.npp-dugme{padding:6px 10px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:transparent;color:#fff;font:600 12.5px "Segoe UI",Inter,sans-serif;cursor:pointer;white-space:nowrap}
-.npp-dugme:hover{background:rgba(255,255,255,.12)}
-.npp-gizle{margin-left:auto}
-.npp-kapat{border-color:rgba(255,140,140,.45)}
-.npp-kapat:hover{background:rgba(220,60,60,.35)}
 /* gizli: solda dikey kulakçık (başlatıcı yalnızca bu kısmı ekranda bırakır), sağında küçük kart */
 html.npp-dar .npp-kart{position:fixed;inset:0;z-index:100;display:flex;align-items:stretch;width:100%;padding:0;border:0;background:#4a2d5e;color:#fff;cursor:pointer;text-align:left;font:500 13px/1.25 "Segoe UI",Inter,sans-serif}
 html.npp-dar .npp-kart:hover{background:#5d3a76}
