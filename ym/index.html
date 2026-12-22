@@ -1144,6 +1144,9 @@ body[data-sayfa="notlarim"] .page{max-width:none;padding-bottom:0}
 .tn{display:flex;flex-direction:column;gap:10px;min-height:calc(100% - 8px)}
 .tn-ust{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 .tn-ust h1{margin:0;font:700 24px/1.1 var(--serif,Georgia),serif;color:var(--ink)}
+.tn-ekran{margin-left:auto;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font:600 12.5px Inter,sans-serif;cursor:pointer}
+.tn-ekran:hover{border-color:var(--primary);color:var(--primary)}
+.tn-ekran + .tn-sekmeler{margin-left:0}
 .tn-sekmeler{display:inline-flex;gap:3px;margin-left:auto;padding:3px;border-radius:999px;background:var(--surface-3)}
 /* listenin hemen üstü: soluk, küçük sıralama satırı */
 .tn-siralar{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;margin:2px 0 -4px;padding:0 4px;color:var(--faint);font:600 11.5px Inter,sans-serif}
@@ -2047,7 +2050,16 @@ function ymNotlarimCiz() {
   const sekme = (k, ad, n) => { const b = ymDugme('tn-sek', '', `${ad} · ${n}`, () => { TN.sekme = k; TN.sec.clear(); TN.duz = null; TN.siraTaslak = null; TN.siraDuzen = false; ymNotlarimCiz(); }); b.setAttribute('aria-pressed', String(TN.sekme === k)); return b; };
   const sekmeler = ymEl('div', 'tn-sekmeler'); sekmeler.setAttribute('role', 'group'); sekmeler.setAttribute('aria-label', 'Görünüm');
   sekmeler.append(sekme('takip', 'Takipte', takipte), sekme('arsiv', 'Arşiv', arsivde));
-  ust.append(ymEl('h1', '', 'Notlarım'), sekmeler);
+  ust.append(ymEl('h1', '', 'Notlarım'));
+  /* bilgisayarda: notları ekranın sağında, her zaman üstte duran küçük bir pencerede tut (RaDe açık kaldıkça) */
+  const api = ymTnApi();
+  if (api && api.pencereVar && api.pencereVar()) {
+    ust.appendChild(ymDugme('tn-ekran', '', 'Ekranda tut', async () => {
+      try { if (!(await api.pencereAc())) toast('Bu tarayıcı açılır not penceresini desteklemiyor'); }
+      catch (e) { toast('Not penceresi açılamadı'); }
+    }, 'Notları ekranda her zaman üstte duran küçük bir pencerede aç'));
+  }
+  ust.appendChild(sekmeler);
   const parcalar = [ust];
   /* yazma kutusu */
   if (TN.sekme === 'takip') {
