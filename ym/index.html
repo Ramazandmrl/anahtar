@@ -1145,7 +1145,7 @@ body[data-sayfa="notlarim"] .page{max-width:none;padding-bottom:0}
 html.yalin #app{grid-template-columns:minmax(0,1fr);margin-top:0!important;height:100vh!important}
 html.yalin aside,html.yalin .topbar,html.yalin .alt,html.yalin .tn-ust h1{display:none!important}
 html.yalin .tn-sekmeler{margin-left:0}
-html.yalin .tn-metin{font-size:13.5px}html.yalin .tn-tarih{font-size:10px}
+@media (max-width:760px){html.yalin .tn-metin{font-size:13.5px}html.yalin .tn-tarih{font-size:10px}} /* not penceresi büyütülünce tam sayfa boyu */
 .tn-ust{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 .tn-ust h1{margin:0;font:700 24px/1.1 var(--serif,Georgia),serif;color:var(--ink)}
 .tn-ekran{margin-left:auto;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font:600 12.5px Inter,sans-serif;cursor:pointer}
@@ -1204,7 +1204,9 @@ html.yalin .tn-metin{font-size:13.5px}html.yalin .tn-tarih{font-size:10px}
 .tn-satir.duzen{grid-template-columns:auto 40px minmax(0,1fr);padding:6px 8px 8px 4px;background:var(--surface-2)}
 .tn-duz{grid-column:2 / -1;width:100%;min-height:96px;margin-top:1px;padding:8px 10px;border:1.5px solid var(--primary);border-radius:10px;outline:0;resize:vertical;background:var(--surface);color:var(--ink);font:500 15px/1.5 Inter,sans-serif;box-shadow:0 0 0 3px var(--focus)}
 .tn-satir.duzen .tn-tarih{display:none}
-.tn-duz-ipucu{grid-column:2 / -1;margin-top:3px;color:var(--faint);font:500 11px Inter,sans-serif}
+.tn-duz-alt{grid-column:2 / -1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;min-height:24px}
+.tn-duz-ipucu{color:var(--faint);font:500 11px Inter,sans-serif}
+.tn-duz-alt .tn-kaydet[hidden]{display:none}
 .tn-onem{min-width:28px;height:24px;margin-top:2px;padding:0 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--faint);font:900 13px Inter,sans-serif;cursor:pointer}
 .tn-onem.o1{border-color:#f0a000;background:#fff4d6;color:#a86a00}
 .tn-onem.o2{border-color:#d63a2f;background:#ffe5e1;color:#b3261e}
@@ -2151,7 +2153,10 @@ function tnSatir(n, siraKipi) {
   let metin;
   if (duzen) {
     metin = ymEl('textarea', 'tn-duz'); metin.value = n.metin; metin.setAttribute('aria-label', 'Notu düzenle');
-    metin.addEventListener('input', () => { metin.style.height = 'auto'; metin.style.height = Math.max(metin.scrollHeight + 2, 96) + 'px'; });
+    /* bir değişiklik yapılınca küçük "Kaydet" düğmesi çıkar */
+    const kaydetB = ymEl('button', 'tn-kaydet', 'Kaydet'); kaydetB.type = 'button'; kaydetB.hidden = true;
+    kaydetB.addEventListener('mousedown', e => e.preventDefault()); // yazı alanı odağı kaybetmesin
+    metin.addEventListener('input', () => { metin.style.height = 'auto'; metin.style.height = Math.max(metin.scrollHeight + 2, 96) + 'px'; kaydetB.hidden = metin.value.trim() === n.metin.trim(); });
     let bitti = false;
     const kaydet = async (yaz) => {
       if (bitti) return; bitti = true; TN.duz = null;
@@ -2160,9 +2165,11 @@ function tnSatir(n, siraKipi) {
       ymNotlarimCiz();
     };
     metin.addEventListener('blur', () => kaydet(true));
+    kaydetB.addEventListener('click', () => kaydet(true));
     metin.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); kaydet(false); } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); metin.blur(); } });
-    const ipucu = ymEl('small', 'tn-duz-ipucu', `Yazıldı ${tnGun(n.tarih)} · ` + (matchMedia('(pointer:coarse)').matches ? 'kaydetmek için dışarı dokun' : 'kaydetmek için dışarı tıkla · Esc: vazgeç'));
-    s.append(sol, tarih, metin, ipucu);
+    const ipucu = ymEl('small', 'tn-duz-ipucu', `Yazıldı ${tnGun(n.tarih)} · ` + (matchMedia('(pointer:coarse)').matches ? 'Kaydet ya da dışarı dokun' : 'Kaydet ya da dışarı tıkla · Esc: vazgeç'));
+    const alt = ymEl('div', 'tn-duz-alt'); alt.append(ipucu, kaydetB);
+    s.append(sol, tarih, metin, alt);
     return s;
   }
   metin = ymDugme('tn-metin', '', null, () => { TN.duz = n.id; ymNotlarimCiz(); }, 'Notu düzenle: ' + n.metin.slice(0, 60));
