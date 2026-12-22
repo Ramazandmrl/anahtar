@@ -1,16 +1,18 @@
-/* RaDe · Ekranda tut: masaüstünde her zaman üstte duran küçük "Notlarım" penceresi (takip.js › pencereAc) */
-:root{--zemin:#f6f3fa;--kart:#fff;--yazi:#24142f;--yazi2:#4b3d57;--soluk:#9a8fa6;--cizgi:#e6dfee;--ana:#4a2d5e;--odak:rgba(74,45,94,.18);color-scheme:light}
-:root[data-tema="koyu"]{--zemin:#14142a;--kart:#1d1d38;--yazi:#eeeaf6;--yazi2:#c9c2d8;--soluk:#8a84a3;--cizgi:#2c2c4d;--ana:#b99be0;--odak:rgba(185,155,224,.25);color-scheme:dark}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--zemin);color:var(--yazi);font:500 14px/1.38 "Segoe UI",Inter,system-ui,sans-serif;overflow:hidden}
+/* RaDe · Notlarım'ın Şirketsel dışındaki iki yüzü (takip.js):
+   sağ kenardaki açılır kapanır kulakçık + çekmece (ana sayfa) ve "Ekranda tut" ile açılan her zaman üstte duran pencere. */
+.np-kok{--zemin:#f6f3fa;--kart:#fff;--yazi:#24142f;--soluk:#9a8fa6;--cizgi:#e6dfee;--ana:#4a2d5e;--odak:rgba(74,45,94,.18);color-scheme:light;
+  display:flex;flex-direction:column;gap:8px;min-height:0;padding:10px;background:var(--zemin);color:var(--yazi);font:500 14px/1.38 "Segoe UI",Inter,system-ui,sans-serif;text-align:left}
+:root[data-tema="koyu"] .np-kok{--zemin:#14142a;--kart:#1d1d38;--yazi:#eeeaf6;--soluk:#8a84a3;--cizgi:#2c2c4d;--ana:#b99be0;--odak:rgba(185,155,224,.25);color-scheme:dark}
+.np-kok *{box-sizing:border-box}
 .np-ust{display:flex;align-items:baseline;gap:8px;padding:0 2px}
 .np-ust b{font:700 16px Georgia,"Times New Roman",serif;color:var(--yazi)}
 .np-say{color:var(--soluk);font-size:11.5px;font-weight:600}
-#npYaz{width:100%;min-height:38px;max-height:160px;padding:8px 10px;overflow:hidden;line-height:1.38;border:1.5px solid var(--cizgi);border-radius:12px;outline:0;resize:none;background:var(--kart);color:var(--yazi);font:inherit;font-size:14.5px}
-#npYaz:focus{border-color:var(--ana);box-shadow:0 0 0 3px var(--odak)}
-#npYaz::placeholder{color:var(--soluk)}
-.np-liste{flex:1;margin:0;padding:0;list-style:none;overflow:auto;border:1px solid var(--cizgi);border-radius:12px;background:var(--kart)}
+.np-kapat{align-self:center;width:26px;height:26px;margin-left:auto;border:1px solid var(--cizgi);border-radius:999px;background:transparent;color:var(--soluk);font:700 13px/1 system-ui,sans-serif;cursor:pointer}
+.np-kapat:hover{border-color:var(--ana);color:var(--ana)}
+.np-yaz{flex:none;width:100%;min-height:38px;max-height:160px;margin:0;padding:8px 10px;border:1.5px solid var(--cizgi);border-radius:12px;outline:0;resize:none;overflow:hidden;background:var(--kart);color:var(--yazi);font:inherit;font-size:14.5px;line-height:1.38}
+.np-yaz:focus{border-color:var(--ana);box-shadow:0 0 0 3px var(--odak)}
+.np-yaz::placeholder{color:var(--soluk)}
+.np-liste{flex:1;min-height:0;margin:0;padding:0;list-style:none;overflow:auto;border:1px solid var(--cizgi);border-radius:12px;background:var(--kart)}
 .np-satir{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:start;gap:0 6px;padding:5px 6px 5px 8px;border-bottom:1px solid var(--cizgi)}
 .np-satir:last-child{border-bottom:0}
 .np-satir.o1{box-shadow:inset 3px 0 0 #f0a000}
@@ -23,3 +25,24 @@ body{display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--ze
 .np-tamam:disabled{opacity:.4}
 .np-bos,.np-kilit{padding:22px 10px;color:var(--soluk);text-align:center;list-style:none}
 .np-kilit{margin:auto;max-width:240px;font-size:13px}
+
+/* "Ekranda tut" penceresi */
+html:has(> body.np-pen){height:100%}
+body.np-pen{height:100%;margin:0;overflow:hidden}
+body.np-pen.np-kucuk{padding:6px}
+.np-ac{display:flex;align-items:center;gap:8px;width:100%;height:100%;padding:0 12px;border:1px solid var(--cizgi);border-radius:10px;background:var(--kart);color:var(--yazi);cursor:pointer;font:inherit}
+.np-ac b{font:700 15px Georgia,serif}
+.np-ac-ok{margin-left:auto;color:var(--soluk);font-size:16px}
+
+/* sağ kenardaki kulakçık ve çekmece */
+.np-kulak{position:fixed;right:0;top:50%;z-index:62;display:flex;flex-direction:column;align-items:center;gap:7px;width:30px;padding:12px 0 10px;border:1px solid rgba(255,255,255,.3);border-right:0;border-radius:12px 0 0 12px;background:#4a2d5e;color:#fff;box-shadow:-3px 4px 16px rgba(36,20,47,.3);cursor:pointer;transform:translateY(-50%);transition:right .25s ease,background .2s}
+.np-kulak:hover,.np-kulak.acik{background:#5d3a76}
+.np-kulak:focus-visible{outline:3px solid #f0c04a;outline-offset:2px}
+.np-kulak-yazi{writing-mode:vertical-rl;transform:rotate(180deg);font:700 12.5px/1 "Segoe UI",Inter,sans-serif;letter-spacing:.02em}
+.np-kulak-say{min-width:20px;padding:2px 5px;border-radius:999px;background:#f0c04a;color:#24142f;font:800 11px/1.3 "Segoe UI",Inter,sans-serif;text-align:center}
+.np-cekmece{position:fixed;right:0;top:50%;z-index:61;display:flex;width:min(360px,84vw);height:min(620px,74vh);border-radius:16px 0 0 16px;overflow:hidden;box-shadow:-10px 10px 40px rgba(36,20,47,.32);transform:translate(102%,-50%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s}
+.np-cekmece.acik{transform:translate(0,-50%);visibility:visible;transition:transform .25s ease}
+.np-cekmece > .np-kok{flex:1}
+.np-kulak.acik{right:min(360px,84vw)}
+@media (prefers-reduced-motion:reduce){.np-kulak,.np-cekmece,.np-cekmece.acik{transition:none}}
+@media print{.np-kulak,.np-cekmece{display:none}}

@@ -350,6 +350,12 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Pencere RaDe sekmesi açık kaldıkça durur. RaDe kilitlenince notlar pencereden silinir, yalnızca "kilitli" yazısı kalır.
 - Telefonda bu düğme görünmez.
 
+### v71: Sağ kenarda Notlarım kulakçığı
+
+- Kilit açıkken her ekranın sağ kenarında küçük bir "Notlarım" kulakçığı durur; üstünde takipteki not sayısı yazar. Dokununca notlar sağdan kayan bir çekmecede açılır, yeniden dokununca (ya da ✕, Esc) kapanır.
+- Çekmecede yeni not yazılır (Enter) ve ✓ ile biten not arşive atılır. Telefonda da bilgisayarda da çalışır; kilitlenince kulakçık ve notlar kaybolur.
+- "Ekranda tut" penceresine "–" (Küçült) düğmesi geldi: pencere yalnızca "Notlarım · N not" yazan ince bir şeride iner, şeride tıklayınca eski boyuna döner.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
