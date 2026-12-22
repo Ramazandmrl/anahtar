@@ -1,7 +1,7 @@
 /* Şirketsel · Notlarım: takip ettiğin işlerin kısa notları.
    Her not "hb-tn-…" kimliğiyle şifrelerle aynı şifreli dosyada durur ve eşitlenir. Sayfanın kendisi Şirketsel'dedir
    (ym/index.html › Notlarım); okuma ve yazma buradan yapılır. Bu dosyada not içeriği yoktur.
-   Not alanları: m metin · t yazıldığı an (ms) · o önem (0 normal, 1 önemli, 2 çok önemli) · a arşive alındığı an (0: takipte) · s önem sırası (1, 2, 3…; 0: sırasız) */
+   Not alanları: m metin · t yazıldığı an (ms) · o önem (0 normal, 1 önemli, 2 çok önemli) · a arşive alındığı an (0: takipte) · s önem sırası (1, 2, 3…; 0: sırasız) · y yıldız (1: yıldızlı, öne çıkarılmış) */
 (() => {
   'use strict';
   const ON = 'hb-tn-';
@@ -17,12 +17,12 @@
     try {
       const d = JSON.parse(e.notes);
       if (!d || d.tn !== 1 || typeof d.m !== 'string' || !d.m) return null;
-      return { id: e.id, metin: d.m, tarih: Number(d.t) || e.createdAt || 0, onem: [0, 1, 2].includes(d.o) ? d.o : 0, arsiv: Number(d.a) || 0, sira: Number(d.s) > 0 ? Math.floor(Number(d.s)) : 0 };
+      return { id: e.id, metin: d.m, tarih: Number(d.t) || e.createdAt || 0, onem: [0, 1, 2].includes(d.o) ? d.o : 0, arsiv: Number(d.a) || 0, sira: Number(d.s) > 0 ? Math.floor(Number(d.s)) : 0, yildiz: d.y === 1 };
     } catch { return null; }
   }
   const alanlar = (n) => ({
     id: n.id, title: 'Takip notu', username: '', password: '', url: '',
-    notes: JSON.stringify({ tn: 1, m: n.metin, t: n.tarih, o: n.onem || undefined, a: n.arsiv || undefined, s: n.sira || undefined }),
+    notes: JSON.stringify({ tn: 1, m: n.metin, t: n.tarih, o: n.onem || undefined, a: n.arsiv || undefined, s: n.sira || undefined, y: n.yildiz ? 1 : undefined }),
   });
   /** bütün notlar, en yeni üstte */
   const veri = () => (acik() ? api.kayitlar().map(oku).filter(Boolean).sort((a, b) => b.tarih - a.tarih) : []);
@@ -39,7 +39,7 @@
     ciz();
     return L.length;
   }
-  /** d: { metin?, onem?, arsiv? } — verilen notların hepsine uygulanır */
+  /** d: { metin?, onem?, arsiv?, yildiz? } — verilen notların hepsine uygulanır */
   async function degistir(idler, d) {
     if (!acik()) return 0;
     const N = new Set([].concat(idler)), L = veri().filter((n) => N.has(n.id));
@@ -47,6 +47,7 @@
       const x = { ...n };
       if (typeof d.metin === 'string') { const m = temiz(d.metin); if (m) x.metin = m; }
       if ([0, 1, 2].includes(d.onem)) x.onem = d.onem;
+      if ('yildiz' in d) x.yildiz = !!d.yildiz;
       if ('arsiv' in d) { x.arsiv = d.arsiv ? Date.now() : 0; if (d.arsiv) x.sira = 0; } // arşive giden sıradan çıkar
       return x;
     });

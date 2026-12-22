@@ -15,9 +15,9 @@
   const kok = document.documentElement;
   kok.dataset.pencere = 'notlar';
   document.title = 'RaDe Notlarım';
-  // Gizliyken pencere 178 x 170 olur (Chrome daha küçüğüne izin vermez); başlatıcı onu yalnızca soldaki kulakçık
+  // Gizliyken pencere 178 x 120 olur (Chrome daha küçüğüne izin vermez); başlatıcı onu yalnızca soldaki kulakçık
   // görünecek kadar sağa kaydırır. Başlatıcı yoksa pencerenin tamamı küçük bir kart olarak görünür.
-  const ACIK_EN = 400, ACIK_BOY = 640, DAR_EN = 178, DAR_BOY = 170, ANAHTAR = 'rade.notpen.dar', YER = 'rade.notpen.yer';
+  const ACIK_EN = 400, ACIK_BOY = 896, DAR_EN = 178, DAR_BOY = 120, ANAHTAR = 'rade.notpen.dar', YER = 'rade.notpen.yer';
   let dar = false, yerler = {};
   try { dar = localStorage.getItem(ANAHTAR) === '1'; yerler = JSON.parse(localStorage.getItem(YER) || '{}') || {}; } catch { /* yok say */ }
   let sonYerlesme = 0;
@@ -106,7 +106,8 @@
     bas = el('header', 'npp-bas');
     const ikon = el('button', 'npp-ikon'); ikon.type = 'button';
     ikon.title = 'Gizle'; ikon.setAttribute('aria-label', 'RaDe: notları sağ kenardaki kulakçığa gizle');
-    ikon.append(logo(), el('b', 'npp-ad', 'RaDe'));
+    const yazi1 = el('img', 'npp-yazi'); yazi1.src = 'icons/rade-yazi.svg'; yazi1.alt = 'RaDe'; // ikondaki harflerle
+    ikon.append(logo(), yazi1);
     ikon.addEventListener('click', () => degistir(true));
     const gizle = el('button', 'npp-dugme npp-gizle', 'Gizle ›'); gizle.type = 'button';
     gizle.title = 'Sağ kenardaki kulakçığa gizle';
@@ -119,7 +120,7 @@
     kart = el('button', 'npp-kart'); kart.type = 'button';
     kart.title = 'Notlarımı aç'; kart.setAttribute('aria-label', 'Notlarımı aç');
     const kulak = el('span', 'npp-kulak');
-    kulak.append(el('span', 'npp-kulak-yazi', 'Notlarım'), el('span', 'npp-kulak-say'));
+    kulak.append(logo(), el('span', 'npp-kulak-say')); // kulakçıkta küçük RaDe ikonu ve not sayısı
     const yazi = el('span', 'npp-kart-yazi');
     yazi.append(logo(), el('b', '', 'Notlarım'), el('span', 'npp-kart-say'), el('span', 'npp-kart-ac', '‹ Aç'));
     kart.append(kulak, yazi);

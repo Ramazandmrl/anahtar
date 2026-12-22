@@ -371,6 +371,13 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Aynı bilgisayarda açık iki RaDe penceresi (ana uygulama ve not penceresi) birinin kaydettiğini hemen birleştirir; birinde yazılan ötekinde de görünür, eski kopya yeniyi silmez.
 - Not penceresinde tarayıcı eklentilerinin sayfaya eklediği yüzen düğmeler gizlenir.
 
+### v74: Yıldızlı notlar, tarih sağda, RaDe yazısı
+
+- Her notun başında küçük, soluk bir yıldız var; dokununca altın olur ve not açık sarı zeminle öne çıkar (`y` alanı, eşitlenir).
+- Not satırında sıra: işaret kutusu, yıldız, sıra numarası ve not, en sağda tarih ve önem.
+- Şirketsel › Notlarım tam sayfada yazı iki boy büyük, not penceresinde bir boy küçük; telefonda aynı kaldı.
+- Not penceresi %40 daha uzun açılır. Başlıkta "RaDe" ikondaki harflerle yazılır (`icons/rade-yazi.svg`, ikondan kesildi). Gizlenince sağ kenarda daha ince, küçük RaDe ikonlu ve not sayılı bir kulakçık kalır.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

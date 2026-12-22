@@ -1,7 +1,7 @@
 // Anahtar service worker: çevrimdışı açılış için uygulama dosyalarını önbellekler.
 // Strateji: önce ağ (güncellemeler hemen gelsin); ağ yoksa ya da site dosyayı veremiyorsa (404, 5xx) önbellek.
 // Yalnızca aynı kökenli dosyalar önbelleğe alınır; GitHub istekleri hiç dokunulmadan geçer.
-const CACHE = 'anahtar-v73';
+const CACHE = 'anahtar-v74';
 // Okuma motoru (ocr/): ilk kullanımda indirilir, uygulama güncellense de yeniden inmez.
 // ocr/ klasöründeki dosyalar değişirse bu adın sonundaki sayı artırılmalı.
 const OCR_CACHE = 'anahtar-ocr-1';
@@ -14,7 +14,7 @@ const SAMURAY_CACHE = 'anahtar-samuray-2';
 const SHELL = [
   './', 'index.html', 'style.css', 'sade.css', 'app.js', 'tema.js',
   'karakter.js', 'onyuz.js', 'hayvanlar.js', 'dekor.js', 'esyalar.js', 'sahne.js', 'muzik.js', 'doga.js', 'besteci.js', 'bolumler.js', 'gunluk.js', 'ses.js', 'seslendir.js', 'ozdeyis.js', 'oyun.js', 'samuray-kayit.js', 'samuray-ses.js', 'samuray.js', 'soy.js', 'butce.js', 'sesli-veri.js', 'sesli.js', 'izle-veri.js', 'izle.js', 'izle.html', 'hikaye.js','journal.js', 'xlsx.js', 'aktar.js', 'post.js', 'pdf.js', 'yasal.js', 'hizli.js', 'liste.js', 'dosya.js', 'foto.js', 'ocr.js', 'not.js', 'ogle.js', 'takvim.js','sor.js', 'serit.js', 'spotify.js', 'personel.js', 'takip.js', 'yazi.js', 'yazi-isci.js', 'yazi/transformers.min.js',
-  'manifest.webmanifest', 'img/sirketsel.svg', 'img/hizli-bilgi.svg', 'img/sifreler.svg', 'img/hikayeler.svg', 'img/notlar.svg', 'img/damga.svg', 'img/gunbatimi.svg', 'ym/index.html', 'notpencere.css', 'notpencere.js',
+  'manifest.webmanifest', 'img/sirketsel.svg', 'img/hizli-bilgi.svg', 'img/sifreler.svg', 'img/hikayeler.svg', 'img/notlar.svg', 'img/damga.svg', 'img/gunbatimi.svg', 'ym/index.html', 'notpencere.css', 'notpencere.js', 'icons/rade-yazi.svg',
   'icons/rade-mavi.svg', 'icons/rade-mavi-192.png', 'icons/rade-mavi-512.png', 'icons/rade-mavi-maskable-512.png', 'icons/rade-mavi-apple-180.png',
 ];
 
