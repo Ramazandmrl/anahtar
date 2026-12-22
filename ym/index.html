@@ -1160,12 +1160,17 @@ body[data-sayfa="notlarim"] .page{max-width:none;padding-bottom:0}
 .tn-temiz-ac{order:6;margin-left:auto}
 .tn-sek{min-height:32px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font:700 12.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .tn-sek[aria-pressed="true"]{background:var(--surface);color:var(--primary-ink);box-shadow:0 1px 4px rgba(36,20,47,.14)}
-.tn-yaz{display:flex;flex-direction:column;gap:6px;padding:10px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--sh-1)}
+.tn-yaz{display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 10px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--sh-1)}
 .tn-yaz:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--focus)}
 .tn-yaz textarea{width:100%;min-height:34px;max-height:40vh;padding:4px 6px;border:0;outline:0;resize:none;background:transparent;color:var(--ink);font:500 16px/1.45 Inter,sans-serif}
 .tn-yaz-alt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tn-mod{border:0;background:transparent;color:var(--muted);font:600 12px Inter,sans-serif;cursor:pointer;padding:4px 2px;text-decoration:underline dotted;text-underline-offset:3px}
-.tn-ekle{margin-left:auto}
+.tn-ekle{flex:none}
+.tn-sno{margin-right:5px;color:var(--faint);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+.tn-sor-perde{position:fixed;inset:0;z-index:95;background:rgba(20,12,30,.08)}
+.tn-sor{position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:max-content;max-width:min(92vw,340px);padding:10px 10px 10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 12px 32px rgba(36,20,47,.28)}
+.tn-sor.yanda{bottom:auto;transform:none}
+.tn-sor p{flex:1 1 150px;margin:0;color:var(--ink);font:600 13px/1.35 Inter,sans-serif}
 .tn-liste{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
 .tn-grup{padding:9px 14px 5px;background:var(--surface-2);color:var(--muted);font:800 11px Inter,sans-serif;letter-spacing:.02em;border-bottom:1px solid var(--line-2)}
 .tn-satir{display:grid;grid-template-columns:auto 40px minmax(0,1fr) auto;align-items:start;gap:0 6px;padding:3px 8px 3px 4px;border-bottom:1px solid var(--line-2)}
@@ -1991,12 +1996,12 @@ SCREENS['sirketler/iban'] = () => `${head('IBAN Listesi','Bütün şirketlerin b
 AFTER['sirketler/iban'] = () => ymIbanCiz();
 
 /* ---------- Notlarım: takip notları (window.parent.AnahtarTakip, şifreli ve eşitlenir) ----------
-   Üstteki kutuya yazılıp Enter'a basılınca not eklenir ve en üste gelir. "Satır başı" kipinde Enter alt satıra geçer,
-   iki kez Enter (boş satır) notu ekler. Listenin hemen üstünde: Tarihe göre / Önem sırası. Önem sırasında notlara
-   sırayla dokunulur: ilk dokunulan 1, ikinci 2…; sıra kaldırılınca sonrakiler bir yukarı kayar. İşaretlenen notlarla:
+   Üstteki kutuya yazılıp Enter'a basılınca not eklenir (Shift+Enter: alt satır). Listenin hemen üstünde: Tarihe göre /
+   Önem sırası. Önem sırasına dokununca notlar numaralanır (ilk dokunulan 1, ikinci 2…; numara kaldırılınca sonrakiler
+   kayar), Kaydet'ten sonra bu sıra kalıcıdır ve numaralar soluk görünür. Tarihe dönmeden önce küçük bir soru sorulur. İşaretlenen notlarla:
    kopyala, önemli (iki dokunuş: çok önemli), arşive at, sil. Bu dosyada not yoktur. */
 const ymTnApi = () => { try { const a = window.parent.AnahtarTakip; return a && a.acik() ? a : null; } catch (e) { return null; } };
-const TN = { sekme:'takip', sira:'tarih', sec:new Set(), duz:null, taslak:'', siraTaslak:null, mod:(() => { try { return localStorage.getItem('rade.tn.mod') || 'madde'; } catch (e) { return 'madde'; } })() };
+const TN = { sekme:'takip', sira:'tarih', sec:new Set(), duz:null, taslak:'', siraTaslak:null, siraDuzen:false };
 try { const s = localStorage.getItem('rade.tn.sira'); if (s === 'onem' || s === 'tarih') TN.sira = s; } catch (e) {}
 const TN_ONEM = ['Normal', 'Önemli', 'Çok önemli'];
 const TN_IKI = n => String(n).padStart(2, '0');
@@ -2004,7 +2009,7 @@ const tnGun = t => { const d = new Date(t); return `${TN_IKI(d.getDate())}.${TN_
 const tnKisa = t => { const d = new Date(t); return `${TN_IKI(d.getDate())}.${TN_IKI(d.getMonth() + 1)}` + (d.getFullYear() === new Date().getFullYear() ? '' : '.' + String(d.getFullYear()).slice(2)); };
 SCREENS['notlarim'] = () => '<div id="tnKok" class="tn"></div>';
 AFTER['notlarim'] = () => ymNotlarimCiz();
-const tnSiraKaydet = k => { TN.sira = k; TN.siraTaslak = null; try { localStorage.setItem('rade.tn.sira', k); } catch (e) {} };
+const tnSiraKaydet = k => { TN.sira = k; TN.siraTaslak = null; TN.siraDuzen = false; try { localStorage.setItem('rade.tn.sira', k); } catch (e) {} };
 function tnListe() {
   const a = ymTnApi(), hepsi = a ? a.veri() : [];
   const L = hepsi.filter(n => TN.sekme === 'arsiv' ? n.arsiv : !n.arsiv);
@@ -2019,7 +2024,7 @@ async function tnSiraKapat() {
   await a.sirala(R.map(n => n.id));
 }
 function ymNotlarimTemizle() {
-  TN.sec.clear(); TN.duz = null; TN.taslak = ''; TN.siraTaslak = null;
+  TN.sec.clear(); TN.duz = null; TN.taslak = ''; TN.siraTaslak = null; TN.siraDuzen = false;
   const k = document.getElementById('tnKok'); if (k) k.replaceChildren();
   const t = document.getElementById('tnTemiz'); if (t) t.remove();
 }
@@ -2032,15 +2037,14 @@ function ymNotlarimCiz() {
   if (!a) { kok.replaceChildren(ymEl('p', 'tn-bos', 'Notlar, uygulamanın kilidi açıkken görünür.')); return; }
   const { hepsi, L } = tnListe();
   const takipte = hepsi.filter(n => !n.arsiv).length, arsivde = hepsi.length - takipte;
-  const siraKipi = TN.sekme === 'takip' && TN.sira === 'onem';
-  /* önem sırası: dokunuşlar önce taslağa yazılır, liste yerinden oynamaz; "Kaydet" ile kaydedilir ve liste o sıraya geçer */
+  const siraKipi = TN.sekme === 'takip' && TN.sira === 'onem' && TN.siraDuzen; // numaralama açık
+  /* önem sırası: dokunuşlar önce taslağa yazılır, liste yerinden oynamaz; "Kaydet" ile kaydedilir, liste o sıraya geçer ve numaralar soluklaşır */
   const kayitliSira = L.filter(n => n.sira).sort((x, y) => x.sira - y.sira).map(n => n.id);
   if (siraKipi) { TN.sec.clear(); TN.siraTaslak = (TN.siraTaslak || kayitliSira).filter(id => L.some(n => n.id === id)); } else TN.siraTaslak = null;
-  const siraDegisti = siraKipi && TN.siraTaslak.join() !== kayitliSira.join();
   for (const id of [...TN.sec]) if (!L.some(n => n.id === id)) TN.sec.delete(id);
   /* üst: başlık, Takipte / Arşiv */
   const ust = ymEl('div', 'tn-ust');
-  const sekme = (k, ad, n) => { const b = ymDugme('tn-sek', '', `${ad} · ${n}`, () => { TN.sekme = k; TN.sec.clear(); TN.duz = null; TN.siraTaslak = null; ymNotlarimCiz(); }); b.setAttribute('aria-pressed', String(TN.sekme === k)); return b; };
+  const sekme = (k, ad, n) => { const b = ymDugme('tn-sek', '', `${ad} · ${n}`, () => { TN.sekme = k; TN.sec.clear(); TN.duz = null; TN.siraTaslak = null; TN.siraDuzen = false; ymNotlarimCiz(); }); b.setAttribute('aria-pressed', String(TN.sekme === k)); return b; };
   const sekmeler = ymEl('div', 'tn-sekmeler'); sekmeler.setAttribute('role', 'group'); sekmeler.setAttribute('aria-label', 'Görünüm');
   sekmeler.append(sekme('takip', 'Takipte', takipte), sekme('arsiv', 'Arşiv', arsivde));
   ust.append(ymEl('h1', '', 'Notlarım'), sekmeler);
@@ -2049,42 +2053,39 @@ function ymNotlarimCiz() {
   if (TN.sekme === 'takip') {
     const yaz = ymEl('div', 'tn-yaz');
     const ta = ymEl('textarea'); ta.id = 'tnYaz'; ta.rows = 1; ta.value = TN.taslak;
-    ta.setAttribute('aria-label', 'Yeni takip notu');
+    ta.placeholder = 'Notunuzu yazın'; ta.setAttribute('aria-label', 'Yeni takip notu');
     const boy = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, innerHeight * .4) + 'px'; };
     ta.addEventListener('input', () => { TN.taslak = ta.value; boy(); });
     ta.addEventListener('keydown', e => {
       if (e.key !== 'Enter' || e.isComposing) return;
-      if (TN.mod === 'madde' && !e.shiftKey) { e.preventDefault(); tnEkle(); return; }
-      if (TN.mod === 'satir' && !e.shiftKey) {
-        const v = ta.value, i = ta.selectionStart;
-        if (i === v.length && /\n\s*$/.test(v)) { e.preventDefault(); tnEkle(); }
-      }
+      if (!e.shiftKey) { e.preventDefault(); tnEkle(); } // Enter: yeni madde · Shift+Enter: alt satır
     });
-    const alt = ymEl('div', 'tn-yaz-alt');
-    const dokunmatik = matchMedia('(pointer:coarse)').matches; // telefonda Shift yok: kip değiştirilir
-    const mod = ymDugme('tn-mod', '', TN.mod === 'madde' ? (dokunmatik ? 'Enter: yeni madde · alt satır için dokun' : 'Enter: yeni madde · Shift+Enter: alt satır') : 'Enter: alt satır · iki Enter: yeni madde', () => {
-      TN.mod = TN.mod === 'madde' ? 'satir' : 'madde';
-      try { localStorage.setItem('rade.tn.mod', TN.mod); } catch (e) {}
-      ymNotlarimCiz(); const t = document.getElementById('tnYaz'); if (t) t.focus();
-    }, 'Enter tuşunun işini değiştir');
     const ekle = ymDugme('btn primary sm tn-ekle', 'plus', 'Ekle', () => tnEkle());
-    alt.append(mod, ekle);
-    yaz.append(ta, alt);
+    yaz.append(ta, ekle);
     parcalar.push(yaz);
     requestAnimationFrame(boy);
   }
   /* listenin hemen üstü: sıralama (soluk, küçük) ve temize çek */
   const siraSatir = ymEl('div', 'tn-siralar');
   if (TN.sekme === 'takip') {
-    const sb = (k, ad) => { const b = ymDugme('tn-sira', '', ad, () => { tnSiraKaydet(k); TN.sec.clear(); TN.duz = null; ymNotlarimCiz(); }); b.setAttribute('aria-pressed', String(TN.sira === k)); return b; };
-    siraSatir.append(sb('tarih', 'Tarihe göre'), ymEl('span', 'tn-nokta', '·'), sb('onem', 'Önem sırası'));
+    const tarihB = ymDugme('tn-sira', '', 'Tarihe göre', async () => {
+      if (TN.sira === 'tarih') return;
+      /* kaydedilmiş önem sırası varsa önce sorulur; "Hayır" denirse son durum kalır */
+      if (kayitliSira.length && !(await tnSor('Sıralama tarihe göre değişsin mi?', 'Evet', 'Hayır', tarihB))) return;
+      tnSiraKaydet('tarih'); TN.sec.clear(); TN.duz = null; ymNotlarimCiz();
+    });
+    tarihB.setAttribute('aria-pressed', String(TN.sira === 'tarih'));
+    const onemB = ymDugme('tn-sira', '', 'Önem sırası', () => { tnSiraKaydet('onem'); TN.siraDuzen = true; TN.sec.clear(); TN.duz = null; ymNotlarimCiz(); }, 'Önem sırasını belirle');
+    onemB.setAttribute('aria-pressed', String(TN.sira === 'onem'));
+    siraSatir.append(tarihB, ymEl('span', 'tn-nokta', '·'), onemB);
     if (siraKipi) {
-      const kac = TN.siraTaslak.length;
-      if (siraDegisti) {
-        siraSatir.appendChild(ymDugme('tn-kaydet', 'check', 'Kaydet', async () => { const a = ymTnApi(); if (!a) return; const T = TN.siraTaslak; TN.siraTaslak = null; await a.sirala(T); toast('Önem sırası kaydedildi'); }, 'Önem sırasını kaydet'));
-        siraSatir.appendChild(ymDugme('tn-sira', '', 'Vazgeç', () => { TN.siraTaslak = null; ymNotlarimCiz(); }));
-      }
-      siraSatir.appendChild(ymEl('span', 'tn-ipucu', siraDegisti ? `${kac} not numaralandı · bitince Kaydet’e dokun` : kac ? `${kac} not sırada · numarayı değiştirmek için dokun, sonra Kaydet` : 'Notlara önem sırasıyla dokun: ilk dokunduğun 1, sonraki 2… Sonra Kaydet'));
+      siraSatir.appendChild(ymDugme('tn-kaydet', 'check', 'Kaydet', async () => {
+        const a = ymTnApi(); if (!a) return; const T = TN.siraTaslak;
+        TN.siraTaslak = null; TN.siraDuzen = false;
+        if (T.join() !== kayitliSira.join()) { await a.sirala(T); toast('Önem sırası kaydedildi'); } else ymNotlarimCiz();
+      }, 'Önem sırasını kaydet'));
+      siraSatir.appendChild(ymDugme('tn-sira', '', 'Vazgeç', () => { TN.siraTaslak = null; TN.siraDuzen = false; ymNotlarimCiz(); }));
+      siraSatir.appendChild(ymEl('span', 'tn-ipucu', 'Notlara sırayla dokun: ilk dokunduğun 1, sonraki 2… Bitince Kaydet'));
     }
   } else siraSatir.appendChild(ymEl('span', 'tn-ipucu', 'Arşive alındığı güne göre, en yeni üstte'));
   if (L.length) siraSatir.appendChild(ymDugme('tn-sira tn-temiz-ac', 'not', 'Temize çek', () => tnTemizCek(TN.sec.size ? L.filter(n => TN.sec.has(n.id)) : L), 'Temize çek: ' + (TN.sec.size ? 'işaretli notlar' : 'listedeki bütün notlar') + ' yeni sayfada'));
@@ -2139,7 +2140,8 @@ function tnSatir(n, siraKipi) {
     return s;
   }
   metin = ymDugme('tn-metin', '', null, () => { TN.duz = n.id; ymNotlarimCiz(); }, 'Notu düzenle: ' + n.metin.slice(0, 60));
-  metin.textContent = n.metin;
+  if (n.sira && TN.sekme === 'takip') metin.appendChild(ymEl('span', 'tn-sno', n.sira + '.')); // kaydedilmiş önem sırası, soluk
+  metin.appendChild(document.createTextNode(n.metin));
   const onem = ymDugme(`tn-onem o${n.onem}`, '', n.onem === 2 ? '!!' : n.onem === 1 ? '!' : '·', async () => { const a = ymTnApi(); if (a) await a.degistir(n.id, { onem: (n.onem + 1) % 3 }); }, `Önem: ${TN_ONEM[n.onem]}. Değiştir`);
   onem.title = `Önem: ${TN_ONEM[n.onem]} (dokun: değiştir)`;
   s.append(sol, tarih, metin, onem);
@@ -2168,25 +2170,46 @@ function tnBar(L) {
     bar.appendChild(onemB);
     bar.appendChild(d('', 'check', 'Arşive at', async () => { const k = await a.degistir(ids, { arsiv: true }); await tnSiraKapat(); bitir(`${k} not arşive taşındı`); }));
     bar.appendChild(d('', 'x', 'Sil', async () => {
-      if (!confirm(`${ids.length} not kalıcı olarak silinsin mi? Bu geri alınamaz.`)) return;
+      if (!(await tnSor(`${ids.length} not silinsin mi? Geri alınamaz.`, 'Sil', 'Vazgeç', bar))) return;
       const k = await a.sil(ids); await tnSiraKapat(); bitir(`${k} not silindi`);
     }));
   } else {
     bar.appendChild(d('', 'refresh', 'Takibe geri al', async () => { const k = await a.degistir(ids, { arsiv: false }); bitir(`${k} not takibe döndü`); }));
     bar.appendChild(d('', 'x', 'Kalıcı sil', async () => {
-      if (!confirm(`${ids.length} not kalıcı olarak silinsin mi? Bu geri alınamaz.`)) return;
+      if (!(await tnSor(`${ids.length} not kalıcı silinsin mi? Geri alınamaz.`, 'Sil', 'Vazgeç', bar))) return;
       const k = await a.sil(ids); bitir(`${k} not silindi`);
     }));
   }
   bar.appendChild(d('kapa', 'x', 'İşaretleri kaldır', () => bitir(''), true));
   return bar;
 }
+/* küçük soru penceresi: tarayıcının büyük kutusu yerine dokunulan yerin hemen yanında küçük bir kart; Esc ya da dışarı dokunmak "hayır" sayılır */
+function tnSor(soru, evet, hayir, yan) {
+  return new Promise(cevap => {
+    const eski = document.getElementById('tnSor'); if (eski) eski.remove();
+    const perde = ymEl('div', 'tn-sor-perde'); perde.id = 'tnSor';
+    const kart = ymEl('div', 'tn-sor'); kart.setAttribute('role', 'alertdialog'); kart.setAttribute('aria-label', soru);
+    const bit = v => { perde.remove(); document.removeEventListener('keydown', tus, true); cevap(v); };
+    const tus = e => { if (e.key === 'Escape') { e.stopPropagation(); bit(false); } };
+    const h = ymDugme('btn sm', '', hayir, () => bit(false)), ev = ymDugme('btn primary sm', '', evet, () => bit(true));
+    kart.append(ymEl('p', '', soru), h, ev);
+    perde.appendChild(kart);
+    perde.addEventListener('click', e => { if (e.target === perde) bit(false); });
+    document.addEventListener('keydown', tus, true);
+    document.body.appendChild(perde);
+    if (yan) {
+      const r = yan.getBoundingClientRect(), w = kart.offsetWidth, h = kart.offsetHeight;
+      let ust = r.bottom + 6; if (ust + h > innerHeight - 8) ust = Math.max(8, r.top - h - 6);
+      kart.classList.add('yanda'); kart.style.top = ust + 'px'; kart.style.left = Math.min(Math.max(8, r.left), innerWidth - w - 8) + 'px';
+    }
+    ev.focus();
+  });
+}
 async function tnEkle() {
   const a = ymTnApi(), ta = document.getElementById('tnYaz');
   if (!a || !ta) return;
   const v = ta.value.replace(/\r/g, '');
-  /* yapıştırılan çok satırlı yazı: madde kipinde her satır, satır başı kipinde her paragraf ayrı not olur */
-  const L = (TN.mod === 'madde' ? v.split('\n') : v.split(/\n\s*\n/)).map(x => x.trim()).filter(Boolean);
+  const L = v.split('\n').map(x => x.trim()).filter(Boolean); // yapıştırılan çok satırlı yazıda her satır ayrı not olur
   if (!L.length) return;
   TN.taslak = ''; ta.value = '';
   const k = await a.ekle(L); // seçilen sıralama değişmez
