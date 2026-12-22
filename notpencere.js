@@ -3,9 +3,9 @@
    Üstte RaDe simgesi, "Gizle" ve "Kapat" vardır: "Gizle" (ya da simge) pencereyi sağ kenarda dikey bir kulakçığa indirir,
    kulakçığa dokununca yeniden açılır; "Kapat" pencereyi kapatır. Pencere büyütülüp eski boyuna döndürüldüğünde ya da
    elle kaydırıldığında kendiliğinden yine yerine oturur.
-   Bilgisayardaki başlatıcı (masaüstü kısayolu) bu adresi Chrome'un uygulama penceresi olarak açar, her zaman üstte tutar
-   ve gizliyken pencerenin yalnızca kulakçık kısmı görünsün diye onu sağ kenarın dışına kaydırır (sayfa bunu kendisi
-   yapamaz: tarayıcı pencereyi ekranın içinde tutar). Notlar şifreli kasadan okunur: pencere de RaDe'nin kendisidir,
+   Bilgisayardaki başlatıcı (masaüstü kısayolu) bu adresi Chrome'un uygulama penceresi olarak açar, her zaman üstte tutar;
+   gizliyken pencereyi ekranın tamamen dışına alır ve sağ kenarda yalnızca küçük RaDe ikonunu gösterir, ikona tıklanınca
+   pencereyi büyütür (sayfa bunu kendisi yapamaz: tarayıcı pencereyi ekranın içinde tutar). Notlar şifreli kasadan okunur: pencere de RaDe'nin kendisidir,
    kilitliyse şifre sorar. */
 (() => {
   'use strict';
@@ -49,6 +49,8 @@
   function denetle() {
     if (Date.now() - sonYerlesme < 900) return; // kendi yerleştirmemiz
     if (!window.outerWidth || buyutulmus()) return; // simge durumunda ya da tam ekran: eski boyuna dönünce yine düzelir
+    // gizliyken başlatıcının ikonuna tıklanınca başlatıcı pencereyi büyütür: bu, "aç" demektir
+    if (dar && window.outerHeight > DAR_BOY * 2) { degistir(false); return; }
     const h = hedef();
     if (Math.abs(window.outerWidth - h.w) > 8 || Math.abs(window.outerHeight - h.h) > 8) { yerles(); return; } // boy sabit
     // gizliyken başlatıcı pencereyi sağ kenarın dışına kaydırır: o yer, kenara dayalı sayılır
