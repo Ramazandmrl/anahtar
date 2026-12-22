@@ -321,6 +321,14 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Nota dokununca yerinde düzenlenir; dışarı dokununca kaydedilir, Esc vazgeçer.
 - Notlar "hb-tn-…" kayıtları olarak şifrelerle aynı şifreli dosyada durur ve cihazlar arasında eşitlenir (`takip.js`).
 
+### v67: Notlarım düzeni
+
+- Notlar alt alta daha sıkı durur. Nota dokununca yazı alanı satırın bütün genişliğine açılır; altında yazıldığı gün görünür.
+- "Tarihe göre · Önem sırası" listenin hemen üstünde, soluk ve küçük yazıyla durur; aynı satırın sağında "Temize çek" (işaretli notlar ya da listenin tamamı).
+- Önem sırası: notların solunda boş daireler çıkar. İlk dokunulan 1, ikinci 2… olur. Numaraya dokununca sıradan çıkar, sonrakiler bir yukarı kayar. Sıra kaydedilir ve eşitlenir; arşive giden ya da silinen notun yerini sonraki alır.
+- Üstteki "… not takipte" yazısı kalktı; Takipte · N ve Arşiv · N yeterli.
+- Takipte işaretlenen notların çubuğu: Kopyala, Önemli (bir dokunuş önemli, ikincisi çok önemli, üçüncüsü önemi kaldırır), Arşive at, Sil (onaylı, kalıcı).
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
