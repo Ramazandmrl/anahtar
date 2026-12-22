@@ -363,6 +363,14 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Pencere büyütülüp eski boyuna döndürülünce ya da elle kaydırılınca kendiliğinden yine sağ kenara oturur.
 - Bilgisayardaki başlatıcı (depoda değil) bu adresi Chrome uygulama penceresi olarak açar ve her zaman üstte tutar. Notlar şifreli kasadan okunur: pencere kilitliyse şifre sorar.
 
+### v73: Not penceresi Gizle / Kapat, sürükleme, anlık eşitleme
+
+- Not penceresi ilk açılışta ekranın sağ alt köşesine, görev çubuğunun üstüne yerleşir. Sürüklenince bırakıldığı yerde kalır (açıkken ve gizliyken ayrı ayrı hatırlanır); boyu sabittir.
+- Üstte "Gizle ›" ve "Kapat ✕" var. Gizle (ya da RaDe simgesi) pencereyi sağ kenarda dikey bir "Notlarım" kulakçığına indirir, kulakçığa dokununca yeniden açılır. Kapat pencereyi kapatır.
+- Başlatıcı arkada bekler: pencereyi her zaman üstte tutar, gizliyken yalnızca kulakçık görünecek kadar sağ kenarın dışına kaydırır.
+- Aynı bilgisayarda açık iki RaDe penceresi (ana uygulama ve not penceresi) birinin kaydettiğini hemen birleştirir; birinde yazılan ötekinde de görünür, eski kopya yeniyi silmez.
+- Not penceresinde tarayıcı eklentilerinin sayfaya eklediği yüzen düğmeler gizlenir.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

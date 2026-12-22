@@ -59,14 +59,24 @@ html[data-pencere="notlar"] .npp-bas{position:fixed;top:0;right:0;left:0;z-index
 .npp-ad{font:700 18px Georgia,"Times New Roman",serif;letter-spacing:.01em}
 .npp-baslik{font-weight:600;opacity:.8}
 .npp-say{color:#f0c04a;font-size:11.5px;font-weight:700}
-.npp-kapat{margin-left:auto;padding:6px 11px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:transparent;color:#fff;font:600 12.5px "Segoe UI",Inter,sans-serif;cursor:pointer}
-.npp-kapat:hover{background:rgba(255,255,255,.12)}
-html.npp-dar .npp-kart{position:fixed;inset:0;z-index:100;display:flex;align-items:center;gap:9px;width:100%;padding:0 10px;border:0;background:#4a2d5e;color:#fff;cursor:pointer;text-align:left;font:500 13px/1.25 "Segoe UI",Inter,sans-serif}
+.npp-dugme{padding:6px 10px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:transparent;color:#fff;font:600 12.5px "Segoe UI",Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.npp-dugme:hover{background:rgba(255,255,255,.12)}
+.npp-gizle{margin-left:auto}
+.npp-kapat{border-color:rgba(255,140,140,.45)}
+.npp-kapat:hover{background:rgba(220,60,60,.35)}
+/* gizli: solda dikey kulakçık (başlatıcı yalnızca bu kısmı ekranda bırakır), sağında küçük kart */
+html.npp-dar .npp-kart{position:fixed;inset:0;z-index:100;display:flex;align-items:stretch;width:100%;padding:0;border:0;background:#4a2d5e;color:#fff;cursor:pointer;text-align:left;font:500 13px/1.25 "Segoe UI",Inter,sans-serif}
 html.npp-dar .npp-kart:hover{background:#5d3a76}
-.npp-kart-yazi{display:flex;flex-direction:column;min-width:0}
+.npp-kulak{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:34px;border-right:1px solid rgba(255,255,255,.18)}
+.npp-kulak-yazi{writing-mode:vertical-rl;transform:rotate(180deg);font:700 12.5px/1 "Segoe UI",Inter,sans-serif;letter-spacing:.02em}
+.npp-kulak-say{min-width:20px;padding:2px 5px;border-radius:999px;background:#f0c04a;color:#24142f;font:800 11px/1.3 "Segoe UI",Inter,sans-serif;text-align:center}
+.npp-kart-yazi{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:0 12px}
+.npp-kart-yazi .npp-logo{width:26px;height:26px}
 .npp-kart-yazi b{font:700 15px Georgia,serif}
 .npp-kart-say{color:#f0c04a;font-size:12px;font-weight:700}
-.npp-kart-ac{margin-left:auto;font-weight:700;font-size:12.5px;opacity:.9;white-space:nowrap}
+.npp-kart-ac{font-weight:700;font-size:12.5px;opacity:.9;white-space:nowrap}
 html.npp-dar body{overflow:hidden}
 html[data-pencere="notlar"] #screen-auth .jr-top,html[data-pencere="notlar"] #screen-auth .jr-stage,html[data-pencere="notlar"] #screen-auth .jr-side > :not(.jr-card){display:none!important}
 html[data-pencere="notlar"] body:has(#screen-main:not([hidden])){overflow:hidden}
+/* not penceresinde tarayıcı eklentilerinin sayfaya eklediği yüzen düğmeler görünmez */
+html[data-pencere="notlar"] > :not(head):not(body){display:none!important}

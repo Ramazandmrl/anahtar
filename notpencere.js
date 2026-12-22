@@ -1,9 +1,12 @@
 /* RaDe · Not penceresi: index.html?pencere=notlar ayrı bir küçük uygulama penceresinde açılınca yalnızca Notlarım görünür
-   (Şirketsel › Notlarım'ın bütün özellikleriyle). Pencere ekranın sağ kenarına yerleşir; üstteki RaDe simgesine ya da
-   "Kapat"a dokununca sağ kenarda küçük bir karta iner, karta dokununca yeniden açılır. Pencere büyütülüp eski boyuna
-   döndürüldüğünde ya da elle kaydırıldığında kendiliğinden yine sağ kenara oturur.
-   Bilgisayardaki başlatıcı (masaüstü kısayolu) bu adresi Chrome'un uygulama penceresi olarak açar. Notlar şifreli
-   kasadan okunur: pencere de RaDe'nin kendisidir, kilitliyse şifre sorar. */
+   (Şirketsel › Notlarım'ın bütün özellikleriyle). Pencere ekranın sağ alt köşesine, görev çubuğunun üstüne yerleşir.
+   Üstte RaDe simgesi, "Gizle" ve "Kapat" vardır: "Gizle" (ya da simge) pencereyi sağ kenarda dikey bir kulakçığa indirir,
+   kulakçığa dokununca yeniden açılır; "Kapat" pencereyi kapatır. Pencere büyütülüp eski boyuna döndürüldüğünde ya da
+   elle kaydırıldığında kendiliğinden yine yerine oturur.
+   Bilgisayardaki başlatıcı (masaüstü kısayolu) bu adresi Chrome'un uygulama penceresi olarak açar, her zaman üstte tutar
+   ve gizliyken pencerenin yalnızca kulakçık kısmı görünsün diye onu sağ kenarın dışına kaydırır (sayfa bunu kendisi
+   yapamaz: tarayıcı pencereyi ekranın içinde tutar). Notlar şifreli kasadan okunur: pencere de RaDe'nin kendisidir,
+   kilitliyse şifre sorar. */
 (() => {
   'use strict';
   const aktif = new URLSearchParams(location.search).get('pencere') === 'notlar';
@@ -12,32 +15,64 @@
   const kok = document.documentElement;
   kok.dataset.pencere = 'notlar';
   document.title = 'RaDe Notlarım';
-  const ACIK_EN = 400, DAR_EN = 178, DAR_BOY = 100, ANAHTAR = 'rade.notpen.dar';
-  let dar = false;
-  try { dar = localStorage.getItem(ANAHTAR) === '1'; } catch { /* yok say */ }
+  // Gizliyken pencere 178 x 170 olur (Chrome daha küçüğüne izin vermez); başlatıcı onu yalnızca soldaki kulakçık
+  // görünecek kadar sağa kaydırır. Başlatıcı yoksa pencerenin tamamı küçük bir kart olarak görünür.
+  const ACIK_EN = 400, ACIK_BOY = 640, DAR_EN = 178, DAR_BOY = 170, ANAHTAR = 'rade.notpen.dar', YER = 'rade.notpen.yer';
+  let dar = false, yerler = {};
+  try { dar = localStorage.getItem(ANAHTAR) === '1'; yerler = JSON.parse(localStorage.getItem(YER) || '{}') || {}; } catch { /* yok say */ }
   let sonYerlesme = 0;
 
+  /* Pencere sürüklenip bırakıldığı yerde kalır (açıkken ve gizliyken ayrı ayrı hatırlanır); ilk açılışta
+     ekranın sağ alt köşesine, görev çubuğunun üstüne yerleşir. Boyu sabittir. */
   function hedef() {
-    const s = screen, sol = s.availLeft || 0, ust = s.availTop || 0;
-    return dar
-      ? { x: sol + s.availWidth - DAR_EN, y: ust + Math.round((s.availHeight - DAR_BOY) / 2), w: DAR_EN, h: DAR_BOY }
-      : { x: sol + s.availWidth - ACIK_EN, y: ust, w: ACIK_EN, h: s.availHeight };
+    const s = screen, sol = s.availLeft || 0, ust = s.availTop || 0, sag = sol + s.availWidth, alt = ust + s.availHeight;
+    const w = dar ? DAR_EN : ACIK_EN, h = dar ? DAR_BOY : Math.min(ACIK_BOY, s.availHeight);
+    const kayit = yerler[dar ? 'dar' : 'acik'];
+    let x = sag - w, y = dar ? alt - h - 24 : alt - h;
+    if (kayit && Number.isFinite(kayit.x) && Number.isFinite(kayit.y)) { x = kayit.x; y = kayit.y; }
+    x = Math.min(Math.max(x, sol), sag - w);
+    y = Math.min(Math.max(y, ust), alt - h);
+    return { x, y, w, h, sag };
   }
   function yerles() {
     const h = hedef();
     sonYerlesme = Date.now();
     try { window.resizeTo(h.w, h.h); window.moveTo(h.x, h.y); } catch { /* tarayıcı izin vermezse olduğu yerde kalır */ }
   }
+  function yerKaydet(x, y) {
+    const ad = dar ? 'dar' : 'acik', k = yerler[ad];
+    if (k && k.x === x && k.y === y) return;
+    yerler[ad] = { x, y };
+    try { localStorage.setItem(YER, JSON.stringify(yerler)); } catch { /* yok say */ }
+  }
   const buyutulmus = () => window.outerWidth >= screen.availWidth - 16 && window.outerHeight >= screen.availHeight - 16;
   function denetle() {
     if (Date.now() - sonYerlesme < 900) return; // kendi yerleştirmemiz
-    if (buyutulmus()) return; // kullanıcı tam ekran yaptı; eski boyuna dönünce yeniden yerleşir
+    if (!window.outerWidth || buyutulmus()) return; // simge durumunda ya da tam ekran: eski boyuna dönünce yine düzelir
     const h = hedef();
-    if (Math.abs(window.outerWidth - h.w) > 8 || Math.abs(window.outerHeight - h.h) > 8 || Math.abs(window.screenX - h.x) > 8 || Math.abs(window.screenY - h.y) > 8) yerles();
+    if (Math.abs(window.outerWidth - h.w) > 8 || Math.abs(window.outerHeight - h.h) > 8) { yerles(); return; } // boy sabit
+    // gizliyken başlatıcı pencereyi sağ kenarın dışına kaydırır: o yer, kenara dayalı sayılır
+    const x = dar && window.screenX > h.sag - h.w ? h.sag - h.w : window.screenX;
+    yerKaydet(x, window.screenY);
+    // ekranın dışına taştıysa içeri alınır
+    const yeni = hedef();
+    if (Math.abs(yeni.x - x) > 8 || Math.abs(yeni.y - window.screenY) > 8) yerles();
   }
   let bekle = 0;
   addEventListener('resize', () => { clearTimeout(bekle); bekle = setTimeout(denetle, 500); });
   setInterval(denetle, 1500); // pencere yalnızca kaydırıldıysa (boyu değişmediyse) "resize" gelmez
+
+  /* Bazı tarayıcı eklentileri (ör. yapay zekâ yardımcıları) her sayfaya kendi yüzen düğmelerini ekler; bu küçük
+     pencerede notların üstüne binip açılışı bozar. Bu pencerede sayfanın kendisine ait olmayan eklemeler gizlenir. */
+  const yabanci = (e) => e.nodeType === 1 && (e.parentNode === kok ? !/^(HEAD|BODY)$/.test(e.tagName) : /^monica|^glarity|^sider/i.test(e.id || '') || /^(monica|sider)/i.test(String(e.tagName)));
+  const gizleYabanci = (e) => { if (yabanci(e)) e.style.setProperty('display', 'none', 'important'); };
+  new MutationObserver((kayitlar) => { for (const k of kayitlar) k.addedNodes.forEach(gizleYabanci); })
+    .observe(kok, { childList: true });
+  document.addEventListener('DOMContentLoaded', () => {
+    [...kok.children, ...document.body.children].forEach(gizleYabanci);
+    new MutationObserver((kayitlar) => { for (const k of kayitlar) k.addedNodes.forEach(gizleYabanci); })
+      .observe(document.body, { childList: true });
+  });
 
   function sayi() {
     const a = window.AnahtarTakip;
@@ -51,7 +86,9 @@
     kok.classList.toggle('npp-dar', dar);
     const n = sayi();
     kart.querySelector('.npp-kart-say').textContent = n == null ? 'kilitli' : `${n} not`;
-    bas.querySelector('.npp-say').textContent = n == null ? '' : `${n} not takipte`;
+    const rozet = kart.querySelector('.npp-kulak-say');
+    rozet.textContent = n == null ? '–' : String(n);
+    bas.querySelector('.npp-say').textContent = n == null ? '' : `${n} not`;
   }
   function degistir(d) {
     dar = d;
@@ -59,22 +96,33 @@
     ciz();
     yerles();
   }
+  function kapat() {
+    window.close(); // uygulama penceresi kendini kapatabilir
+    // kapanmadıysa (tarayıcı izin vermediyse) en azından kulakçığa iner
+    setTimeout(() => { if (!window.closed) degistir(true); }, 300);
+  }
   function kur() {
     const logo = () => { const i = el('img', 'npp-logo'); i.src = 'icons/rade-mavi-192.png'; i.alt = ''; return i; };
     bas = el('header', 'npp-bas');
     const ikon = el('button', 'npp-ikon'); ikon.type = 'button';
-    ikon.title = 'Küçült'; ikon.setAttribute('aria-label', 'RaDe: notları sağ kenara küçült');
+    ikon.title = 'Gizle'; ikon.setAttribute('aria-label', 'RaDe: notları sağ kenardaki kulakçığa gizle');
     ikon.append(logo(), el('b', 'npp-ad', 'RaDe'));
     ikon.addEventListener('click', () => degistir(true));
-    const kapat = el('button', 'npp-kapat', 'Kapat ›'); kapat.type = 'button';
-    kapat.title = 'Sağ kenara küçült';
-    kapat.addEventListener('click', () => degistir(true));
-    bas.append(ikon, el('span', 'npp-baslik', 'Notlarım'), el('span', 'npp-say'), kapat);
+    const gizle = el('button', 'npp-dugme npp-gizle', 'Gizle ›'); gizle.type = 'button';
+    gizle.title = 'Sağ kenardaki kulakçığa gizle';
+    gizle.addEventListener('click', () => degistir(true));
+    const kapa = el('button', 'npp-dugme npp-kapat', 'Kapat ✕'); kapa.type = 'button';
+    kapa.title = 'Not penceresini kapat';
+    kapa.addEventListener('click', kapat);
+    bas.append(ikon, el('span', 'npp-baslik', 'Notlarım'), el('span', 'npp-say'), gizle, kapa);
+
     kart = el('button', 'npp-kart'); kart.type = 'button';
     kart.title = 'Notlarımı aç'; kart.setAttribute('aria-label', 'Notlarımı aç');
+    const kulak = el('span', 'npp-kulak');
+    kulak.append(el('span', 'npp-kulak-yazi', 'Notlarım'), el('span', 'npp-kulak-say'));
     const yazi = el('span', 'npp-kart-yazi');
-    yazi.append(el('b', '', 'Notlarım'), el('span', 'npp-kart-say'));
-    kart.append(logo(), yazi, el('span', 'npp-kart-ac', '‹ Aç'));
+    yazi.append(logo(), el('b', '', 'Notlarım'), el('span', 'npp-kart-say'), el('span', 'npp-kart-ac', '‹ Aç'));
+    kart.append(kulak, yazi);
     kart.addEventListener('click', () => degistir(false));
     document.body.append(bas, kart);
     ciz();

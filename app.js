@@ -1347,6 +1347,25 @@
     render();
     scheduleSync();
   }
+  /* Aynı bilgisayarda iki RaDe penceresi açık olabilir (ana uygulama ve "RaDe Notlarım" penceresi); ikisi aynı şifreli
+     dosyayı paylaşır. Biri kaydedince öteki hemen birleştirir: yazılan öteki pencerede de görünür ve birinin eski
+     kopyası ötekinde yazılanı silmez. */
+  addEventListener('storage', (e) => { if (e.key === LS_VAULT && e.newValue) kasaDegisti(e.newValue); });
+  async function kasaDegisti(yazi) {
+    if (!unlocked()) return;
+    let env;
+    try { env = JSON.parse(yazi); } catch { return; }
+    if (!isEnvelope(env) || env.kdf.salt !== toB64(S.salt) || env.kdf.iter !== S.iter) return; // şifre değişmiş: eşitleme halleder
+    let data;
+    try { data = await decryptJSON(S.key, env); } catch { return; }
+    if (!unlocked()) return;
+    const gelen = normalizeVault(data).entries;
+    const once = canon(S.vault.entries);
+    S.vault.entries = mergeEntries(S.vault.entries, gelen);
+    const sonra = canon(S.vault.entries);
+    if (sonra !== once) render();
+    if (sonra !== canon(gelen)) await saveLocal(); // bu pencerede daha yeni olan da dosyaya geri yazılır
+  }
 
   // ---------------------------------------------------------------- şifre üretici / güç
   function randInt(n) {
