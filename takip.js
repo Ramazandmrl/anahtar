@@ -147,7 +147,7 @@
     if (ac) setTimeout(() => { if (cekAcik && cekY.ta) cekY.ta.focus(); }, 220);
   }
   function cekmeceCiz() {
-    if (!acik()) {
+    if (!acik() || notPen()) {
       if (kulak) { kulak.remove(); cekmece.remove(); kulak = cekmece = cekIc = null; }
       cekAcik = false; cekY.taslak = ''; cekY.ust = cekY.ta = cekY.liste = null;
       return;
@@ -171,7 +171,8 @@
   /* 2) Ekranda tut: her zaman üstte duran pencere; "Küçült" ile ince bir şeride iner */
   let pen = null;
   const penY = { taslak: '', kucuk: false, boy: null };
-  const penVar = () => 'documentPictureInPicture' in window && !matchMedia('(pointer:coarse)').matches;
+  const notPen = () => !!(window.AnahtarNotPen && window.AnahtarNotPen.aktif);
+  const penVar = () => 'documentPictureInPicture' in window && !matchMedia('(pointer:coarse)').matches && !notPen();
   async function pencereAc() {
     if (!acik() || !penVar()) return false;
     if (pen && !pen.closed) { try { pen.focus(); } catch { /* yok say */ } return true; }
@@ -216,11 +217,13 @@
 
   function ciz() {
     penCiz(); cekmeceCiz();
+    if (window.AnahtarNotPenCiz) window.AnahtarNotPenCiz(); // ayrı not penceresinin başlığındaki sayı
     if (!acik()) return;
     try { const w = document.getElementById('ym-frame').contentWindow; if (w && typeof w.ymNotlarimCiz === 'function') w.ymNotlarimCiz(); } catch { /* Şirketsel kapalı */ }
   }
   function temizle() {
     pencereKilit();
+    if (window.AnahtarNotPenCiz) window.AnahtarNotPenCiz();
     try { const w = document.getElementById('ym-frame').contentWindow; if (w && typeof w.ymNotlarimTemizle === 'function') w.ymNotlarimTemizle(); } catch { /* yok say */ }
   }
   function baslat(verilen) { if (!api) api = verilen; }

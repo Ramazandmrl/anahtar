@@ -356,6 +356,13 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Çekmecede yeni not yazılır (Enter) ve ✓ ile biten not arşive atılır. Telefonda da bilgisayarda da çalışır; kilitlenince kulakçık ve notlar kaybolur.
 - "Ekranda tut" penceresine "–" (Küçült) düğmesi geldi: pencere yalnızca "Notlarım · N not" yazan ince bir şeride iner, şeride tıklayınca eski boyuna döner.
 
+### v72: Ayrı "RaDe Notlarım" penceresi
+
+- `?pencere=notlar` adresiyle açılan RaDe yalnızca Notlarım'ı gösterir; Şirketsel › Notlarım'ın bütün özellikleri (ekle, düzenle, önem, önem sırası, arşiv, temize çek, kopyala, sil) içindedir.
+- Pencere ekranın sağ kenarına tam boy yerleşir. Üstte RaDe simgesi ve yazısı var; simgeye ya da "Kapat"a dokununca sağ kenarda küçük bir karta iner, karta dokununca yeniden açılır.
+- Pencere büyütülüp eski boyuna döndürülünce ya da elle kaydırılınca kendiliğinden yine sağ kenara oturur.
+- Bilgisayardaki başlatıcı (depoda değil) bu adresi Chrome uygulama penceresi olarak açar ve her zaman üstte tutar. Notlar şifreli kasadan okunur: pencere kilitliyse şifre sorar.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

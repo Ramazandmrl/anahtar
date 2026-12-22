@@ -467,7 +467,7 @@
       // Şirketsel Merkez sayfasıyla açılır; telefonda bölüme yeniden dokunmak da Merkez'e döndürür.
       const f = $('ym-frame');
       if (f.dataset.loaded !== '1') {
-        f.src = YM_URL + '#home';
+        f.src = YM_URL + (notPen() ? '#notlarim' : '#home');
         f.dataset.loaded = '1';
       } else if (isPhone()) {
         try { f.contentWindow.location.hash = '#home'; } catch { /* yok say */ }
@@ -584,6 +584,7 @@
     $('unlock-pw').focus();
   }
 
+  const notPen = () => !!(window.AnahtarNotPen && window.AnahtarNotPen.aktif);
   async function enterMain() {
     if (S.sync.token && S.sync.gistId) {
       try { S.token = (await decryptJSON(S.key, S.sync.token)).token; } catch { S.token = null; }
@@ -592,7 +593,8 @@
     S.sec = null;
     show('main');
     setMode(MODES[0]); // Hızlı Bilgi hazırlanır
-    evAc(); // girişte ana ekran: sahne büyük, bölümler kapalı
+    if (notPen()) setMode('sirketler'); // ayrı not penceresi: doğrudan Notlarım
+    else evAc(); // girişte ana ekran: sahne büyük, bölümler kapalı
     if (window.AnahtarTakvim) window.AnahtarTakvim.girildi(); // bekleyen hatırlatma varsa uyarır
     if (window.AnahtarSerit) window.AnahtarSerit.girildi();
     refreshSyncChip();
