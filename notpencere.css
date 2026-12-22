@@ -1,0 +1,25 @@
+/* RaDe · Ekranda tut: masaüstünde her zaman üstte duran küçük "Notlarım" penceresi (takip.js › pencereAc) */
+:root{--zemin:#f6f3fa;--kart:#fff;--yazi:#24142f;--yazi2:#4b3d57;--soluk:#9a8fa6;--cizgi:#e6dfee;--ana:#4a2d5e;--odak:rgba(74,45,94,.18);color-scheme:light}
+:root[data-tema="koyu"]{--zemin:#14142a;--kart:#1d1d38;--yazi:#eeeaf6;--yazi2:#c9c2d8;--soluk:#8a84a3;--cizgi:#2c2c4d;--ana:#b99be0;--odak:rgba(185,155,224,.25);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--zemin);color:var(--yazi);font:500 14px/1.38 "Segoe UI",Inter,system-ui,sans-serif;overflow:hidden}
+.np-ust{display:flex;align-items:baseline;gap:8px;padding:0 2px}
+.np-ust b{font:700 16px Georgia,"Times New Roman",serif;color:var(--yazi)}
+.np-say{color:var(--soluk);font-size:11.5px;font-weight:600}
+#npYaz{width:100%;min-height:38px;max-height:160px;padding:8px 10px;overflow:hidden;line-height:1.38;border:1.5px solid var(--cizgi);border-radius:12px;outline:0;resize:none;background:var(--kart);color:var(--yazi);font:inherit;font-size:14.5px}
+#npYaz:focus{border-color:var(--ana);box-shadow:0 0 0 3px var(--odak)}
+#npYaz::placeholder{color:var(--soluk)}
+.np-liste{flex:1;margin:0;padding:0;list-style:none;overflow:auto;border:1px solid var(--cizgi);border-radius:12px;background:var(--kart)}
+.np-satir{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:start;gap:0 6px;padding:5px 6px 5px 8px;border-bottom:1px solid var(--cizgi)}
+.np-satir:last-child{border-bottom:0}
+.np-satir.o1{box-shadow:inset 3px 0 0 #f0a000}
+.np-satir.o2{box-shadow:inset 3px 0 0 #d63a2f}
+.np-tarih{padding-top:2px;color:var(--soluk);font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.np-metin{white-space:pre-wrap;overflow-wrap:anywhere}
+.np-no{margin-right:4px;color:var(--soluk);font-size:11.5px;font-weight:700}
+.np-tamam{width:26px;height:24px;border:1px solid var(--cizgi);border-radius:999px;background:transparent;color:var(--soluk);font:700 12px system-ui,sans-serif;cursor:pointer}
+.np-tamam:hover{border-color:#2e9d5a;background:#2e9d5a;color:#fff}
+.np-tamam:disabled{opacity:.4}
+.np-bos,.np-kilit{padding:22px 10px;color:var(--soluk);text-align:center;list-style:none}
+.np-kilit{margin:auto;max-width:240px;font-size:13px}

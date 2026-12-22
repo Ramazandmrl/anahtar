@@ -79,13 +79,87 @@
   const bildir = (y) => { if (api) api.bildir(y); };
   const dokun = () => { if (acik()) api.dokun(); };
 
+  /* ---- Ekranda tut: masaüstünde her zaman üstte duran küçük not penceresi (Chrome/Edge "Document Picture-in-Picture").
+     Pencere RaDe açıkken durur; uygulama kilitlenince içindeki notlar silinir, yalnızca "kilitli" yazısı kalır. */
+  let pen = null, penTaslak = '';
+  const penVar = () => 'documentPictureInPicture' in window && !matchMedia('(pointer:coarse)').matches;
+  const IKI = (n) => String(n).padStart(2, '0');
+  const penSira = () => { try { return localStorage.getItem('rade.tn.sira') === 'onem' ? 'onem' : 'tarih'; } catch { return 'tarih'; } };
+  function el(d, etiket, sinif, yazi) { const e = d.createElement(etiket); if (sinif) e.className = sinif; if (yazi != null) e.textContent = yazi; return e; }
+  async function pencereAc() {
+    if (!acik() || !penVar()) return false;
+    if (pen && !pen.closed) { try { pen.focus(); } catch { /* yok say */ } return true; }
+    const w = await window.documentPictureInPicture.requestWindow({ width: 340, height: 560 });
+    pen = w;
+    const d = w.document;
+    d.documentElement.lang = 'tr';
+    d.title = 'Notlarım';
+    const css = d.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('notpencere.css', location.href).href;
+    d.head.appendChild(css);
+    w.addEventListener('pagehide', () => { if (pen === w) pen = null; });
+    for (const ad of ['pointerdown', 'keydown', 'wheel']) w.addEventListener(ad, () => dokun(), { passive: true, capture: true }); // pencerede çalışmak da uygulamayı açık tutar
+    penCiz();
+    return true;
+  }
+  function penCiz() {
+    if (!pen || pen.closed) return;
+    const d = pen.document, b = d.body;
+    d.documentElement.dataset.tema = document.documentElement.dataset.tema || 'acik';
+    const yazan = d.activeElement && d.activeElement.id === 'npYaz';
+    if (!acik()) { penTaslak = ''; b.replaceChildren(el(d, 'p', 'np-kilit', 'RaDe kilitli. Notlar, uygulamanın kilidi açılınca burada yeniden görünür.')); return; }
+    const L = veri().filter((n) => !n.arsiv);
+    if (penSira() === 'onem') L.sort((x, y) => (x.sira || 1e9) - (y.sira || 1e9) || y.onem - x.onem || y.tarih - x.tarih);
+    let ust = d.getElementById('npUst'), ta = d.getElementById('npYaz'), liste = d.getElementById('npListe');
+    if (!ust) {
+      ust = el(d, 'header', 'np-ust'); ust.id = 'npUst';
+      ta = el(d, 'textarea'); ta.id = 'npYaz'; ta.rows = 1; ta.placeholder = 'Notunuzu yazın'; ta.setAttribute('aria-label', 'Yeni takip notu');
+      const boy = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 3, 160) + 'px'; ta.style.overflowY = ta.scrollHeight > 160 ? 'auto' : 'hidden'; };
+      ta.addEventListener('input', () => { penTaslak = ta.value; boy(); });
+      ta.addEventListener('keydown', async (e) => {
+        if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+        e.preventDefault();
+        const M = ta.value.split('\n').map((x) => x.trim()).filter(Boolean);
+        if (!M.length) return;
+        ta.value = ''; penTaslak = ''; boy();
+        await ekle(M);
+        ta.focus();
+      });
+      liste = el(d, 'ul', 'np-liste'); liste.id = 'npListe';
+      b.replaceChildren(ust, ta, liste);
+    }
+    if (ta.value !== penTaslak && !yazan) ta.value = penTaslak;
+    ust.replaceChildren(el(d, 'b', '', 'Notlarım'), el(d, 'span', 'np-say', `${L.length} not · ${penSira() === 'onem' ? 'önem sırası' : 'tarihe göre'}`));
+    const satirlar = L.map((n) => {
+      const li = el(d, 'li', 'np-satir o' + n.onem);
+      const t = new Date(n.tarih);
+      const tarih = el(d, 'span', 'np-tarih', `${IKI(t.getDate())}.${IKI(t.getMonth() + 1)}`);
+      const metin = el(d, 'span', 'np-metin');
+      if (n.sira) metin.appendChild(el(d, 'span', 'np-no', n.sira + '.'));
+      metin.appendChild(d.createTextNode(n.metin));
+      const tamam = el(d, 'button', 'np-tamam', '✓'); tamam.type = 'button';
+      tamam.title = 'Tamamlandı: arşive at'; tamam.setAttribute('aria-label', 'Tamamlandı, arşive at: ' + n.metin.slice(0, 60));
+      tamam.addEventListener('click', async () => {
+        tamam.disabled = true;
+        await degistir(n.id, { arsiv: true });
+        const R = veri().filter((x) => !x.arsiv && x.sira).sort((x, y) => x.sira - y.sira).map((x) => x.id); // arşive gidenin sırası kapanır
+        await sirala(R);
+      });
+      li.append(tarih, metin, tamam);
+      return li;
+    });
+    liste.replaceChildren(...(satirlar.length ? satirlar : [el(d, 'li', 'np-bos', 'Takipte not yok.')]));
+  }
+  function pencereKilit() { penCiz(); }
+
   function ciz() {
+    penCiz();
     if (!acik()) return;
     try { const w = document.getElementById('ym-frame').contentWindow; if (w && typeof w.ymNotlarimCiz === 'function') w.ymNotlarimCiz(); } catch { /* Şirketsel kapalı */ }
   }
   function temizle() {
+    pencereKilit();
     try { const w = document.getElementById('ym-frame').contentWindow; if (w && typeof w.ymNotlarimTemizle === 'function') w.ymNotlarimTemizle(); } catch { /* yok say */ }
   }
   function baslat(verilen) { if (!api) api = verilen; }
-  window.AnahtarTakip = Object.freeze({ baslat, veri, bul, ekle, degistir, sirala, sil, kopyala, bildir, dokun, ciz, temizle, acik });
+  window.AnahtarTakip = Object.freeze({ baslat, veri, bul, ekle, degistir, sirala, sil, pencereVar: penVar, pencereAc, kopyala, bildir, dokun, ciz, temizle, acik });
 })();

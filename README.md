@@ -343,6 +343,13 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Kaydedilmiş bir önem sırası varken "Tarihe göre"ye dokununca küçük bir soru çıkar: "Sıralama tarihe göre değişsin mi?" Hayır denirse son durum kalır.
 - Silme soruları da tarayıcının büyük kutusu yerine dokunulan yerin yanında küçük bir kartla sorulur.
 
+### v70: Notlar ekranda
+
+- Bilgisayarda (Chrome ya da Edge) Notlarım'ın üstünde "Ekranda tut" düğmesi var. Notlar, diğer programların da üstünde duran küçük bir pencerede açılır; pencere sürüklenip ekranın sağına konabilir.
+- Pencerede yeni not yazılabilir (Enter) ve ✓ ile tamamlanan not arşive atılır. Değişiklikler ana sayfayla aynı anda güncellenir.
+- Pencere RaDe sekmesi açık kaldıkça durur. RaDe kilitlenince notlar pencereden silinir, yalnızca "kilitli" yazısı kalır.
+- Telefonda bu düğme görünmez.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).
