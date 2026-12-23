@@ -4,6 +4,8 @@
  * Filmler, Şiirler, Hikâyeler); altında tek büyük "sırayla izle", yanında küçük düğmeler (filmler, karışık, seçerek) ve sıralama
  * (konuya göre · en yeni · en eski). Bir başlığa basınca o başlığın bütün çalışmaları alt başlıklarıyla (ya da eklenme günüyle),
  * numaralı ve alt alta gelir. Her kartta eklendiği gün yazar. Film ve hikâye oynatıcısında önceki/sonraki ve "küçük ekran" vardır.
+ * v78: filmler ve hikâyeler tek sırada (KUYRUK): her başlığın ve alt başlığın "sırayla izle/dinle" düğmesi, karışık ve seçerek oynatma
+ * filmleri de alır; bir karta dokununca o karttan başlayıp listenin sonuna kadar sürer, biten eserin ardından sıradaki kendiliğinden gelir.
  * Şifre istemez, kasadan hiçbir şey okumaz. İçerik listesi ve eklenme tarihleri izle-veri.js'te; hikâyelerin kendisi sesli-veri.js'te.
  * Aynı içerik iki yerde açılır: izle.html (paylaşılabilir bağlantı) ve uygulamada Gmail simgesinin yanındaki ▶ (tam ekran pencere).
  */
@@ -69,15 +71,34 @@ window.RadeIzle = (() => {
   /* ---------------------------------------------------------------- sayfa gövdesi */
   const KUTULAR = new Set(); // çizilmiş gövdeler: oynatıcı kapanınca "dinlendi" işaretleri ve "sürdür" satırı tazelenir
   const SECILI = 'rade.izle.baslik'; // son açılan başlık: sayfa yenilense de, oynatıcıdan dönülse de aynı başlık açık kalır
-  const sesli = (l) => l.filter((x) => !x.video);
-  const cal = (l) => { l = sesli(l); if (l.length && S()) S().ac(l[0].id, { liste: l.map((x) => x.id), acilis: true }); };
+  /* v78: tek sıra: filmler ve sesli hikâye/şiirler aynı kuyrukta, biri bitince sıradaki (film ya da hikâye) kendiliğinden başlar.
+     Kartlara dokununca o karttan başlayıp gösterilen listenin sonuna kadar sürer. */
+  const KUYRUK = { L: null, i: 0 };
+  const siraAraci = () => ({
+    konum: () => `${KUYRUK.i + 1}/${KUYRUK.L.length}`,
+    komsu: (y) => { const x = KUYRUK.L && KUYRUK.L[KUYRUK.i + y]; return x ? { id: x.id, baslik: x.baslik, film: !!x.video } : null; },
+    git: (y) => git(KUYRUK.i + y),
+  });
+  function git(j) {
+    if (!KUYRUK.L || j < 0 || j >= KUYRUK.L.length) return false;
+    KUYRUK.i = j;
+    const x = KUYRUK.L[j];
+    if (x.video) videoAc(x.video, null, false, true);
+    else if (S()) S().ac(x.id, { sira: siraAraci(), acilis: true });
+    return true;
+  }
+  const cal = (l, i = 0) => { l = l.filter(Boolean); if (!l.length) return; KUYRUK.L = l.slice(); git(Math.max(0, i)); };
+  /* "17 film, 51 hikâye ve şiir" ve fiil: film izlenir, hikâye ve şiir dinlenir */
+  /* "17 film, 21 şiir, 30 hikâye": başlıklardaki sayılarla aynı; tek türse yalnız o ("17 film") */
+  const icindekiler = (l) => { const n = (u) => l.filter((x) => x.ust === u).length, f = n('filmler'), s = n('siirler'), h = n('hikayeler'); return [f ? `${f} film` : '', s ? `${s} şiir` : '', h ? `${h} hikâye` : ''].filter(Boolean).join(', '); };
+  const turSayisi = (l) => new Set(l.map((x) => x.ust)).size;
+  const fiil = (l) => { const f = l.some((x) => x.video), h = l.some((x) => !x.video); return f && h ? 'izle ve dinle' : f ? 'izle' : 'dinle'; };
   const karistir = (l) => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function resim(src) { const i = el('img'); i.alt = ''; i.decoding = 'async'; i.src = src; return i; }
   const sayi = (n) => `${n} eser`;
   /* v64: sıralama: konu başlıklarına göre ya da yapım (eklenme) tarihine göre; seçim bu cihazda saklanır */
   const SIRA = 'rade.izle.sira';
   const SIRALAR = [['konu', 'Konuya göre'], ['yeni', 'En yeni'], ['eski', 'En eski']];
-  const IK_FILM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>';
   const IK_KARISIK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.600 0 2.800-1.600 3.800-3.500M14.200 9.500C15.200 8 16.200 7 17 7h3M17 4l3 3-3 3M17 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const IK_SEC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h7M16 16l2.500 2.500L22 14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -129,7 +150,7 @@ window.RadeIzle = (() => {
       for (const x of sirali) { if (!gunler.has(x.gun)) gunler.set(x.gun, []); gunler.get(x.gun).push(x); }
       bolumL = [...gunler.values()].map((K) => ({ ad: K[0].tarih, L: K, karisik: true }));
     }
-    const goster = bolumL.flatMap((b) => b.L), ses = sesli(goster), film = goster.filter((x) => x.video);
+    const goster = bolumL.flatMap((b) => b.L);
     D.G = goster;
     D.secb = null;
     /* v64: üst kısım derli toplu: tek büyük "sırayla izle", altında küçük düğmeler (filmler · karışık · seç), sonra sıralama */
@@ -153,12 +174,12 @@ window.RadeIzle = (() => {
       araclar.appendChild(b);
       return b;
     };
-    const filmleri = () => videoAc(film[0].video, film.map((x) => x.video), true);
-    if (ses.length > 1) buyuk('izc-hepsi', D.baslik === 'tumu' ? 'Hepsini sırayla izle' : `${ad}: sırayla izle`, `${ses.length} hikâye ve şiir · ${dakika(ses)} dakika`, () => cal(goster));
-    else if (film.length) buyuk('izc-hepsi', film.length > 1 ? 'Filmleri sırayla izle' : 'Filmi izle', `${film.length} film · ${dakika(film)} dakika`, filmleri);
-    if (ses.length > 1 && film.length) kucuk('izc-film', IK_FILM, 'Filmler', `${film.length} filmi sırayla izle, ${dakika(film)} dakika`, filmleri);
-    if (ses.length > 2) kucuk('izc-karisik', IK_KARISIK, 'Karışık', 'Hikâye ve şiirleri karışık sırayla izle', () => cal(karistir(ses)));
-    if (ses.length > 1) {
+    /* v78: başlıktaki sayı ile büyük düğmedeki sayı aynıdır: filmler de sıraya girer */
+    const BUYUK_AD = { tumu: 'Tüm eserleri', yeni: 'Yeni eklenenleri', filmler: 'Filmleri', siirler: 'Şiirleri', hikayeler: 'Hikâyeleri' };
+    if (goster.length > 1) buyuk('izc-hepsi', `${BUYUK_AD[D.baslik] || ad} sırayla ${fiil(goster)}`, `${turSayisi(goster) > 1 ? `${sayi(goster.length)} · ` : ''}${icindekiler(goster)} · ${dakika(goster)} dakika`, () => cal(goster));
+    else if (goster.length) buyuk('izc-hepsi', goster[0].video ? 'Filmi izle' : 'Dinle', `${goster[0].baslik} · ${sure(goster[0].sure)}`, () => cal(goster));
+    if (goster.length > 2) kucuk('izc-karisik', IK_KARISIK, 'Karışık', `${sayi(goster.length)} karışık sırayla`, () => cal(karistir(goster)));
+    if (goster.length > 1) {
       D.secb = kucuk('izc-secb', IK_SEC, 'Seçerek', '', () => { D.sec = D.sec ? null : []; secimYaz(kok); });
     }
     if (araclar.childElementCount) bas.appendChild(araclar);
@@ -191,12 +212,12 @@ window.RadeIzle = (() => {
       const s = el('section', 'izc-bolum'), sb = el('div', 'izc-bolum-bas'), iz = el('div', 'izc-izgara');
       sb.append(el('h3', '', baslik), el('span', '', sayi(K.length)));
       if (tek && baslik === ad) sb.hidden = true; // tek alt başlık üstteki adın tekrarıysa gösterilmez
-      if (sesli(K).length > 1 && !tek) {
+      if (K.length > 1 && !tek) {
         const o = el('button', 'izc-sirayla');
         o.type = 'button';
         o.innerHTML = OYNAT;
-        o.appendChild(el('span', '', 'Sırayla'));
-        o.setAttribute('aria-label', `${baslik}: ${sesli(K).length} hikâye ve şiiri sırayla izle`);
+        o.appendChild(el('span', '', `Sırayla ${fiil(K)}`));
+        o.setAttribute('aria-label', `${baslik}: ${sayi(K.length)}, sırayla ${fiil(K)}`);
         o.addEventListener('click', () => cal(K));
         sb.appendChild(o);
       }
@@ -211,7 +232,7 @@ window.RadeIzle = (() => {
     D.cubukOyn = el('button', 'izc-secim-oyn');
     D.cubukOyn.type = 'button';
     D.cubukOyn.innerHTML = OYNAT;
-    D.cubukOyn.appendChild(el('span', '', 'Bunları izle'));
+    D.cubukOyn.appendChild(el('span', '', 'Sırayla oynat'));
     D.cubukOyn.addEventListener('click', () => { const l = D.sec.map((id) => L.find((x) => x.id === id)).filter(Boolean); D.sec = null; secimYaz(kok); cal(l); });
     D.cubuk.append(D.cubukYazi, D.cubukOyn);
     const not = el('p', 'izc-not', 'Hikâye, uyarlama ve anlatım: Ramazan Demirel. Anlatım kendi ses klonuyla (ElevenLabs), görseller yapay zekâ ile üretildi.');
@@ -229,8 +250,7 @@ window.RadeIzle = (() => {
     r.append(im, el('i', 'izc-no', String(no)), el('em', '', sure(x.sure)), el('i', 'izc-sec'));
     b.append(r, el('b', '', x.baslik), el('small', '', karisik ? `${x.tur} · ${x.alt}` : x.alt), el('time', '', x.tarih));
     b.addEventListener('click', () => {
-      if (!D.sec) { if (x.video) videoAc(x.video, D.G.filter((y) => y.video).map((y) => y.video)); else x.ac(); return; } // filmde önceki/sonraki bu başlığın filmleri arasında
-      if (x.video) return; // filmler seçerek izlemeye girmez
+      if (!D.sec) { cal(D.G, D.G.indexOf(x)); return; } // v78: bu karttan başlar, listenin sonuna kadar sırayla sürer
       const i = D.sec.indexOf(x.id);
       if (i >= 0) D.sec.splice(i, 1); else D.sec.push(x.id); // dokunma sırası izleme sırasıdır
       secimYaz(kok);
@@ -246,15 +266,14 @@ window.RadeIzle = (() => {
       const i = sec ? sec.indexOf(b.dataset.id) : -1, film = b.classList.contains('film');
       b.classList.toggle('secili', i >= 0);
       b.querySelector('.izc-sec').textContent = i >= 0 ? String(i + 1) : '';
-      if (sec && !film) b.setAttribute('aria-pressed', String(i >= 0)); else b.removeAttribute('aria-pressed');
-      b.disabled = !!sec && film;
-      b.setAttribute('aria-label', `${b.dataset.ad}${sec ? '' : '. İzle'}`);
+      if (sec) b.setAttribute('aria-pressed', String(i >= 0)); else b.removeAttribute('aria-pressed');
+      b.setAttribute('aria-label', `${b.dataset.ad}${sec ? '' : film ? '. İzle' : '. Dinle'}`);
     }
-    if (D.secb) { D.secb.querySelector('span').textContent = sec ? 'Vazgeç' : 'Seçerek'; D.secb.setAttribute('aria-pressed', String(!!sec)); D.secb.setAttribute('aria-label', sec ? 'Seçmekten vazgeç' : 'Seçerek izle: izlemek istediklerine sırayla dokun'); }
+    if (D.secb) { D.secb.querySelector('span').textContent = sec ? 'Vazgeç' : 'Seçerek'; D.secb.setAttribute('aria-pressed', String(!!sec)); D.secb.setAttribute('aria-label', sec ? 'Seçmekten vazgeç' : 'Seçerek oynat: istediklerine sırayla dokun'); }
     D.cubuk.hidden = !sec;
     if (!sec) return;
     const l = sec.map((id) => D.L.find((x) => x.id === id)).filter(Boolean);
-    D.cubukYazi.textContent = l.length ? `${l.length} çalışma · ${dakika(l)} dakika` : 'İzlemek istediklerine sırayla dokun';
+    D.cubukYazi.textContent = l.length ? `${sayi(l.length)} · ${dakika(l)} dakika` : 'İstediklerine sırayla dokun';
     D.cubukOyn.disabled = !l.length;
   }
   /* dinlenenlerin ✓ işareti ve yarıda kalan hikâye: oynatıcı kapanınca yeniden bakılır */
@@ -288,8 +307,11 @@ window.RadeIzle = (() => {
   const SONRAKI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l7 6-7 6zM12 6l7 6-7 6z" fill="currentColor"/><path d="M21 6v12" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg>';
   /** liste: art arda izlenecek filmler (yoksa bütün filmler); sirayla: biten film kendiliğinden sonrakine geçer.
       Önceki/sonraki aynı pencerede filmi değiştirir; geçmişe yeni kayıt eklenmez, "Geri" bir kez basınca kapanır. */
-  function videoAc(v, liste = null, sirayla = false) {
+  /* v78: kuyruk: filmler ve hikâyeler ortak sırada; önceki/sonraki ve bitiş sıradaki esere geçer */
+  function videoAc(v, liste = null, sirayla = false, kuyruk = false) {
     const vardi = !!VID;
+    const Q = kuyruk && KUYRUK.L ? siraAraci() : null;
+    if (Q) { liste = [v]; sirayla = false; }
     videoKapat();
     if (S() && S().durum && S().durum()) S().kapat(); // küçük ekranda çalan hikâye varsa susar: aynı anda tek ses
     const L = liste && liste.length ? liste : (V().videolar || []);
@@ -326,21 +348,30 @@ window.RadeIzle = (() => {
       const f = L[i];
       kok.classList.toggle('dik', !!f.dik);
       kok.setAttribute('aria-label', f.baslik);
-      t.replaceChildren(el('b', '', f.baslik), el('small', '', `${L.length > 1 ? `${i + 1}/${L.length} · ` : ''}${tarih(f.id) ? `${f.alt} · ${tarih(f.id)}` : f.alt}`));
-      onc.hidden = i === 0; son.hidden = i >= L.length - 1;
-      if (!onc.hidden) onc.setAttribute('aria-label', `Önceki film: ${L[i - 1].baslik}`);
-      if (!son.hidden) son.setAttribute('aria-label', `Sonraki film: ${L[i + 1].baslik}`);
+      const konum = Q ? `${Q.konum()} · ` : L.length > 1 ? `${i + 1}/${L.length} · ` : '';
+      t.replaceChildren(el('b', '', f.baslik), el('small', '', `${konum}${tarih(f.id) ? `${f.alt} · ${tarih(f.id)}` : f.alt}`));
+      const po = Q ? Q.komsu(-1) : i > 0 ? L[i - 1] : null, ps = Q ? Q.komsu(1) : i < L.length - 1 ? L[i + 1] : null;
+      onc.hidden = !po; son.hidden = !ps;
+      if (po) onc.setAttribute('aria-label', `Önceki: ${po.baslik}`);
+      if (ps) son.setAttribute('aria-label', `Sonraki: ${ps.baslik}`);
       vd.poster = f.kapak; vd.src = f.dosya;
       if (oyna) { const p = vd.play(); if (p && p.catch) p.catch(() => { /* kendiliğinden başlamazsa oynat düğmesi görünür */ }); }
     };
-    onc.addEventListener('click', () => { if (i > 0) yukle(i - 1, true); });
-    son.addEventListener('click', () => { if (i < L.length - 1) yukle(i + 1, true); });
-    vd.addEventListener('ended', () => { if (sirayla && i < L.length - 1) yukle(i + 1, true); });
+    onc.addEventListener('click', () => { if (Q) Q.git(-1); else if (i > 0) yukle(i - 1, true); });
+    son.addEventListener('click', () => { if (Q) Q.git(1); else if (i < L.length - 1) yukle(i + 1, true); });
+    vd.addEventListener('ended', () => {
+      if (Q) { setTimeout(() => { if (VID === kok) Q.git(1); }, 1200); return; } // sıradaki film ya da hikâye
+      if (sirayla && i < L.length - 1) yukle(i + 1, true);
+    });
     kok.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); geri.click(); } });
     kucult(kucukMu());
     document.body.appendChild(kok);
     VID = kok;
-    try { const d = { ...(history.state || {}), izVideo: true }; if (vardi && history.state && history.state.izVideo) history.replaceState(d, ''); else history.pushState(d, ''); } catch { /* yok say */ }
+    try {
+      const st = history.state || {}, d = { ...st, izVideo: true };
+      if ((vardi && st.izVideo) || st.sesli) history.replaceState({ ...d, sesli: false }, ''); // sıradaki film önceki hikâyenin ya da filmin yerine geçer
+      else history.pushState(d, '');
+    } catch { /* yok say */ }
     geri.focus({ preventScroll: true });
     yukle(i, true);
   }
@@ -403,5 +434,5 @@ window.RadeIzle = (() => {
     doldur(ana);
   });
 
-  return { ac, kapat, doldur, ozet, tarih, sonFilm, film, acik: () => !!PEN };
+  return { ac, kapat, doldur, ozet, tarih, sonFilm, film, acik: () => !!PEN, sayi: () => tumu().length };
 })();

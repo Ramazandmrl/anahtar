@@ -396,6 +396,13 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Yasal Rakamlar'a 2027 eklendi: asgari ücret brüt 42.966 TL, net 36.521,10 TL; SGK prime esas kazanç tabanı 42.966 TL, tavanı 386.694 TL (brüt asgari ücretin 9 katı); işveren primi %21,75 ve işsizlik %2 ile maliyet satırları.
 - 2027 kıdem tazminatı tavanı ve gelir vergisi dilimleri derlendiği gün (23 Aralık 2026) resmî olarak açıklanmamıştı. "Güncelle" formu bunları sarı bir kutuda listeler, sayfanın altındaki notta da yazar; elle girilince listeden düşer. Açıklanana kadar 2026 Temmuz kıdem tavanı ve 2026 vergi dilimleri geçerli sayılır.
 
+### v78: Filmler ve hikâyeler tek sırada
+
+- Tüm eserler'de başlıktaki sayı ile "sırayla" düğmesindeki sayı artık aynı: "Tüm eserleri sırayla izle ve dinle" 68 eserin hepsini (17 film, 21 şiir, 30 hikâye) tek sırada oynatır.
+- Her başlığın (Filmler, Şiirler, Hikâyeler, Yeni) ve her alt başlığın kendi "Sırayla izle" (film) ya da "Sırayla dinle" (hikâye ve şiir) düğmesi var; Karışık ve Seçerek oynatma da filmleri alır.
+- Bir esere dokununca o eserden başlar, gösterilen listenin sonuna kadar sırayla sürer. Film bitince sıradaki film ya da hikâye kendiliğinden başlar; hikâyenin sonunda "Sıradaki film · birazdan başlar" yazar. Önceki/Sonraki iki oynatıcı arasında da çalışır, üstte sıra numarası (ör. 18/68) görünür.
+- Uygulamadaki Sesli Hikâyeler bölümü: "Hepsini sırayla dinle · 51 hikâye ve şiir"; altında "Filmlerle birlikte tüm eserler · 68 eser" Tüm eserler'i açar. Bir karta dokununca o bölümün sonuna kadar sırayla sürer.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

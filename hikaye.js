@@ -304,7 +304,7 @@ window.AnahtarHikaye = (() => {
     const yaz = (id, m) => { const s = grid.querySelector(`[data-sekme="${id}"] small`); if (s && s.textContent !== m) s.textContent = m; };
     const liste = gunler();
     const sh = window.AnahtarSesli && window.AnahtarSesli.ozet();
-    if (sh) yaz('sesli', `Ramazan anlatıyor · ${sh.hikaye} hikâye · ${sh.dakika} dakika`);
+    if (sh) yaz('sesli', `Ramazan anlatıyor · ${sh.hikaye} hikâye ve şiir · ${sh.dakika} dakika`);
     yaz('hikaye', `${liste.length} hikâye · ${sayi(bolumSayisi(liste))} bölüm`);
     const sm = window.AnahtarSamuray && window.AnahtarSamuray.ozet();
     if (sm) yaz('samuray', `${sm.yolculuk} yolculuk · ${sm.zor} zor an`);

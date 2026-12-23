@@ -299,9 +299,9 @@ window.AnahtarSesli = (() => {
     tam.innerHTML = svg(IK.tam); tam.setAttribute('aria-label', 'Tam ekran');
     const kb = dugme('sh-d sh-kb', '', () => kucult(!R.kok.classList.contains('kucuk'))); // v64: küçük ekranda oynat / büyüt
     kb.innerHTML = svg(IK.kucuk); kb.setAttribute('aria-label', 'Küçük ekranda oynat');
-    const sonr = dugme('sh-sonr', 'Sonraki', () => { const n = O && komsu(1); if (n) ac(n.id, { liste: O.liste, acilis: O.acilis }); }); // sıradaki hikâyeye geçer
+    const sonr = dugme('sh-sonr', 'Sonraki', () => gecY(1)); // sıradaki hikâyeye (Tüm eserler sırasında filme de) geçer
     sonr.insertAdjacentHTML('beforeend', svg(IK.sonraki));
-    const onc = dugme('sh-sonr sh-onc', '', () => { const n = O && komsu(-1); if (n) ac(n.id, { liste: O.liste, acilis: O.acilis }); }); // v63: önceki hikâyeye döner
+    const onc = dugme('sh-sonr sh-onc', '', () => gecY(-1)); // v63: önceki hikâyeye döner
     onc.innerHTML = svg(IK.sonraki);
     onc.appendChild(el('span', '', 'Önceki'));
     ust.append(kapat, baslik, onc, sonr, kb, tam);
@@ -487,19 +487,28 @@ window.AnahtarSesli = (() => {
     const n = komsu(1), o = O;
     dugmeler.appendChild(dugme(`sh-k-b${n ? '' : ' sh-k-sonraki'}`, 'Diğer hikâyeler', () => { R.diger = true; geriDon(); })); // kilitliyken hikâye listesi, değilse Hikâyeler bölümü (app.js)
     if (n) {
-      const gec = () => ac(n.id, { liste: o.liste, acilis: o.acilis });
+      const gec = () => { if (O === o) gecY(1); };
+      const sirada = !!(o.liste || o.sira), ne = n.film ? 'Sıradaki film' : 'Sıradaki';
       const b = dugme('sh-k-b sh-k-sonraki', '', gec);
-      b.append(el('small', '', o.liste ? 'Sıradaki · birazdan başlar' : 'Sıradaki'), el('b', '', `${n.baslik} ▶`));
+      b.append(el('small', '', sirada ? `${ne} · birazdan başlar` : ne), el('b', '', `${n.baslik} ▶`));
       dugmeler.appendChild(b);
-      if (o.liste) { clearTimeout(o.sonrakiT); o.sonrakiT = setTimeout(() => { if (O === o && o.son) gec(); }, 9000); } // sırayla izlerken kendiliğinden geçer
+      if (sirada) { clearTimeout(o.sonrakiT); o.sonrakiT = setTimeout(() => { if (O === o && o.son) gec(); }, 9000); } // sırayla izlerken kendiliğinden geçer
     }
     kartGoster('kunye', el('div', 'sh-k-kat', 'SESLİ HİKÂYELER · Ramazan Demirel'), el('h2', '', w.baslik), dl, not, dugmeler);
   }
   /* y: +1 sonraki, -1 önceki hikâye. Sıra: seçilen liste (bitince durur) ya da tüm hikâyeler (başa döner) */
   function komsu(y) {
+    if (O.sira) return O.sira.komsu(y); // v78: Tüm eserler sırası (filmler dahil) dışarıdan yönetilir
     const L = O.liste || sirali().map((w) => w.id), n = L.length, i = L.indexOf(O.w.id), j = i + y;
     if (i < 0) return bul(L[0]);
     return j >= 0 && j < n ? bul(L[j]) : O.liste ? null : bul(L[(j + n) % n]);
+  }
+  /** önceki (-1) ya da sonraki (+1) esere geç: kendi listesi ya da Tüm eserler sırası */
+  function gecY(y) {
+    if (!O) return;
+    if (O.sira) { O.sira.git(y); return; }
+    const n = komsu(y);
+    if (n) ac(n.id, { liste: O.liste, acilis: O.acilis });
   }
   function atla(t) {
     if (!O) return;
@@ -554,7 +563,7 @@ window.AnahtarSesli = (() => {
   }
 
   /** Hikâyeyi tam ekran oynatıcıda açar; dokunuşla çağrıldığı için ses hemen başlar */
-  function ac(id, { liste = null, t = 0, acilis = false } = {}) {
+  function ac(id, { liste = null, t = 0, acilis = false, sira = null } = {}) {
     const w = bul(id);
     if (!w) return;
     oynaticiKur();
@@ -563,10 +572,10 @@ window.AnahtarSesli = (() => {
     if (window.AnahtarSeslendir) window.AnahtarSeslendir.dur();
     /* tek ses ögesi: iPhone'da bir kez dokunuşla açılan öge sıradaki hikâyeyi de kendiliğinden çalabilir */
     const au = R.au;
-    O = { w, au, B: bolumler(w), i: -1, b: -1, sahne: -1, son: false, liste, acilis, hiz: R.hizDeger || 1, muzikBasladi: false, baslaT: t };
+    O = { w, au, B: bolumler(w), i: -1, b: -1, sahne: -1, son: false, liste, sira, acilis, hiz: R.hizDeger || 1, muzikBasladi: false, baslaT: t };
     au.src = `${KOK}ses/${w.id}.mp3`;
     au.playbackRate = O.hiz;
-    R.baslik.firstChild.textContent = liste ? `${liste.indexOf(w.id) + 1}/${liste.length} · ${w.kat}` : w.kat;
+    R.baslik.firstChild.textContent = sira ? `${sira.konum()} · ${w.kat}` : liste ? `${liste.indexOf(w.id) + 1}/${liste.length} · ${w.kat}` : w.kat;
     const sn = komsu(1);
     R.sonr.hidden = !sn;
     if (sn) R.sonr.setAttribute('aria-label', `Sonraki hikâye: ${sn.baslik}`);
@@ -583,7 +592,11 @@ window.AnahtarSesli = (() => {
     if (R.kok.hidden) {
       R.kok.hidden = false;
       kucult(kucukMu(), true);
-      try { if (!(history.state && history.state.sesli)) history.pushState({ sesli: true }, ''); } catch { /* yok say */ }
+      try {
+        const st = history.state || {};
+        if (st.izVideo) history.replaceState({ ...st, izVideo: false, sesli: true }, ''); // sıradaki hikâye biten filmin yerine geçer
+        else if (!st.sesli) history.pushState({ sesli: true }, '');
+      } catch { /* yok say */ }
       R.kok.tabIndex = -1;
       R.kok.focus({ preventScroll: true });
     }
@@ -667,7 +680,7 @@ window.AnahtarSesli = (() => {
   const vitrinler = new Set();
   function kart(w, D) {
     const b = dugme('sh-kk', '', () => {
-      if (!D.sec) { ac(w.id, { acilis: D.acilis }); return; }
+      if (!D.sec) { ac(w.id, { liste: (D.L || [w]).map((x) => x.id), acilis: D.acilis }); return; } // v78: bu karttan başlar, listenin sonuna kadar sürer
       const i = D.sec.indexOf(w.id);
       if (i >= 0) D.sec.splice(i, 1); else D.sec.push(w.id); // dokunma sırası izleme sırasıdır
       secimYaz(D);
@@ -698,7 +711,7 @@ window.AnahtarSesli = (() => {
     D.secb.setAttribute('aria-pressed', String(!!sec));
     D.cubuk.hidden = !sec;
     if (!sec) return;
-    D.cubukYazi.textContent = sec.length ? `${sec.length} hikâye · ${toplamDk(sec.map(bul))} dakika` : 'İzlemek istediklerine sırayla dokun';
+    D.cubukYazi.textContent = sec.length ? `${sec.length} eser · ${toplamDk(sec.map(bul))} dakika` : 'Dinlemek istediklerine sırayla dokun';
     D.cubukOyn.disabled = !sec.length;
   }
   /** o.acilis: giriş ekranındaki liste (bitince "Diğer hikâyeler" yine bu listeye döner) */
@@ -716,6 +729,7 @@ window.AnahtarSesli = (() => {
     if (!K.includes(D.kat)) D.kat = '';
     if (D.sec) D.sec = D.sec.filter(bul);
     const L = sirali().filter((w) => !D.kat || w.kat === D.kat);
+    D.L = L;
     const cal = (l) => { if (l.length) ac(l[0].id, { liste: l.map((w) => w.id), acilis: D.acilis }); };
     const satirMi = oku(GORUNUM, 'izgara') === 'liste';
     kok.classList.toggle('liste', satirMi);
@@ -724,7 +738,7 @@ window.AnahtarSesli = (() => {
     const hepsi = dugme('sh-hepsi', '', () => cal(L));
     hepsi.innerHTML = svg(IK.oynat);
     const hy = el('span');
-    hy.append(el('b', '', D.kat ? 'Bu bölümü sırayla izle' : 'Hepsini sırayla izle'), el('small', '', `${L.length} hikâye · ${toplamDk(L)} dakika`));
+    hy.append(el('b', '', D.kat ? 'Bu bölümü sırayla dinle' : 'Hepsini sırayla dinle'), el('small', '', `${L.length} hikâye ve şiir · ${toplamDk(L)} dakika`));
     hepsi.appendChild(hy);
     D.secb = dugme('sh-secb', 'Seç', () => { D.sec = D.sec ? null : []; secimYaz(D); });
     const gor = dugme('sh-gor', '', () => { yaz(GORUNUM, satirMi ? 'izgara' : 'liste'); yenile(); });
@@ -740,6 +754,17 @@ window.AnahtarSesli = (() => {
       cipler.appendChild(c);
     }
     const ogeler = [bas, cipler];
+    /* v78: bu bölümde yalnız sesli hikâye ve şiirler var; filmlerle birlikte hepsi Tüm eserler'de (sayılar orada da aynı) */
+    const tumN = !D.kat && window.RadeIzle && window.RadeIzle.sayi ? window.RadeIzle.sayi() : 0;
+    if (tumN > L.length) {
+      const t = dugme('sh-tum', '', () => window.RadeIzle.ac());
+      t.innerHTML = svg(IK.oynat);
+      const ty = el('span');
+      const ns = L.filter((w) => w.kat === 'Şiirler').length;
+      ty.append(el('b', '', 'Filmlerle birlikte tüm eserler'), el('small', '', `${tumN} eser · ${tumN - L.length} film, ${ns} şiir, ${L.length - ns} hikâye · sırayla izle ve dinle`));
+      t.appendChild(ty);
+      ogeler.push(t);
+    }
     /* v64: en son yapılan film bölümün başında durur (izle-veri.js'teki en yeni film); dokununca film penceresinde açılır */
     const sf = !D.kat && window.RadeIzle && window.RadeIzle.sonFilm ? window.RadeIzle.sonFilm() : null;
     if (sf) {
@@ -771,8 +796,8 @@ window.AnahtarSesli = (() => {
       if (!D.kat) {
         const ro = dugme('sh-raf-oyn', '', () => cal(l));
         ro.innerHTML = svg(IK.oynat);
-        ro.appendChild(el('span', '', `Sırayla · ${l.length}`));
-        ro.setAttribute('aria-label', `${kat}: ${l.length} hikâyeyi sırayla izle`);
+        ro.appendChild(el('span', '', `Sırayla dinle · ${l.length}`));
+        ro.setAttribute('aria-label', `${kat}: ${l.length} eseri sırayla dinle`);
         rb.appendChild(ro);
       }
       const iz = el('div', 'sh-izgara');
@@ -851,7 +876,7 @@ window.AnahtarSesli = (() => {
       kok.appendChild(b);
     };
     satir(IK.oynat, 'Bu hikâyeyi izle', `${w.baslik} · ${dakika(w.sure)} dakika`, afisAc);
-    satir(IK.sonraki, 'Hepsini sırayla izle', `${o.hikaye} hikâye · ${o.dakika} dakika`, () => { const L = [w.id, ...V.map((x) => x.id).filter((id) => id !== w.id)]; ac(w.id, { liste: L, acilis: true }); });
+    satir(IK.sonraki, 'Hepsini sırayla dinle', `${o.hikaye} hikâye ve şiir · ${o.dakika} dakika`, () => { const L = [w.id, ...V.map((x) => x.id).filter((id) => id !== w.id)]; ac(w.id, { liste: L, acilis: true }); });
     satir(IK.liste, 'Hikâye seç', 'Listeden seç; istersen birkaçını art arda izle', secici);
     document.body.appendChild(kok);
     const r = cap.getBoundingClientRect();
