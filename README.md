@@ -403,6 +403,12 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Bir esere dokununca o eserden başlar, gösterilen listenin sonuna kadar sırayla sürer. Film bitince sıradaki film ya da hikâye kendiliğinden başlar; hikâyenin sonunda "Sıradaki film · birazdan başlar" yazar. Önceki/Sonraki iki oynatıcı arasında da çalışır, üstte sıra numarası (ör. 18/68) görünür.
 - Uygulamadaki Sesli Hikâyeler bölümü: "Hepsini sırayla dinle · 51 hikâye ve şiir"; altında "Filmlerle birlikte tüm eserler · 68 eser" Tüm eserler'i açar. Bir karta dokununca o bölümün sonuna kadar sırayla sürer.
 
+### v79: Kulaklıkla geçiş, hikâye bitince kendiliğinden sıradaki
+
+- Telefonda kulaklıkla dinlerken çift dokunuş (sonraki) sıradaki hikâyeye, şiire ya da filme geçer; üç dokunuş (önceki) önce eserin başına, ilk saniyelerde ise önceki esere döner. Eskiden çift dokunuş yalnızca hikâyenin içinde bir sonraki bölüme atlıyordu.
+- Filmler de kulaklık ve kilit ekranı düğmelerine bağlandı (oynat/duraklat, sonraki, önceki, ileri/geri sarma).
+- Hikâye bitince sıradaki her zaman kendiliğinden başlar; tek başına açılan hikâyede de (sırada bütün hikâyeler vardır). Ekran açıkken künye 9 saniye görünür; ekran kapalıysa ya da künyede beklerken ekran kapanırsa beklemeden geçer, çünkü telefon sessiz kalan sayfayı uyutur. Ekran kapalıyken sıradaki film atlanır, sonraki hikâye ya da şiir çalar.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

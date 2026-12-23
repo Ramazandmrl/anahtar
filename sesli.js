@@ -488,13 +488,15 @@ window.AnahtarSesli = (() => {
     dugmeler.appendChild(dugme(`sh-k-b${n ? '' : ' sh-k-sonraki'}`, 'Diğer hikâyeler', () => { R.diger = true; geriDon(); })); // kilitliyken hikâye listesi, değilse Hikâyeler bölümü (app.js)
     if (n) {
       const gec = () => { if (O === o) gecY(1); };
-      const sirada = !!(o.liste || o.sira), ne = n.film ? 'Sıradaki film' : 'Sıradaki';
       const b = dugme('sh-k-b sh-k-sonraki', '', gec);
-      b.append(el('small', '', sirada ? `${ne} · birazdan başlar` : ne), el('b', '', `${n.baslik} ▶`));
+      b.append(el('small', '', `${n.film ? 'Sıradaki film' : 'Sıradaki'} · birazdan başlar`), el('b', '', `${n.baslik} ▶`));
       dugmeler.appendChild(b);
-      if (sirada) { clearTimeout(o.sonrakiT); o.sonrakiT = setTimeout(() => { if (O === o && o.son) gec(); }, 9000); } // sırayla izlerken kendiliğinden geçer
+      /* v79: her zaman kendiliğinden geçer (tek açılan hikâyede de); ekran kapalıysa beklemeden, telefon sayfayı uyutmadan */
+      clearTimeout(o.sonrakiT);
+      if (!document.hidden) o.sonrakiT = setTimeout(() => { if (O === o && o.son) gec(); }, 9000);
     }
     kartGoster('kunye', el('div', 'sh-k-kat', 'SESLİ HİKÂYELER · Ramazan Demirel'), el('h2', '', w.baslik), dl, not, dugmeler);
+    if (n && document.hidden) gecY(1, true); // ses bitti olayının içinde: kulaklıkta ses kesilmeden sıradaki başlar
   }
   /* y: +1 sonraki, -1 önceki hikâye. Sıra: seçilen liste (bitince durur) ya da tüm hikâyeler (başa döner) */
   function komsu(y) {
@@ -504,12 +506,15 @@ window.AnahtarSesli = (() => {
     return j >= 0 && j < n ? bul(L[j]) : O.liste ? null : bul(L[(j + n) % n]);
   }
   /** önceki (-1) ya da sonraki (+1) esere geç: kendi listesi ya da Tüm eserler sırası */
-  function gecY(y) {
+  function gecY(y, arka = false) {
     if (!O) return;
-    if (O.sira) { O.sira.git(y); return; }
+    if (O.sira) { if (arka && O.sira.gitSesli) O.sira.gitSesli(y); else O.sira.git(y); return; } // ekran kapalıyken film oynamaz: sıradaki hikâye ya da şiir
+    if (O.son) clearTimeout(O.sonrakiT);
     const n = komsu(y);
     if (n) ac(n.id, { liste: O.liste, acilis: O.acilis });
   }
+  /* künyede "birazdan başlar" beklerken ekran kapanırsa telefon sayfayı uyutur: beklemeden sıradakine geçilir */
+  document.addEventListener('visibilitychange', () => { if (document.hidden && O && O.son && O.au.paused && komsu(1)) { clearTimeout(O.sonrakiT); gecY(1, true); } });
   function atla(t) {
     if (!O) return;
     const d = O.au.duration || O.w.sure;
@@ -556,8 +561,10 @@ window.AnahtarSesli = (() => {
       ms.metadata = new MediaMetadata({ title: w.baslik, artist: 'Ramazan Demirel', album: 'Sesli Hikâyeler', artwork: [{ src: new URL(kapak(w), location.href).href, sizes: '720x405', type: 'image/jpeg' }] });
       ms.setActionHandler('play', () => oynat(true));
       ms.setActionHandler('pause', () => oynat(false));
-      ms.setActionHandler('previoustrack', () => bolumAtla(-1));
-      ms.setActionHandler('nexttrack', () => bolumAtla(1));
+      /* v79: kulaklıkta çift dokunuş (sonraki) sıradaki esere, üç dokunuş (önceki) önceki esere geçer; ilk saniyelerden sonra önce başa döner */
+      ms.setActionHandler('nexttrack', () => { if (O && komsu(1)) gecY(1, document.hidden); });
+      ms.setActionHandler('previoustrack', () => { if (!O) return; if (O.au.currentTime > 5 && !O.son) atla(0); else if (komsu(-1)) gecY(-1, document.hidden); else atla(0); });
+      try { ms.setActionHandler('seekforward', () => bolumAtla(1)); ms.setActionHandler('seekbackward', () => bolumAtla(-1)); } catch { /* desteklemeyen tarayıcı */ }
       ms.setActionHandler('seekto', (e) => atla(e.seekTime));
     } catch { /* desteklemeyen tarayıcı */ }
   }

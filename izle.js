@@ -78,6 +78,7 @@ window.RadeIzle = (() => {
     konum: () => `${KUYRUK.i + 1}/${KUYRUK.L.length}`,
     komsu: (y) => { const x = KUYRUK.L && KUYRUK.L[KUYRUK.i + y]; return x ? { id: x.id, baslik: x.baslik, film: !!x.video } : null; },
     git: (y) => git(KUYRUK.i + y),
+    gitSesli: (y) => { for (let j = KUYRUK.i + y; j >= 0 && j < KUYRUK.L.length; j += y) if (!KUYRUK.L[j].video) return git(j); return false; }, // ekran kapalıyken filmler atlanır
   });
   function git(j) {
     if (!KUYRUK.L || j < 0 || j >= KUYRUK.L.length) return false;
@@ -355,7 +356,22 @@ window.RadeIzle = (() => {
       if (po) onc.setAttribute('aria-label', `Önceki: ${po.baslik}`);
       if (ps) son.setAttribute('aria-label', `Sonraki: ${ps.baslik}`);
       vd.poster = f.kapak; vd.src = f.dosya;
+      oturum(f, po, ps);
       if (oyna) { const p = vd.play(); if (p && p.catch) p.catch(() => { /* kendiliğinden başlamazsa oynat düğmesi görünür */ }); }
+    };
+    /* v79: kulaklık ve kilit ekranı: çift dokunuş sonraki esere, üç dokunuş önceki esere */
+    const oturum = (f, po, ps) => {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        const ms = navigator.mediaSession;
+        ms.metadata = new MediaMetadata({ title: f.baslik, artist: 'Ramazan Demirel', album: 'Tüm eserler', artwork: [{ src: new URL(f.kapak, location.href).href, sizes: '720x405', type: 'image/jpeg' }] });
+        ms.setActionHandler('play', () => { vd.play().catch(() => {}); });
+        ms.setActionHandler('pause', () => vd.pause());
+        ms.setActionHandler('nexttrack', ps ? () => son.click() : null);
+        ms.setActionHandler('previoustrack', () => { if (vd.currentTime > 5 || !po) vd.currentTime = 0; else onc.click(); });
+        ms.setActionHandler('seekto', (e) => { vd.currentTime = e.seekTime; });
+        for (const a of ['seekforward', 'seekbackward']) { try { ms.setActionHandler(a, (e) => { vd.currentTime = Math.max(0, vd.currentTime + (a === 'seekforward' ? 1 : -1) * (e.seekOffset || 10)); }); } catch { /* yok say */ } }
+      } catch { /* desteklemeyen tarayıcı */ }
     };
     onc.addEventListener('click', () => { if (Q) Q.git(-1); else if (i > 0) yukle(i - 1, true); });
     son.addEventListener('click', () => { if (Q) Q.git(1); else if (i < L.length - 1) yukle(i + 1, true); });
@@ -381,6 +397,7 @@ window.RadeIzle = (() => {
     try { vd.pause(); vd.removeAttribute('src'); vd.load(); } catch { /* yok say */ }
     VID.remove();
     VID = null;
+    if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = null; for (const a of ['play', 'pause', 'nexttrack', 'previoustrack', 'seekto', 'seekforward', 'seekbackward']) navigator.mediaSession.setActionHandler(a, null); } catch { /* yok say */ } }
   }
 
   /* ---------------------------------------------------------------- uygulamadaki ▶: tam ekran pencere (sayfa değişmez, kasa açık kalır) */
