@@ -2512,6 +2512,9 @@ dialog.sheet.ys-sheet { width: min(760px, calc(100vw - 24px)); border-top: 0; }
 .ys-sol { transform: rotate(180deg); }
 .ys-ic { display: flex; flex-direction: column; gap: 12px; margin: 0; }
 .ys-ipucu { margin: 0; color: var(--muted); font: 600 .76rem/1.45 system-ui, "Segoe UI", sans-serif; }
+.ys-bekleyen { padding: 9px 12px; border: 1px solid #f0c04a; border-radius: 10px; background: #fff8dc; color: #5c4300; font: 500 .8rem/1.45 system-ui, "Segoe UI", sans-serif; }
+.ys-bekleyen ul { margin: 4px 0 0; padding-left: 1.2em; }
+[data-tema="koyu"] .ys-bekleyen { background: #3a3112; color: #ffd98a; }
 .ys-not { margin: 0; color: var(--muted); font: 500 .72rem/1.45 system-ui, "Segoe UI", sans-serif; }
 .ys-konular, .ys-yillar { position: relative; display: flex; gap: 6px; margin: 0 -20px; padding: 1px 20px; overflow-x: auto; scrollbar-width: none; }
 .ys-konular button, .ys-yillar button { flex: none; min-height: 36px; padding: 0 13px; border: 1.5px solid var(--ys-kenar); border-radius: 999px; background: var(--card); color: var(--ys-vurgu); font: 800 .78rem system-ui, "Segoe UI", sans-serif; white-space: nowrap; cursor: pointer; }

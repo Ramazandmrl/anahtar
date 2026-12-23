@@ -391,6 +391,11 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Not penceresi büyütülünce notlar tam sayfadaki büyük yazıyla görünür.
 - Bir not düzeltilirken yazıda değişiklik olunca küçük bir "Kaydet" düğmesi çıkar (dışarı tıklamak da kaydeder, Esc vazgeçer).
 
+### v77: 2027 yasal rakamları
+
+- Yasal Rakamlar'a 2027 eklendi: asgari ücret brüt 42.966 TL, net 36.521,10 TL; SGK prime esas kazanç tabanı 42.966 TL, tavanı 386.694 TL (brüt asgari ücretin 9 katı); işveren primi %21,75 ve işsizlik %2 ile maliyet satırları.
+- 2027 kıdem tazminatı tavanı ve gelir vergisi dilimleri derlendiği gün (23 Aralık 2026) resmî olarak açıklanmamıştı. "Güncelle" formu bunları sarı bir kutuda listeler, sayfanın altındaki notta da yazar; elle girilince listeden düşer. Açıklanana kadar 2026 Temmuz kıdem tavanı ve 2026 vergi dilimleri geçerli sayılır.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

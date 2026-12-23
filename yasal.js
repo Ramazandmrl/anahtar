@@ -9,8 +9,11 @@
   /* ucret: [brüt, net] (yılda iki dönem varsa iki satır) · sgk: [taban, tavan] · kidem: [ocak–haziran, temmuz–aralık]
      gv: yıllık matrah sınırları [1. dilim, 2. dilim, 3. dilim (ücret dışı), 3. dilim (ücret), 4. dilim]
      isv, iss: işverenin SGK ve işsizlik primi (%) · tesvik: SGK işveren primindeki puan indirimi */
-  const GUNCEL = '4 Aralık 2026';
+  const GUNCEL = '23 Aralık 2026';
+  /* derlendiği gün resmî olarak açıklanmamış olanlar: açıklanınca "Güncelle" ile yazılır */
+  const BEKLEYEN = { 2027: ['Kıdem tazminatı tavanı (Ocak 2027 enflasyonu ve memur katsayısıyla açıklanır)', 'Gelir vergisi dilimleri (Gelir Vergisi Genel Tebliği ile yayımlanır)'] };
   const HAZIR = {
+    2027: { ucret: [[42966, 36521.1]], sgk: [[42966, 386694]], isv: 21.75, iss: 2, tesvik: [['İmalat sektörü (indirim 2027’ye uzatılırsa)', 5], ['Diğer sektörler', 2]] },
     2026: { ucret: [[33030, 28075.5]], sgk: [[33030, 297270]], kidem: [64948.77, 73729.87], gv: [190000, 400000, 1000000, 1500000, 5300000], isv: 21.75, iss: 2, tesvik: [['İmalat sektörü', 5], ['Diğer sektörler', 2]] },
     2025: { ucret: [[26005.5, 22104.67]], sgk: [[26005.5, 195041.4]], kidem: [46655.43, 53919.68], gv: [158000, 330000, 800000, 1200000, 4300000], isv: 20.75, iss: 2 },
     2024: { ucret: [[20002.5, 17002.12]], sgk: [[20002.5, 150018.9]], kidem: [35058.58, 41828.42], gv: [110000, 230000, 580000, 870000, 3000000] },
@@ -20,6 +23,7 @@
     2020: { ucret: [[2943, 2324.71]], sgk: [[2943, 22072.5]], kidem: [6730.15, 7117.17], gv: [22000, 49000, 120000, 180000, 600000], agi: true },
   };
   const KAYNAK = [
+    ['alomaliye.com · 2027 asgari ücretin işverene maliyeti', 'https://www.alomaliye.com/2026/12/22/asgari-ucretin-isverene-maliyeti-2027/'],
     ['alomaliye.com · asgari ücret', 'https://www.alomaliye.com/asgari-ucret/'],
     ['csgb.gov.tr · asgari ücret', 'https://csgb.gov.tr/tr/poco-pages/asgari-ucret/'],
     ['pwc.com.tr · 2026 işveren maliyeti', 'https://www.pwc.com.tr/tr/medya/kose-yazilari/celal-ozcan/2026-yili-asgari-ucreti-ve-sektorlere-gore-isveren-maliyeti.html'],
@@ -480,9 +484,17 @@
       ikonlu('ys-ikinci genis', 'edit', 'Güncelle', () => guncelleAc()), kaynaklar());
     return kok;
   }
+  /* "2027 için henüz açıklanmayanlar: …. " (elle yazılanlar düşülür) */
+  function bekleyenYazi(yil) {
+    const m = veriler(), l = Object.entries(BEKLEYEN).filter(([y]) => !yil || Number(y) === yil).map(([y, liste]) => {
+      const v = m.get(Number(y)) || {}, kalan = liste.filter((ad) => !(/^Kıdem/.test(ad) ? v.kidem : v.gv));
+      return kalan.length ? `${y} için henüz açıklanmayanlar: ${kalan.map((x) => x.replace(/ \(.*\)$/, '').toLocaleLowerCase('tr-TR')).join(', ')}. ` : '';
+    });
+    return l.join('');
+  }
   function kaynaklar() {
     const k = el('div', 'ys-alt');
-    k.appendChild(el('p', 'ys-not', `Hazır rakamlar ${GUNCEL} tarihinde derlendi; o tarihte 2027 rakamları açıklanmamıştı. Çoğunlukla ikincil kaynaklardan alındı: ${SON_NOT}`));
+    k.appendChild(el('p', 'ys-not', `Hazır rakamlar ${GUNCEL} tarihinde derlendi. ${bekleyenYazi()}Çoğunlukla ikincil kaynaklardan alındı: ${SON_NOT}`));
     const d = el('details', 'ys-kaynak'), u = el('ul');
     d.appendChild(el('summary', '', 'Kaynaklar'));
     for (const [ad, url] of KAYNAK) {
@@ -708,6 +720,15 @@
     const l = yillar(m), yeni = l[0] + 1;
     const secim = [...new Set([yeni, f.y, ...l])].sort((a, b) => b - a);
     kok.appendChild(secenekler('Yıl', secim.map((y) => [y, m.has(y) ? String(y) : `＋ ${y}`]), f.y, (y) => { formKur(y); ciz(); }, 'ys-yillar'));
+    if (BEKLEYEN[f.y]) {
+      const v = m.get(f.y) || {}, kalan = BEKLEYEN[f.y].filter((ad) => !(/^Kıdem/.test(ad) ? v.kidem : v.gv));
+      if (kalan.length) {
+        const b = el('div', 'ys-bekleyen');
+        b.appendChild(el('b', '', `Hazır rakamlar ${GUNCEL} tarihinde kontrol edildi. ${f.y} için henüz açıklanmayanlar:`));
+        const u = el('ul'); kalan.forEach((x) => u.appendChild(el('li', '', x))); b.appendChild(u);
+        kok.appendChild(b);
+      }
+    }
     kok.appendChild(el('p', 'ys-ipucu', 'Yeni rakamlar açıklanınca buraya yaz; bildiklerin yeter, boş bıraktıkların değişmez. Brütü yazınca net, taban ve tavan kendiliğinden hesaplanır (sarı çerçeveliler): kontrol et.'));
     const sor = ikonlu('ys-sor', 'sor', 'Güncel rakamları Claude’a sor', () => {
       if (window.AnahtarSor) window.AnahtarSor.ac(`Türkiye ${f.y} yılı yasal rakamları: asgari ücret brüt ve net, SGK prime esas kazanç taban ve tavanı, kıdem tazminatı tavanı, gelir vergisi dilimleri (ücret ve ücret dışı gelirler), işveren SGK ve işsizlik prim oranları. Resmî kaynaklarıyla birlikte yaz; henüz açıklanmayanları belirt.`);
