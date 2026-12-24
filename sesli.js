@@ -18,6 +18,9 @@ window.AnahtarSesli = (() => {
     'Şiirlerin Hikâyeleri': 'Şiirin arkasındaki duygu ve hikâye',
     'Şiirler': 'Sevilen şiirler, sakin bir sesle',
     'Özgün Kısa Hikâyeler': 'Bu kanal için yazılmış yeni hikâyeler',
+    'Beyaz At’ın Yolu': 'Samuray Ren ile beyaz atı Haku’nun yolculukları',
+    'Günlük Hikâyeler': 'Sıradan bir günün beş küçük anı',
+    'Şambayat’ın Hikâyesi': 'Oğuz boylarından bugünkü beldeye',
   };
   const gorsel = (w, n) => `${KOK}gorsel/${w.id}-${n}.jpg`;
   const kapak = (w) => `${KOK}kapak/${w.id}.jpg`;
@@ -676,7 +679,7 @@ window.AnahtarSesli = (() => {
 
   /* ---------------------------------------------------------------- vitrin: bütün hikâyeler küçük kartlarla; sırayla ya da seçerek izlenir
      Hikâyeler bölümünde ve (kilitliyken) giriş ekranındaki listede aynı kutu kullanılır; her kutunun kendi süzgeci ve seçimi vardır. */
-  const KAT_KISA = { 'Tarihî Şahsiyetler': 'Tarih', 'Büyük Aşklar': 'Aşk', 'Roman Kahramanları': 'Roman', 'Şiirlerin Hikâyeleri': 'Şiir hikâyesi', 'Şiirler': 'Şiir', 'Özgün Kısa Hikâyeler': 'Özgün' };
+  const KAT_KISA = { 'Tarihî Şahsiyetler': 'Tarih', 'Büyük Aşklar': 'Aşk', 'Roman Kahramanları': 'Roman', 'Şiirlerin Hikâyeleri': 'Şiir hikâyesi', 'Şiirler': 'Şiir', 'Özgün Kısa Hikâyeler': 'Özgün', 'Beyaz At’ın Yolu': 'Samuray', 'Günlük Hikâyeler': 'Günlük', 'Şambayat’ın Hikâyesi': 'Şambayat' };
   function katlar() { // bölümler: bilinen sırayla, veride olan yeni bölümler sonda
     const V = veri(), K = Object.keys(KAT_ACIK);
     return K.filter((k) => V.some((w) => w.kat === k)).concat([...new Set(V.map((w) => w.kat))].filter((k) => !K.includes(k)));

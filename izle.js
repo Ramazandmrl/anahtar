@@ -35,8 +35,8 @@ window.RadeIzle = (() => {
   /* ---------------------------------------------------------------- içerik: bütün çalışmalar tek listede */
   /* Başlık düğmeleri: her çalışmanın bir üst başlığı (ust) ve onun altında bir alt başlığı (bolum) vardır.
      Filmlerin alt başlığı izle-veri.js'teki "grup", hikâyelerinki sesli-veri.js'teki bölüm adıdır. */
-  const HIKAYE_SIRA = ['Roman Kahramanları', 'Şiirlerin Hikâyeleri', 'Büyük Aşklar', 'Tarihî Şahsiyetler', 'Özgün Kısa Hikâyeler'];
-  const TUR = { 'Şiirler': 'Şiir', 'Şiirlerin Hikâyeleri': 'Şiirin hikâyesi', 'Roman Kahramanları': 'Roman kahramanı', 'Tarihî Şahsiyetler': 'Tarih', 'Büyük Aşklar': 'Büyük aşk', 'Özgün Kısa Hikâyeler': 'Özgün hikâye' };
+  const HIKAYE_SIRA = ['Roman Kahramanları', 'Şiirlerin Hikâyeleri', 'Büyük Aşklar', 'Tarihî Şahsiyetler', 'Özgün Kısa Hikâyeler', 'Beyaz At’ın Yolu', 'Günlük Hikâyeler', 'Şambayat’ın Hikâyesi'];
+  const TUR = { 'Şiirler': 'Şiir', 'Şiirlerin Hikâyeleri': 'Şiirin hikâyesi', 'Roman Kahramanları': 'Roman kahramanı', 'Tarihî Şahsiyetler': 'Tarih', 'Büyük Aşklar': 'Büyük aşk', 'Özgün Kısa Hikâyeler': 'Özgün hikâye', 'Beyaz At’ın Yolu': 'Samuray hikâyesi', 'Günlük Hikâyeler': 'Günlük hikâye', 'Şambayat’ın Hikâyesi': 'Memleket tarihi' };
   const BASLIKLAR = [['tumu', 'Tümü'], ['yeni', 'Yeni eklenenler', 'Yeni'], ['filmler', 'Filmler'], ['siirler', 'Şiirler'], ['hikayeler', 'Hikâyeler']]; // üçüncü: sayı kutusundaki kısa ad
   /** en yeni ekleme başta; aynı gün eklenenler izle-veri.js'teki sırayla. video: film (sırayla izlemeye ve seçime girmez) */
   function tumu() {

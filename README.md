@@ -409,6 +409,15 @@ Soyağacının görünümü ve kullanımı yenilendi (v41'deki anlatımın yerin
 - Filmler de kulaklık ve kilit ekranı düğmelerine bağlandı (oynat/duraklat, sonraki, önceki, ileri/geri sarma).
 - Hikâye bitince sıradaki her zaman kendiliğinden başlar; tek başına açılan hikâyede de (sırada bütün hikâyeler vardır). Ekran açıkken künye 9 saniye görünür; ekran kapalıysa ya da künyede beklerken ekran kapanırsa beklemeden geçer, çünkü telefon sessiz kalan sayfayı uyutur. Ekran kapalıyken sıradaki film atlanır, sonraki hikâye ya da şiir çalar.
 
+### v80: Üretim arşivindeki eksik eserler
+
+- Tüm eserler'e iki dikey film eklendi: **Hayat Hikâyem** ve **Bir Gün** (Dikey kısa filmler).
+- Uygulamanın içinde yalnız kendi oynatıcısında dinlenen anlatımlar, sırayla dinlenen eserler hâline getirildi ve hem Tüm eserler'de hem Hikâyeler › Sesli Hikâyeler'de yer aldı:
+  - **Beyaz At'ın Yolu** (6 hikâye): her yolculuk bir karşılaşma, bir zor an, seçimin sonucu, varış ve yolun sözüyle tek parça; kendi ses klonuyla yapılan kayıtlar birleştirildi, sahneler uygulamadaki çizimlerden alındı.
+  - **Günlük Hikâyeler** (7 gün): kaydı olan günlerin beş bölümlük anlatımı, o günün sahneleriyle.
+  - **Şambayat'ın Hikâyesi**: yedi durak, her durak için çizilmiş bir harita.
+- Yeni eserler `sesli-veri-ek.js` dosyasındadır (`hikaye-sesleri/ek/kur-ek.js` üretir; `sesli-veri.js`'ten sonra yüklenir). Sayılar her yerde kendiliğinden güncellenir: 84 eser · 19 film, 21 şiir, 44 hikâye.
+
 ### Hikâyeler nasıl kuruluyor?
 
 - **Güne göre:** Hafta içi iş (yol, ofis, toplantı, saha, evden çalışma…), cumartesi ev işleri, çarşı ve komşu, pazar gezi. 23 Nisan, 19 Mayıs, 30 Ağustos ve 29 Ekim tören günleri; 18 Mart ve 10 Kasım anma günleri (10 Kasım'da bayrak yarıya iner, süs yoktur). Dini bayramlar ve arifeleri, Anneler ve Babalar Günü, Nevruz, Hıdırellez, Şeb-i Yelda, yılbaşı gibi özel günler; ağustosun ikinci haftasında yaz yolculuğu, nisan sonunda Kapadokya, şubatta dağ, kasım başında orman gezisi. Mevsime ve havaya uymayan bölümler seçilmez (kışın leylek, yağmurda piknik yok).

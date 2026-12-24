@@ -33,6 +33,8 @@ window.RadeIzleVeri = {
     { tarih: '2026-12-11', ogeler: [], kalan: true }, // ilk 25 sesli hikâye; hiçbir listede olmayan çalışma bu tarihi alır
     /* filmlerde tarih, filmin yapıldığı gündür */
     { tarih: '2026-11-30', ogeler: ['film-ra-katip-ve-ambar', 'film-ra-nil-tasinca', 'film-ra-gunes-tutulmasi', 'film-cehaletin-sesi', 'film-umutsuz-olanin-ati'] },
+    { tarih: '2026-11-29', ogeler: ['film-hayat-hikayem'] }, // v80: Üretim Arşivi'nden; 2026-12-23'te sayfaya eklendi
+    { tarih: '2026-11-28', ogeler: ['film-bir-gun', 'gunluk-2026-11-28', 'gunluk-2026-11-29', 'gunluk-2026-11-30', 'gunluk-2026-12-01', 'gunluk-2026-12-03', 'gunluk-2026-12-09', 'gunluk-2026-12-14'] }, // günlük hikâyelerin anlatımları bu gün kaydedildi
     { tarih: '2026-11-06', ogeler: ['film-sems-ile-mevlana'] },
   ],
   videolar: [
@@ -52,6 +54,8 @@ window.RadeIzleVeri = {
     { id: 'film-ra-nil-tasinca', baslik: 'Nil Taşınca', alt: 'Ra · 2. bölüm', grup: 'Ra dizisi', sure: 45, dosya: 'sesli/video/ra-nil-tasinca.mp4', kapak: 'sesli/video/ra-nil-tasinca.jpg', dik: true },
     { id: 'film-ra-gunes-tutulmasi', baslik: 'Güneş Tutulması', alt: 'Ra · 4. bölüm', grup: 'Ra dizisi', sure: 75, dosya: 'sesli/video/ra-gunes-tutulmasi.mp4', kapak: 'sesli/video/ra-gunes-tutulmasi.jpg', dik: true },
     { id: 'film-cehaletin-sesi', baslik: 'Cehaletin Sesi', alt: 'Dikey kısa film', grup: 'Dikey kısa filmler', sure: 80, dosya: 'sesli/video/cehaletin-sesi.mp4', kapak: 'sesli/video/cehaletin-sesi.jpg', dik: true },
+    { id: 'film-hayat-hikayem', baslik: 'Hayat Hikâyem', alt: 'Bir köyden çıkıp bir aileyi büyüten bir adamın hikâyesi', grup: 'Dikey kısa filmler', sure: 90, dosya: 'sesli/video/hayat-hikayem.mp4', kapak: 'sesli/video/hayat-hikayem.jpg', dik: true },
+    { id: 'film-bir-gun', baslik: 'Bir Gün', alt: 'Sabahtan gece yarısına · dikey kısa film', grup: 'Dikey kısa filmler', sure: 83, dosya: 'sesli/video/bir-gun.mp4', kapak: 'sesli/video/bir-gun.jpg', dik: true },
     { id: 'film-umutsuz-olanin-ati', baslik: 'Umutsuz Olanın Atı Bile Koşmaz', alt: 'Dikey kısa film', grup: 'Dikey kısa filmler', sure: 85, dosya: 'sesli/video/umutsuz-olanin-ati.mp4', kapak: 'sesli/video/umutsuz-olanin-ati.jpg', dik: true },
   ],
 };
